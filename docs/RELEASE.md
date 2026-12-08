@@ -43,11 +43,11 @@ Signing). Keep the keystore and passwords outside the repository and back them u
 ## Local release build (iOS)
 
 ```bash
-flutter build ipa --release --dart-define=HADEETHS_STORE_SECTIONS=true
+flutter build ipa --release
 ```
 
-`HADEETHS_STORE_SECTIONS` turns on Quran, prayer, favourites, share cards and the hadith of the day. Without it the
-build shows the hadith reader only.
+An iOS release build turns every section on by itself (`FeatureFlags.store()`), except the qira'at comparison: its
+proxy route answered 502 in production on 2026-12-09. Android and debug builds are unchanged.
 
 ## CI
 

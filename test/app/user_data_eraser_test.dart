@@ -132,7 +132,7 @@ void main() {
       expect(_rows(database, 'tasbeeh_counter'), 0);
       expect(_rows(database, 'favorites'), 0);
       expect(cache.clears, 1);
-      expect(settings.saved, const AppSettings());
+      expect(settings.saved, AppSettings.firstLaunch);
     });
 
     test(
@@ -197,7 +197,7 @@ void main() {
       cache.fail = StateError('disk');
       expect(await eraser().eraseAll(), isFalse);
       // The steps after the failing one still ran.
-      expect(settings.saved, const AppSettings());
+      expect(settings.saved, AppSettings.firstLaunch);
       expect(_rows(database, 'favorites'), 0);
     });
 
@@ -207,7 +207,7 @@ void main() {
         cache: cache,
       ).eraseAll();
       expect(result, isTrue);
-      expect(settings.saved, const AppSettings());
+      expect(settings.saved, AppSettings.firstLaunch);
     });
   });
 }

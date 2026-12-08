@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
+
 /// Which Phase 3 sections are switched on in this build.
 ///
-/// Sections stay off until they are finished and reviewed, so a build made from this code
-/// looks exactly like the released app. While every flag is off the app opens straight on
-/// the hadith home screen with no bottom navigation, as before.
+/// The iOS release build ships [FeatureFlags.store]. Everywhere else sections stay off until
+/// they are reviewed; with every flag off the app opens straight on the hadith home screen
+/// with no bottom navigation.
 ///
 /// To preview the navigation on a device or emulator:
 /// `flutter run --dart-define=HADEETHS_PREVIEW_SECTIONS=true`.
@@ -37,24 +39,30 @@ class FeatureFlags {
       quranAudio = true,
       quranQiraat = true;
 
-  /// The sections chosen for the store release. Adhan downloads, the rating prompt and the
-  /// proxy-backed Quran extras stay off until they are reviewed.
+  /// What the App Store build ships: everything except the qira'at comparison, whose proxy
+  /// route answers 502 in production. Turn it on here once that route works.
   const FeatureFlags.store()
-    : this(
-        quran: true,
-        prayer: true,
-        favorites: true,
-        shareCards: true,
-        dailyHadith: true,
-      );
+    : quran = true,
+      prayer = true,
+      favorites = true,
+      shareCards = true,
+      dailyHadith = true,
+      adhanSounds = true,
+      inAppReview = true,
+      quranTranslations = true,
+      quranTafsir = true,
+      quranTranslationSearch = true,
+      quranAudio = true,
+      quranQiraat = false;
 
-  /// Reads the switches given at build time; everything is off by default.
-  /// `HADEETHS_PREVIEW_SECTIONS` turns everything on and wins over `HADEETHS_STORE_SECTIONS`.
+  /// Every iOS release build gets [FeatureFlags.store], however it was started (Flutter or an
+  /// Xcode archive). Other builds have everything off unless
+  /// `HADEETHS_PREVIEW_SECTIONS` is given.
   factory FeatureFlags.fromEnvironment() {
     if (const bool.fromEnvironment('HADEETHS_PREVIEW_SECTIONS')) {
       return const FeatureFlags.all();
     }
-    if (const bool.fromEnvironment('HADEETHS_STORE_SECTIONS')) {
+    if (kReleaseMode && defaultTargetPlatform == TargetPlatform.iOS) {
       return const FeatureFlags.store();
     }
     return const FeatureFlags();

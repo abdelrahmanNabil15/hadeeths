@@ -35,7 +35,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
             AppLanguage.values,
             _read(() => _prefs.getString(languageKey)),
           ) ??
-          AppLanguage.system,
+          AppLanguage.arabic,
       theme:
           _enumByName(
             ThemePreference.values,

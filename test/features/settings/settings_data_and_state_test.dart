@@ -48,7 +48,7 @@ void main() {
 
   group('SettingsRepositoryImpl', () {
     test('an empty store gives the defaults', () async {
-      expect(await (await _repo()).load(), const AppSettings());
+      expect(await (await _repo()).load(), AppSettings.firstLaunch);
     });
 
     test('saved settings are read back', () async {
@@ -84,7 +84,7 @@ void main() {
         SettingsRepositoryImpl.themeKey: 'neon',
       });
       final settings = await repo.load();
-      expect(settings.language, AppLanguage.system);
+      expect(settings.language, AppLanguage.arabic);
       expect(settings.theme, ThemePreference.system);
     });
 
@@ -102,7 +102,7 @@ void main() {
         });
         final settings = await repo.load();
         expect(settings.readingScale, AppSettings.defaultReadingScale);
-        expect(settings.language, AppLanguage.system);
+        expect(settings.language, AppLanguage.arabic);
       },
     );
 
