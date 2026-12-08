@@ -37,11 +37,28 @@ class FeatureFlags {
       quranAudio = true,
       quranQiraat = true;
 
-  /// Reads the preview switch given at build time; off by default.
-  factory FeatureFlags.fromEnvironment() =>
-      const bool.fromEnvironment('HADEETHS_PREVIEW_SECTIONS')
-      ? const FeatureFlags.all()
-      : const FeatureFlags();
+  /// The sections chosen for the store release. Adhan downloads, the rating prompt and the
+  /// proxy-backed Quran extras stay off until they are reviewed.
+  const FeatureFlags.store()
+    : this(
+        quran: true,
+        prayer: true,
+        favorites: true,
+        shareCards: true,
+        dailyHadith: true,
+      );
+
+  /// Reads the switches given at build time; everything is off by default.
+  /// `HADEETHS_PREVIEW_SECTIONS` turns everything on and wins over `HADEETHS_STORE_SECTIONS`.
+  factory FeatureFlags.fromEnvironment() {
+    if (const bool.fromEnvironment('HADEETHS_PREVIEW_SECTIONS')) {
+      return const FeatureFlags.all();
+    }
+    if (const bool.fromEnvironment('HADEETHS_STORE_SECTIONS')) {
+      return const FeatureFlags.store();
+    }
+    return const FeatureFlags();
+  }
 
   final bool quran;
   final bool prayer;

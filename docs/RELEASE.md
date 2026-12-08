@@ -8,7 +8,7 @@ who owns the account.
 | Platform | Identifier | Status |
 |---|---|---|
 | Android | `com.hadeeths.eg` (the existing Google Play listing) | confirmed by the owner |
-| iOS | `com.example.mynewapp` (placeholder) | **not confirmed; set before any iOS release** |
+| iOS | `com.hadeeths.eg` (Apple team `3AGYF7ULA8`, Abdelrahman Nabil) | registered with Apple; signed IPA built, not uploaded yet |
 
 Debug builds install as `com.hadeeths.eg.debug`, so they never replace or clash with the release app.
 
@@ -39,6 +39,15 @@ keyPassword=...
 
 The listing already exists, so updates must be signed with the original upload key (or the key registered with Play App
 Signing). Keep the keystore and passwords outside the repository and back them up; losing the key blocks future updates.
+
+## Local release build (iOS)
+
+```bash
+flutter build ipa --release --dart-define=HADEETHS_STORE_SECTIONS=true
+```
+
+`HADEETHS_STORE_SECTIONS` turns on Quran, prayer, favourites, share cards and the hadith of the day. Without it the
+build shows the hadith reader only.
 
 ## CI
 
