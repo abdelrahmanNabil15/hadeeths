@@ -1,0 +1,16 @@
+Printed-mushaf page fonts (QCF V2) and their glyph layout (assets/quran/mushaf-qcf-v2-glyphs.txt)
+
+The 604 page fonts of the 15-line Madinah mushaf (King Fahd Glorious Quran Printing Complex,
+1421H print, "QCF V2"), and the sura-name font, are not bundled with the app. Each is downloaded
+unchanged, only when a page needs it, from Quran.com's font server (https://static.qurancdn.com),
+kept in the app's private storage, and used only if it is byte for byte the file recorded in
+lib/features/quran/data/qcf_font_manifest.dart.
+
+The page fonts are the work of the King Fahd Glorious Quran Printing Complex, Al-Madinah
+Al-Munawwarah: copyright KFGQPC, all rights reserved; free to use, copy and distribute, never to
+be sold, modified, altered or reverse engineered (see the KFGQPC HAFS Uthmanic Script licence).
+
+Which glyph of which page font draws each word on each line was taken from the Quran.com API v4
+(https://api.quran.com, fields code_v2, v2_page and line_v2), retrieved 2026-12-09 and arranged
+line by line by tool/build_mushaf_glyphs.dart; it matches mushaf-madinah-lines.txt line for line.
+The sura-name font is served by Quran.com; no licence for it is recorded upstream.

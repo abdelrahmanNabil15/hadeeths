@@ -11,6 +11,7 @@ import 'package:mynewapp/core/widgets/app_sheet.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/ornament_divider.dart';
+import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_structure.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
@@ -24,6 +25,7 @@ import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dar
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/audio_mini_player.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_line_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_page_frame_decoration.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_surah_header.dart';
@@ -359,6 +361,7 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
                 page: _pages[index],
                 verses: _verses(_pages[index]),
                 lines: _lines?.page(_pages[index]),
+                glyphs: _lines?.glyphs,
                 text: _text,
                 onVerseActions: _verseActions,
               ),
@@ -617,10 +620,15 @@ class _MushafPageView extends StatelessWidget {
     required this.lines,
     required this.text,
     required this.onVerseActions,
+    this.glyphs,
   });
 
   final int page;
   final List<Verse> verses;
+
+  /// The mushaf's lines as QCF V2 glyphs, drawn in the print's own page fonts once those are
+  /// loaded; null when this build does not have them.
+  final MushafGlyphs? glyphs;
 
   /// The page's lines in the 15-line mushaf; null when this build does not have them.
   final List<MushafLine>? lines;
@@ -670,14 +678,22 @@ class _MushafPageView extends StatelessWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                MushafLinePage(
-                  lines: pageLines,
+                QcfPageFontsBuilder(
                   page: page,
-                  width: _designWidth,
-                  bookmarks: bookmarks,
-                  markerStyle: markerStyle,
-                  onVerseActions: (ref) =>
-                      onVerseActions(text.verse(ref.sura, ref.verse)),
+                  lines: pageLines,
+                  pageCount: MushafLines.pageCount,
+                  builder: (context, qcf) => MushafLinePage(
+                    lines: pageLines,
+                    page: page,
+                    width: _designWidth,
+                    bookmarks: bookmarks,
+                    markerStyle: markerStyle,
+                    glyphs: glyphs?.page(page),
+                    basmalaGlyphs: glyphs?.basmala,
+                    qcf: glyphs == null ? null : qcf,
+                    onVerseActions: (ref) =>
+                        onVerseActions(text.verse(ref.sura, ref.verse)),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _PageNumber(page: page),

@@ -20,6 +20,7 @@ import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart'
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/search/domain/search_repository.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -170,102 +171,105 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           value: deps.dailyHadithServiceIfEnabled,
         ),
       ],
-      child: BlocProvider.value(
-        value: _settings,
-        child: BlocListener<SettingsCubit, AppSettings>(
-          listenWhen: (previous, current) =>
-              previous.offlineCopies != current.offlineCopies,
-          listener: (context, settings) {
-            deps.cache.enabled = settings.offlineCopies;
-            // Turning saved copies off also removes what is already on the device.
-            if (!settings.offlineCopies) deps.cache.clear();
-          },
+      child: MushafFontsScope(
+        fonts: deps.quranFonts,
+        child: BlocProvider.value(
+          value: _settings,
           child: BlocListener<SettingsCubit, AppSettings>(
-            // The words and numerals of a reminder follow the language and numeral settings. The
-            // settings are saved a moment after they change, so wait for that before rebuilding.
             listenWhen: (previous, current) =>
-                previous.language != current.language ||
-                previous.digits != current.digits,
-            listener: (context, settings) => Future<void>.delayed(
-              const Duration(milliseconds: 400),
-              _reconcileReminders,
-            ),
-            child: BlocBuilder<SettingsCubit, AppSettings>(
-              builder: (context, settings) {
-                final languageCode = settings.language.code;
-                return MaterialApp(
-                  key: ValueKey(_generation),
-                  scaffoldMessengerKey: _messenger,
-                  navigatorKey: _navigator,
-                  navigatorObservers: deps.features.usesShell
-                      ? const []
-                      : [_homeReturn],
-                  onGenerateTitle: (context) => context.l10n.appName,
-                  theme: _lightTheme,
-                  darkTheme: _darkTheme,
-                  themeMode: switch (settings.theme) {
-                    ThemePreference.system => ThemeMode.system,
-                    ThemePreference.light => ThemeMode.light,
-                    ThemePreference.dark => ThemeMode.dark,
-                  },
-                  locale: languageCode == null ? null : Locale(languageCode),
-                  localizationsDelegates: const [
-                    AppLocalizations.delegate,
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                  ],
-                  // Arabic is listed first and is the fallback for any other device language.
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  // One category tree for the whole app, above the navigator so it survives
-                  // navigation. It is keyed by language: a language change reloads the tree.
-                  builder: (context, child) {
-                    final language = context.apiLanguage;
-                    final arabicIndic = switch (settings.digits) {
-                      DigitStyle.automatic => language == 'ar',
-                      DigitStyle.arabicIndic => true,
-                      DigitStyle.western => false,
-                    };
-                    return DigitScope(
-                      digits: Digits(arabicIndic: arabicIndic),
-                      child: ReviewScope(
-                        actions: deps.reviewIfEnabled,
-                        child: BlocProvider(
-                          key: ValueKey(language),
-                          create: (context) => CategoriesCubit(
-                            context.read<CategoriesRepository>(),
-                            language: language,
-                          )..load(),
-                          child: child!,
+                previous.offlineCopies != current.offlineCopies,
+            listener: (context, settings) {
+              deps.cache.enabled = settings.offlineCopies;
+              // Turning saved copies off also removes what is already on the device.
+              if (!settings.offlineCopies) deps.cache.clear();
+            },
+            child: BlocListener<SettingsCubit, AppSettings>(
+              // The words and numerals of a reminder follow the language and numeral settings. The
+              // settings are saved a moment after they change, so wait for that before rebuilding.
+              listenWhen: (previous, current) =>
+                  previous.language != current.language ||
+                  previous.digits != current.digits,
+              listener: (context, settings) => Future<void>.delayed(
+                const Duration(milliseconds: 400),
+                _reconcileReminders,
+              ),
+              child: BlocBuilder<SettingsCubit, AppSettings>(
+                builder: (context, settings) {
+                  final languageCode = settings.language.code;
+                  return MaterialApp(
+                    key: ValueKey(_generation),
+                    scaffoldMessengerKey: _messenger,
+                    navigatorKey: _navigator,
+                    navigatorObservers: deps.features.usesShell
+                        ? const []
+                        : [_homeReturn],
+                    onGenerateTitle: (context) => context.l10n.appName,
+                    theme: _lightTheme,
+                    darkTheme: _darkTheme,
+                    themeMode: switch (settings.theme) {
+                      ThemePreference.system => ThemeMode.system,
+                      ThemePreference.light => ThemeMode.light,
+                      ThemePreference.dark => ThemeMode.dark,
+                    },
+                    locale: languageCode == null ? null : Locale(languageCode),
+                    localizationsDelegates: const [
+                      AppLocalizations.delegate,
+                      GlobalMaterialLocalizations.delegate,
+                      GlobalWidgetsLocalizations.delegate,
+                      GlobalCupertinoLocalizations.delegate,
+                    ],
+                    // Arabic is listed first and is the fallback for any other device language.
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    // One category tree for the whole app, above the navigator so it survives
+                    // navigation. It is keyed by language: a language change reloads the tree.
+                    builder: (context, child) {
+                      final language = context.apiLanguage;
+                      final arabicIndic = switch (settings.digits) {
+                        DigitStyle.automatic => language == 'ar',
+                        DigitStyle.arabicIndic => true,
+                        DigitStyle.western => false,
+                      };
+                      return DigitScope(
+                        digits: Digits(arabicIndic: arabicIndic),
+                        child: ReviewScope(
+                          actions: deps.reviewIfEnabled,
+                          child: BlocProvider(
+                            key: ValueKey(language),
+                            create: (context) => CategoriesCubit(
+                              context.read<CategoriesRepository>(),
+                              language: language,
+                            )..load(),
+                            child: child!,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  // The first page is an app route too, so the page under a pushed one is not
-                  // moved by a different transition.
-                  onGenerateRoute: (settings) => appRoute<void>(
-                    settings: settings,
-                    builder: (_) => deps.features.usesShell
-                        ? AppShell(
-                            features: deps.features,
-                            prayer: deps.prayer,
-                            prayerLog: deps.prayerLog,
-                            tasbeeh: deps.tasbeeh,
-                            favorites: deps.favoritesIfEnabled,
-                            onDeleteAll: _eraseAll,
-                            tabRequests: _widgetTabs,
-                            onHomeReturn: _backOnHome,
-                            quran: deps.quran,
-                            quranLines: deps.quranLines,
-                            quranUserData: deps.quranUserData,
-                            quranContent: deps.quranContentIfEnabled,
-                            quranAudioPlayerFactory:
-                                deps.quranAudioPlayerFactoryIfEnabled,
-                          )
-                        : const HomePage(),
-                  ),
-                );
-              },
+                      );
+                    },
+                    // The first page is an app route too, so the page under a pushed one is not
+                    // moved by a different transition.
+                    onGenerateRoute: (settings) => appRoute<void>(
+                      settings: settings,
+                      builder: (_) => deps.features.usesShell
+                          ? AppShell(
+                              features: deps.features,
+                              prayer: deps.prayer,
+                              prayerLog: deps.prayerLog,
+                              tasbeeh: deps.tasbeeh,
+                              favorites: deps.favoritesIfEnabled,
+                              onDeleteAll: _eraseAll,
+                              tabRequests: _widgetTabs,
+                              onHomeReturn: _backOnHome,
+                              quran: deps.quran,
+                              quranLines: deps.quranLines,
+                              quranUserData: deps.quranUserData,
+                              quranContent: deps.quranContentIfEnabled,
+                              quranAudioPlayerFactory:
+                                  deps.quranAudioPlayerFactoryIfEnabled,
+                            )
+                          : const HomePage(),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

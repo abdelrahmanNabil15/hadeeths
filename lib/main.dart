@@ -110,6 +110,7 @@ Future<void> main() async {
     features: features,
     quran: buildQuranSource(),
     quranLines: buildMushafLinesSource(),
+    quranFonts: buildQcfFonts(support),
   );
   // Saved language, theme and the offline setting are known before the first frame.
   final settings = await dependencies.settings.load();

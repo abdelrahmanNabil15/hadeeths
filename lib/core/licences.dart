@@ -22,6 +22,9 @@ void registerFontLicences() {
     yield LicenseEntryWithLineBreaks([
       'Mushaf line layout (Quran.com)',
     ], await rootBundle.loadString('assets/licenses/QuranCom-MushafLines.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Printed-mushaf page fonts, QCF V2 (KFGQPC, via Quran.com)',
+    ], await rootBundle.loadString('assets/licenses/QuranCom-QCF-V2.txt'));
   });
   registerMushafAssetLicences();
 }

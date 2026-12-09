@@ -1,6 +1,11 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:mynewapp/features/quran/data/bundled_mushaf_lines_source.dart';
 import 'package:mynewapp/features/quran/data/bundled_quran_source.dart';
+import 'package:mynewapp/features/quran/data/file_qcf_fonts.dart';
+import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 
@@ -32,7 +37,35 @@ const bundledMushafLinesFile = QuranFile(
   fingerprint: 'f97203e59d5ed180',
 );
 
+/// The same lines as QCF V2 page-font glyphs. Built by
+/// `dart run tool/build_mushaf_glyphs.dart <cache-dir>` (from the Quran.com API), which also
+/// regenerates `qcf_font_manifest.dart` (from the Quran.com API and CDN, 2026-12-09); record
+/// the new size and fingerprint here (`dart run tool/quran_fingerprint.dart
+/// assets/quran/mushaf-qcf-v2-glyphs.txt`; a test checks them).
+const bundledMushafGlyphsFile = QuranFile(
+  assetPath: 'assets/quran/mushaf-qcf-v2-glyphs.txt',
+  byteLength: 518958,
+  fingerprint: 'd1f2f4c1e8e60096',
+);
+
 MushafLinesSource buildMushafLinesSource() => BundledMushafLinesSource(
   file: bundledMushafLinesFile,
+  glyphFile: bundledMushafGlyphsFile,
   loadAsset: rootBundle.load,
+);
+
+/// The QCF V2 fonts, fetched from Quran.com's CDN the first time a page needs them and kept in
+/// [support] (the app's private storage), so a page read once reads offline after.
+MushafPageFonts buildQcfFonts(Directory support) => FileQcfFonts(
+  directory: () async =>
+      Directory('${support.path}${Platform.pathSeparator}qcf_v2'),
+  dio: Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 60),
+    ),
+  ),
+  register: (family, bytes) => (FontLoader(
+    family,
+  )..addFont(Future.value(ByteData.sublistView(bytes)))).load(),
 );

@@ -254,6 +254,20 @@ translation parity, and the architecture rules. Nothing touches the live API.
 - **Screens:** list of suras (names written for owner review), reader (each verse unchanged, right to left in both interface languages, number drawn
   beside it), go to a verse, bookmarks (long press), continue reading, search (marks ignored for matching only). Positions only are stored
   (migration 5). Credit in the section and in About.
+- **Printed-mushaf page fonts (QCF V2):** the 15-line layout draws each page in the King Fahd Complex's own font for that page (1421H print),
+  so words are joined, stacked and stretched as the calligrapher wrote them and every line runs edge to edge. Nothing of it is bundled but the
+  glyph layout `assets/quran/mushaf-qcf-v2-glyphs.txt` (which glyph draws each word, line by line). `MushafGlyphs.parse` checks it against
+  `mushaf-madinah-lines.txt` line for line (same verses, same order, same line ends) and `quran_wiring.dart` records its size and fingerprint;
+  if either check fails the lines load without glyphs. The fonts (604 pages and the sura-name font) come from Quran.com's CDN only when a page
+  needs one, through `FileQcfFonts` (data), kept in the app's private storage (`qcf_v2/`), and used only if the bytes match
+  `qcf_font_manifest.dart`; a kept file that does not match is deleted. `QcfPageFontsBuilder` (presentation) sets the page in the bundled
+  KFGQPC Hafs font until its font is ready, or for good when it cannot be had, and fetches the neighbouring pages' fonts too. The basmala is
+  drawn with al-Fatihah's first verse in page 1's font. Glyphs are private-use characters, so screen readers are given the words' Unicode text,
+  and they are drawn with `QcfGlyphs` (a `RichText`, never bold: a synthesised bold strokes the overlapping outlines and leaves them hollow).
+  Rebuild with `dart run tool/build_mushaf_glyphs.dart <cache-dir>`, then record the glyph file's new size and fingerprint.
+- **Sura header:** `MushafSuraHeader` paints a jewelled gold band (double frame with beads, a lobed cartouche with trefoil finials, a guilloche
+  vine with flowers on each side ending in an eight-pointed rosette), theme-coloured, no artwork files. The name is the sura-name font's glyph
+  (U+E000 plus the sura's number read as hexadecimal) once loaded, else the name in KFGQPC Hafs.
 
 ## Share as image (Phase 3G-1)
 
