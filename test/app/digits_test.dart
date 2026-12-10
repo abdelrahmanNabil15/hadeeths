@@ -94,7 +94,7 @@ void main() {
         expect(find.text('١٩٧'), findsOneWidget);
 
         await tapVisible(tester, find.byIcon(Icons.tune));
-        await tapText(tester, 'الأرقام');
+        await scrollAndTap(tester, find.text('الأرقام'));
         await tapText(tester, 'الأرقام الغربية (0123)');
         await goBack(tester);
         expect(find.text('197'), findsOneWidget);

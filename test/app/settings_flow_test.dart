@@ -32,7 +32,7 @@ void main() {
         final repo = InMemorySettingsRepository();
         await pumpApp(tester, api, locale: 'ar', repository: repo);
         await _openSettings(tester);
-        await tapText(tester, 'اللغة');
+        await scrollAndTap(tester, find.text('اللغة'));
         await tapText(tester, 'English');
 
         expect(find.text('Settings'), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
       final api = _backend();
       await pumpApp(tester, api, locale: 'en');
       await _openSettings(tester);
-      await tapText(tester, 'Language');
+      await scrollAndTap(tester, find.text('Language'));
       await tapText(tester, 'العربية');
       await goBack(tester);
       expect(find.text('التصنيفات الرئيسية'), findsOneWidget);
@@ -65,6 +65,11 @@ void main() {
       );
       await _openSettings(tester);
       // The row says what is chosen without opening it.
+      await tester.scrollUntilVisible(
+        find.text('English'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('English'), findsOneWidget);
       await tapText(tester, 'Language');
       // The list of choices checks the current one, and only that one.

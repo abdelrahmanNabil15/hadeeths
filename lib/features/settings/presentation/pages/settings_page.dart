@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
+import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
@@ -83,6 +85,7 @@ class SettingsPage extends StatelessWidget {
                   _choiceRow(
                     context,
                     icon: Icons.auto_stories_outlined,
+                    tint: SettingsTint.gold,
                     title: l10n.mushafLayoutStyleHeading,
                     selected: settings.mushafLayoutStyle,
                     onSelected: cubit.setMushafLayoutStyle,
@@ -100,6 +103,7 @@ class SettingsPage extends StatelessWidget {
                   _choiceRow(
                     context,
                     icon: Icons.filter_vintage_outlined,
+                    tint: SettingsTint.gold,
                     title: l10n.ayahMarkerStyleHeading,
                     selected: settings.ayahMarkerStyle,
                     onSelected: cubit.setAyahMarkerStyle,
@@ -122,6 +126,7 @@ class SettingsPage extends StatelessWidget {
                   _choiceRow(
                     context,
                     icon: Icons.title,
+                    tint: SettingsTint.gold,
                     title: l10n.surahHeaderStyleHeading,
                     selected: settings.surahHeaderStyle,
                     onSelected: cubit.setSurahHeaderStyle,
@@ -133,6 +138,7 @@ class SettingsPage extends StatelessWidget {
                   _choiceRow(
                     context,
                     icon: Icons.border_outer,
+                    tint: SettingsTint.gold,
                     title: l10n.pageFrameStyleHeading,
                     selected: settings.pageFrameStyle,
                     onSelected: cubit.setPageFrameStyle,
@@ -148,6 +154,7 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   SettingsSwitchRow(
                     icon: Icons.download_for_offline_outlined,
+                    tint: SettingsTint.slate,
                     title: l10n.offlineCopies,
                     subtitle: l10n.offlineCopiesHint,
                     value: settings.offlineCopies,
@@ -162,6 +169,7 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   SettingsRow(
                     icon: AppIcons.info,
+                    tint: SettingsTint.slate,
                     title: l10n.aboutTitle,
                     onTap: () => Navigator.of(context).push(
                       appRoute<void>(
@@ -189,12 +197,14 @@ class SettingsPage extends StatelessWidget {
   static Widget _choiceRow<T>(
     BuildContext context, {
     required IconData icon,
+    SettingsTint tint = SettingsTint.emerald,
     required String title,
     required T selected,
     required ValueChanged<T> onSelected,
     required List<(T, String)> options,
   }) => SettingsRow(
     icon: icon,
+    tint: tint,
     title: title,
     value: options.firstWhere((o) => o.$1 == selected).$2,
     onTap: () async {
@@ -209,7 +219,8 @@ class SettingsPage extends StatelessWidget {
   );
 }
 
-/// Device, light or dark, side by side: three choices that fit on one line need no list.
+/// Device, light or dark, as three small pictures of the app: people pick the one that looks
+/// right instead of reading what "dark" means.
 class _ThemeChoice extends StatelessWidget {
   const _ThemeChoice({required this.selected, required this.onSelected});
 
@@ -220,34 +231,256 @@ class _ThemeChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: SegmentedButton<ThemePreference>(
-        showSelectedIcon: false,
-        style: const ButtonStyle(
-          visualDensity: VisualDensity.standard,
-          minimumSize: WidgetStatePropertyAll(
-            Size.fromHeight(AppSizes.minTouchTarget),
-          ),
-        ),
-        selected: {selected},
-        onSelectionChanged: (choice) => onSelected(choice.single),
-        segments: [
-          ButtonSegment(
-            value: ThemePreference.system,
-            label: Text(l10n.themeSystem),
-          ),
-          ButtonSegment(
-            value: ThemePreference.light,
-            label: Text(l10n.themeLight),
-          ),
-          ButtonSegment(
-            value: ThemePreference.dark,
-            label: Text(l10n.themeDark),
-          ),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (value, label) in [
+            (ThemePreference.system, l10n.themeSystem),
+            (ThemePreference.light, l10n.themeLight),
+            (ThemePreference.dark, l10n.themeDark),
+          ])
+            Expanded(
+              child: _ThemeOption(
+                value: value,
+                label: label,
+                selected: value == selected,
+                onTap: () => onSelected(value),
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+class _ThemeOption extends StatelessWidget {
+  const _ThemeOption({
+    required this.value,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ThemePreference value;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(AppRadius.control);
+    final preview = switch (value) {
+      ThemePreference.light => const _MiniApp(brightness: Brightness.light),
+      ThemePreference.dark => const _MiniApp(brightness: Brightness.dark),
+      // Half and half: it follows the phone.
+      ThemePreference.system => const Stack(
+        fit: StackFit.expand,
+        children: [
+          _MiniApp(brightness: Brightness.light),
+          ClipPath(
+            clipper: _DiagonalHalf(),
+            child: _MiniApp(brightness: Brightness.dark),
+          ),
+        ],
+      ),
+    };
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: context.motion(AppMotion.short),
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.control + 3),
+                  border: Border.all(
+                    color: selected ? scheme.primary : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: AspectRatio(
+                  aspectRatio: 0.78,
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      borderRadius: radius,
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                    child: ClipRRect(borderRadius: radius, child: preview),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedSwitcher(
+                    duration: context.motion(AppMotion.short),
+                    child: selected
+                        ? Padding(
+                            key: const ValueKey('on'),
+                            padding: const EdgeInsetsDirectional.only(
+                              end: AppSpacing.xs,
+                            ),
+                            child: Icon(
+                              Icons.radio_button_checked,
+                              size: 18,
+                              color: scheme.primary,
+                            ),
+                          )
+                        : Padding(
+                            key: const ValueKey('off'),
+                            padding: const EdgeInsetsDirectional.only(
+                              end: AppSpacing.xs,
+                            ),
+                            child: Icon(
+                              Icons.radio_button_unchecked,
+                              size: 18,
+                              color: scheme.outline,
+                            ),
+                          ),
+                  ),
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: AppTextSize.meta + 1,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: selected ? scheme.primary : scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A sketch of the hadith home in one theme's own colours: the emerald header, the search field
+/// and two category rows.
+class _MiniApp extends StatelessWidget {
+  const _MiniApp({required this.brightness});
+
+  final Brightness brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final light = brightness == Brightness.light;
+    final scheme = light ? AppPalette.light : AppPalette.dark;
+    final colors = light ? AppColors.light : AppColors.dark;
+    Widget bar(double widthFactor, Color color, {double height = 5}) =>
+        FractionallySizedBox(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: widthFactor,
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(height),
+            ),
+          ),
+        );
+    Widget row() => Container(
+      height: 16,
+      margin: const EdgeInsets.only(top: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: AlignmentDirectional.centerStart,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: scheme.outlineVariant, width: 0.5),
+      ),
+      child: bar(0.55, scheme.onSurface.withValues(alpha: 0.55), height: 4),
+    );
+    // Drawn at one fixed size and scaled to the tile, so it looks the same on every screen.
+    return ColoredBox(
+      color: scheme.surface,
+      child: FittedBox(
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 100,
+          height: 128,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(7, 9, 7, 8),
+                color: colors.hero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    bar(0.3, colors.heroAccent, height: 3),
+                    const SizedBox(height: 5),
+                    bar(0.7, colors.onHero, height: 6),
+                    const SizedBox(height: 7),
+                    Container(
+                      height: 11,
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerLowest,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(7, 6, 7, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    bar(0.35, colors.gold, height: 3),
+                    row(),
+                    row(),
+                    row(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The lower-right half of a box, cut corner to corner.
+class _DiagonalHalf extends CustomClipper<Path> {
+  const _DiagonalHalf();
+
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(size.width, 0)
+    ..lineTo(size.width, size.height)
+    ..lineTo(0, size.height)
+    ..close();
+
+  @override
+  bool shouldReclip(_DiagonalHalf oldClipper) => false;
 }
 
 /// The reading size, with its sample line, right on the page: it is the setting people change most.
@@ -300,6 +533,7 @@ class _ClearSavedCopies extends StatelessWidget {
     final l10n = context.l10n;
     return SettingsRow(
       icon: Icons.delete_sweep_outlined,
+      tint: SettingsTint.slate,
       title: l10n.clearSavedCopies,
       showChevron: false,
       onTap: () async {
@@ -393,6 +627,7 @@ class _RememberOpenedState extends State<_RememberOpened> {
     final on = _on;
     return SettingsSwitchRow(
       icon: Icons.history,
+      tint: SettingsTint.slate,
       title: l10n.dailyHadithRemember,
       subtitle: l10n.dailyHadithRememberHint,
       value: on ?? true,

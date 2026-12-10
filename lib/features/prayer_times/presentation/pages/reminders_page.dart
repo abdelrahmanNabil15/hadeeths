@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/clock_format.dart';
@@ -10,8 +12,9 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/core/time/zone.dart';
-import 'package:mynewapp/core/widgets/app_card.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
+import 'package:mynewapp/core/widgets/geometric_pattern.dart';
+import 'package:mynewapp/core/widgets/section_heading.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 import 'package:mynewapp/features/adhan_sounds/domain/adhan_sound.dart';
@@ -154,45 +157,42 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
                     AppSpacing.lg,
                   ).withBottomInset(context),
                   children: [
-                    // The one switch that matters most, on its own card.
-                    AppCard(
-                      emphasized: settings.enabled,
-                      child: SettingsSwitchRow(
-                        icon: settings.enabled
-                            ? Icons.notifications_active_outlined
-                            : Icons.notifications_off_outlined,
-                        title: l10n.remindersSwitch,
-                        subtitle: _summary(
-                          context,
-                          settings,
-                          state,
-                          prayerState,
-                          digits,
-                        ),
-                        value: settings.enabled,
-                        onChanged: busy
-                            ? null
-                            : (on) => cubit.setEnabled(on, explain: _explain),
+                    // The one switch that matters most, as the page's headline.
+                    _RemindersHero(
+                      enabled: settings.enabled,
+                      summary: _summary(
+                        context,
+                        settings,
+                        state,
+                        prayerState,
+                        digits,
                       ),
+                      onChanged: busy
+                          ? null
+                          : (on) => cubit.setEnabled(on, explain: _explain),
                     ),
                     ..._messages(context, state, denied, settings),
                     const SizedBox(height: AppSpacing.xl),
                     // What only applies to prayer reminders shows while they are on.
                     if (settings.enabled) ...[
-                      SettingsSection(
-                        title: l10n.remindersWhich,
+                      SectionHeading(l10n.remindersWhich),
+                      const SizedBox(height: AppSpacing.sm),
+                      _PrayerGrid(
                         children: [
                           for (final prayer in Prayer.values)
-                            SettingsSwitchRow(
-                              title: prayerName(l10n, prayer),
-                              subtitle: _timeOf(context, prayerState, prayer),
-                              value: settings.prayers.contains(prayer),
+                            _PrayerToggle(
+                              key: ValueKey('reminder-${prayer.name}'),
+                              prayer: prayer,
+                              name: prayerName(l10n, prayer),
+                              time: _timeOf(context, prayerState, prayer),
+                              on: settings.prayers.contains(prayer),
                               onChanged: busy
                                   ? null
                                   : (on) => cubit.setPrayer(prayer, on: on),
                             ),
                         ],
                       ),
+                      const SizedBox(height: AppSpacing.xl),
                       SettingsSection(
                         title: l10n.remindersLead,
                         footer: settings.leadMinutes > 0
@@ -471,5 +471,264 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
         onAction: offerSettings ? cubit.openSettings : null,
       ),
     ];
+  }
+}
+
+/// The main switch on the midnight-emerald panel the home and prayer pages use for their
+/// headline, with how many reminders are set and which comes next.
+class _RemindersHero extends StatelessWidget {
+  const _RemindersHero({
+    required this.enabled,
+    required this.summary,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final String summary;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final theme = Theme.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: Material(
+        color: colors.hero,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GeometricPattern(
+                color: colors.heroAccent.withValues(alpha: 0.08),
+                tileSize: 44,
+              ),
+            ),
+            Theme(
+              data: theme.copyWith(
+                switchTheme: SwitchThemeData(
+                  thumbColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? colors.hero
+                        : colors.onHeroMuted,
+                  ),
+                  trackColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? colors.heroAccent
+                        : colors.onHero.withValues(alpha: 0.14),
+                  ),
+                  trackOutlineColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? colors.heroAccent
+                        : colors.onHeroMuted,
+                  ),
+                ),
+              ),
+              child: SwitchListTile(
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                secondary: ExcludeSemantics(
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: colors.heroAccent.withValues(alpha: 0.16),
+                      border: Border.all(
+                        color: colors.heroAccent.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Icon(
+                      enabled
+                          ? Icons.notifications_active_outlined
+                          : Icons.notifications_off_outlined,
+                      color: colors.heroAccent,
+                    ),
+                  ),
+                ),
+                title: Text(
+                  context.l10n.remindersSwitch,
+                  style: TextStyle(
+                    fontSize: AppTextSize.heading,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
+                    color: colors.onHero,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    summary,
+                    style: TextStyle(
+                      fontSize: AppTextSize.meta,
+                      height: AppLineHeight.body,
+                      color: colors.onHeroMuted,
+                    ),
+                  ),
+                ),
+                value: enabled,
+                onChanged: onChanged,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The six prayer tiles, three to a row (two with large text or on a narrow screen), each row
+/// as tall as its tallest tile.
+class _PrayerGrid extends StatelessWidget {
+  const _PrayerGrid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = large || constraints.maxWidth < 330 ? 2 : 3;
+        return Column(
+          children: [
+            for (var start = 0; start < children.length; start += columns) ...[
+              if (start > 0) const SizedBox(height: AppSpacing.sm),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = start; i < start + columns; i++) ...[
+                      if (i > start) const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: i < children.length
+                            ? children[i]
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One prayer: its picture, name and today's time, filled and ticked while its reminder is on.
+/// Tapping anywhere on it turns the reminder on or off.
+class _PrayerToggle extends StatelessWidget {
+  const _PrayerToggle({
+    super.key,
+    required this.prayer,
+    required this.name,
+    required this.time,
+    required this.on,
+    required this.onChanged,
+  });
+
+  final Prayer prayer;
+  final String name;
+  final String? time;
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+
+  static IconData _icon(Prayer prayer) => switch (prayer) {
+    Prayer.fajr => Icons.wb_twilight,
+    Prayer.sunrise => Icons.wb_sunny_outlined,
+    Prayer.dhuhr => Icons.light_mode_outlined,
+    Prayer.asr => Icons.sunny_snowing,
+    Prayer.maghrib => Icons.nights_stay_outlined,
+    Prayer.isha => Icons.dark_mode_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(AppRadius.control + 2);
+    final tap = onChanged == null ? null : () => onChanged!(!on);
+    final foreground = on ? scheme.onPrimaryContainer : scheme.onSurface;
+    return Semantics(
+      container: true,
+      toggled: on,
+      enabled: onChanged != null,
+      label: time == null ? name : '$name, $time',
+      excludeSemantics: true,
+      onTap: tap,
+      child: AnimatedContainer(
+        duration: context.motion(AppMotion.short),
+        decoration: BoxDecoration(
+          color: on ? scheme.primaryContainer : scheme.surfaceContainerLowest,
+          borderRadius: radius,
+          border: Border.all(
+            color: on
+                ? scheme.primary.withValues(alpha: 0.45)
+                : scheme.outlineVariant,
+            width: on ? AppBorders.emphasis : AppBorders.hairline,
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: tap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        _icon(prayer),
+                        size: AppSizes.iconSmall + 2,
+                        color: on ? scheme.primary : scheme.onSurfaceVariant,
+                      ),
+                      const Spacer(),
+                      Icon(
+                        on
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked,
+                        size: AppSizes.iconSmall,
+                        color: on ? scheme.primary : scheme.outline,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    name,
+                    style: TextStyle(
+                      fontSize: AppTextSize.body + 1,
+                      fontWeight: FontWeight.w700,
+                      color: foreground,
+                    ),
+                  ),
+                  if (time != null)
+                    Text(
+                      time!,
+                      style: TextStyle(
+                        fontSize: AppTextSize.meta,
+                        color: on
+                            ? scheme.onPrimaryContainer.withValues(alpha: 0.8)
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -139,8 +139,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Language'));
-      await tester.pumpAndSettle();
+      await scrollAndTap(tester, find.text('Language'));
       await tester.tap(find.text('العربية'));
       await tester.pumpAndSettle();
       expect(_tab('الأحاديث'), findsOneWidget);
@@ -162,8 +161,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Settings'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Language'));
-        await tester.pumpAndSettle();
+        await scrollAndTap(tester, find.text('Language'));
         await tester.tap(find.text('العربية'));
         await tester.pumpAndSettle();
         await tester.pump(const Duration(milliseconds: 500));

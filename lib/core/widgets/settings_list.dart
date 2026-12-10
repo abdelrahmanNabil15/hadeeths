@@ -3,6 +3,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/option_group.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
 
@@ -72,34 +73,52 @@ class SettingsSection extends StatelessWidget {
   }
 }
 
-/// The small tinted square that starts a settings row, so each row can be found by its picture
-/// as well as its words.
+/// The colour family of a [SettingsIcon]. Few on purpose: green for the app itself, gold for the
+/// mushaf, grey for storage and information, red for what cannot be undone.
+enum SettingsTint { emerald, gold, slate, danger }
+
+/// The small filled square that starts a settings row, so each row can be found by its picture
+/// as well as its words. Solid with a white glyph in the light theme; a deep tile with a bright
+/// glyph in the dark one, so it never glares at night.
 class SettingsIcon extends StatelessWidget {
-  const SettingsIcon(this.icon, {super.key, this.destructive = false});
+  const SettingsIcon(this.icon, {super.key, this.tint = SettingsTint.emerald});
 
   final IconData icon;
-  final bool destructive;
+  final SettingsTint tint;
 
-  static const size = 36.0;
+  static const size = 34.0;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final light = scheme.brightness == Brightness.light;
+    final (Color background, Color glyph) = switch (tint) {
+      SettingsTint.emerald =>
+        light
+            ? (scheme.primary, scheme.onPrimary)
+            : (scheme.primaryContainer, scheme.primary),
+      SettingsTint.gold =>
+        light
+            ? (scheme.secondary, scheme.onSecondary)
+            : (scheme.secondaryContainer, scheme.secondary),
+      SettingsTint.slate =>
+        light
+            ? (scheme.outline, scheme.surfaceContainerLowest)
+            : (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
+      SettingsTint.danger =>
+        light
+            ? (scheme.error, scheme.onError)
+            : (scheme.errorContainer, scheme.error),
+    };
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: destructive ? scheme.errorContainer : scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(10),
+          color: background,
+          borderRadius: BorderRadius.circular(9),
         ),
-        child: Icon(
-          icon,
-          size: AppSizes.iconSmall,
-          color: destructive
-              ? scheme.onErrorContainer
-              : scheme.onPrimaryContainer,
-        ),
+        child: Icon(icon, size: AppSizes.iconSmall, color: glyph),
       ),
     );
   }
@@ -131,9 +150,11 @@ class SettingsRow extends StatelessWidget {
     this.onTap,
     this.destructive = false,
     this.showChevron = true,
+    this.tint = SettingsTint.emerald,
   });
 
   final IconData icon;
+  final SettingsTint tint;
   final String title;
 
   /// The current choice, shown in the brand colour under the title.
@@ -167,7 +188,10 @@ class SettingsRow extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
-      leading: SettingsIcon(icon, destructive: destructive),
+      leading: SettingsIcon(
+        icon,
+        tint: destructive ? SettingsTint.danger : tint,
+      ),
       title: Text(title, style: _titleStyle(scheme, destructive: destructive)),
       subtitle: lines.isEmpty
           ? null
@@ -176,12 +200,8 @@ class SettingsRow extends StatelessWidget {
               children: lines,
             ),
       trailing: showChevron && onTap != null
-          ? Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_left
-                  : Icons.chevron_right,
-              color: scheme.onSurfaceVariant,
-            )
+          // Mirrors by itself in Arabic, so it always points onward.
+          ? Icon(AppIcons.chevron, color: scheme.onSurfaceVariant)
           : null,
       onTap: onTap,
     );
@@ -198,10 +218,12 @@ class SettingsSwitchRow extends StatelessWidget {
     required this.onChanged,
     this.icon,
     this.subtitle,
+    this.tint = SettingsTint.emerald,
     this.haptics = const SystemHaptics(),
   });
 
   final IconData? icon;
+  final SettingsTint tint;
   final String title;
   final String? subtitle;
   final bool value;
@@ -218,7 +240,7 @@ class SettingsSwitchRow extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
-      secondary: icon == null ? null : SettingsIcon(icon!),
+      secondary: icon == null ? null : SettingsIcon(icon!, tint: tint),
       title: Text(title, style: _titleStyle(scheme)),
       subtitle: subtitle == null
           ? null

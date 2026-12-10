@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
 
 class _CountingHaptics implements Haptics {
@@ -64,19 +65,27 @@ void main() {
         ),
       );
       expect(find.text('English'), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(find.byIcon(AppIcons.chevron), findsOneWidget);
       await tester.tap(find.text('Language'));
       expect(taps, 1);
     });
 
-    testWidgets('the arrow points the reading way in Arabic', (tester) async {
+    testWidgets('the arrow points onward in Arabic too', (tester) async {
       await tester.pumpWidget(
         host(
           SettingsRow(icon: Icons.translate, title: 'اللغة', onTap: () {}),
           direction: TextDirection.rtl,
         ),
       );
-      expect(find.byIcon(Icons.chevron_left), findsOneWidget);
+      // One glyph that the icon font mirrors in right-to-left text; never a left arrow chosen for
+      // Arabic, which the mirroring would turn back to the right.
+      final icon = tester.widget<Icon>(find.byIcon(AppIcons.chevron));
+      expect(icon.icon!.matchTextDirection, isTrue);
+      expect(find.byIcon(Icons.chevron_left), findsNothing);
+      expect(
+        Directionality.of(tester.element(find.byIcon(AppIcons.chevron))),
+        TextDirection.rtl,
+      );
     });
 
     testWidgets('an action has no arrow; a destructive one is red', (
@@ -93,7 +102,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(find.byIcon(AppIcons.chevron), findsNothing);
       final context = tester.element(find.text('Delete'));
       expect(
         tester.widget<Text>(find.text('Delete')).style!.color,

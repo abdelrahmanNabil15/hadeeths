@@ -59,6 +59,20 @@ Future<void> _openReminders(
 
 Finder _switchFor(String label) => find.widgetWithText(SwitchListTile, label);
 
+/// A prayer's tile in the grid (its key is `reminder-<prayer>`).
+Finder _prayer(String name) => find
+    .ancestor(
+      of: find.text(name),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('reminder-'),
+      ),
+    )
+    .first;
+
+Matcher _toggled(bool on) => isSemantics(isToggled: on, hasToggledState: true);
+
 void main() {
   group('the page', () {
     testWidgets('starts with reminders off and nothing scheduled', (
@@ -80,7 +94,7 @@ void main() {
     testWidgets('while off, shows no prayer choices', (tester) async {
       final f = PrayerFixture(saved: _saved(), now: _now);
       await _openReminders(tester, f);
-      expect(_switchFor('الفجر'), findsNothing);
+      expect(find.text('الفجر'), findsNothing);
       expect(find.text('قبل ١٠ دقائق'), findsNothing);
       expect(_switchFor('أيقظني قبل الفجر'), findsNothing);
       // What does not depend on the switch stays.
@@ -96,15 +110,14 @@ void main() {
       await _openReminders(tester, f);
       for (final name in ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']) {
         expect(
-          tester.widget<SwitchListTile>(_switchFor(name)).value,
-          isTrue,
+          tester.getSemantics(_prayer(name)),
+          _toggled(true),
           reason: name,
         );
       }
-      expect(
-        tester.widget<SwitchListTile>(_switchFor('الشروق')).value,
-        isFalse,
-      );
+      expect(tester.getSemantics(_prayer('الشروق')), _toggled(false));
+      // Each tile says today's time with the name.
+      expect(find.text('٥:٢٧ ص'), findsOneWidget);
     });
   });
 
@@ -219,7 +232,7 @@ void main() {
       tester,
     ) async {
       final f = await enabled(tester);
-      await tester.tap(_switchFor('العصر'));
+      await tester.tap(_prayer('العصر'));
       await tester.pumpAndSettle();
       final keys = {
         for (final h in f.notifications.held.values)
