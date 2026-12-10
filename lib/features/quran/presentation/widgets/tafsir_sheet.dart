@@ -23,6 +23,8 @@ Future<void> showTafsirSheet(
   required String title,
 }) => showModalBottomSheet<void>(
   context: context,
+  // Over the navigation bar, which floats above the sections.
+  useRootNavigator: true,
   isScrollControlled: true,
   builder: (sheetContext) => BlocProvider.value(
     value: contentCubit,

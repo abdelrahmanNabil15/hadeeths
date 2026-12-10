@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/clock_format.dart';
@@ -88,7 +89,9 @@ class _TimesView extends StatelessWidget {
         );
         return ContentWidth(
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             children: [
               Row(
                 children: [

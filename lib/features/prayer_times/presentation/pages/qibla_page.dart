@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
@@ -144,7 +145,9 @@ class _QiblaBodyState extends State<_QiblaBody> with WidgetsBindingObserver {
         builder: (context, live) {
           final isLive = live.status == CompassStatus.active;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             children: [
               _Panel(
                 children: [

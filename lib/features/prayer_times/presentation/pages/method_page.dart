@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
@@ -24,7 +25,9 @@ class MethodPage extends StatelessWidget {
       body: ContentWidth(
         child: BlocBuilder<PrayerCubit, PrayerState>(
           builder: (context, state) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             children: [
               OptionGroup<CalculationMethodId>(
                 selected: state.preferences.settings.method,

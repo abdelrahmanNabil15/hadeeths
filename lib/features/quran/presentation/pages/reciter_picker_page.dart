@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/state/load_status.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
@@ -50,7 +51,9 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
             onRetry: () => context.read<QuranContentCubit>().loadReciters(),
           ),
           LoadStatus.success => ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             children: [
               EditionTile(
                 title: l10n.quranReciterNone,

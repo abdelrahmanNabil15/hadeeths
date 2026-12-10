@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
@@ -31,7 +32,9 @@ class PrayerSetupView extends StatelessWidget {
               ? null
               : locationProblemMessage(l10n, state.setupProblem!);
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             children: [
               const Center(
                 child: StateMedallion(icon: Icons.location_on_outlined),

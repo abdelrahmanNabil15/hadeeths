@@ -24,6 +24,8 @@ Future<T?> showOptionsSheet<T>(
   String? title,
 }) => showModalBottomSheet<T>(
   context: context,
+  // Over the navigation bar, which floats above the sections.
+  useRootNavigator: true,
   builder: (sheetContext) {
     final scheme = Theme.of(sheetContext).colorScheme;
     return SafeArea(

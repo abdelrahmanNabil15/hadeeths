@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/state/load_status.dart';
@@ -112,7 +113,7 @@ class _TafsirEditionPickerPageState extends State<TafsirEditionPickerPage> {
                     0,
                     AppSpacing.lg,
                     AppSpacing.lg,
-                  ),
+                  ).withBottomInset(context),
                   children: [
                     EditionTile(
                       title: l10n.quranTafsirNone,

@@ -103,10 +103,15 @@ it removes the files. Repositories, cubits and screens are unaware of the cache 
 ## Navigation shell (Phase 3A-3)
 
 With every section flag off the app is unchanged: `HomePage` is the home and there is no bottom bar. When a section is on,
-`AppShell` shows a Material 3 `NavigationBar` (Hadiths, Quran, Prayer, More; only the sections that are on) and keeps one
+`AppShell` shows a bottom navigation bar (Hadiths, Quran, Prayer, More; only the sections that are on) and keeps one
 `Navigator` per section, so pages opened inside a section keep the bar visible and a section keeps its place when you leave it.
 System back closes the open page, then returns to Hadiths, then leaves the app (`PopScope.canPop` is true only at the very first
 page, so Android's back-to-home animation still works). Settings and "Sources and rights" move to More while the bar is showing.
+The bar (`GlassNavigationBar`) is a frosted pill floating over the sections: the shell's `Scaffold` has `extendBody`, so pages
+run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
+`EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
+the bar. The bar is still a Material `NavigationBar` inside, so semantics and tests are unchanged; with "increase contrast"
+it is solid, and with "remove animations" its highlight jumps instead of sliding.
 The navigation bar colours come from the existing palette and are covered by the contrast tests. Prayer-state colours are not
 added yet: they will be designed with the prayer dashboard in 3B, where they can be judged in context.
 

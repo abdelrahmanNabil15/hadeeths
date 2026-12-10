@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
-import 'package:mynewapp/core/widgets/app_card.dart';
-import 'package:mynewapp/core/widgets/app_tile.dart';
+import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
-import 'package:mynewapp/core/widgets/option_group.dart';
-import 'package:mynewapp/core/widgets/section_heading.dart';
-import 'package:mynewapp/core/widgets/switch_row.dart';
+import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/pages/about_page.dart';
@@ -16,6 +14,9 @@ import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dar
 import 'package:mynewapp/features/settings/presentation/widgets/reading_size_control.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
+/// The settings, in the order people look for them: how the app looks, its language, the mushaf,
+/// then what it keeps on the phone. Every row says what is chosen now; choices with more than
+/// three options open a short list, so the page itself stays short.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, this.onDeleteAll});
 
@@ -33,143 +34,282 @@ class SettingsPage extends StatelessWidget {
       body: ContentWidth(
         child: BlocBuilder<SettingsCubit, AppSettings>(
           builder: (context, settings) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             children: [
-              SectionHeading(l10n.language),
-              const SizedBox(height: AppSpacing.sm),
-              OptionGroup<AppLanguage>(
-                selected: settings.language,
-                onSelected: cubit.setLanguage,
-                options: [
-                  (AppLanguage.system, l10n.languageSystem),
-                  (AppLanguage.arabic, l10n.languageArabic),
-                  (AppLanguage.english, l10n.languageEnglish),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.theme),
-              const SizedBox(height: AppSpacing.sm),
-              OptionGroup<ThemePreference>(
-                selected: settings.theme,
-                onSelected: cubit.setTheme,
-                options: [
-                  (ThemePreference.system, l10n.themeSystem),
-                  (ThemePreference.light, l10n.themeLight),
-                  (ThemePreference.dark, l10n.themeDark),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.digitsHeading),
-              const SizedBox(height: AppSpacing.sm),
-              OptionGroup<DigitStyle>(
-                selected: settings.digits,
-                onSelected: cubit.setDigits,
-                options: [
-                  (DigitStyle.automatic, l10n.digitsAutomatic),
-                  (DigitStyle.arabicIndic, l10n.digitsArabicIndic),
-                  (DigitStyle.western, l10n.digitsWestern),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.ayahMarkerStyleHeading),
-              const SizedBox(height: AppSpacing.sm),
-              OptionGroup<AyahMarkerStyle>(
-                selected: settings.ayahMarkerStyle,
-                onSelected: cubit.setAyahMarkerStyle,
-                options: [
-                  (AyahMarkerStyle.rosette, l10n.ayahMarkerStyleRosette),
-                  (
-                    AyahMarkerStyle.mushafGlyph,
-                    l10n.ayahMarkerStyleMushafGlyph,
+              SettingsSection(
+                title: l10n.theme,
+                children: [
+                  _ThemeChoice(
+                    selected: settings.theme,
+                    onSelected: cubit.setTheme,
                   ),
-                  (
-                    AyahMarkerStyle.scheherazadeColor,
-                    l10n.ayahMarkerStyleScheherazadeColor,
+                  const _TextSize(),
+                ],
+              ),
+              SettingsSection(
+                title: l10n.settingsLanguageHeading,
+                children: [
+                  _choiceRow(
+                    context,
+                    icon: Icons.translate,
+                    title: l10n.language,
+                    selected: settings.language,
+                    onSelected: cubit.setLanguage,
+                    options: [
+                      (AppLanguage.system, l10n.languageSystem),
+                      (AppLanguage.arabic, l10n.languageArabic),
+                      (AppLanguage.english, l10n.languageEnglish),
+                    ],
                   ),
-                  (AyahMarkerStyle.mushafFont, l10n.ayahMarkerStyleMushafFont),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.mushafLayoutStyleHeading),
-              const SizedBox(height: AppSpacing.sm),
-              OptionGroup<MushafLayoutStyle>(
-                selected: settings.mushafLayoutStyle,
-                onSelected: cubit.setMushafLayoutStyle,
-                options: [
-                  (
-                    MushafLayoutStyle.madinah15,
-                    l10n.mushafLayoutStyleMadinah15,
+                  _choiceRow(
+                    context,
+                    icon: Icons.numbers,
+                    title: l10n.digitsHeading,
+                    selected: settings.digits,
+                    onSelected: cubit.setDigits,
+                    options: [
+                      (DigitStyle.automatic, l10n.digitsAutomatic),
+                      (DigitStyle.arabicIndic, l10n.digitsArabicIndic),
+                      (DigitStyle.western, l10n.digitsWestern),
+                    ],
                   ),
-                  (MushafLayoutStyle.flowing, l10n.mushafLayoutStyleFlowing),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.surahHeaderStyleHeading),
-              const SizedBox(height: AppSpacing.sm),
-              OptionGroup<SurahHeaderStyle>(
-                selected: settings.surahHeaderStyle,
-                onSelected: cubit.setSurahHeaderStyle,
-                options: [
-                  (SurahHeaderStyle.madinah, l10n.surahHeaderStyleMadinah),
-                  (SurahHeaderStyle.banner, l10n.surahHeaderStyleBanner),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.pageFrameStyleHeading),
-              const SizedBox(height: AppSpacing.sm),
-              OptionGroup<PageFrameStyle>(
-                selected: settings.pageFrameStyle,
-                onSelected: cubit.setPageFrameStyle,
-                options: [
-                  (PageFrameStyle.madinah, l10n.pageFrameStyleMadinah),
-                  (PageFrameStyle.none, l10n.pageFrameStyleNone),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.textSize),
-              const SizedBox(height: AppSpacing.sm),
-              const ReadingSizeControl(),
-              const SizedBox(height: AppSpacing.xl),
-              SectionHeading(l10n.offlineCopies),
-              const SizedBox(height: AppSpacing.sm),
-              _OfflineCopies(
-                enabled: settings.offlineCopies,
-                onChanged: (v) => cubit.setOfflineCopies(enabled: v),
-              ),
-              if (context.read<DailyHadithStore?>() case final daily?) ...[
-                const SizedBox(height: AppSpacing.xl),
-                SectionHeading(l10n.dailyHadithHeading),
-                const SizedBox(height: AppSpacing.sm),
-                _RememberOpened(store: daily),
-              ],
-              const SizedBox(height: AppSpacing.xl),
-              AppTile(
-                title: l10n.aboutTitle,
-                onTap: () => Navigator.of(context).push(
-                  appRoute<void>(
-                    builder: (_) => AboutPage(extended: onDeleteAll != null),
+              SettingsSection(
+                title: l10n.settingsMushafHeading,
+                children: [
+                  _choiceRow(
+                    context,
+                    icon: Icons.auto_stories_outlined,
+                    title: l10n.mushafLayoutStyleHeading,
+                    selected: settings.mushafLayoutStyle,
+                    onSelected: cubit.setMushafLayoutStyle,
+                    options: [
+                      (
+                        MushafLayoutStyle.madinah15,
+                        l10n.mushafLayoutStyleMadinah15,
+                      ),
+                      (
+                        MushafLayoutStyle.flowing,
+                        l10n.mushafLayoutStyleFlowing,
+                      ),
+                    ],
                   ),
+                  _choiceRow(
+                    context,
+                    icon: Icons.filter_vintage_outlined,
+                    title: l10n.ayahMarkerStyleHeading,
+                    selected: settings.ayahMarkerStyle,
+                    onSelected: cubit.setAyahMarkerStyle,
+                    options: [
+                      (AyahMarkerStyle.rosette, l10n.ayahMarkerStyleRosette),
+                      (
+                        AyahMarkerStyle.mushafGlyph,
+                        l10n.ayahMarkerStyleMushafGlyph,
+                      ),
+                      (
+                        AyahMarkerStyle.scheherazadeColor,
+                        l10n.ayahMarkerStyleScheherazadeColor,
+                      ),
+                      (
+                        AyahMarkerStyle.mushafFont,
+                        l10n.ayahMarkerStyleMushafFont,
+                      ),
+                    ],
+                  ),
+                  _choiceRow(
+                    context,
+                    icon: Icons.title,
+                    title: l10n.surahHeaderStyleHeading,
+                    selected: settings.surahHeaderStyle,
+                    onSelected: cubit.setSurahHeaderStyle,
+                    options: [
+                      (SurahHeaderStyle.madinah, l10n.surahHeaderStyleMadinah),
+                      (SurahHeaderStyle.banner, l10n.surahHeaderStyleBanner),
+                    ],
+                  ),
+                  _choiceRow(
+                    context,
+                    icon: Icons.border_outer,
+                    title: l10n.pageFrameStyleHeading,
+                    selected: settings.pageFrameStyle,
+                    onSelected: cubit.setPageFrameStyle,
+                    options: [
+                      (PageFrameStyle.madinah, l10n.pageFrameStyleMadinah),
+                      (PageFrameStyle.none, l10n.pageFrameStyleNone),
+                    ],
+                  ),
+                ],
+              ),
+              SettingsSection(
+                title: l10n.settingsStorageHeading,
+                children: [
+                  SettingsSwitchRow(
+                    icon: Icons.download_for_offline_outlined,
+                    title: l10n.offlineCopies,
+                    subtitle: l10n.offlineCopiesHint,
+                    value: settings.offlineCopies,
+                    onChanged: (v) => cubit.setOfflineCopies(enabled: v),
+                  ),
+                  const _ClearSavedCopies(),
+                  if (context.read<DailyHadithStore?>() case final daily?)
+                    _RememberOpened(store: daily),
+                ],
+              ),
+              SettingsSection(
+                children: [
+                  SettingsRow(
+                    icon: AppIcons.info,
+                    title: l10n.aboutTitle,
+                    onTap: () => Navigator.of(context).push(
+                      appRoute<void>(
+                        builder: (_) =>
+                            AboutPage(extended: onDeleteAll != null),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (onDeleteAll != null)
+                SettingsSection(
+                  title: l10n.deleteAllHeading,
+                  footer: l10n.deleteAllBody,
+                  children: [_DeleteAllButton(onDeleteAll: onDeleteAll!)],
                 ),
-              ),
-              if (onDeleteAll != null) ...[
-                const SizedBox(height: AppSpacing.xl),
-                SectionHeading(l10n.deleteAllHeading),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.deleteAllBody,
-                  style: TextStyle(
-                    fontSize: AppTextSize.meta,
-                    height: AppLineHeight.body,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _DeleteAllButton(onDeleteAll: onDeleteAll!),
-              ],
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// A row showing the current choice; tapping it opens the list of choices.
+  static Widget _choiceRow<T>(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required T selected,
+    required ValueChanged<T> onSelected,
+    required List<(T, String)> options,
+  }) => SettingsRow(
+    icon: icon,
+    title: title,
+    value: options.firstWhere((o) => o.$1 == selected).$2,
+    onTap: () async {
+      final chosen = await showChoiceSheet<T>(
+        context,
+        title: title,
+        options: options,
+        selected: selected,
+      );
+      if (chosen != null && chosen != selected) onSelected(chosen);
+    },
+  );
+}
+
+/// Device, light or dark, side by side: three choices that fit on one line need no list.
+class _ThemeChoice extends StatelessWidget {
+  const _ThemeChoice({required this.selected, required this.onSelected});
+
+  final ThemePreference selected;
+  final ValueChanged<ThemePreference> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: SegmentedButton<ThemePreference>(
+        showSelectedIcon: false,
+        style: const ButtonStyle(
+          visualDensity: VisualDensity.standard,
+          minimumSize: WidgetStatePropertyAll(
+            Size.fromHeight(AppSizes.minTouchTarget),
+          ),
+        ),
+        selected: {selected},
+        onSelectionChanged: (choice) => onSelected(choice.single),
+        segments: [
+          ButtonSegment(
+            value: ThemePreference.system,
+            label: Text(l10n.themeSystem),
+          ),
+          ButtonSegment(
+            value: ThemePreference.light,
+            label: Text(l10n.themeLight),
+          ),
+          ButtonSegment(
+            value: ThemePreference.dark,
+            label: Text(l10n.themeDark),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The reading size, with its sample line, right on the page: it is the setting people change most.
+class _TextSize extends StatelessWidget {
+  const _TextSize();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const SettingsIcon(Icons.format_size),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Text(
+                  context.l10n.textSize,
+                  style: TextStyle(
+                    fontSize: AppTextSize.body + 1,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const ReadingSizeControl(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Removes the saved copies and says so.
+class _ClearSavedCopies extends StatelessWidget {
+  const _ClearSavedCopies();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SettingsRow(
+      icon: Icons.delete_sweep_outlined,
+      title: l10n.clearSavedCopies,
+      showChevron: false,
+      onTap: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final message = l10n.savedCopiesCleared;
+        await context.read<ResponseCache>().clear();
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      },
     );
   }
 }
@@ -216,18 +356,13 @@ class _DeleteAllButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: scheme.error,
-        side: BorderSide(color: scheme.error),
-      ),
-      onPressed: () => _confirm(context),
-      icon: const Icon(Icons.delete_forever_outlined),
-      label: Text(context.l10n.deleteAllButton),
-    );
-  }
+  Widget build(BuildContext context) => SettingsRow(
+    icon: Icons.delete_forever_outlined,
+    title: context.l10n.deleteAllButton,
+    destructive: true,
+    showChevron: false,
+    onTap: () => _confirm(context),
+  );
 }
 
 /// Whether the hadith of the day is chosen from the categories the user opens. Switching it off also
@@ -256,7 +391,8 @@ class _RememberOpenedState extends State<_RememberOpened> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final on = _on;
-    return SwitchRow(
+    return SettingsSwitchRow(
+      icon: Icons.history,
       title: l10n.dailyHadithRemember,
       subtitle: l10n.dailyHadithRememberHint,
       value: on ?? true,
@@ -266,58 +402,6 @@ class _RememberOpenedState extends State<_RememberOpened> {
               setState(() => _on = value);
               await widget.store.setRemembersOpened(value);
             },
-    );
-  }
-}
-
-/// The switch for saved copies, with a button that removes them.
-class _OfflineCopies extends StatelessWidget {
-  const _OfflineCopies({required this.enabled, required this.onChanged});
-
-  final bool enabled;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SwitchListTile(
-            value: enabled,
-            onChanged: onChanged,
-            title: Text(
-              l10n.offlineCopies,
-              style: const TextStyle(
-                fontSize: AppTextSize.body + 1,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            subtitle: Text(
-              l10n.offlineCopiesHint,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-          ),
-          const Divider(),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final message = l10n.savedCopiesCleared;
-                await context.read<ResponseCache>().clear();
-                messenger
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text(message)));
-              },
-              icon: const Icon(Icons.delete_outline),
-              label: Text(l10n.clearSavedCopies),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

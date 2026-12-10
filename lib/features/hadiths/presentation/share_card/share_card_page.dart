@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
@@ -113,7 +114,7 @@ class _ShareCardPageState extends State<ShareCardPage> {
       // Every card is built (not only those on screen), because each one is turned into an image.
       body: ContentWidth(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

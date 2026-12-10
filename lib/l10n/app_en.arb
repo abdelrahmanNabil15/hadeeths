@@ -48,7 +48,9 @@
   "aboutContentBody": "Hadiths, explanations and translations come from HadeethEnc.com and are shown exactly as published.",
   "aboutFontsHeading": "Fonts",
   "rateApp": "Rate Sakina",
-  "@rateApp": {"description": "Opens the app page in the store, where the user can rate it. Wording approved by the owner."},
+  "@rateApp": {
+    "description": "Opens the app page in the store, where the user can rate it. Wording approved by the owner."
+  },
   "aboutFontsBody": "Cairo and Amiri, under the SIL Open Font License 1.1.",
   "aboutPrivacyHeading": "Privacy",
   "aboutPrivacyBody": "The app collects no personal data. It needs the internet to load content, keeps copies of what you open on your device for offline reading, and you can turn that off or clear it in Settings.",
@@ -560,5 +562,8 @@
   "remindersNearHint": "An early reminder says that the prayer is near, in a short recording.",
   "@remindersNearHint": {
     "description": "Wake-up before Fajr and the spoken early reminders; wording for owner review."
-  }
+  },
+  "settingsLanguageHeading": "Language and numbers",
+  "settingsMushafHeading": "Mushaf",
+  "settingsStorageHeading": "Kept on this phone"
 }

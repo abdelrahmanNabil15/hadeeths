@@ -2563,6 +2563,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يقول التذكير المبكر إن الصلاة اقتربت، بتسجيل قصير.'**
   String get remindersNearHint;
+
+  /// Settings: heading of a group of rows.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة والأرقام'**
+  String get settingsLanguageHeading;
+
+  /// Settings: heading of a group of rows.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get settingsMushafHeading;
+
+  /// Settings: heading of a group of rows.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ على الهاتف'**
+  String get settingsStorageHeading;
 }
 
 class _AppLocalizationsDelegate

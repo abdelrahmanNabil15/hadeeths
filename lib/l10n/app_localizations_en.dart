@@ -1488,4 +1488,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindersNearHint =>
       'An early reminder says that the prayer is near, in a short recording.';
+
+  @override
+  String get settingsLanguageHeading => 'Language and numbers';
+
+  @override
+  String get settingsMushafHeading => 'Mushaf';
+
+  @override
+  String get settingsStorageHeading => 'Kept on this phone';
 }

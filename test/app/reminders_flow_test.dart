@@ -77,8 +77,22 @@ void main() {
       expect(f.gateway.requested, isEmpty);
     });
 
-    testWidgets('lists the five prayers on and sunrise off', (tester) async {
+    testWidgets('while off, shows no prayer choices', (tester) async {
       final f = PrayerFixture(saved: _saved(), now: _now);
+      await _openReminders(tester, f);
+      expect(_switchFor('الفجر'), findsNothing);
+      expect(find.text('قبل ١٠ دقائق'), findsNothing);
+      expect(_switchFor('أيقظني قبل الفجر'), findsNothing);
+      // What does not depend on the switch stays.
+      expect(find.text('أوقات الهدوء'), findsOneWidget);
+    });
+
+    testWidgets('lists the five prayers on and sunrise off', (tester) async {
+      final f = PrayerFixture(
+        saved: _saved(reminders: ReminderSettings(enabled: true)),
+        now: _now,
+      );
+      f.gateway.states[AppPermission.notifications] = PermissionState.granted;
       await _openReminders(tester, f);
       for (final name in ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']) {
         expect(

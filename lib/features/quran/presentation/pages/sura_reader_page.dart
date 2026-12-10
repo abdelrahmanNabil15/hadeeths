@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
@@ -565,7 +566,7 @@ class _VerseByVerseViewState extends State<_VerseByVerseView> {
       child: SizedBox(
         key: _viewportKey,
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
           children: [
             _SuraBanner(sura: widget.sura),
             const SizedBox(height: AppSpacing.md),
@@ -669,10 +670,11 @@ class _MushafPageView extends StatelessWidget {
         pageLines != null &&
         layoutStyle == MushafLayoutStyle.madinah15) {
       return Padding(
+        // The page is fitted to the space above the floating navigation bar.
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
-        ),
+        ).withBottomInset(context),
         child: FittedBox(
           child: framed(
             Column(
@@ -763,17 +765,18 @@ class _MushafPageView extends StatelessWidget {
     );
     if (fitted) {
       return Padding(
+        // The page is fitted to the space above the floating navigation bar.
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
-        ),
+        ).withBottomInset(context),
         child: FittedBox(
           child: framed(SizedBox(width: _designWidth, child: content)),
         ),
       );
     }
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
       child: content,
     );
   }

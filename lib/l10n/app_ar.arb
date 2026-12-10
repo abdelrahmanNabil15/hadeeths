@@ -847,5 +847,17 @@
   "remindersNearHint": "يقول التذكير المبكر إن الصلاة اقتربت، بتسجيل قصير.",
   "@remindersNearHint": {
     "description": "Wake-up before Fajr and the spoken early reminders; wording for owner review."
+  },
+  "settingsLanguageHeading": "اللغة والأرقام",
+  "@settingsLanguageHeading": {
+    "description": "Settings: heading of a group of rows."
+  },
+  "settingsMushafHeading": "المصحف",
+  "@settingsMushafHeading": {
+    "description": "Settings: heading of a group of rows."
+  },
+  "settingsStorageHeading": "الحفظ على الهاتف",
+  "@settingsStorageHeading": {
+    "description": "Settings: heading of a group of rows."
   }
 }

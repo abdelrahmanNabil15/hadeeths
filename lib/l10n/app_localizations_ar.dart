@@ -1496,4 +1496,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get remindersNearHint =>
       'يقول التذكير المبكر إن الصلاة اقتربت، بتسجيل قصير.';
+
+  @override
+  String get settingsLanguageHeading => 'اللغة والأرقام';
+
+  @override
+  String get settingsMushafHeading => 'المصحف';
+
+  @override
+  String get settingsStorageHeading => 'الحفظ على الهاتف';
 }

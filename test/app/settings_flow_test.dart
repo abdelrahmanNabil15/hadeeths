@@ -32,6 +32,7 @@ void main() {
         final repo = InMemorySettingsRepository();
         await pumpApp(tester, api, locale: 'ar', repository: repo);
         await _openSettings(tester);
+        await tapText(tester, 'اللغة');
         await tapText(tester, 'English');
 
         expect(find.text('Settings'), findsOneWidget);
@@ -48,6 +49,7 @@ void main() {
       final api = _backend();
       await pumpApp(tester, api, locale: 'en');
       await _openSettings(tester);
+      await tapText(tester, 'Language');
       await tapText(tester, 'العربية');
       await goBack(tester);
       expect(find.text('التصنيفات الرئيسية'), findsOneWidget);
@@ -62,9 +64,19 @@ void main() {
         settings: const AppSettings(language: AppLanguage.english),
       );
       await _openSettings(tester);
-      final checks = find.byIcon(Icons.check_circle);
-      // one each for the language, the appearance and the numerals (system / automatic by default)
-      expect(checks, findsNWidgets(3));
+      // The row says what is chosen without opening it.
+      expect(find.text('English'), findsOneWidget);
+      await tapText(tester, 'Language');
+      // The list of choices checks the current one, and only that one.
+      final check = find.byIcon(Icons.check_circle);
+      expect(check, findsOneWidget);
+      expect(
+        tester.getCenter(check).dy,
+        moreOrLessEquals(
+          tester.getCenter(find.text('English').last).dy,
+          epsilon: 1,
+        ),
+      );
     });
   });
 

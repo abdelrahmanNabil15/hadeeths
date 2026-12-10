@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
@@ -219,7 +220,7 @@ class _QuranTab extends StatelessWidget {
     final query = field.text.trim();
     final tooShort = query.isNotEmpty && query.length < QuranSearch.minLength;
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
       children: [
         TextField(
           controller: field,
@@ -289,7 +290,7 @@ class _TranslationTab extends StatelessWidget {
 
     if (editionId == null) {
       return ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
         children: [
           const SizedBox(height: AppSpacing.xxl),
           const Center(child: StateMedallion(icon: Icons.translate)),
@@ -317,7 +318,9 @@ class _TranslationTab extends StatelessWidget {
           final digits = context.digits;
           final query = field.text.trim();
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             children: [
               TextField(
                 controller: field,
