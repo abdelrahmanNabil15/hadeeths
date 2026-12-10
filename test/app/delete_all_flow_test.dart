@@ -4,10 +4,13 @@ import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
+import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../support/fake_backend.dart';
 import '../support/prayer_fakes.dart';
 import '../support/test_app.dart';
+
+final _arabic = lookupAppLocalizations(const Locale('ar'));
 
 int _rows(UserDatabase database, String table) =>
     database.db.select('SELECT COUNT(*) AS n FROM $table').first['n'] as int;
@@ -106,9 +109,9 @@ void main() {
     expect(_rows(database, 'prayer_log'), 0);
     expect(_rows(database, 'favorites'), 0);
     expect((await prayer.preferences.load()).location, isNull);
-    // Back on the first page, with the confirmation.
-    expect(find.text('Settings'), findsNothing);
-    expect(find.text('All your data was deleted.'), findsOneWidget);
+    // Back on the first page, with the confirmation, in the first-launch language.
+    expect(find.text(_arabic.settings), findsNothing);
+    expect(find.text(_arabic.deleteAllDone), findsOneWidget);
     // The settings are back to their defaults (the dark theme is gone).
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.system);
@@ -123,11 +126,11 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text('Prayer'),
+        matching: find.text(_arabic.navPrayer),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Set your location'), findsOneWidget);
+    expect(find.text(_arabic.prayerSetupTitle), findsOneWidget);
   });
 
   testWidgets('a partial failure is reported and nothing restarts', (

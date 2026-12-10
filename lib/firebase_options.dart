@@ -66,10 +66,10 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAZFq-5Disun9Bhd5yXhC5yaOdFjbPSfhA',
-    appId: '1:380151637916:ios:6f0201b992d7161e3aca59',
+    appId: '1:380151637916:ios:cfd00fe6c27a58d13aca59',
     messagingSenderId: '380151637916',
     projectId: 'sakina-9468f',
     storageBucket: 'sakina-9468f.firebasestorage.app',
-    iosBundleId: 'com.example.mynewapp',
+    iosBundleId: 'com.hadeeths.eg',
   );
 }

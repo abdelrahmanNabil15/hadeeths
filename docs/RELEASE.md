@@ -8,7 +8,7 @@ who owns the account.
 | Platform | Identifier | Status |
 |---|---|---|
 | Android | `com.hadeeths.eg` (the existing Google Play listing) | confirmed by the owner |
-| iOS | `com.example.mynewapp` (placeholder) | **not confirmed; set before any iOS release** |
+| iOS | `com.hadeeths.eg` (Apple team `3AGYF7ULA8`, Abdelrahman Nabil) | registered with Apple; signed IPA built, not uploaded yet |
 
 Debug builds install as `com.hadeeths.eg.debug`, so they never replace or clash with the release app.
 
@@ -39,6 +39,15 @@ keyPassword=...
 
 The listing already exists, so updates must be signed with the original upload key (or the key registered with Play App
 Signing). Keep the keystore and passwords outside the repository and back them up; losing the key blocks future updates.
+
+## Local release build (iOS)
+
+```bash
+flutter build ipa --release
+```
+
+An iOS release build turns every section on by itself (`FeatureFlags.store()`), except the qira'at comparison: its
+proxy route answered 502 in production on 2026-12-09. Android and debug builds are unchanged.
 
 ## CI
 

@@ -86,6 +86,10 @@ enum DigitStyle {
 
 /// User preferences. They are plain settings; no hadith content is ever stored here.
 class AppSettings extends Equatable {
+  /// What a new install starts with, and what resetting returns to: Arabic, whatever the
+  /// phone's language. "System" stays available as a choice in Settings.
+  static const firstLaunch = AppSettings(language: AppLanguage.arabic);
+
   const AppSettings({
     this.language = AppLanguage.system,
     this.theme = ThemePreference.system,

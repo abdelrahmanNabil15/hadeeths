@@ -92,7 +92,7 @@ Future<void> main() async {
   final review = features.inAppReview && (Platform.isAndroid || Platform.isIOS)
       ? ReviewCoordinator(
           store: PrefsReviewStore(preferences),
-          gateway: InAppReviewBridge(),
+          gateway: InAppReviewBridge(appStoreId: sakinaAppStoreId),
           versions: MethodChannelAppVersionSource(),
           canInterrupt: reviewCanInterrupt(
             prayer: features.prayer ? prayer : null,
