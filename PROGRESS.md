@@ -4,6 +4,7 @@ Track A branch: `ui/g-luxury-revamp` (from `origin/master` 0decdf7), pushed with
 Approved plan: owner version of 2026-10-10 (copy in `C:\Users\EXPRESS\.claude\plans\proud-mixing-sedgewick.md`).
 Owner rules: no co-author trailer; no push or merge without approval; never push `master` or `feature/p3c-reminders`; no new
 dependency or font file; no change to religious text, business logic, APIs, persistence, flags or navigation behaviour.
+Approved exception (2026-12-10): `liquid_glass_easy` 5.2.0, pinned exactly, for the glass navigation bar only.
 
 
 # Track A — Luxury UI revamp

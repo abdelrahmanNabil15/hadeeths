@@ -107,11 +107,17 @@ With every section flag off the app is unchanged: `HomePage` is the home and the
 `Navigator` per section, so pages opened inside a section keep the bar visible and a section keeps its place when you leave it.
 System back closes the open page, then returns to Hadiths, then leaves the app (`PopScope.canPop` is true only at the very first
 page, so Android's back-to-home animation still works). Settings and "Sources and rights" move to More while the bar is showing.
-The bar (`GlassNavigationBar`) is a frosted pill floating over the sections: the shell's `Scaffold` has `extendBody`, so pages
-run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
+The bar (`GlassNavigationBar`) is a liquid-glass capsule floating over the sections: the shell's `Scaffold` has `extendBody`, so
+pages run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
 `EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
-the bar. The bar is still a Material `NavigationBar` inside, so semantics and tests are unchanged; with "increase contrast"
-it is solid, and with "remove animations" its highlight jumps instead of sliding.
+the bar. The glass comes from `liquid_glass_easy` (pinned to 5.2.0, approved by the owner for this bar only): the capsule is a
+`LiquidGlassLens` and the selection is a `LiquidGlassMotionPill` that lifts and stretches while it travels on a spring, then
+settles into a tinted rest highlight. The bar can also be dragged: the pill follows the finger and the section under it is chosen
+on release (start-to-end, so it mirrors in Arabic). On Impeller the glass refracts what is behind it; where the shaders are not
+available (Skia) the package's lite glass is used, so it still reads as frosted. `main.dart` loads the shaders before `runApp`
+and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
+the glass layers are decorative and excluded from semantics. With "increase contrast" it is a solid capsule with no glass, and
+with "remove animations" the selection jumps and never lifts.
 The navigation bar colours come from the existing palette and are covered by the contrast tests. Prayer-state colours are not
 added yet: they will be designed with the prayer dashboard in 3B, where they can be judged in context.
 

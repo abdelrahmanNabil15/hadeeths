@@ -5,6 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:mynewapp/app/app.dart';
 import 'package:mynewapp/app/app_dependencies.dart';
 import 'package:mynewapp/app/feature_flags.dart';
@@ -29,6 +30,16 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kDebugMode) Bloc.observer = AppBlocObserver();
   registerFontLicences();
+
+  // The navigation bar's liquid glass. Where the engine has no backdrop shader (Skia, on older
+  // Android phones) it is drawn as frosted lite glass instead. The lens shaders compile while the
+  // rest starts, so the first frame already shows glass; if they cannot, the bar is frosted.
+  LiquidGlassEngine.liteGlassOnSkia = true;
+  final glassShaders = LiquidGlassShaders.ensureLoaded().catchError((
+    Object error,
+  ) {
+    if (kDebugMode) debugPrint('glass shaders unavailable: $error');
+  });
 
   // Firebase is set up for Android, iOS and web only. If it cannot start (an unsupported
   // platform, a bad config) the app still runs; nothing here depends on it yet.
@@ -114,5 +125,6 @@ Future<void> main() async {
   );
   // Saved language, theme and the offline setting are known before the first frame.
   final settings = await dependencies.settings.load();
+  await glassShaders;
   runApp(MyApp(dependencies: dependencies, initialSettings: settings));
 }
