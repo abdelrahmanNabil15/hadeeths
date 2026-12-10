@@ -6,6 +6,7 @@ import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 import 'package:mynewapp/features/adhan_sounds/domain/adhan_library.dart';
 import 'package:mynewapp/features/adhan_sounds/domain/adhan_player.dart';
@@ -72,17 +73,13 @@ class _AdhanSoundsView extends StatelessWidget {
                     children: [
                       const Icon(Icons.volume_down),
                       Expanded(
-                        child: Semantics(
+                        child: AppSlider(
+                          value: reminders.adhanVolume,
                           label: l10n.adhanVolume,
-                          child: Slider(
-                            value: reminders.adhanVolume,
-                            label: context.digits.localize(
-                              '${(reminders.adhanVolume * 100).round()}%',
-                            ),
-                            semanticFormatterCallback: (value) => context.digits
-                                .localize('${(value * 100).round()}%'),
-                            onChanged: remindersCubit.setAdhanVolume,
+                          semanticValue: (value) => context.digits.localize(
+                            '${(value * 100).round()}%',
                           ),
+                          onChanged: remindersCubit.setAdhanVolume,
                         ),
                       ),
                       const Icon(Icons.volume_up),

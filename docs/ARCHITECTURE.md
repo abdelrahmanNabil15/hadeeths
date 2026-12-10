@@ -118,6 +118,14 @@ available (Skia) the package's lite glass is used, so it still reads as frosted.
 and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
 the glass layers are decorative and excluded from semantics. With "increase contrast" it is a solid capsule with no glass, and
 with "remove animations" the selection jumps and never lifts.
+Switches and sliders use the same package through `core/widgets/glass_controls.dart`: `AppSwitch` (in
+`SettingsSwitchRow`, `SwitchRow` and the reminders card) and `AppSlider` (reading size, adhan volume). The thumb lifts into
+glass while it is held and settles back into a solid pill. The package's controls carry no semantics and always put "on"
+and "more" on the right, so the wrappers add the toggle/slider semantics (state, value, increase and decrease, enabled),
+hide the package's own tree, and mirror the control in Arabic. Disabled controls are faded and ignore touches. With
+"increase contrast" or "remove animations" they are the Material `Switch` and `Slider`. Glass appears only on controls that
+float over content or are picked up by the finger; cards, sheets, dialogs and reading text stay solid for legibility.
+`test/flutter_test_config.dart` sets the glass up the way `main.dart` does (lite glass where shaders cannot run).
 The navigation bar colours come from the existing palette and are covered by the contrast tests. Prayer-state colours are not
 added yet: they will be designed with the prayer dashboard in 3B, where they can be judged in context.
 

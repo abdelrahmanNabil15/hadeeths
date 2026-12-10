@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/option_group.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
 
@@ -235,23 +236,32 @@ class SettingsSwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SwitchListTile(
-      contentPadding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
+    final onChanged = this.onChanged;
+    // One node for a screen reader: the title, the explanation and the switch's state.
+    return MergeSemantics(
+      child: ListTile(
+        enabled: onChanged != null,
+        contentPadding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.xs,
+        ),
+        leading: icon == null ? null : SettingsIcon(icon!, tint: tint),
+        title: Text(title, style: _titleStyle(scheme)),
+        subtitle: subtitle == null
+            ? null
+            : Text(subtitle!, style: _subtitleStyle(scheme)),
+        trailing: AppSwitch(
+          value: value,
+          onChanged: onChanged,
+          haptics: haptics,
+        ),
+        onTap: onChanged == null
+            ? null
+            : () {
+                haptics.selection();
+                onChanged(!value);
+              },
       ),
-      secondary: icon == null ? null : SettingsIcon(icon!, tint: tint),
-      title: Text(title, style: _titleStyle(scheme)),
-      subtitle: subtitle == null
-          ? null
-          : Text(subtitle!, style: _subtitleStyle(scheme)),
-      value: value,
-      onChanged: onChanged == null
-          ? null
-          : (on) {
-              haptics.selection();
-              onChanged!(on);
-            },
     );
   }
 }

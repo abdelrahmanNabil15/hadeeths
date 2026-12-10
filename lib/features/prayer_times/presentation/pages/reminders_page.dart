@@ -14,6 +14,7 @@ import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -523,54 +524,63 @@ class _RemindersHero extends StatelessWidget {
                   ),
                 ),
               ),
-              child: SwitchListTile(
-                contentPadding: const EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                secondary: ExcludeSemantics(
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colors.heroAccent.withValues(alpha: 0.16),
-                      border: Border.all(
-                        color: colors.heroAccent.withValues(alpha: 0.5),
+              // One node for a screen reader: the title, the summary and the state.
+              child: MergeSemantics(
+                child: ListTile(
+                  contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
+                  leading: ExcludeSemantics(
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.heroAccent.withValues(alpha: 0.16),
+                        border: Border.all(
+                          color: colors.heroAccent.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Icon(
+                        enabled
+                            ? Icons.notifications_active_outlined
+                            : Icons.notifications_off_outlined,
+                        color: colors.heroAccent,
                       ),
                     ),
-                    child: Icon(
-                      enabled
-                          ? Icons.notifications_active_outlined
-                          : Icons.notifications_off_outlined,
-                      color: colors.heroAccent,
-                    ),
                   ),
-                ),
-                title: Text(
-                  context.l10n.remindersSwitch,
-                  style: TextStyle(
-                    fontSize: AppTextSize.heading,
-                    fontWeight: FontWeight.w700,
-                    height: 1.35,
-                    color: colors.onHero,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text(
-                    summary,
+                  title: Text(
+                    context.l10n.remindersSwitch,
                     style: TextStyle(
-                      fontSize: AppTextSize.meta,
-                      height: AppLineHeight.body,
-                      color: colors.onHeroMuted,
+                      fontSize: AppTextSize.heading,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                      color: colors.onHero,
                     ),
                   ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      summary,
+                      style: TextStyle(
+                        fontSize: AppTextSize.meta,
+                        height: AppLineHeight.body,
+                        color: colors.onHeroMuted,
+                      ),
+                    ),
+                  ),
+                  trailing: AppSwitch(
+                    value: enabled,
+                    onChanged: onChanged,
+                    activeColor: colors.heroAccent,
+                    inactiveColor: colors.onHero.withValues(alpha: 0.2),
+                    thumbColor: colors.onHero,
+                  ),
+                  onTap: onChanged == null ? null : () => onChanged!(!enabled),
                 ),
-                value: enabled,
-                onChanged: onChanged,
               ),
             ),
           ],

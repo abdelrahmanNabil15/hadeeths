@@ -4,6 +4,7 @@ import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/notifications/notification_sync.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/features/prayer_times/domain/calculation_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
@@ -57,7 +58,10 @@ Future<void> _openReminders(
   await tapVisible(tester, tile);
 }
 
-Finder _switchFor(String label) => find.widgetWithText(SwitchListTile, label);
+Finder _switchFor(String label) => find.descendant(
+  of: find.widgetWithText(ListTile, label),
+  matching: find.byType(AppSwitch),
+);
 
 /// A prayer's tile in the grid (its key is `reminder-<prayer>`).
 Finder _prayer(String name) => find
@@ -82,9 +86,7 @@ void main() {
       await _openReminders(tester, f);
       expect(find.text('التذكيرات متوقفة.'), findsOneWidget);
       expect(
-        tester
-            .widget<SwitchListTile>(_switchFor('ذكّرني عند أوقات الصلاة'))
-            .value,
+        tester.widget<AppSwitch>(_switchFor('ذكّرني عند أوقات الصلاة')).value,
         isFalse,
       );
       expect(f.notifications.held, isEmpty);
@@ -342,7 +344,7 @@ void main() {
       (tester) async {
         final f = await open(tester);
         expect(
-          tester.widget<SwitchListTile>(_switchFor('التوقيت الدقيق')).value,
+          tester.widget<AppSwitch>(_switchFor('التوقيت الدقيق')).value,
           isFalse,
         );
         expect(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/app.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 import '../support/fake_server.dart';
@@ -131,10 +132,10 @@ void main() {
 
       await goBack(tester);
       await tapVisible(tester, find.byIcon(Icons.tune));
-      await tester.scrollUntilVisible(find.byType(SwitchListTile), 200);
-      await tester.ensureVisible(find.byType(SwitchListTile));
+      await tester.scrollUntilVisible(find.byType(AppSwitch), 200);
+      await tester.ensureVisible(find.byType(AppSwitch));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(AppSwitch));
       await tester.pumpAndSettle();
       expect(cache.enabled, isFalse);
       expect(inner.length, 0, reason: 'existing copies are removed');
@@ -175,10 +176,7 @@ void main() {
       expect(inner.length, 0);
       expect(find.text('تم مسح النسخ المحفوظة'), findsOneWidget);
       // The switch itself stays on.
-      expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-        isTrue,
-      );
+      expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
     });
   });
 }
