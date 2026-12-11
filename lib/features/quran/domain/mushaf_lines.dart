@@ -1,3 +1,4 @@
+import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 
 /// One line of a page of the 15-line Madinah mushaf, exactly as it is set in the printed copy.
@@ -49,12 +50,20 @@ class VersePiece {
 /// All 604 pages of the Madinah mushaf, line by line (15 lines a page; 8 on the first two pages,
 /// which the print sets in a smaller block in the middle of the page).
 class MushafLines {
-  MushafLines._(this._pages, this._pageOfVerse);
+  MushafLines._(this._pages, this._pageOfVerse, [this.glyphs]);
 
   static const pageCount = 604;
 
   final List<List<MushafLine>> _pages;
   final Map<int, int> _pageOfVerse;
+
+  /// The same lines as QCF V2 page-font glyphs, when this build has them and they matched; the
+  /// pages are then drawn in the printed mushaf's own page fonts once those are loaded.
+  final MushafGlyphs? glyphs;
+
+  /// These lines with [glyphs] (already checked against them by [MushafGlyphs.parse]).
+  MushafLines withGlyphs(MushafGlyphs glyphs) =>
+      MushafLines._(_pages, _pageOfVerse, glyphs);
 
   /// The lines of [page] (1 to 604), top to bottom.
   List<MushafLine> page(int page) {

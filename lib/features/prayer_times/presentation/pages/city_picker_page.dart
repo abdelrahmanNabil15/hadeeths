@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
@@ -78,7 +79,7 @@ class _CityPickerPageState extends State<CityPickerPage> {
                             0,
                             AppSpacing.lg,
                             AppSpacing.lg,
-                          ),
+                          ).withBottomInset(context),
                           itemCount: results.length,
                           separatorBuilder: (context, index) =>
                               const SizedBox(height: AppSpacing.sm),

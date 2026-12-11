@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
@@ -113,7 +114,9 @@ class _HadithList extends StatelessWidget {
         child: ContentWidth(
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(
+              AppSpacing.lg,
+            ).withBottomInset(context),
             itemCount: itemCount,
             separatorBuilder: (context, index) =>
                 const SizedBox(height: AppSpacing.md),

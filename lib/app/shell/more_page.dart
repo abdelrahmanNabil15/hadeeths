@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
@@ -48,7 +49,7 @@ class MorePage extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.navMore)),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
           children: [
             if (favorites != null) ...[
               AppTile(

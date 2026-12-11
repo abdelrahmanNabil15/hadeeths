@@ -169,6 +169,8 @@ Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
     300,
     scrollable: find.byType(Scrollable).first,
   );
+  // A row that has just scrolled in may still be under the floating navigation bar.
+  await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();

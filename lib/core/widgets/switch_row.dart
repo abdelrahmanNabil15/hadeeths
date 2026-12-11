@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 
 /// A card with a title, an optional line of explanation and a switch. The whole row is the control,
 /// and a screen reader announces the title, the explanation and the state together.
@@ -34,36 +35,44 @@ class SwitchRow extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
-      child: SwitchListTile(
-        contentPadding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xs,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: AppTextSize.body + 1,
-            fontWeight: FontWeight.w600,
-            color: scheme.onSurface,
+      // One node for a screen reader: the title, the explanation and the switch's state.
+      child: MergeSemantics(
+        child: ListTile(
+          enabled: onChanged != null,
+          contentPadding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xs,
           ),
-        ),
-        subtitle: subtitle == null
-            ? null
-            : Text(
-                subtitle!,
-                style: TextStyle(
-                  fontSize: AppTextSize.meta,
-                  height: AppLineHeight.body,
-                  color: scheme.onSurfaceVariant,
+          title: Text(
+            title,
+            style: TextStyle(
+              fontSize: AppTextSize.body + 1,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
+            ),
+          ),
+          subtitle: subtitle == null
+              ? null
+              : Text(
+                  subtitle!,
+                  style: TextStyle(
+                    fontSize: AppTextSize.meta,
+                    height: AppLineHeight.body,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-        value: value,
-        onChanged: onChanged == null
-            ? null
-            : (on) {
-                haptics.selection();
-                onChanged!(on);
-              },
+          trailing: AppSwitch(
+            value: value,
+            onChanged: onChanged,
+            haptics: haptics,
+          ),
+          onTap: onChanged == null
+              ? null
+              : () {
+                  haptics.selection();
+                  onChanged!(!value);
+                },
+        ),
       ),
     );
   }

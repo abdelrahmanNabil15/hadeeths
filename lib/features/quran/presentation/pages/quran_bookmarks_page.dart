@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
@@ -26,7 +27,9 @@ class QuranBookmarksPage extends StatelessWidget {
             )
           : ContentWidth(
               child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(
+                  AppSpacing.lg,
+                ).withBottomInset(context),
                 children: [
                   for (final place in state.bookmarks) ...[
                     VerseResultTile(

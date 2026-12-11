@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/result/result.dart';
@@ -101,7 +102,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     } else {
       body = ListView(
         key: const ValueKey('list'),
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
         children: [
           for (final id in ids) ...[
             _FavoriteTile(key: ValueKey(id), id: id, onTap: () => _open(id)),

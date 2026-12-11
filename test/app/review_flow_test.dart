@@ -141,8 +141,7 @@ void main() {
       await _openMore(tester);
       await tapText(tester, 'Sources and rights');
       await tester.scrollUntilVisible(find.text('Rate Sakina'), 300);
-      await tester.tap(find.text('Rate Sakina'));
-      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Rate Sakina'));
       expect(r.gateway.storeOpens, 1);
     });
 

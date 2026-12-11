@@ -4,6 +4,7 @@ import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/notifications/notification_sync.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/features/prayer_times/domain/calculation_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
@@ -57,7 +58,24 @@ Future<void> _openReminders(
   await tapVisible(tester, tile);
 }
 
-Finder _switchFor(String label) => find.widgetWithText(SwitchListTile, label);
+Finder _switchFor(String label) => find.descendant(
+  of: find.widgetWithText(ListTile, label),
+  matching: find.byType(AppSwitch),
+);
+
+/// A prayer's tile in the grid (its key is `reminder-<prayer>`).
+Finder _prayer(String name) => find
+    .ancestor(
+      of: find.text(name),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('reminder-'),
+      ),
+    )
+    .first;
+
+Matcher _toggled(bool on) => isSemantics(isToggled: on, hasToggledState: true);
 
 void main() {
   group('the page', () {
@@ -68,29 +86,40 @@ void main() {
       await _openReminders(tester, f);
       expect(find.text('التذكيرات متوقفة.'), findsOneWidget);
       expect(
-        tester
-            .widget<SwitchListTile>(_switchFor('ذكّرني عند أوقات الصلاة'))
-            .value,
+        tester.widget<AppSwitch>(_switchFor('ذكّرني عند أوقات الصلاة')).value,
         isFalse,
       );
       expect(f.notifications.held, isEmpty);
       expect(f.gateway.requested, isEmpty);
     });
 
-    testWidgets('lists the five prayers on and sunrise off', (tester) async {
+    testWidgets('while off, shows no prayer choices', (tester) async {
       final f = PrayerFixture(saved: _saved(), now: _now);
+      await _openReminders(tester, f);
+      expect(find.text('الفجر'), findsNothing);
+      expect(find.text('قبل ١٠ دقائق'), findsNothing);
+      expect(_switchFor('أيقظني قبل الفجر'), findsNothing);
+      // What does not depend on the switch stays.
+      expect(find.text('أوقات الهدوء'), findsOneWidget);
+    });
+
+    testWidgets('lists the five prayers on and sunrise off', (tester) async {
+      final f = PrayerFixture(
+        saved: _saved(reminders: ReminderSettings(enabled: true)),
+        now: _now,
+      );
+      f.gateway.states[AppPermission.notifications] = PermissionState.granted;
       await _openReminders(tester, f);
       for (final name in ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']) {
         expect(
-          tester.widget<SwitchListTile>(_switchFor(name)).value,
-          isTrue,
+          tester.getSemantics(_prayer(name)),
+          _toggled(true),
           reason: name,
         );
       }
-      expect(
-        tester.widget<SwitchListTile>(_switchFor('الشروق')).value,
-        isFalse,
-      );
+      expect(tester.getSemantics(_prayer('الشروق')), _toggled(false));
+      // Each tile says today's time with the name.
+      expect(find.text('٥:٢٧ ص'), findsOneWidget);
     });
   });
 
@@ -205,7 +234,7 @@ void main() {
       tester,
     ) async {
       final f = await enabled(tester);
-      await tester.tap(_switchFor('العصر'));
+      await tester.tap(_prayer('العصر'));
       await tester.pumpAndSettle();
       final keys = {
         for (final h in f.notifications.held.values)
@@ -315,7 +344,7 @@ void main() {
       (tester) async {
         final f = await open(tester);
         expect(
-          tester.widget<SwitchListTile>(_switchFor('التوقيت الدقيق')).value,
+          tester.widget<AppSwitch>(_switchFor('التوقيت الدقيق')).value,
           isFalse,
         );
         expect(

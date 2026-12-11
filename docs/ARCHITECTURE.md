@@ -103,10 +103,29 @@ it removes the files. Repositories, cubits and screens are unaware of the cache 
 ## Navigation shell (Phase 3A-3)
 
 With every section flag off the app is unchanged: `HomePage` is the home and there is no bottom bar. When a section is on,
-`AppShell` shows a Material 3 `NavigationBar` (Hadiths, Quran, Prayer, More; only the sections that are on) and keeps one
+`AppShell` shows a bottom navigation bar (Hadiths, Quran, Prayer, More; only the sections that are on) and keeps one
 `Navigator` per section, so pages opened inside a section keep the bar visible and a section keeps its place when you leave it.
 System back closes the open page, then returns to Hadiths, then leaves the app (`PopScope.canPop` is true only at the very first
 page, so Android's back-to-home animation still works). Settings and "Sources and rights" move to More while the bar is showing.
+The bar (`GlassNavigationBar`) is a liquid-glass capsule floating over the sections: the shell's `Scaffold` has `extendBody`, so
+pages run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
+`EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
+the bar. The glass comes from `liquid_glass_easy` (pinned to 5.2.0, approved by the owner for this bar only): the capsule is a
+`LiquidGlassLens` and the selection is a `LiquidGlassMotionPill` that lifts and stretches while it travels on a spring, then
+settles into a tinted rest highlight. The bar can also be dragged: the pill follows the finger and the section under it is chosen
+on release (start-to-end, so it mirrors in Arabic). On Impeller the glass refracts what is behind it; where the shaders are not
+available (Skia) the package's lite glass is used, so it still reads as frosted. `main.dart` loads the shaders before `runApp`
+and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
+the glass layers are decorative and excluded from semantics. With "increase contrast" it is a solid capsule with no glass, and
+with "remove animations" the selection jumps and never lifts.
+Switches and sliders use the same package through `core/widgets/glass_controls.dart`: `AppSwitch` (in
+`SettingsSwitchRow`, `SwitchRow` and the reminders card) and `AppSlider` (reading size, adhan volume). The thumb lifts into
+glass while it is held and settles back into a solid pill. The package's controls carry no semantics and always put "on"
+and "more" on the right, so the wrappers add the toggle/slider semantics (state, value, increase and decrease, enabled),
+hide the package's own tree, and mirror the control in Arabic. Disabled controls are faded and ignore touches. With
+"increase contrast" or "remove animations" they are the Material `Switch` and `Slider`. Glass appears only on controls that
+float over content or are picked up by the finger; cards, sheets, dialogs and reading text stay solid for legibility.
+`test/flutter_test_config.dart` sets the glass up the way `main.dart` does (lite glass where shaders cannot run).
 The navigation bar colours come from the existing palette and are covered by the contrast tests. Prayer-state colours are not
 added yet: they will be designed with the prayer dashboard in 3B, where they can be judged in context.
 
@@ -254,6 +273,20 @@ translation parity, and the architecture rules. Nothing touches the live API.
 - **Screens:** list of suras (names written for owner review), reader (each verse unchanged, right to left in both interface languages, number drawn
   beside it), go to a verse, bookmarks (long press), continue reading, search (marks ignored for matching only). Positions only are stored
   (migration 5). Credit in the section and in About.
+- **Printed-mushaf page fonts (QCF V2):** the 15-line layout draws each page in the King Fahd Complex's own font for that page (1421H print),
+  so words are joined, stacked and stretched as the calligrapher wrote them and every line runs edge to edge. Nothing of it is bundled but the
+  glyph layout `assets/quran/mushaf-qcf-v2-glyphs.txt` (which glyph draws each word, line by line). `MushafGlyphs.parse` checks it against
+  `mushaf-madinah-lines.txt` line for line (same verses, same order, same line ends) and `quran_wiring.dart` records its size and fingerprint;
+  if either check fails the lines load without glyphs. The fonts (604 pages and the sura-name font) come from Quran.com's CDN only when a page
+  needs one, through `FileQcfFonts` (data), kept in the app's private storage (`qcf_v2/`), and used only if the bytes match
+  `qcf_font_manifest.dart`; a kept file that does not match is deleted. `QcfPageFontsBuilder` (presentation) sets the page in the bundled
+  KFGQPC Hafs font until its font is ready, or for good when it cannot be had, and fetches the neighbouring pages' fonts too. The basmala is
+  drawn with al-Fatihah's first verse in page 1's font. Glyphs are private-use characters, so screen readers are given the words' Unicode text,
+  and they are drawn with `QcfGlyphs` (a `RichText`, never bold: a synthesised bold strokes the overlapping outlines and leaves them hollow).
+  Rebuild with `dart run tool/build_mushaf_glyphs.dart <cache-dir>`, then record the glyph file's new size and fingerprint.
+- **Sura header:** `MushafSuraHeader` paints a jewelled gold band (double frame with beads, a lobed cartouche with trefoil finials, a guilloche
+  vine with flowers on each side ending in an eight-pointed rosette), theme-coloured, no artwork files. The name is the sura-name font's glyph
+  (U+E000 plus the sura's number read as hexadecimal) once loaded, else the name in KFGQPC Hafs.
 
 ## Share as image (Phase 3G-1)
 

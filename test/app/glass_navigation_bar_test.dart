@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
+import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
+import 'package:mynewapp/core/design_system/app_theme.dart';
+import 'package:mynewapp/core/haptics/haptics.dart';
+
+const _destinations = [
+  GlassDestination(
+    icon: Icons.menu_book_outlined,
+    selectedIcon: Icons.menu_book,
+    label: 'Hadiths',
+  ),
+  GlassDestination(
+    icon: Icons.mosque_outlined,
+    selectedIcon: Icons.mosque,
+    label: 'Prayer',
+  ),
+  GlassDestination(
+    icon: Icons.grid_view_outlined,
+    selectedIcon: Icons.grid_view_rounded,
+    label: 'More',
+  ),
+];
+
+class _CountingHaptics implements Haptics {
+  int selections = 0;
+
+  @override
+  void selection() => selections++;
+
+  @override
+  void alignment() {}
+}
+
+/// Holds the selection like the shell does, so a tap or a slide moves the bar.
+class _Host extends StatefulWidget {
+  const _Host({required this.haptics, this.initial = 0});
+
+  final Haptics haptics;
+  final int initial;
+
+  @override
+  State<_Host> createState() => _HostState();
+}
+
+class _HostState extends State<_Host> {
+  late int selected = widget.initial;
+  final picks = <int>[];
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    extendBody: true,
+    body: const SizedBox.expand(),
+    bottomNavigationBar: GlassNavigationBar(
+      destinations: _destinations,
+      selectedIndex: selected,
+      haptics: widget.haptics,
+      onDestinationSelected: (i) => setState(() {
+        picks.add(i);
+        selected = i;
+      }),
+    ),
+  );
+}
+
+void main() {
+  late _CountingHaptics haptics;
+  setUp(() => haptics = _CountingHaptics());
+
+  Future<_HostState> pump(
+    WidgetTester tester, {
+    int selected = 0,
+    MediaQueryData media = const MediaQueryData(size: Size(400, 800)),
+    TextDirection direction = TextDirection.ltr,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        builder: (context, child) => MediaQuery(data: media, child: child!),
+        home: Directionality(
+          textDirection: direction,
+          child: _Host(haptics: haptics, initial: selected),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return tester.state<_HostState>(find.byType(_Host));
+  }
+
+  Rect highlight(WidgetTester tester) =>
+      tester.getRect(find.byKey(GlassNavigationBar.highlightKey));
+
+  bool lifted(WidgetTester tester) => tester
+      .widget<LiquidGlassMotionPill>(find.byType(LiquidGlassMotionPill))
+      .active;
+
+  Offset centerOf(WidgetTester tester, String label) =>
+      tester.getCenter(find.text(label));
+
+  testWidgets('every label shows, and a tap selects the section', (
+    tester,
+  ) async {
+    final host = await pump(tester);
+    for (final d in _destinations) {
+      expect(find.text(d.label), findsOneWidget);
+    }
+    expect(find.byIcon(Icons.menu_book), findsOneWidget);
+    await tester.tap(find.text('Prayer'));
+    await tester.pumpAndSettle();
+    expect(host.picks, [1]);
+    expect(highlight(tester).contains(centerOf(tester, 'Prayer')), isTrue);
+  });
+
+  testWidgets('the selection lifts into glass while it travels, then lands', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(lifted(tester), isFalse);
+    final start = highlight(tester).center.dx;
+    await tester.tap(find.text('More'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    // On its way: lifted, and the resting highlight has moved part of the way.
+    expect(lifted(tester), isTrue);
+    final moving = highlight(tester).center.dx;
+    expect(moving, greaterThan(start));
+    expect(moving, lessThan(centerOf(tester, 'More').dx));
+    await tester.pumpAndSettle();
+    expect(lifted(tester), isFalse);
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
+  });
+
+  testWidgets('with animations off it moves at once and never lifts', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      media: const MediaQueryData(
+        size: Size(400, 800),
+        disableAnimations: true,
+      ),
+    );
+    await tester.tap(find.text('More'));
+    await tester.pump();
+    expect(lifted(tester), isFalse);
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
+  });
+
+  testWidgets('sliding a finger along the bar picks the section it ends on', (
+    tester,
+  ) async {
+    final host = await pump(tester);
+    final gesture = await tester.startGesture(centerOf(tester, 'Hadiths'));
+    await gesture.moveBy(const Offset(40, 0));
+    await tester.pump();
+    expect(lifted(tester), isTrue);
+    await gesture.moveTo(centerOf(tester, 'More'));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(host.picks, [2]);
+    expect(haptics.selections, 1);
+    expect(lifted(tester), isFalse);
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
+  });
+
+  testWidgets('a slide that ends where it began changes nothing', (
+    tester,
+  ) async {
+    final host = await pump(tester);
+    final gesture = await tester.startGesture(centerOf(tester, 'Hadiths'));
+    await gesture.moveBy(const Offset(30, 0));
+    await gesture.moveBy(const Offset(-30, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(host.picks, isEmpty);
+    expect(haptics.selections, 0);
+  });
+
+  testWidgets(
+    'in Arabic the first section is on the right, and so is a slide',
+    (tester) async {
+      final host = await pump(tester, direction: TextDirection.rtl);
+      final first = centerOf(tester, 'Hadiths');
+      expect(first.dx, greaterThan(200));
+      expect(highlight(tester).contains(first), isTrue);
+      final gesture = await tester.startGesture(first);
+      await gesture.moveTo(centerOf(tester, 'Prayer'));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(host.picks, [1]);
+      expect(highlight(tester).contains(centerOf(tester, 'Prayer')), isTrue);
+    },
+  );
+
+  testWidgets(
+    'glass by default; solid, with no lens, with increased contrast',
+    (tester) async {
+      await pump(tester);
+      expect(find.byType(LiquidGlassLens), findsWidgets);
+      expect(find.byType(LiquidGlassMotionPill), findsOneWidget);
+      await pump(
+        tester,
+        media: const MediaQueryData(size: Size(400, 800), highContrast: true),
+      );
+      expect(find.byType(LiquidGlassLens), findsNothing);
+      expect(find.byType(LiquidGlassMotionPill), findsNothing);
+      expect(find.byKey(GlassNavigationBar.highlightKey), findsOneWidget);
+    },
+  );
+
+  testWidgets('sits above the system inset and gives the page its height', (
+    tester,
+  ) async {
+    late EdgeInsets bodyPadding;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        builder: (context, child) => MediaQuery(
+          data: const MediaQueryData(
+            size: Size(400, 800),
+            padding: EdgeInsets.only(bottom: 34),
+          ),
+          child: child!,
+        ),
+        home: Scaffold(
+          extendBody: true,
+          body: Builder(
+            builder: (context) {
+              bodyPadding = MediaQuery.paddingOf(context);
+              return const SizedBox.expand();
+            },
+          ),
+          bottomNavigationBar: GlassNavigationBar(
+            destinations: _destinations,
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+          ),
+        ),
+      ),
+    );
+    final screen = tester.getSize(find.byType(Scaffold)).height;
+    final bar = tester.getRect(find.byType(NavigationBar));
+    expect(bar.bottom, lessThanOrEqualTo(screen - 34));
+    expect(bar.height, GlassNavigationBar.height);
+    // The page learns how much of it the bar covers.
+    expect(bodyPadding.bottom, greaterThanOrEqualTo(screen - bar.top));
+  });
+
+  testWidgets('screen readers hear each section as a selectable tab', (
+    tester,
+  ) async {
+    await pump(tester, selected: 1);
+    expect(
+      tester.getSemantics(find.text('Prayer')),
+      isSemantics(isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.text('More')),
+      isSemantics(isSelected: false),
+    );
+  });
+}

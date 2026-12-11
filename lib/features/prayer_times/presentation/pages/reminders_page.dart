@@ -2,20 +2,22 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/motion.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
-import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/clock_format.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/core/time/zone.dart';
-import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
-import 'package:mynewapp/core/widgets/option_group.dart';
+import 'package:mynewapp/core/widgets/geometric_pattern.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
+import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
-import 'package:mynewapp/core/widgets/switch_row.dart';
 import 'package:mynewapp/features/adhan_sounds/domain/adhan_sound.dart';
 import 'package:mynewapp/features/adhan_sounds/presentation/pages/adhan_sounds_page.dart';
 import 'package:mynewapp/features/prayer_times/domain/place_zone.dart';
@@ -135,7 +137,6 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final digits = context.digits;
     final cubit = context.read<RemindersCubit>();
     final isAndroid = Theme.of(context).platform == TargetPlatform.android;
@@ -151,237 +152,143 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
                     settings.enabled &&
                     state.permission != null &&
                     state.permission != PermissionState.granted;
+                final busy = state.busy;
                 return ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(
+                    AppSpacing.lg,
+                  ).withBottomInset(context),
                   children: [
-                    SwitchRow(
-                      title: l10n.remindersSwitch,
-                      subtitle: _summary(
+                    // The one switch that matters most, as the page's headline.
+                    _RemindersHero(
+                      enabled: settings.enabled,
+                      summary: _summary(
                         context,
                         settings,
                         state,
                         prayerState,
                         digits,
                       ),
-                      value: settings.enabled,
-                      onChanged: state.busy
+                      onChanged: busy
                           ? null
                           : (on) => cubit.setEnabled(on, explain: _explain),
                     ),
                     ..._messages(context, state, denied, settings),
                     const SizedBox(height: AppSpacing.xl),
-                    SectionHeading(l10n.remindersWhich),
-                    const SizedBox(height: AppSpacing.sm),
-                    for (final prayer in Prayer.values) ...[
-                      SwitchRow(
-                        title: prayerName(l10n, prayer),
-                        value: settings.prayers.contains(prayer),
-                        onChanged: state.busy
-                            ? null
-                            : (on) => cubit.setPrayer(prayer, on: on),
-                      ),
+                    // What only applies to prayer reminders shows while they are on.
+                    if (settings.enabled) ...[
+                      SectionHeading(l10n.remindersWhich),
                       const SizedBox(height: AppSpacing.sm),
-                    ],
-                    const SizedBox(height: AppSpacing.lg),
-                    SectionHeading(l10n.remindersLead),
-                    const SizedBox(height: AppSpacing.sm),
-                    OptionGroup<int>(
-                      selected: settings.leadMinutes,
-                      onSelected: cubit.setLead,
-                      options: [
-                        for (final m in ReminderSettings.leadOptions)
-                          (
-                            m,
-                            m == 0
-                                ? l10n.remindersLeadNone
-                                : digits.localize(l10n.remindersLeadMinutes(m)),
-                          ),
-                      ],
-                    ),
-                    if (settings.leadMinutes > 0) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        l10n.remindersNearHint,
-                        style: AppTypography.of(context).meta,
-                      ),
-                    ],
-                    const SizedBox(height: AppSpacing.xl),
-                    SectionHeading(l10n.wakeUpHeading),
-                    const SizedBox(height: AppSpacing.sm),
-                    SwitchRow(
-                      title: l10n.wakeUpSwitch,
-                      subtitle: l10n.wakeUpHint,
-                      value: settings.wakeUp,
-                      onChanged: state.busy
-                          ? null
-                          : (on) => cubit.setWakeUp(on: on),
-                    ),
-                    if (settings.wakeUp) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      OptionGroup<int>(
-                        selected: settings.wakeUpMinutes,
-                        onSelected: cubit.setWakeUpMinutes,
-                        options: [
-                          for (final m in ReminderSettings.wakeUpOptions)
-                            (m, digits.localize(l10n.wakeUpBefore(m))),
+                      _PrayerGrid(
+                        children: [
+                          for (final prayer in Prayer.values)
+                            _PrayerToggle(
+                              key: ValueKey('reminder-${prayer.name}'),
+                              prayer: prayer,
+                              name: prayerName(l10n, prayer),
+                              time: _timeOf(context, prayerState, prayer),
+                              on: settings.prayers.contains(prayer),
+                              onChanged: busy
+                                  ? null
+                                  : (on) => cubit.setPrayer(prayer, on: on),
+                            ),
                         ],
                       ),
-                      if (isAndroid && !settings.exactTiming) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          l10n.wakeUpExactHint(l10n.remindersExact),
-                          style: AppTypography.of(context).meta,
-                        ),
-                      ],
-                    ],
-                    const SizedBox(height: AppSpacing.xl),
-                    SectionHeading(l10n.remindersMore),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppTile(
-                      title: l10n.salawatTitle,
-                      leadingIcon: Icons.notifications_none_rounded,
-                      trailingText: settings.salawat.enabled
-                          ? l10n.statusOn
-                          : l10n.statusOff,
-                      onTap: () => _openSub(const SalawatPage()),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppTile(
-                      title: l10n.quietTitle,
-                      leadingIcon: Icons.bedtime_outlined,
-                      trailingText: settings.quietEnabled
-                          ? l10n.statusOn
-                          : l10n.statusOff,
-                      onTap: () => _openSub(const QuietHoursPage()),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    if (isAndroid) ...[
-                      SectionHeading(l10n.remindersExact),
-                      const SizedBox(height: AppSpacing.sm),
-                      SwitchRow(
-                        title: l10n.remindersExact,
-                        subtitle: l10n.remindersExactHint,
-                        value: settings.exactTiming,
-                        onChanged: state.busy
-                            ? null
-                            : (on) =>
-                                  cubit.setExact(on, explain: _explainExact),
-                      ),
                       const SizedBox(height: AppSpacing.xl),
-                    ],
-                    SectionHeading(l10n.remindersSound),
-                    const SizedBox(height: AppSpacing.sm),
-                    FutureBuilder<bool>(
-                      future: _adhanSupported,
-                      builder: (context, adhan) {
-                        final withAdhan = adhan.data ?? false;
-                        final choice =
-                            settings.sound == NotificationSound.silent
-                            ? _SoundChoice.silent
-                            : settings.adhanId != null
-                            ? _SoundChoice.adhan
-                            : _SoundChoice.system;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            OptionGroup<_SoundChoice>(
-                              selected: choice,
-                              onSelected: (picked) {
-                                switch (picked) {
-                                  case _SoundChoice.system:
-                                    cubit.setSound(NotificationSound.system);
-                                  case _SoundChoice.silent:
-                                    cubit.setSound(NotificationSound.silent);
-                                  case _SoundChoice.adhan:
-                                    // Nothing chosen yet: go and choose one.
-                                    _openAdhan();
-                                }
-                              },
+                      SettingsSection(
+                        title: l10n.remindersLead,
+                        footer: settings.leadMinutes > 0
+                            ? l10n.remindersNearHint
+                            : null,
+                        children: [
+                          SettingsChoiceChips<int>(
+                            selected: settings.leadMinutes,
+                            onSelected: cubit.setLead,
+                            options: [
+                              for (final m in ReminderSettings.leadOptions)
+                                (
+                                  m,
+                                  m == 0
+                                      ? l10n.remindersLeadNone
+                                      : digits.localize(
+                                          l10n.remindersLeadMinutes(m),
+                                        ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      SettingsSection(
+                        title: l10n.wakeUpHeading,
+                        footer:
+                            settings.wakeUp &&
+                                isAndroid &&
+                                !settings.exactTiming
+                            ? l10n.wakeUpExactHint(l10n.remindersExact)
+                            : null,
+                        children: [
+                          SettingsSwitchRow(
+                            icon: Icons.alarm,
+                            title: l10n.wakeUpSwitch,
+                            subtitle: l10n.wakeUpHint,
+                            value: settings.wakeUp,
+                            onChanged: busy
+                                ? null
+                                : (on) => cubit.setWakeUp(on: on),
+                          ),
+                          if (settings.wakeUp)
+                            SettingsChoiceChips<int>(
+                              selected: settings.wakeUpMinutes,
+                              onSelected: cubit.setWakeUpMinutes,
                               options: [
-                                (
-                                  _SoundChoice.system,
-                                  l10n.remindersSoundSystem,
-                                ),
-                                if (withAdhan)
-                                  (
-                                    _SoundChoice.adhan,
-                                    l10n.remindersSoundAdhan,
-                                  ),
-                                (
-                                  _SoundChoice.silent,
-                                  l10n.remindersSoundSilent,
-                                ),
+                                for (final m in ReminderSettings.wakeUpOptions)
+                                  (m, digits.localize(l10n.wakeUpBefore(m))),
                               ],
                             ),
-                            if (withAdhan && choice == _SoundChoice.adhan) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              AppTile(
-                                title: l10n.adhanChooseTile,
-                                leadingIcon: Icons.graphic_eq,
-                                trailingText:
-                                    adhanById(
-                                      settings.adhanId,
-                                    )?.name(l10n.localeName.startsWith('ar')) ??
-                                    l10n.adhanNoneChosen,
-                                onTap: _openAdhan,
-                              ),
-                              // iOS only: its notification can only carry a short clip of the
-                              // adhan (capped at 30 seconds by the system), so this plays the full
-                              // recording in the app instead, when it can (see
-                              // docs/ADHAN_SOUNDS.md). Android already plays the full recording as
-                              // the notification's own sound.
-                              if (Platform.isIOS) ...[
-                                const SizedBox(height: AppSpacing.sm),
-                                SwitchRow(
-                                  title: l10n.remindersFullAdhan,
-                                  subtitle: l10n.remindersFullAdhanHint,
-                                  value: settings.fullAdhan,
-                                  onChanged: (on) => cubit.setFullAdhan(on: on),
-                                ),
-                              ],
-                            ],
-                            // This phone cannot use a downloaded recording as the reminder's
-                            // sound (so "Adhan" is not one of the choices above), but it can still
-                            // download one and play it in the app.
-                            if (!withAdhan &&
-                                context.read<PrayerServices>().adhan !=
-                                    null) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              AppTile(
-                                title: l10n.adhanBrowseTile,
-                                leadingIcon: Icons.graphic_eq,
-                                onTap: _openAdhan,
-                              ),
-                            ],
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    SwitchRow(
-                      title: l10n.remindersVibrate,
-                      value: settings.vibrate,
-                      onChanged: (on) => cubit.setVibrate(on: on),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    OutlinedButton.icon(
-                      onPressed: state.busy
-                          ? null
-                          : () => cubit.sendTest(explain: _explain),
-                      icon: const Icon(Icons.notifications_active_outlined),
-                      label: Text(l10n.remindersTest),
-                    ),
-                    if (isAndroid && !settings.exactTiming) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      Text(
-                        l10n.remindersTiming,
-                        style: TextStyle(
-                          fontSize: AppTextSize.meta,
-                          height: AppLineHeight.body,
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        ],
                       ),
                     ],
+                    _soundSection(context, settings, state),
+                    SettingsSection(
+                      title: l10n.remindersMore,
+                      children: [
+                        SettingsRow(
+                          icon: Icons.notifications_none_rounded,
+                          title: l10n.salawatTitle,
+                          value: settings.salawat.enabled
+                              ? l10n.statusOn
+                              : l10n.statusOff,
+                          onTap: () => _openSub(const SalawatPage()),
+                        ),
+                        SettingsRow(
+                          icon: Icons.bedtime_outlined,
+                          title: l10n.quietTitle,
+                          value: settings.quietEnabled
+                              ? l10n.statusOn
+                              : l10n.statusOff,
+                          onTap: () => _openSub(const QuietHoursPage()),
+                        ),
+                      ],
+                    ),
+                    if (isAndroid)
+                      SettingsSection(
+                        footer: settings.exactTiming
+                            ? null
+                            : l10n.remindersTiming,
+                        children: [
+                          SettingsSwitchRow(
+                            icon: Icons.timer_outlined,
+                            title: l10n.remindersExact,
+                            subtitle: l10n.remindersExactHint,
+                            value: settings.exactTiming,
+                            onChanged: busy
+                                ? null
+                                : (on) => cubit.setExact(
+                                    on,
+                                    explain: _explainExact,
+                                  ),
+                          ),
+                        ],
+                      ),
                   ],
                 );
               },
@@ -389,6 +296,110 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
           },
         ),
       ),
+    );
+  }
+
+  /// How reminders sound and feel, and a way to hear one now.
+  Widget _soundSection(
+    BuildContext context,
+    ReminderSettings settings,
+    RemindersState state,
+  ) {
+    final l10n = context.l10n;
+    final cubit = context.read<RemindersCubit>();
+    return FutureBuilder<bool>(
+      future: _adhanSupported,
+      builder: (context, adhan) {
+        final withAdhan = adhan.data ?? false;
+        final choice = settings.sound == NotificationSound.silent
+            ? _SoundChoice.silent
+            : settings.adhanId != null
+            ? _SoundChoice.adhan
+            : _SoundChoice.system;
+        return SettingsSection(
+          title: l10n.remindersSound,
+          children: [
+            SettingsChoiceChips<_SoundChoice>(
+              selected: choice,
+              onSelected: (picked) {
+                switch (picked) {
+                  case _SoundChoice.system:
+                    cubit.setSound(NotificationSound.system);
+                  case _SoundChoice.silent:
+                    cubit.setSound(NotificationSound.silent);
+                  case _SoundChoice.adhan:
+                    // Nothing chosen yet: go and choose one.
+                    _openAdhan();
+                }
+              },
+              options: [
+                (_SoundChoice.system, l10n.remindersSoundSystem),
+                if (withAdhan) (_SoundChoice.adhan, l10n.remindersSoundAdhan),
+                (_SoundChoice.silent, l10n.remindersSoundSilent),
+              ],
+            ),
+            if (withAdhan && choice == _SoundChoice.adhan) ...[
+              SettingsRow(
+                icon: Icons.graphic_eq,
+                title: l10n.adhanChooseTile,
+                value:
+                    adhanById(
+                      settings.adhanId,
+                    )?.name(l10n.localeName.startsWith('ar')) ??
+                    l10n.adhanNoneChosen,
+                onTap: _openAdhan,
+              ),
+              // iOS only: its notification can only carry a short clip of the adhan (capped at 30
+              // seconds by the system), so this plays the full recording in the app instead, when
+              // it can (see docs/ADHAN_SOUNDS.md). Android already plays the full recording as the
+              // notification's own sound.
+              if (Platform.isIOS)
+                SettingsSwitchRow(
+                  icon: Icons.music_note_outlined,
+                  title: l10n.remindersFullAdhan,
+                  subtitle: l10n.remindersFullAdhanHint,
+                  value: settings.fullAdhan,
+                  onChanged: (on) => cubit.setFullAdhan(on: on),
+                ),
+            ],
+            // This phone cannot use a downloaded recording as the reminder's sound (so "Adhan" is
+            // not one of the choices above), but it can still download one and play it in the app.
+            if (!withAdhan && context.read<PrayerServices>().adhan != null)
+              SettingsRow(
+                icon: Icons.graphic_eq,
+                title: l10n.adhanBrowseTile,
+                onTap: _openAdhan,
+              ),
+            SettingsSwitchRow(
+              icon: Icons.vibration,
+              title: l10n.remindersVibrate,
+              value: settings.vibrate,
+              onChanged: (on) => cubit.setVibrate(on: on),
+            ),
+            SettingsRow(
+              icon: Icons.notifications_active_outlined,
+              title: l10n.remindersTest,
+              showChevron: false,
+              onTap: state.busy
+                  ? null
+                  : () => cubit.sendTest(explain: _explain),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Today's time of [prayer] at the chosen place, or null when there are no times.
+  String? _timeOf(BuildContext context, PrayerState state, Prayer prayer) {
+    final time = state.today?.times[prayer];
+    final zone = state.zone;
+    if (time == null || zone == null) return null;
+    return formatClock(
+      zone.wallClockAt(time),
+      arabic: context.apiLanguage == 'ar',
+      use24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
+      digits: context.digits,
     );
   }
 
@@ -461,5 +472,273 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
         onAction: offerSettings ? cubit.openSettings : null,
       ),
     ];
+  }
+}
+
+/// The main switch on the midnight-emerald panel the home and prayer pages use for their
+/// headline, with how many reminders are set and which comes next.
+class _RemindersHero extends StatelessWidget {
+  const _RemindersHero({
+    required this.enabled,
+    required this.summary,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final String summary;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final theme = Theme.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: Material(
+        color: colors.hero,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GeometricPattern(
+                color: colors.heroAccent.withValues(alpha: 0.08),
+                tileSize: 44,
+              ),
+            ),
+            Theme(
+              data: theme.copyWith(
+                switchTheme: SwitchThemeData(
+                  thumbColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? colors.hero
+                        : colors.onHeroMuted,
+                  ),
+                  trackColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? colors.heroAccent
+                        : colors.onHero.withValues(alpha: 0.14),
+                  ),
+                  trackOutlineColor: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.selected)
+                        ? colors.heroAccent
+                        : colors.onHeroMuted,
+                  ),
+                ),
+              ),
+              // One node for a screen reader: the title, the summary and the state.
+              child: MergeSemantics(
+                child: ListTile(
+                  contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
+                  leading: ExcludeSemantics(
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.heroAccent.withValues(alpha: 0.16),
+                        border: Border.all(
+                          color: colors.heroAccent.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Icon(
+                        enabled
+                            ? Icons.notifications_active_outlined
+                            : Icons.notifications_off_outlined,
+                        color: colors.heroAccent,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    context.l10n.remindersSwitch,
+                    style: TextStyle(
+                      fontSize: AppTextSize.heading,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                      color: colors.onHero,
+                    ),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      summary,
+                      style: TextStyle(
+                        fontSize: AppTextSize.meta,
+                        height: AppLineHeight.body,
+                        color: colors.onHeroMuted,
+                      ),
+                    ),
+                  ),
+                  trailing: AppSwitch(
+                    value: enabled,
+                    onChanged: onChanged,
+                    activeColor: colors.heroAccent,
+                    inactiveColor: colors.onHero.withValues(alpha: 0.2),
+                    thumbColor: colors.onHero,
+                  ),
+                  onTap: onChanged == null ? null : () => onChanged!(!enabled),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The six prayer tiles, three to a row (two with large text or on a narrow screen), each row
+/// as tall as its tallest tile.
+class _PrayerGrid extends StatelessWidget {
+  const _PrayerGrid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = large || constraints.maxWidth < 330 ? 2 : 3;
+        return Column(
+          children: [
+            for (var start = 0; start < children.length; start += columns) ...[
+              if (start > 0) const SizedBox(height: AppSpacing.sm),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = start; i < start + columns; i++) ...[
+                      if (i > start) const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: i < children.length
+                            ? children[i]
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One prayer: its picture, name and today's time, filled and ticked while its reminder is on.
+/// Tapping anywhere on it turns the reminder on or off.
+class _PrayerToggle extends StatelessWidget {
+  const _PrayerToggle({
+    super.key,
+    required this.prayer,
+    required this.name,
+    required this.time,
+    required this.on,
+    required this.onChanged,
+  });
+
+  final Prayer prayer;
+  final String name;
+  final String? time;
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+
+  static IconData _icon(Prayer prayer) => switch (prayer) {
+    Prayer.fajr => Icons.wb_twilight,
+    Prayer.sunrise => Icons.wb_sunny_outlined,
+    Prayer.dhuhr => Icons.light_mode_outlined,
+    Prayer.asr => Icons.sunny_snowing,
+    Prayer.maghrib => Icons.nights_stay_outlined,
+    Prayer.isha => Icons.dark_mode_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(AppRadius.control + 2);
+    final tap = onChanged == null ? null : () => onChanged!(!on);
+    final foreground = on ? scheme.onPrimaryContainer : scheme.onSurface;
+    return Semantics(
+      container: true,
+      toggled: on,
+      enabled: onChanged != null,
+      label: time == null ? name : '$name, $time',
+      excludeSemantics: true,
+      onTap: tap,
+      child: AnimatedContainer(
+        duration: context.motion(AppMotion.short),
+        decoration: BoxDecoration(
+          color: on ? scheme.primaryContainer : scheme.surfaceContainerLowest,
+          borderRadius: radius,
+          border: Border.all(
+            color: on
+                ? scheme.primary.withValues(alpha: 0.45)
+                : scheme.outlineVariant,
+            width: on ? AppBorders.emphasis : AppBorders.hairline,
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: tap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        _icon(prayer),
+                        size: AppSizes.iconSmall + 2,
+                        color: on ? scheme.primary : scheme.onSurfaceVariant,
+                      ),
+                      const Spacer(),
+                      Icon(
+                        on
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked,
+                        size: AppSizes.iconSmall,
+                        color: on ? scheme.primary : scheme.outline,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    name,
+                    style: TextStyle(
+                      fontSize: AppTextSize.body + 1,
+                      fontWeight: FontWeight.w700,
+                      color: foreground,
+                    ),
+                  ),
+                  if (time != null)
+                    Text(
+                      time!,
+                      style: TextStyle(
+                        fontSize: AppTextSize.meta,
+                        color: on
+                            ? scheme.onPrimaryContainer.withValues(alpha: 0.8)
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
@@ -71,7 +72,7 @@ class _Counter extends StatelessWidget {
     final counter = state.counter;
     final count = digits.format(counter.count);
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
       children: [
         Text(l10n.tasbeehHint, style: type.meta),
         const SizedBox(height: AppSpacing.xl),

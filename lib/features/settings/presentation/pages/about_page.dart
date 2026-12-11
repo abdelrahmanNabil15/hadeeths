@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
@@ -35,7 +36,7 @@ class AboutPage extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.aboutTitle)),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
           children: [
             section(l10n.aboutContentHeading, l10n.aboutContentBody),
             SelectionArea(

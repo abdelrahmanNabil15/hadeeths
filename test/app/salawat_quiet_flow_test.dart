@@ -5,6 +5,7 @@ import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/notifications/notification_sync.dart';
 import 'package:mynewapp/core/notifications/planned_notification.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/salawat_settings.dart';
@@ -77,7 +78,10 @@ void main() {
       final f = _fixture();
       final l10n = await _open(tester, f, row: (l) => l.salawatTitle);
       expect(find.text(salawatNowText), findsOneWidget);
-      expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+      expect(
+        tester.widget<AppSwitch>(find.byType(AppSwitch).first).value,
+        isFalse,
+      );
       expect(find.text(l10n.salawatEveryHours(2)), findsOneWidget);
       expect(_salawat(f), isEmpty);
     });
@@ -87,7 +91,7 @@ void main() {
     ) async {
       final f = _fixture();
       await _open(tester, f, row: (l) => l.salawatTitle);
-      await tester.tap(find.byType(Switch).first);
+      await tester.tap(find.byType(AppSwitch).first);
       await tester.pumpAndSettle();
       expect(f.preferences.stored.reminders.salawat.enabled, isTrue);
       expect(_salawat(f), isNotEmpty);
@@ -161,7 +165,7 @@ void main() {
         reminders: ReminderSettings(salawat: SalawatSettings(enabled: true)),
       );
       final l10n = await _open(tester, f, row: (l) => l.quietTitle);
-      await tester.tap(find.byType(Switch).first);
+      await tester.tap(find.byType(AppSwitch).first);
       await tester.pumpAndSettle();
       expect(f.preferences.stored.reminders.quietEnabled, isTrue);
       // Default quiet hours 22:00 to 06:00 do not overlap 09:00 to 21:00.

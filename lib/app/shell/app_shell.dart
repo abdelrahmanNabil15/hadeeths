@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/shell/coming_soon_page.dart';
+import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
 import 'package:mynewapp/app/shell/more_page.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
@@ -178,6 +179,8 @@ class _AppShellState extends State<AppShell> {
       onPopInvokedWithResult: _handleBack,
       child: Scaffold(
         resizeToAvoidBottomInset: false,
+        // The bar floats: pages run under it and get its height as bottom padding.
+        extendBody: true,
         body: Stack(
           children: [
             for (var i = 0; i < _tabs.length; i++)
@@ -202,28 +205,17 @@ class _AppShellState extends State<AppShell> {
         bottomNavigationBar: Semantics(
           container: true,
           label: l10n.navigationLabel,
-          // A hairline above the bar instead of a shadow.
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                  width: AppBorders.hairline,
+          child: GlassNavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: _select,
+            destinations: [
+              for (final tab in _tabs)
+                GlassDestination(
+                  icon: _icon(tab, selected: false),
+                  selectedIcon: _icon(tab, selected: true),
+                  label: _label(l10n, tab),
                 ),
-              ),
-            ),
-            child: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: _select,
-              destinations: [
-                for (final tab in _tabs)
-                  NavigationDestination(
-                    icon: Icon(_icon(tab, selected: false)),
-                    selectedIcon: Icon(_icon(tab, selected: true)),
-                    label: _label(l10n, tab),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/errors/failure.dart';
@@ -67,7 +68,7 @@ class SkeletonList extends StatelessWidget {
       excludeSemantics: true,
       child: ListView.separated(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
         itemCount: count,
         separatorBuilder: (context, index) =>
             const SizedBox(height: AppSpacing.md),

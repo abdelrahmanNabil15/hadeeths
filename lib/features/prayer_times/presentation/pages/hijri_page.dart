@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/option_group.dart';
@@ -26,7 +27,9 @@ class HijriPage extends StatelessWidget {
           builder: (context, state) {
             final hijri = state.preferences.hijri;
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(
+                AppSpacing.lg,
+              ).withBottomInset(context),
               children: [
                 OptionGroup<HijriReference>(
                   selected: hijri.reference,
