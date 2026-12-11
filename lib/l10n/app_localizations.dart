@@ -560,6 +560,36 @@ abstract class AppLocalizations {
   /// **'المزيد'**
   String get navMore;
 
+  /// No description provided for @moreToolsHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدواتك'**
+  String get moreToolsHeading;
+
+  /// No description provided for @moreAppHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get moreAppHeading;
+
+  /// No description provided for @moreTasbeehBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُدّ بهدف أو بدون هدف'**
+  String get moreTasbeehBlurb;
+
+  /// No description provided for @moreTrackerBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم صلوات اليوم'**
+  String get moreTrackerBlurb;
+
+  /// No description provided for @moreFavoritesBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحاديث التي حفظتها'**
+  String get moreFavoritesBlurb;
+
   /// No description provided for @navigationLabel.
   ///
   /// In ar, this message translates to:
@@ -1571,7 +1601,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbeehHint.
   ///
   /// In ar, this message translates to:
-  /// **'المس الدائرة للعدّ. يُحفظ العدد على هذا الهاتف.'**
+  /// **'المس البطاقة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.'**
   String get tasbeehHint;
 
   /// No description provided for @tasbeehCountLabel.
@@ -1579,6 +1609,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العدد {count}'**
   String tasbeehCountLabel(Object count);
+
+  /// No description provided for @tasbeehOfTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {target}'**
+  String tasbeehOfTarget(Object target);
 
   /// No description provided for @tasbeehTapHint.
   ///

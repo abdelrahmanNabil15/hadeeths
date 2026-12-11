@@ -32,6 +32,7 @@ Future<_Store> _open(
   _Store? store,
   bool withStore = true,
   bool tall = true,
+  bool open = true,
 }) async {
   if (tall) {
     tester.view.physicalSize = const Size(700, 2600);
@@ -55,7 +56,7 @@ Future<_Store> _open(
     ),
   );
   await tester.pumpAndSettle();
-  if (withStore) {
+  if (withStore && open) {
     await tester.tap(
       find.text(locale == 'ar' ? 'عدّاد التسبيح' : 'Tasbeeh counter'),
     );
@@ -63,6 +64,9 @@ Future<_Store> _open(
   }
   return repository;
 }
+
+const _hint =
+    'Tap anywhere on the card to count. The count is kept on this phone.';
 
 Finder get _circle => find.bySemanticsLabel(RegExp(r'^(Count|العدد) '));
 
@@ -121,11 +125,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.stored.target, 33);
     expect(find.text('Rounds completed: 0'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.text('of 33'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
     await _tapCircle(tester, 2);
     expect(find.text('Target reached'), findsOneWidget);
-    // The chosen target already shows one check mark; reaching it adds a second.
-    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+    // Reaching it is told by a tick as well as by colour.
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
     await _tapCircle(tester);
     expect(find.text('Rounds completed: 1'), findsOneWidget);
   });
@@ -134,9 +139,7 @@ void main() {
     final store = await _open(tester);
     expect(
       tester
-          .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Undo last'),
-          )
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Undo last'))
           .onPressed,
       isNull,
     );
@@ -150,15 +153,20 @@ void main() {
   testWidgets('reset asks first and keeps the target', (tester) async {
     final store = _Store(const TasbeehCounter(count: 12, target: 99));
     await _open(tester, store: store);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Reset'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
     await tester.pumpAndSettle();
     expect(find.text('Reset the counter?'), findsOneWidget);
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(store.stored.count, 12);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Reset'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Reset'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(store.stored, const TasbeehCounter(target: 99));
     expect(find.text('0'), findsOneWidget);
@@ -173,6 +181,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('could not be saved'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('a tap anywhere on the card counts, not only on the ring', (
+    tester,
+  ) async {
+    final store = await _open(tester);
+    await tester.tap(find.text(_hint));
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(store.stored.count, 1);
+  });
+
+  testWidgets('the target is chosen from chips under the card', (tester) async {
+    final store = await _open(tester);
+    expect(find.text('of 33'), findsNothing);
+    expect(find.byType(ChoiceChip), findsNWidgets(4));
+    await tester.tap(find.widgetWithText(ChoiceChip, '100'));
+    await tester.pumpAndSettle();
+    expect(store.stored.target, 100);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '100'))
+          .selected,
+      isTrue,
+    );
+    expect(find.text('of 100'), findsOneWidget);
+  });
+
+  group('More', () {
+    testWidgets('the counter leads the tools, above the app\'s own pages', (
+      tester,
+    ) async {
+      await _open(tester, open: false);
+      final tool = tester.getTopLeft(find.text('Tasbeeh counter'));
+      final settings = tester.getTopLeft(find.text('Settings'));
+      expect(tool.dy, lessThan(settings.dy));
+      expect(find.text('Count, with or without a target'), findsOneWidget);
+      expect(find.text('Your tools'), findsOneWidget);
+      expect(find.text('The app'), findsOneWidget);
+    });
+
+    testWidgets('a tool is one button for a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester, open: false);
+      final node = tester.getSemantics(find.text('Tasbeeh counter'));
+      expect(node.label, contains('Count, with or without a target'));
+      expect(node.flagsCollection.isButton, isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('fits at 200% text on a small phone', (tester) async {
+      useSmallPhone(tester, textScale: 2);
+      await _open(tester, open: false, tall: false);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Tasbeeh counter'));
+      await tester.pumpAndSettle();
+      expect(find.text('0'), findsOneWidget);
+    });
   });
 
   testWidgets('Arabic: Arabic-Indic digits, right to left', (tester) async {

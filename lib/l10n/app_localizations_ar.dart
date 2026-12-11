@@ -255,6 +255,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navMore => 'المزيد';
 
   @override
+  String get moreToolsHeading => 'أدواتك';
+
+  @override
+  String get moreAppHeading => 'التطبيق';
+
+  @override
+  String get moreTasbeehBlurb => 'عُدّ بهدف أو بدون هدف';
+
+  @override
+  String get moreTrackerBlurb => 'علّم صلوات اليوم';
+
+  @override
+  String get moreFavoritesBlurb => 'الأحاديث التي حفظتها';
+
+  @override
   String get navigationLabel => 'الأقسام الرئيسية';
 
   @override
@@ -855,11 +870,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehTitle => 'عدّاد التسبيح';
 
   @override
-  String get tasbeehHint => 'المس الدائرة للعدّ. يُحفظ العدد على هذا الهاتف.';
+  String get tasbeehHint =>
+      'المس البطاقة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.';
 
   @override
   String tasbeehCountLabel(Object count) {
     return 'العدد $count';
+  }
+
+  @override
+  String tasbeehOfTarget(Object target) {
+    return 'من $target';
   }
 
   @override

@@ -259,6 +259,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMore => 'More';
 
   @override
+  String get moreToolsHeading => 'Your tools';
+
+  @override
+  String get moreAppHeading => 'The app';
+
+  @override
+  String get moreTasbeehBlurb => 'Count, with or without a target';
+
+  @override
+  String get moreTrackerBlurb => 'Mark today\'s prayers';
+
+  @override
+  String get moreFavoritesBlurb => 'Hadiths you saved';
+
+  @override
   String get navigationLabel => 'Main sections';
 
   @override
@@ -856,11 +871,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasbeehHint =>
-      'Tap the circle to count. The count is kept on this phone.';
+      'Tap anywhere on the card to count. The count is kept on this phone.';
 
   @override
   String tasbeehCountLabel(Object count) {
     return 'Count $count';
+  }
+
+  @override
+  String tasbeehOfTarget(Object target) {
+    return 'of $target';
   }
 
   @override
