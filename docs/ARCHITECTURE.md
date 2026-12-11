@@ -243,12 +243,18 @@ translation parity, and the architecture rules. Nothing touches the live API.
   sunrise, blue at Dhuhr, gold at Asr, sunset at Maghrib, a starry night at Isha; by the clock alone without a saved place) and
   paints its gradient, the sun or a crescent, stars, and a mosque's outline on the horizon. Every sky colour keeps white text
   above 4.5:1 (unit test). On the sky: a ring of five arcs (Fajr at the top, round in reading direction) that fill as prayers are
-  marked and turn gold with all five, "N of 5 marked", the date in both calendars, and "Now: <prayer>" on today or "May Allah
+  marked and turn gold with all five, "N of 5 prayed" («صلّيت ٢ من ٥»; the earlier «المُعلَّم» read unclearly), the date in both calendars, and "Now: <prayer>" on today or "May Allah
   accept it from you" once all five are marked. It collapses into the title bar on scroll.
   Below: the week as seven cells (name, date, five dots), each a 48-point target, then one card per prayer with its picture
   and colour, its time at the saved place (from the same calculator as the prayer screen) and a round check; the whole card
   toggles, and a screen reader hears "Fajr, 5:27 AM" with a checked state. A light tick per mark, a firmer one when the fifth is
   marked (`Haptics`). The cubit adds the chosen day's times, the current prayer and the Hijri date; nothing new is stored.
+- The month (below the prayers): a calendar of one month, opening on this month, with the week starting on the locale's first
+  day (Saturday in Arabic). A day with all five is a filled disc, a day with some is a ring filled in proportion, today has a
+  border; later days are faded and silent for screen readers, which hear "2 October, 1 of 5 prayed" per day. Arrows show
+  earlier months (`TrackerCubit.showMonth`, which reads only that month from the log and never overwrites a mark of this
+  week); "next" stops at this month. Only the week's days can be chosen from it (marks stay limited to the last seven days):
+  choosing one scrolls back to the top. It shows what was prayed, never a total, rate or streak.
 - Privacy: the tracker code imports no network, location or sharing package (a test scans it); no share card includes it.
 
 ## Tasbeeh counter (Phase 3D-2)

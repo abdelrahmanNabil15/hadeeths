@@ -1709,7 +1709,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackerCount.
   ///
   /// In ar, this message translates to:
-  /// **'المُعلَّم {count} من {total}'**
+  /// **'صلّيت {count} من {total}'**
   String trackerCount(String count, String total);
 
   /// No description provided for @trackerSaveFailed.
@@ -1751,7 +1751,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDayLabel.
   ///
   /// In ar, this message translates to:
-  /// **'{day}، المُعلَّم {count} من {total}'**
+  /// **'{day}، صلّيت {count} من {total}'**
   String trackerDayLabel(String day, String count, String total);
 
   /// No description provided for @trackerNow.
@@ -1777,6 +1777,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'خيارات'**
   String get trackerOptions;
+
+  /// No description provided for @trackerPreviousMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر السابق'**
+  String get trackerPreviousMonth;
+
+  /// No description provided for @trackerNextMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر التالي'**
+  String get trackerNextMonth;
 
   /// No description provided for @tasbeehTitle.
   ///

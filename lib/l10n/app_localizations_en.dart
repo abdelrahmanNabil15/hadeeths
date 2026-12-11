@@ -930,7 +930,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackerCount(String count, String total) {
-    return '$count of $total marked';
+    return '$count of $total prayed';
   }
 
   @override
@@ -956,7 +956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trackerDayLabel(String day, String count, String total) {
-    return '$day, $count of $total marked';
+    return '$day, $count of $total prayed';
   }
 
   @override
@@ -974,6 +974,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackerOptions => 'Options';
+
+  @override
+  String get trackerPreviousMonth => 'Previous month';
+
+  @override
+  String get trackerNextMonth => 'Next month';
 
   @override
   String get tasbeehTitle => 'Tasbeeh';

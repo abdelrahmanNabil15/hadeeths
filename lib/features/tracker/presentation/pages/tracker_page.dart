@@ -159,6 +159,19 @@ class _Ready extends StatelessWidget {
         : haptics.selection();
   }
 
+  /// A day of this week chosen in the month view: it is shown above, so the page goes back up.
+  void _selectFromMonth(BuildContext context, DayKey day) {
+    context.read<TrackerCubit>().select(day);
+    final scroll = PrimaryScrollController.of(context);
+    if (!scroll.hasClients) return;
+    final duration = context.motion(AppMotion.page);
+    if (duration == Duration.zero) {
+      scroll.jumpTo(0);
+    } else {
+      scroll.animateTo(0, duration: duration, curve: AppMotion.standard);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -173,6 +186,8 @@ class _Ready extends StatelessWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     final collapsed = topInset + kToolbarHeight;
     return CustomScrollView(
+      // The month view scrolls back up to the chosen day through this controller.
+      primary: true,
       slivers: [
         SliverAppBar(
           pinned: true,
@@ -289,7 +304,23 @@ class _Ready extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                         ],
-                        const SizedBox(height: AppSpacing.md),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _MonthView(
+                    state: state,
+                    onShowMonth: cubit.showMonth,
+                    onSelect: (day) => _selectFromMonth(context, day),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -877,6 +908,256 @@ class _PrayerCard extends StatelessWidget {
     ),
     _ => (Icons.nightlight_round, pick(0xFF34407E, 0xFF9AA8F0)),
   };
+}
+
+/// A month as a calendar: each day a small ring that fills with the prayers marked on it (a full
+/// disc for all five). Days of this week can be chosen; the others are only shown. Nothing is
+/// counted or totalled.
+class _MonthView extends StatelessWidget {
+  const _MonthView({
+    required this.state,
+    required this.onShowMonth,
+    required this.onSelect,
+  });
+
+  final TrackerState state;
+  final ValueChanged<int> onShowMonth;
+  final ValueChanged<DayKey> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final digits = context.digits;
+    final scheme = Theme.of(context).colorScheme;
+    final material = MaterialLocalizations.of(context);
+    final month = state.month!;
+    final today = state.today!;
+    final firstColumn = material.firstDayOfWeekIndex;
+    // DateTime counts Monday as 1 and Sunday as 7; the localisations count Sunday as 0.
+    int column(DayKey day) => (day.weekday % 7 - firstColumn + 7) % 7;
+    final next = DateTime.utc(month.year, month.month + 1);
+    final length = DayKey.fromWallClock(next).addDays(-1).day;
+    final cells = <DayKey?>[
+      for (var i = 0; i < column(month); i++) null,
+      for (var d = 1; d <= length; d++) DayKey(month.year, month.month, d),
+    ];
+    while (cells.length % 7 != 0) {
+      cells.add(null);
+    }
+    final week = state.days.toSet();
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: l10n.trackerPreviousMonth,
+                onPressed: () => onShowMonth(-1),
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    '${gregorianMonthName(l10n, month.month)} '
+                    '${digits.format(month.year)}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: AppTextSize.body + 1,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.trackerNextMonth,
+                onPressed: state.canShowNextMonth ? () => onShowMonth(1) : null,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Expanded(
+                    child: Text(
+                      material.narrowWeekdays[(firstColumn + i) % 7],
+                      textAlign: TextAlign.center,
+                      style: AppTypography.of(
+                        context,
+                      ).meta.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          for (var row = 0; row < cells.length; row += 7)
+            Row(
+              children: [
+                for (final day in cells.sublist(row, row + 7))
+                  Expanded(
+                    child: day == null
+                        ? const SizedBox(height: AppSizes.minTouchTarget)
+                        : _MonthDay(
+                            day: day,
+                            marked: state.doneOn(day).length,
+                            isToday: day == today,
+                            isSelected: day == state.selected,
+                            isFuture: day.isAfter(today),
+                            onTap: week.contains(day)
+                                ? () => onSelect(day)
+                                : null,
+                          ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MonthDay extends StatelessWidget {
+  const _MonthDay({
+    required this.day,
+    required this.marked,
+    required this.isToday,
+    required this.isSelected,
+    required this.isFuture,
+    required this.onTap,
+  });
+
+  final DayKey day;
+  final int marked;
+  final bool isToday;
+  final bool isSelected;
+  final bool isFuture;
+
+  /// Only the days of this week can be chosen.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final digits = context.digits;
+    final scheme = Theme.of(context).colorScheme;
+    final total = TrackerState.prayers.length;
+    final full = marked == total;
+    final number = Text(
+      digits.format(day.day),
+      style: AppTypography.of(context).number.copyWith(
+        fontSize: AppTextSize.meta,
+        fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+        color: full
+            ? scheme.onPrimary
+            : isFuture
+            ? scheme.onSurfaceVariant
+            : scheme.onSurface,
+      ),
+    );
+    final circle = SizedBox.square(
+      dimension: 38,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: full ? scheme.primary : null,
+          border: isSelected
+              ? Border.all(color: scheme.onSurface, width: 2)
+              : isToday
+              ? Border.all(color: scheme.primary, width: 1.5)
+              : null,
+        ),
+        child: CustomPaint(
+          painter: full || isFuture
+              ? null
+              : _DayRingPainter(
+                  fill: marked / total,
+                  color: scheme.primary,
+                  track: scheme.onSurface.withValues(alpha: 0.10),
+                  rtl: Directionality.of(context) == TextDirection.rtl,
+                ),
+          child: Center(child: FittedBox(child: number)),
+        ),
+      ),
+    );
+    final cell = SizedBox(
+      height: AppSizes.minTouchTarget,
+      child: Center(child: circle),
+    );
+    final label = l10n.trackerDayLabel(
+      '${digits.format(day.day)} ${gregorianMonthName(l10n, day.month)}',
+      digits.format(marked),
+      digits.format(total),
+    );
+    if (isFuture) return ExcludeSemantics(child: cell);
+    return Semantics(
+      button: onTap != null,
+      selected: isSelected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: onTap == null
+          ? cell
+          : InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: cell,
+            ),
+    );
+  }
+}
+
+/// A thin ring around a day of the month, filled by the share of its prayers that are marked.
+class _DayRingPainter extends CustomPainter {
+  const _DayRingPainter({
+    required this.fill,
+    required this.color,
+    required this.track,
+    required this.rtl,
+  });
+
+  final double fill;
+  final Color color;
+  final Color track;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 3.0;
+    final rect = (Offset.zero & size).deflate(stroke / 2 + 1);
+    Paint paint(Color c) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = c;
+    canvas.drawArc(rect, 0, math.pi * 2, false, paint(track));
+    if (fill <= 0) return;
+    // From the top, round in the direction of reading.
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      (rtl ? -1 : 1) * math.pi * 2 * fill,
+      false,
+      paint(color),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DayRingPainter old) =>
+      old.fill != fill ||
+      old.color != color ||
+      old.track != track ||
+      old.rtl != rtl;
 }
 
 /// Tells the rating logic when the user marks a prayer as prayed (not when the page loads what was

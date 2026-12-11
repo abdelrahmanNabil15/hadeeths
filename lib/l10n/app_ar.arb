@@ -423,18 +423,20 @@
   "trackerTitle": "متابع الصلاة",
   "trackerIntro": "علّم على الصلوات التي صلّيتها. يبقى هذا على هاتفك فقط.",
   "trackerToday": "اليوم",
-  "trackerCount": "المُعلَّم {count} من {total}",
+  "trackerCount": "صلّيت {count} من {total}",
   "trackerSaveFailed": "تعذّر حفظ هذا التغيير فأُلغي. حاول مرة أخرى.",
   "trackerUnavailable": "التخزين غير متاح على هذا الهاتف، لذلك لا يمكن استخدام المتابع.",
   "trackerDelete": "حذف بيانات المتابع",
   "trackerDeleteTitle": "حذف كل بيانات المتابع؟",
   "trackerDeleteBody": "يزيل هذا كل صلاة معلَّمة من هذا الهاتف، ولا يمكن التراجع عنه.",
   "trackerDeleteConfirm": "حذف",
-  "trackerDayLabel": "{day}، المُعلَّم {count} من {total}",
+  "trackerDayLabel": "{day}، صلّيت {count} من {total}",
   "trackerNow": "الآن: {prayer}",
   "trackerAccepted": "تقبّل الله منك",
   "trackerPrayerLabel": "{prayer}، {time}",
   "trackerOptions": "خيارات",
+  "trackerPreviousMonth": "الشهر السابق",
+  "trackerNextMonth": "الشهر التالي",
   "@trackerCount": {
     "placeholders": {
       "count": {

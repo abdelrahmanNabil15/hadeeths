@@ -271,18 +271,20 @@
   "trackerTitle": "Prayer tracker",
   "trackerIntro": "Mark the prayers you have prayed. This stays on your phone only.",
   "trackerToday": "Today",
-  "trackerCount": "{count} of {total} marked",
+  "trackerCount": "{count} of {total} prayed",
   "trackerSaveFailed": "Could not save that change, so it was taken back. Try again.",
   "trackerUnavailable": "Storage is not available on this phone, so the tracker cannot be used.",
   "trackerDelete": "Delete tracker data",
   "trackerDeleteTitle": "Delete all tracker data?",
   "trackerDeleteBody": "This removes every marked prayer from this phone. It cannot be undone.",
   "trackerDeleteConfirm": "Delete",
-  "trackerDayLabel": "{day}, {count} of {total} marked",
+  "trackerDayLabel": "{day}, {count} of {total} prayed",
   "trackerNow": "Now: {prayer}",
   "trackerAccepted": "May Allah accept it from you",
   "trackerPrayerLabel": "{prayer}, {time}",
   "trackerOptions": "Options",
+  "trackerPreviousMonth": "Previous month",
+  "trackerNextMonth": "Next month",
   "@trackerCount": {
     "placeholders": {
       "count": {

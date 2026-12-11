@@ -62,7 +62,7 @@ void main() {
     await _openTracker(tester);
     expect(find.text('Prayer tracker'), findsWidgets);
     expect(find.text('Today'), findsOneWidget);
-    expect(find.text('0 of 5 marked'), findsOneWidget);
+    expect(find.text('0 of 5 prayed'), findsOneWidget);
     for (final name in ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
       expect(find.text(name), findsOneWidget);
     }
@@ -79,14 +79,14 @@ void main() {
     final log = await _openTracker(tester);
     await tester.tap(find.text('Fajr'));
     await tester.pumpAndSettle();
-    expect(find.text('1 of 5 marked'), findsOneWidget);
+    expect(find.text('1 of 5 prayed'), findsOneWidget);
     expect(log.data[_today], {Prayer.fajr});
     await tester.tap(find.text('Isha'));
     await tester.pumpAndSettle();
-    expect(find.text('2 of 5 marked'), findsOneWidget);
+    expect(find.text('2 of 5 prayed'), findsOneWidget);
     await tester.tap(find.text('Fajr'));
     await tester.pumpAndSettle();
-    expect(find.text('1 of 5 marked'), findsOneWidget);
+    expect(find.text('1 of 5 prayed'), findsOneWidget);
     expect(log.data[_today], {Prayer.isha});
   });
 
@@ -99,14 +99,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(log.data[DayKey(2026, 10, 7)], {Prayer.maghrib});
     expect(log.data[_today], isNull);
-    expect(find.text('1 of 5 marked'), findsOneWidget);
+    expect(find.text('1 of 5 prayed'), findsOneWidget);
   });
 
   testWidgets('what was saved earlier is shown again', (tester) async {
     final log = InMemoryPrayerLog()
       ..data[_today] = {Prayer.fajr, Prayer.dhuhr, Prayer.asr};
     await _openTracker(tester, log: log);
-    expect(find.text('3 of 5 marked'), findsOneWidget);
+    expect(find.text('3 of 5 prayed'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsNWidgets(3));
   });
 
@@ -118,7 +118,7 @@ void main() {
     await tester.tap(find.text('Fajr'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Could not save'), findsOneWidget);
-    expect(find.text('0 of 5 marked'), findsOneWidget);
+    expect(find.text('0 of 5 prayed'), findsOneWidget);
   });
 
   testWidgets('deleting asks first, and then removes everything', (
@@ -136,7 +136,7 @@ void main() {
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(log.deletes, 0);
-    expect(find.text('1 of 5 marked'), findsOneWidget);
+    expect(find.text('1 of 5 prayed'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Options'));
     await tester.pumpAndSettle();
@@ -146,18 +146,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(log.deletes, 1);
     expect(log.data, isEmpty);
-    expect(find.text('0 of 5 marked'), findsOneWidget);
+    expect(find.text('0 of 5 prayed'), findsOneWidget);
   });
 
   testWidgets('Arabic: right to left, Arabic-Indic digits', (tester) async {
     final log = await _openTracker(tester, locale: 'ar');
     expect(find.text('اليوم'), findsOneWidget);
-    expect(find.text('٩'), findsOneWidget);
+    // Today's number, in the week strip and in the month.
+    expect(find.text('٩'), findsNWidgets(2));
     expect(find.textContaining('٠'), findsWidgets);
     await tester.tap(find.text('الفجر'));
     await tester.pumpAndSettle();
     expect(log.data[_today], {Prayer.fajr});
-    expect(find.text('المُعلَّم ١ من ٥'), findsOneWidget);
+    expect(find.text('صلّيت ١ من ٥'), findsOneWidget);
     expect(
       Directionality.of(tester.element(find.text('اليوم'))),
       TextDirection.rtl,
@@ -197,7 +198,7 @@ void main() {
       expect(find.text('Now: Dhuhr'), findsOneWidget);
       await tester.tap(find.text('Isha'));
       await tester.pumpAndSettle();
-      expect(find.text('5 of 5 marked'), findsOneWidget);
+      expect(find.text('5 of 5 prayed'), findsOneWidget);
       expect(find.text('May Allah accept it from you'), findsOneWidget);
       expect(find.text('Now: Dhuhr'), findsNothing);
     });
@@ -233,6 +234,79 @@ void main() {
         expect(log.data[_today], {Prayer.asr});
       },
     );
+  });
+
+  group('the month', () {
+    testWidgets('each day shows how many were prayed', (tester) async {
+      final handle = tester.ensureSemantics();
+      final log = InMemoryPrayerLog()
+        ..data[DayKey(2026, 10, 1)] = {
+          Prayer.fajr,
+          Prayer.dhuhr,
+          Prayer.asr,
+          Prayer.maghrib,
+          Prayer.isha,
+        }
+        ..data[DayKey(2026, 10, 2)] = {Prayer.fajr};
+      await _openTracker(tester, log: log);
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.bySemanticsLabel('1 October, 5 of 5 prayed'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('2 October, 1 of 5 prayed')),
+        isSemantics(label: '2 October, 1 of 5 prayed'),
+        reason: 'outside this week: shown, not chosen',
+      );
+      expect(find.bySemanticsLabel(RegExp('^10 October')), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('marking a prayer shows on the month at once', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _openTracker(tester);
+      await tester.tap(find.text('Asr'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('9 October, 1 of 5 prayed'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('earlier months can be shown, but not later than this one', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final log = InMemoryPrayerLog()
+        ..data[DayKey(2026, 9, 15)] = {Prayer.fajr, Prayer.isha};
+      await _openTracker(tester, log: log);
+      final next = find.widgetWithIcon(IconButton, Icons.chevron_right_rounded);
+      expect(tester.widget<IconButton>(next).onPressed, isNull);
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+      expect(find.text('September 2026'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('15 September, 2 of 5 prayed'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Next month'));
+      await tester.pumpAndSettle();
+      expect(find.text('October 2026'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a day of this week can be chosen from the month', (
+      tester,
+    ) async {
+      await _openTracker(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp('^7 October')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Wednesday 7 October 2026'), findsOneWidget);
+    });
+
+    testWidgets('in Arabic the month is right to left with Arabic digits', (
+      tester,
+    ) async {
+      await _openTracker(tester, locale: 'ar');
+      expect(find.text('أكتوبر ٢٠٢٦'), findsOneWidget);
+      expect(find.byTooltip('الشهر السابق'), findsOneWidget);
+    });
   });
 
   group('accessibility', () {
@@ -300,9 +374,9 @@ void main() {
         final log = InMemoryPrayerLog()..data[_today] = {Prayer.fajr};
         await _openTracker(tester, log: log);
         expect(
-          tester.getSemantics(find.bySemanticsLabel('Today 9, 1 of 5 marked')),
+          tester.getSemantics(find.bySemanticsLabel('Today 9, 1 of 5 prayed')),
           isSemantics(
-            label: 'Today 9, 1 of 5 marked',
+            label: 'Today 9, 1 of 5 prayed',
             isButton: true,
             isSelected: true,
             hasSelectedState: true,

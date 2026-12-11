@@ -59,11 +59,12 @@ void main() {
       expect(cubit.state.days, hasLength(7));
     });
 
-    test('shows what was saved, and nothing older than the week', () async {
+    test('shows what was saved this month, and nothing older', () async {
       log = InMemoryPrayerLog()
         ..data[DayKey(2026, 10, 9)] = {Prayer.fajr}
         ..data[DayKey(2026, 10, 4)] = {Prayer.isha, Prayer.asr}
-        ..data[DayKey(2026, 10, 2)] = {Prayer.dhuhr};
+        ..data[DayKey(2026, 10, 2)] = {Prayer.dhuhr}
+        ..data[DayKey(2026, 9, 25)] = {Prayer.maghrib};
       fixture = PrayerFixture(
         now: DateTime.utc(2026, 10, 9, 10),
         saved: _savedCairo(),
@@ -76,7 +77,8 @@ void main() {
         Prayer.isha,
         Prayer.asr,
       });
-      expect(cubit.state.doneOn(DayKey(2026, 10, 2)), isEmpty);
+      expect(cubit.state.doneOn(DayKey(2026, 10, 2)), {Prayer.dhuhr});
+      expect(cubit.state.doneOn(DayKey(2026, 9, 25)), isEmpty);
     });
 
     test('reports storage as unavailable instead of crashing', () async {
@@ -86,6 +88,44 @@ void main() {
       addTearDown(cubit.close);
       await cubit.load();
       expect(cubit.state.status, TrackerStatus.unavailable);
+    });
+  });
+
+  group('the month', () {
+    test('opens on this month, and the next one cannot be shown', () async {
+      await open();
+      expect(cubit.state.month, DayKey(2026, 10, 1));
+      expect(cubit.state.canShowNextMonth, isFalse);
+      await cubit.showMonth(1);
+      expect(cubit.state.month, DayKey(2026, 10, 1));
+    });
+
+    test('earlier months are read from the log, across the year', () async {
+      await open();
+      log.data[DayKey(2026, 9, 15)] = {Prayer.fajr};
+      log.data[DayKey(2025, 12, 31)] = {Prayer.isha};
+      await cubit.showMonth(-1);
+      expect(cubit.state.month, DayKey(2026, 9, 1));
+      expect(cubit.state.canShowNextMonth, isTrue);
+      expect(cubit.state.doneOn(DayKey(2026, 9, 15)), {Prayer.fajr});
+      await cubit.showMonth(-9);
+      expect(cubit.state.month, DayKey(2025, 12, 1));
+      expect(cubit.state.doneOn(DayKey(2025, 12, 31)), {Prayer.isha});
+    });
+
+    test('a month read never overwrites a mark made this week', () async {
+      await open();
+      await cubit.toggle(Prayer.asr, on: true);
+      await cubit.showMonth(-1);
+      await cubit.showMonth(1);
+      expect(cubit.state.doneOn(DayKey(2026, 10, 9)), {Prayer.asr});
+    });
+
+    test('the shown month is kept when the page reloads', () async {
+      await open();
+      await cubit.showMonth(-2);
+      await cubit.load();
+      expect(cubit.state.month, DayKey(2026, 8, 1));
     });
   });
 

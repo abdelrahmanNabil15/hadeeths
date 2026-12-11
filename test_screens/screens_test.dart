@@ -18,6 +18,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
@@ -25,6 +26,7 @@ import 'package:mynewapp/features/search/presentation/widgets/search_entry.dart'
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_counter.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
+import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../test/support/fake_backend.dart';
@@ -141,6 +143,23 @@ PrayerPreferences _cairo() {
   return PrayerPreferences().withLocation(cairo.toLocation('ar'));
 }
 
+/// Some marked prayers through October, so the tracker's week and month have something to show.
+InMemoryPrayerLog _markedLog() {
+  const five = [
+    Prayer.fajr,
+    Prayer.dhuhr,
+    Prayer.asr,
+    Prayer.maghrib,
+    Prayer.isha,
+  ];
+  final log = InMemoryPrayerLog();
+  for (var day = 1; day <= 9; day++) {
+    final count = [5, 3, 5, 4, 5, 2, 5, 5, 2][day - 1];
+    log.data[DayKey(2026, 10, day)] = five.take(count).toSet();
+  }
+  return log;
+}
+
 void main() {
   setUpAll(() async {
     WidgetsApp.debugAllowBannerOverride = false;
@@ -254,7 +273,7 @@ void main() {
           shareCards: true,
         ),
         prayer: fixture.services,
-        prayerLog: InMemoryPrayerLog(),
+        prayerLog: _markedLog(),
         tasbeeh: _Tasbeeh(),
         adhkar: AssetAdhkarRepository(
           loadString: (path) async => File(path).readAsStringSync(),
@@ -321,6 +340,11 @@ void main() {
       await back();
       await tap(find.text(l10n.trackerTitle));
       await shot('tracker');
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -900),
+      );
+      await shot('tracker_month');
       await back();
       await tap(find.text(l10n.tasbeehTitle));
       await shot('tasbeeh');

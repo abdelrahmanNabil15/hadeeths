@@ -930,7 +930,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String trackerCount(String count, String total) {
-    return 'المُعلَّم $count من $total';
+    return 'صلّيت $count من $total';
   }
 
   @override
@@ -956,7 +956,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String trackerDayLabel(String day, String count, String total) {
-    return '$day، المُعلَّم $count من $total';
+    return '$day، صلّيت $count من $total';
   }
 
   @override
@@ -974,6 +974,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trackerOptions => 'خيارات';
+
+  @override
+  String get trackerPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get trackerNextMonth => 'الشهر التالي';
 
   @override
   String get tasbeehTitle => 'السبحة';

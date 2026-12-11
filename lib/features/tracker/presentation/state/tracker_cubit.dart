@@ -28,6 +28,7 @@ class TrackerState extends Equatable {
     this.zone,
     this.moment,
     this.hijri,
+    this.month,
   });
 
   final TrackerStatus status;
@@ -56,6 +57,20 @@ class TrackerState extends Equatable {
   /// The chosen day in the Hijri calendar, when it can be told.
   final HijriDate? hijri;
 
+  /// The first day of the month shown in the month view (this month to begin with). Its marks
+  /// are in [done] with the week's.
+  final DayKey? month;
+
+  /// Whether the month view can go on to a later month (not past the current one).
+  bool get canShowNextMonth {
+    final shown = month;
+    final now = today;
+    return shown != null &&
+        now != null &&
+        (shown.year < now.year ||
+            (shown.year == now.year && shown.month < now.month));
+  }
+
   DayKey? get today => days.isEmpty ? null : days.first;
 
   Set<Prayer> doneOn(DayKey day) => done[day] ?? const {};
@@ -74,6 +89,7 @@ class TrackerState extends Equatable {
     bool? saveFailed,
     PrayerDay? Function()? times,
     HijriDate? Function()? hijri,
+    DayKey? month,
   }) => TrackerState(
     status: status ?? this.status,
     days: days ?? this.days,
@@ -84,6 +100,7 @@ class TrackerState extends Equatable {
     zone: zone,
     moment: moment,
     hijri: hijri == null ? this.hijri : hijri(),
+    month: month ?? this.month,
   );
 
   @override
@@ -99,6 +116,7 @@ class TrackerState extends Equatable {
     times,
     moment,
     hijri,
+    month,
   ];
 }
 
@@ -166,7 +184,12 @@ class TrackerCubit extends Cubit<TrackerState> {
       final now = services.clock.now();
       final today = DayKey.fromWallClock(zone.wallClockAt(now));
       final days = [for (var i = 0; i < dayCount; i++) today.addDays(-i)];
-      final done = await log.between(days.last, days.first);
+      // The month shown is kept across reloads unless it is now in the future.
+      final thisMonth = DayKey(today.year, today.month, 1);
+      final kept = state.month;
+      final month = kept != null && !kept.isAfter(thisMonth) ? kept : thisMonth;
+      final from = month.isBefore(days.last) ? month : days.last;
+      final done = await log.between(from, today);
       if (isClosed) return;
       final keep = state.selected;
       final selected = keep != null && days.contains(keep) ? keep : today;
@@ -190,6 +213,7 @@ class TrackerCubit extends Cubit<TrackerState> {
           zone: place == null ? null : zone,
           moment: moment,
           hijri: _hijriFor(selected, times, today: selected == today),
+          month: month,
         ),
       );
     } on Object {
@@ -210,6 +234,38 @@ class TrackerCubit extends Cubit<TrackerState> {
         ),
       );
     }
+  }
+
+  /// Shows the month [delta] months from the one shown (never past the current month), and
+  /// reads its marks. The week's own marks are not replaced, since they may hold a change that is
+  /// still being saved. If the month cannot be read it is shown without marks.
+  Future<void> showMonth(int delta) async {
+    final shown = state.month;
+    final today = state.today;
+    if (shown == null || today == null || delta == 0) return;
+    final first = DateTime.utc(shown.year, shown.month + delta);
+    final month = DayKey(first.year, first.month, 1);
+    if (month.isAfter(DayKey(today.year, today.month, 1))) return;
+    emit(state.copyWith(month: month));
+    final next = DateTime.utc(month.year, month.month + 1);
+    final last = DayKey.fromWallClock(next).addDays(-1);
+    final Map<DayKey, Set<Prayer>> read;
+    try {
+      read = await log.between(month, last.isAfter(today) ? today : last);
+    } on Object {
+      return;
+    }
+    if (isClosed) return;
+    final week = state.days.toSet();
+    emit(
+      state.copyWith(
+        done: {
+          ...state.done,
+          for (final e in read.entries)
+            if (!week.contains(e.key)) e.key: e.value,
+        },
+      ),
+    );
   }
 
   /// Marks or unmarks [prayer] on the chosen day.
