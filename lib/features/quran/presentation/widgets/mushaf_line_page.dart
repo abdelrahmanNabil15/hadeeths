@@ -310,62 +310,14 @@ class _QcfLineView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = AppColors.of(context);
-    final tokens = <Widget>[];
-    var natural = 0.0;
-    Widget glyph(String text, {Color? color}) => QcfGlyphs(
-      text,
-      style: color == null ? style : style.copyWith(color: color),
+    final (tokens, natural) = _qcfTokens(
+      context,
+      pieces: pieces,
+      glyphs: glyphs,
+      style: style,
+      bookmarks: bookmarks,
+      onVerseActions: onVerseActions,
     );
-    for (var p = 0; p < glyphs.length; p++) {
-      final piece = glyphs[p];
-      final ref = piece.ref;
-      final marked = bookmarks.contains(ref);
-      final words = pieces[p].words.join(' ');
-      for (var w = 0; w < piece.words.length; w++) {
-        natural += _textWidth(piece.words[w], style);
-        final view = GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onLongPress: () => onVerseActions(ref),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: marked ? colors.goldSoft.withValues(alpha: 0.5) : null,
-            ),
-            child: glyph(piece.words[w]),
-          ),
-        );
-        // The piece's words are read once, on its first glyph.
-        tokens.add(
-          w == 0
-              ? Semantics(label: words, excludeSemantics: true, child: view)
-              : ExcludeSemantics(child: view),
-        );
-      }
-      final end = piece.end;
-      if (end != null) {
-        natural += _textWidth(end, style);
-        tokens.add(
-          Semantics(
-            label: l10n.quranVerseLabel(context.digits.format(piece.verse)),
-            onLongPressHint: marked
-                ? l10n.quranBookmarkRemove
-                : l10n.quranBookmarkAdd,
-            excludeSemantics: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onLongPress: () => onVerseActions(ref),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: marked ? colors.goldSoft.withValues(alpha: 0.5) : null,
-                ),
-                child: glyph(end, color: colors.gold),
-              ),
-            ),
-          ),
-        );
-      }
-    }
     final minGap = style.fontSize! * 0.12;
     final needed = natural + minGap * (tokens.length - 1);
     // Every full printed line is set to the same width; a short one (the end of a sura, the
@@ -391,6 +343,191 @@ class _QcfLineView extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One widget per printed word of [glyphs] (and one per verse-end ornament), in the page's QCF V2
+/// font: long-press acts on the word's verse, a bookmarked verse is tinted, and a screen reader
+/// hears each verse's words (from [pieces]) and its number rather than the private-use glyphs.
+/// Also returns the words' natural width at [style], for justifying a printed line.
+(List<Widget>, double) _qcfTokens(
+  BuildContext context, {
+  required List<VersePiece> pieces,
+  required List<GlyphPiece> glyphs,
+  required TextStyle style,
+  required List<VerseRef> bookmarks,
+  required void Function(VerseRef verse) onVerseActions,
+}) {
+  final l10n = context.l10n;
+  final colors = AppColors.of(context);
+  final tokens = <Widget>[];
+  var natural = 0.0;
+  Widget glyph(String text, {Color? color}) => QcfGlyphs(
+    text,
+    style: color == null ? style : style.copyWith(color: color),
+  );
+  for (var p = 0; p < glyphs.length; p++) {
+    final piece = glyphs[p];
+    final ref = piece.ref;
+    final marked = bookmarks.contains(ref);
+    final words = pieces[p].words.join(' ');
+    for (var w = 0; w < piece.words.length; w++) {
+      natural += _textWidth(piece.words[w], style);
+      final view = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPress: () => onVerseActions(ref),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: marked ? colors.goldSoft.withValues(alpha: 0.5) : null,
+          ),
+          child: glyph(piece.words[w]),
+        ),
+      );
+      // The piece's words are read once, on its first glyph.
+      tokens.add(
+        w == 0
+            ? Semantics(label: words, excludeSemantics: true, child: view)
+            : ExcludeSemantics(child: view),
+      );
+    }
+    final end = piece.end;
+    if (end != null) {
+      natural += _textWidth(end, style);
+      tokens.add(
+        Semantics(
+          label: l10n.quranVerseLabel(context.digits.format(piece.verse)),
+          onLongPressHint: marked
+              ? l10n.quranBookmarkRemove
+              : l10n.quranBookmarkAdd,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPress: () => onVerseActions(ref),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: marked ? colors.goldSoft.withValues(alpha: 0.5) : null,
+              ),
+              child: glyph(end, color: colors.gold),
+            ),
+          ),
+        ),
+      );
+    }
+  }
+  return (tokens, natural);
+}
+
+/// A page of the 15-line mushaf at a larger (or smaller) reading size, still in the printed
+/// mushaf's own QCF V2 page font: the page's words run on as one right-to-left paragraph per sura,
+/// wrapping to the screen instead of keeping the printed lines, which could only be shown at this
+/// size by scrolling sideways. Sura names and the basmala keep their own lines; the words, their
+/// order and the verse-end ornaments are exactly those of the page.
+class MushafFlowPage extends StatelessWidget {
+  const MushafFlowPage({
+    super.key,
+    required this.lines,
+    required this.glyphs,
+    required this.qcf,
+    required this.fontSize,
+    required this.bookmarks,
+    required this.onVerseActions,
+    this.basmalaGlyphs,
+  });
+
+  final List<MushafLine> lines;
+
+  /// The page's lines as QCF V2 glyphs (see [MushafGlyphs.page]).
+  final List<List<GlyphPiece>?> glyphs;
+
+  /// The basmala in page 1's font (see [MushafGlyphs.basmala]).
+  final List<String>? basmalaGlyphs;
+
+  /// The loaded QCF V2 fonts for this page.
+  final QcfPageFonts qcf;
+
+  /// The script's size, already including the reader's chosen size and the system text size.
+  final double fontSize;
+  final List<VerseRef> bookmarks;
+  final void Function(VerseRef verse) onVerseActions;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontFamily: qcf.page,
+      fontSize: fontSize,
+      height: 1,
+      color: Theme.of(context).colorScheme.onSurface,
+    );
+    final blocks = <Widget>[];
+    var paragraph = <Widget>[];
+    void endParagraph() {
+      if (paragraph.isEmpty) return;
+      blocks.add(
+        Wrap(
+          spacing: fontSize * 0.28,
+          runSpacing: fontSize * 0.7,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: paragraph,
+        ),
+      );
+      paragraph = <Widget>[];
+    }
+
+    final basmalaFamily = qcf.basmala;
+    final basmalaGlyphs = this.basmalaGlyphs;
+    for (var i = 0; i < lines.length; i++) {
+      switch (lines[i]) {
+        case SuraNameLine(:final sura):
+          endParagraph();
+          blocks.add(MushafSuraHeader(sura: sura, height: fontSize * 2.4));
+        case BasmalaLine(:final text):
+          endParagraph();
+          blocks.add(
+            Semantics(
+              label: text,
+              excludeSemantics: true,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: basmalaFamily != null && basmalaGlyphs != null
+                      ? QcfGlyphs(
+                          basmalaGlyphs.join(' '),
+                          style: style.copyWith(fontFamily: basmalaFamily),
+                        )
+                      : Text(
+                          text,
+                          style: style.copyWith(fontFamily: mushafFontFamily),
+                          textScaler: TextScaler.noScaling,
+                        ),
+                ),
+              ),
+            ),
+          );
+        case VerseLine(:final pieces):
+          final (tokens, _) = _qcfTokens(
+            context,
+            pieces: pieces,
+            glyphs: glyphs[i]!,
+            style: style,
+            bookmarks: bookmarks,
+            onVerseActions: onVerseActions,
+          );
+          paragraph.addAll(tokens);
+      }
+    }
+    endParagraph();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < blocks.length; i++) ...[
+            if (i > 0) SizedBox(height: fontSize * 0.7),
+            blocks[i],
+          ],
+        ],
       ),
     );
   }

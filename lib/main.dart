@@ -22,6 +22,7 @@ import 'package:mynewapp/core/platform/app_version_source.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/platform/review_gateway.dart';
 import 'package:mynewapp/features/app_review/data/prefs_review_store.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/firebase_options.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -127,4 +128,8 @@ Future<void> main() async {
   final settings = await dependencies.settings.load();
   await glassShaders;
   runApp(MyApp(dependencies: dependencies, initialSettings: settings));
+  // The sura-name and basmala fonts appear on nearly every mushaf page: fetch them while the app
+  // opens, so the first page read is already in the printed script.
+  final quranFonts = dependencies.quranFonts;
+  if (features.quran && quranFonts != null) warmMushafFonts(quranFonts);
 }
