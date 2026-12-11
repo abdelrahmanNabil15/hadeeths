@@ -275,8 +275,8 @@
       }
     }
   },
-  "tasbeehTitle": "Tasbeeh counter",
-  "tasbeehHint": "Tap anywhere on the card to count. The count is kept on this phone.",
+  "tasbeehTitle": "Tasbeeh",
+  "tasbeehHint": "Tap anywhere on the screen to count. The count is kept on this phone.",
   "tasbeehCountLabel": "Count {count}",
   "tasbeehOfTarget": "of {target}",
   "tasbeehTapHint": "Tap to count",

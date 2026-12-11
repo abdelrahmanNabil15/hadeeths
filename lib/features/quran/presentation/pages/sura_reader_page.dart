@@ -11,6 +11,7 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/app_sheet.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
+import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
 import 'package:mynewapp/core/widgets/ornament_divider.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
@@ -310,7 +311,8 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
     if (contentCubit != null) {
       body = BlocProvider.value(value: contentCubit, child: body);
     }
-    return body;
+    // Reading the mushaf, the bar steps aside while the text scrolls down.
+    return HidesBarOnScroll(child: body);
   }
 
   Widget _buildMushaf(BuildContext context) {

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/shell/coming_soon_page.dart';
 import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
@@ -9,6 +8,7 @@ import 'package:mynewapp/app/shell/more_page.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
 import 'package:mynewapp/features/categories/presentation/pages/home_page.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
@@ -161,27 +161,13 @@ class _AppShellState extends State<AppShell> {
   /// reaching the top, brings it back. Only vertical scrolling counts (turning mushaf pages does
   /// not), only the reader's own drags (not a page jumping to a place), and never while a screen
   /// reader is on, which must always find the sections.
-  bool _onScroll(ScrollNotification notification) {
-    final metrics = notification.metrics;
-    if (metrics.axis != Axis.vertical) return false;
-    if (MediaQuery.accessibleNavigationOf(context)) {
-      _showBar(true);
-      return false;
-    }
-    if (notification is UserScrollNotification) {
-      switch (notification.direction) {
-        case ScrollDirection.reverse when metrics.maxScrollExtent > 0:
-          _showBar(false);
-        case ScrollDirection.forward:
-          _showBar(true);
-        case _:
-          break;
-      }
-    } else if (notification is ScrollUpdateNotification &&
-        metrics.pixels <= metrics.minScrollExtent) {
-      _showBar(true);
-    }
-    return false;
+  /// Only pages that ask for it (the mushaf, through `HidesBarOnScroll`) move the bar. With a
+  /// screen reader on it never hides, so its buttons stay where they were found.
+  bool _onBarVisibility(BarVisibilityNotification notification) {
+    _showBar(
+      notification.visible || MediaQuery.accessibleNavigationOf(context),
+    );
+    return true;
   }
 
   void _select(int index) {
@@ -220,8 +206,8 @@ class _AppShellState extends State<AppShell> {
         resizeToAvoidBottomInset: false,
         // The bar floats: pages run under it and get its height as bottom padding.
         extendBody: true,
-        body: NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
+        body: NotificationListener<BarVisibilityNotification>(
+          onNotification: _onBarVisibility,
           child: Stack(
             children: [
               for (var i = 0; i < _tabs.length; i++)

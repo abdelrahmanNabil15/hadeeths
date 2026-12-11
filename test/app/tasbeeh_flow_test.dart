@@ -57,16 +57,21 @@ Future<_Store> _open(
   );
   await tester.pumpAndSettle();
   if (withStore && open) {
-    await tester.tap(
-      find.text(locale == 'ar' ? 'عدّاد التسبيح' : 'Tasbeeh counter'),
-    );
+    await tester.tap(find.text(locale == 'ar' ? 'السبحة' : 'Tasbeeh'));
     await tester.pumpAndSettle();
   }
   return repository;
 }
 
 const _hint =
-    'Tap anywhere on the card to count. The count is kept on this phone.';
+    'Tap anywhere on the screen to count. The count is kept on this phone.';
+
+Future<void> _chooseTarget(WidgetTester tester, String label) async {
+  await tester.tap(find.byTooltip('Target'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
 
 Finder get _circle => find.bySemanticsLabel(RegExp(r'^(Count|العدد) '));
 
@@ -82,14 +87,14 @@ Future<void> _tapCircle(WidgetTester tester, [int times = 1]) async {
 void main() {
   testWidgets('More offers the counter, and it opens at zero', (tester) async {
     await _open(tester);
-    expect(find.text('Tasbeeh counter'), findsWidgets);
+    expect(find.text('Tasbeeh'), findsWidgets);
     expect(find.text('0'), findsOneWidget);
-    expect(find.text('No target'), findsOneWidget);
+    expect(find.byTooltip('Target'), findsOneWidget);
   });
 
   testWidgets('without storage the counter is not offered', (tester) async {
     await _open(tester, withStore: false);
-    expect(find.text('Tasbeeh counter'), findsNothing);
+    expect(find.text('Tasbeeh'), findsNothing);
   });
 
   testWidgets('each tap counts, and the count is saved', (tester) async {
@@ -121,8 +126,7 @@ void main() {
   ) async {
     final store = _Store(const TasbeehCounter(count: 31));
     await _open(tester, store: store);
-    await tester.tap(find.text('33'));
-    await tester.pumpAndSettle();
+    await _chooseTarget(tester, '33');
     expect(store.stored.target, 33);
     expect(find.text('Rounds completed: 0'), findsOneWidget);
     expect(find.text('of 33'), findsOneWidget);
@@ -139,12 +143,17 @@ void main() {
     final store = await _open(tester);
     expect(
       tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Undo last'))
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byTooltip('Undo last'),
+              matching: find.byType(IconButton),
+            ),
+          )
           .onPressed,
       isNull,
     );
     await _tapCircle(tester, 3);
-    await tester.tap(find.text('Undo last'));
+    await tester.tap(find.byTooltip('Undo last'));
     await tester.pumpAndSettle();
     expect(find.text('2'), findsOneWidget);
     expect(store.stored.count, 2);
@@ -153,13 +162,13 @@ void main() {
   testWidgets('reset asks first and keeps the target', (tester) async {
     final store = _Store(const TasbeehCounter(count: 12, target: 99));
     await _open(tester, store: store);
-    await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
+    await tester.tap(find.byTooltip('Reset'));
     await tester.pumpAndSettle();
     expect(find.text('Reset the counter?'), findsOneWidget);
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(store.stored.count, 12);
-    await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
+    await tester.tap(find.byTooltip('Reset'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -183,31 +192,52 @@ void main() {
     expect(find.text('2'), findsOneWidget);
   });
 
-  testWidgets('a tap anywhere on the card counts, not only on the ring', (
+  testWidgets('a tap anywhere on the screen counts, even on the number', (
     tester,
   ) async {
     final store = await _open(tester);
     await tester.tap(find.text(_hint));
     await tester.pump();
     expect(find.text('1'), findsOneWidget);
+    await tester.tapAt(const Offset(60, 400));
+    await tester.pump();
+    await tester.tap(find.text('2'));
+    await tester.pump();
+    expect(find.text('3'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(store.stored.count, 1);
+    expect(store.stored.count, 3);
   });
 
-  testWidgets('the target is chosen from chips under the card', (tester) async {
+  testWidgets('undo and reset do not count themselves', (tester) async {
+    final store = await _open(tester);
+    await _tapCircle(tester, 4);
+    await tester.tap(find.byTooltip('Undo last'));
+    await tester.pumpAndSettle();
+    expect(store.stored.count, 3);
+  });
+
+  testWidgets('the target is chosen from the menu in the title bar', (
+    tester,
+  ) async {
     final store = await _open(tester);
     expect(find.text('of 33'), findsNothing);
-    expect(find.byType(ChoiceChip), findsNWidgets(4));
-    await tester.tap(find.widgetWithText(ChoiceChip, '100'));
-    await tester.pumpAndSettle();
+    await _chooseTarget(tester, '100');
     expect(store.stored.target, 100);
+    expect(find.text('of 100'), findsOneWidget);
+    await tester.tap(find.byTooltip('Target'));
+    await tester.pumpAndSettle();
     expect(
       tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '100'))
-          .selected,
+          .widget<CheckedPopupMenuItem<int>>(
+            find.widgetWithText(CheckedPopupMenuItem<int>, '100'),
+          )
+          .checked,
       isTrue,
     );
-    expect(find.text('of 100'), findsOneWidget);
+    await tester.tap(find.text('No target'));
+    await tester.pumpAndSettle();
+    expect(store.stored.target, isNull);
+    expect(find.text('of 100'), findsNothing);
   });
 
   group('More', () {
@@ -215,7 +245,7 @@ void main() {
       tester,
     ) async {
       await _open(tester, open: false);
-      final tool = tester.getTopLeft(find.text('Tasbeeh counter'));
+      final tool = tester.getTopLeft(find.text('Tasbeeh'));
       final settings = tester.getTopLeft(find.text('Settings'));
       expect(tool.dy, lessThan(settings.dy));
       expect(find.text('Count, with or without a target'), findsOneWidget);
@@ -226,7 +256,7 @@ void main() {
     testWidgets('a tool is one button for a screen reader', (tester) async {
       final handle = tester.ensureSemantics();
       await _open(tester, open: false);
-      final node = tester.getSemantics(find.text('Tasbeeh counter'));
+      final node = tester.getSemantics(find.text('Tasbeeh'));
       expect(node.label, contains('Count, with or without a target'));
       expect(node.flagsCollection.isButton, isTrue);
       handle.dispose();
@@ -236,7 +266,7 @@ void main() {
       useSmallPhone(tester, textScale: 2);
       await _open(tester, open: false, tall: false);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Tasbeeh counter'));
+      await tester.tap(find.text('Tasbeeh'));
       await tester.pumpAndSettle();
       expect(find.text('0'), findsOneWidget);
     });

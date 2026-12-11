@@ -1595,13 +1595,13 @@ abstract class AppLocalizations {
   /// No description provided for @tasbeehTitle.
   ///
   /// In ar, this message translates to:
-  /// **'عدّاد التسبيح'**
+  /// **'السبحة'**
   String get tasbeehTitle;
 
   /// No description provided for @tasbeehHint.
   ///
   /// In ar, this message translates to:
-  /// **'المس البطاقة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.'**
+  /// **'المس الشاشة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.'**
   String get tasbeehHint;
 
   /// No description provided for @tasbeehCountLabel.

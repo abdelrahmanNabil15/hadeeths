@@ -867,11 +867,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tasbeehTitle => 'Tasbeeh counter';
+  String get tasbeehTitle => 'Tasbeeh';
 
   @override
   String get tasbeehHint =>
-      'Tap anywhere on the card to count. The count is kept on this phone.';
+      'Tap anywhere on the screen to count. The count is kept on this phone.';
 
   @override
   String tasbeehCountLabel(Object count) {

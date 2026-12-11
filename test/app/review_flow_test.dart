@@ -287,7 +287,7 @@ void main() {
         tasbeeh: _Counter(const TasbeehCounter(count: 32, target: 33)),
       );
       await _openMore(tester);
-      await tapText(tester, 'Tasbeeh counter');
+      await tapText(tester, 'Tasbeeh');
       final center = tester.getCenter(find.byType(FittedBox).first);
       final gesture = await tester.startGesture(center);
       await gesture.up();

@@ -119,8 +119,10 @@ available (Skia) the package's lite glass is used, so it still reads as frosted.
 and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
 the glass layers are decorative and excluded from semantics. With "increase contrast" it is a solid capsule with no glass, and
 with "remove animations" the selection jumps and never lifts.
-While reading, the bar slides out of the way: the shell listens to the vertical scrolling of the open section and hides the
-bar when the user drags down a scrollable page, shows it again when they drag up, reach the top, open another page or go back.
+In the mushaf (both reading modes) the bar slides out of the way: the reader is wrapped in `HidesBarOnScroll`
+(`core/widgets/hides_bar_on_scroll.dart`), which turns vertical drags into a `BarVisibilityNotification` for the shell. It hides
+when the text is dragged down and comes back when it is dragged up, reaches the top, or another page opens or closes. Every
+other page leaves the bar where it is.
 Only the bar moves: the bottom inset the pages receive stays the same, so nothing reflows. With a screen reader on it never hides.
 More has two groups: the personal tools as large tiles (the counter first, on the emerald card across the width, then the
 tracker and favourites two to a row, one to a row when they would not fit at large text), then the app's own pages
@@ -243,14 +245,16 @@ translation parity, and the architecture rules. Nothing touches the live API.
 - `lib/features/tasbeeh/`: `TasbeehCounter` (count, optional target of 33, 99 or 100, progress per round), `TasbeehRepository`, `SqliteTasbeehRepository`
   (table `tasbeeh_counter`, a single row, migration 3), `TasbeehCubit`, `TasbeehPage`. Reached from More ("Tasbeeh counter").
 - It is a plain counter with **no words of its own**: the user decides what they are counting, and a test fails if the feature's code contains any Arabic text.
-- The counter is an emerald card (the hero colour with the geometric pattern): the count inside a gold ring, "of 33" under it
-  when there is a target, the rounds (or "Target reached" with a tick) in a pill above. The whole card is the button. Undo and
-  reset are two tonal buttons under it, and the target is chosen with the settings-style chips.
-- The count goes up the moment a finger touches the card (pointer down), in memory, before anything is saved, so quick taps are never merged or lost
+- "السبحة" / "Tasbeeh" is a full-screen counter: a tap anywhere counts (only undo and reset, small round buttons, take taps
+  for themselves). The number sits in the middle inside a ring of 33 beads (shown with a target: they fill as the round goes
+  on, a third of the round each for 99 and 100, and turn gold on reaching it). Emerald rises from the bottom of the screen
+  with the round, a ring spreads from the finger on each count, and the number bumps slightly; with "remove animations"
+  none of it moves. The target is chosen from a menu in the title bar; the rounds or "Target reached" sit in a pill below.
+- The count goes up the moment a finger touches the screen (pointer down), in memory, before anything is saved, so quick taps are never merged or lost
   (tests: 100 taps in the cubit, 60 in the widget flow). Saves run in order and each writes the count as it is by then, so the last one holds the total.
   A failed save leaves the count on screen and shows a warning. Taps before the saved count has been read are ignored so they cannot be overwritten by it.
 - Feedback: a light system tick per tap and a firmer one when the count lands on a multiple of the target (through the `Haptics` service; no setting). The
-  ring eases to its new length over `AppMotion.short` (none with "remove animations"); the count itself never waits for it.
+  colour, beads and ripple follow the count; the count itself never waits for them.
 - Undo takes one off, reset (with confirmation) zeroes the count and keeps the target; screen readers hear "Count N" as a live region and can activate the circle.
 - Privacy: no network, location or sharing code (tested); nothing is shared.
 

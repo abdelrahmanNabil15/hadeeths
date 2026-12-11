@@ -867,11 +867,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get tasbeehTitle => 'عدّاد التسبيح';
+  String get tasbeehTitle => 'السبحة';
 
   @override
   String get tasbeehHint =>
-      'المس البطاقة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.';
+      'المس الشاشة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.';
 
   @override
   String tasbeehCountLabel(Object count) {

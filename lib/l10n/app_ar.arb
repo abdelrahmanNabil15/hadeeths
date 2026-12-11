@@ -427,8 +427,8 @@
       }
     }
   },
-  "tasbeehTitle": "عدّاد التسبيح",
-  "tasbeehHint": "المس البطاقة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.",
+  "tasbeehTitle": "السبحة",
+  "tasbeehHint": "المس الشاشة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.",
   "tasbeehCountLabel": "العدد {count}",
   "tasbeehOfTarget": "من {target}",
   "tasbeehTapHint": "المس للعدّ",
