@@ -7,6 +7,7 @@ import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/option_group.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
+import 'package:mynewapp/core/widgets/tool_glyph.dart';
 
 /// A titled group of rows on one card, the way the phone's own settings are laid out: a quiet
 /// heading, the rows separated by hairlines that start where the text starts, and an optional
@@ -82,9 +83,21 @@ enum SettingsTint { emerald, gold, slate, danger }
 /// as well as its words. Solid with a white glyph in the light theme; a deep tile with a bright
 /// glyph in the dark one, so it never glares at night.
 class SettingsIcon extends StatelessWidget {
-  const SettingsIcon(this.icon, {super.key, this.tint = SettingsTint.emerald});
+  const SettingsIcon(
+    IconData this.icon, {
+    super.key,
+    this.tint = SettingsTint.emerald,
+  }) : glyph = null;
 
-  final IconData icon;
+  /// One of the app's own tool drawings instead of a Material icon.
+  const SettingsIcon.glyph(
+    ToolGlyph this.glyph, {
+    super.key,
+    this.tint = SettingsTint.emerald,
+  }) : icon = null;
+
+  final IconData? icon;
+  final ToolGlyph? glyph;
   final SettingsTint tint;
 
   static const size = 34.0;
@@ -93,7 +106,7 @@ class SettingsIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final light = scheme.brightness == Brightness.light;
-    final (Color background, Color glyph) = switch (tint) {
+    final (Color background, Color foreground) = switch (tint) {
       SettingsTint.emerald =>
         light
             ? (scheme.primary, scheme.onPrimary)
@@ -119,7 +132,15 @@ class SettingsIcon extends StatelessWidget {
           color: background,
           borderRadius: BorderRadius.circular(9),
         ),
-        child: Icon(icon, size: AppSizes.iconSmall, color: glyph),
+        alignment: Alignment.center,
+        child: switch (glyph) {
+          final drawing? => ToolGlyphIcon(
+            drawing,
+            color: foreground,
+            size: AppSizes.iconSmall,
+          ),
+          null => Icon(icon, size: AppSizes.iconSmall, color: foreground),
+        },
       ),
     );
   }

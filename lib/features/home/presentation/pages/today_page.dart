@@ -16,6 +16,7 @@ import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
+import 'package:mynewapp/core/widgets/tool_glyph.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/adhkar/presentation/pages/adhkar_page.dart';
 import 'package:mynewapp/features/adhkar/presentation/pages/adhkar_session_page.dart';
@@ -268,13 +269,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         tools: [
           if (widget.tasbeeh != null)
             _Tool(
-              glyph: _Glyph.subha,
+              glyph: ToolGlyph.subha,
               label: context.l10n.tasbeehTitle,
               onTap: () => _open(TasbeehPage(repository: widget.tasbeeh!)),
             ),
           if (_prayer != null && info.day != null)
             _Tool(
-              glyph: _Glyph.qibla,
+              glyph: ToolGlyph.qibla,
               label: context.l10n.qiblaHeading,
               onTap: () => _open(
                 BlocProvider.value(
@@ -288,7 +289,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             ),
           if (adhkar != null)
             _Tool(
-              glyph: _Glyph.adhkar,
+              glyph: ToolGlyph.adhkar,
               label: context.l10n.adhkarTitle,
               onTap: () => _open(
                 AdhkarPage(repository: adhkar.repository, cubit: adhkar),
@@ -296,7 +297,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             ),
           if (widget.prayerLog != null && widget.prayer != null)
             _Tool(
-              glyph: _Glyph.tracker,
+              glyph: ToolGlyph.tracker,
               label: context.l10n.trackerTitle,
               onTap: () => _open(
                 TrackerPage(log: widget.prayerLog!, services: widget.prayer!),
@@ -1104,13 +1105,10 @@ class _RibbonPainter extends CustomPainter {
   bool shouldRepaint(_RibbonPainter old) => old.color != color;
 }
 
-/// The tools' own line drawings, after the design (not Material icons).
-enum _Glyph { subha, qibla, adhkar, tracker }
-
 class _Tool {
   const _Tool({required this.glyph, required this.label, required this.onTap});
 
-  final _Glyph glyph;
+  final ToolGlyph glyph;
   final String label;
   final VoidCallback onTap;
 }
@@ -1227,9 +1225,10 @@ class _ToolButton extends StatelessWidget {
                         ],
                 ),
                 alignment: Alignment.center,
-                child: CustomPaint(
-                  size: const Size.square(26),
-                  painter: _GlyphPainter(tool.glyph, scheme.primary),
+                child: ToolGlyphIcon(
+                  tool.glyph,
+                  color: scheme.primary,
+                  size: 26,
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -1249,87 +1248,4 @@ class _ToolButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Draws a [_Glyph] as a thin line drawing on a 24-unit grid.
-class _GlyphPainter extends CustomPainter {
-  const _GlyphPainter(this.glyph, this.color);
-
-  final _Glyph glyph;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
-    final line = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    switch (glyph) {
-      case _Glyph.subha:
-        // A loop of beads with the tassel at its foot.
-        for (final (x, y) in const [
-          (12.0, 4.0),
-          (18.0, 7.0),
-          (20.0, 13.0),
-          (17.0, 19.0),
-          (6.0, 7.0),
-          (4.0, 13.0),
-          (7.0, 19.0),
-        ]) {
-          canvas.drawCircle(Offset(x, y), 1.6, line);
-        }
-        canvas.drawLine(const Offset(12, 19), const Offset(12, 22.5), line);
-        canvas.drawCircle(
-          const Offset(12, 19),
-          0.9,
-          line..style = PaintingStyle.fill,
-        );
-      case _Glyph.qibla:
-        // A compass with its needle.
-        canvas.drawCircle(const Offset(12, 12), 9, line);
-        canvas.drawPath(
-          Path()
-            ..moveTo(12, 6)
-            ..lineTo(15, 13)
-            ..lineTo(12, 11.5)
-            ..lineTo(9, 13)
-            ..close(),
-          line,
-        );
-      case _Glyph.adhkar:
-        // A crescent.
-        canvas.drawPath(
-          Path()
-            ..moveTo(20, 14)
-            ..arcToPoint(
-              const Offset(10, 4),
-              radius: const Radius.circular(8),
-              largeArc: true,
-            )
-            ..arcToPoint(
-              const Offset(20, 14),
-              radius: const Radius.circular(6),
-              clockwise: false,
-            )
-            ..close(),
-          line,
-        );
-      case _Glyph.tracker:
-        // A calendar page.
-        canvas.drawRRect(
-          RRect.fromLTRBR(3, 5, 21, 21, const Radius.circular(2)),
-          line,
-        );
-        canvas.drawLine(const Offset(3, 10), const Offset(21, 10), line);
-        canvas.drawLine(const Offset(8, 3), const Offset(8, 7), line);
-        canvas.drawLine(const Offset(16, 3), const Offset(16, 7), line);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GlyphPainter old) =>
-      old.glyph != glyph || old.color != color;
 }
