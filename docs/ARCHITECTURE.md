@@ -119,6 +119,14 @@ available (Skia) the package's lite glass is used, so it still reads as frosted.
 and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
 the glass layers are decorative and excluded from semantics. With "increase contrast" it is a solid capsule with no glass, and
 with "remove animations" the selection jumps and never lifts.
+In the mushaf (both reading modes) the bar slides out of the way: the reader is wrapped in `HidesBarOnScroll`
+(`core/widgets/hides_bar_on_scroll.dart`), which turns vertical drags into a `BarVisibilityNotification` for the shell. It hides
+when the text is dragged down and comes back when it is dragged up, reaches the top, or another page opens or closes. Every
+other page leaves the bar where it is.
+Only the bar moves: the bottom inset the pages receive stays the same, so nothing reflows. With a screen reader on it never hides.
+More has two groups: the personal tools as large tiles (the adhkar first, on the emerald card across the width, then the
+counter, tracker and favourites two to a row, one to a row when they would not fit at large text), then the app's own pages
+(Settings, Sources and rights, Rate) as a `SettingsSection` list. Each tile is one button for a screen reader.
 Switches and sliders use the same package through `core/widgets/glass_controls.dart`: `AppSwitch` (in
 `SettingsSwitchRow`, `SwitchRow` and the reminders card) and `AppSlider` (reading size, adhan volume). The thumb lifts into
 glass while it is held and settles back into a solid pill. The package's controls carry no semantics and always put "on"
@@ -229,21 +237,74 @@ translation parity, and the architecture rules. Nothing touches the live API.
   it is read again when the app comes back to the front. The screen shows today and the six days before it; any of them can be marked.
 - A mark shows at once and is saved after it; saves run in the order of the taps; a failed save is taken back and explained.
 - Reached from More ("Prayer tracker") when the prayer section is on and the user database opened. No streaks, scores, notifications or "missed" wording.
-  "Delete tracker data" (with confirmation) removes everything.
+  "Delete tracker data" (with confirmation, from the ⋮ menu in the title bar) removes everything.
+- The screen (redesign): a sky across the top that follows the time of day, so the tracker does not repeat the subha's look:
+  `presentation/widgets/prayer_sky.dart` picks a `SkyPhase` from the prayer whose time it is now (dawn at Fajr, morning after
+  sunrise, blue at Dhuhr, gold at Asr, sunset at Maghrib, a starry night at Isha; by the clock alone without a saved place) and
+  paints its gradient, the sun or a crescent, stars, and a mosque's outline on the horizon. Every sky colour keeps white text
+  above 4.5:1 (unit test). On the sky: a ring of five arcs (Fajr at the top, round in reading direction) that fill as prayers are
+  marked and turn gold with all five, "N of 5 prayed" («صلّيت ٢ من ٥»; the earlier «المُعلَّم» read unclearly), the date in both calendars, and "Now: <prayer>" on today or "May Allah
+  accept it from you" once all five are marked. It collapses into the title bar on scroll.
+  Below: the week as seven cells (name, date, five dots), each a 48-point target, then one card per prayer with its picture
+  and colour, its time at the saved place (from the same calculator as the prayer screen) and a round check; the whole card
+  toggles, and a screen reader hears "Fajr, 5:27 AM" with a checked state. A light tick per mark, a firmer one when the fifth is
+  marked (`Haptics`). The cubit adds the chosen day's times, the current prayer and the Hijri date; nothing new is stored.
+- The month (below the prayers): a calendar of one month, opening on this month, with the week starting on the locale's first
+  day (Saturday in Arabic). A day with all five is a filled disc, a day with some is a ring filled in proportion, today has a
+  border; later days are faded and silent for screen readers, which hear "2 October, 1 of 5 prayed" per day. Arrows show
+  earlier months (`TrackerCubit.showMonth`, which reads only that month from the log and never overwrites a mark of this
+  week); "next" stops at this month. Only the week's days can be chosen from it (marks stay limited to the last seven days):
+  choosing one scrolls back to the top. It shows what was prayed, never a total, rate or streak.
 - Privacy: the tracker code imports no network, location or sharing package (a test scans it); no share card includes it.
 
 ## Tasbeeh counter (Phase 3D-2)
 
 - `lib/features/tasbeeh/`: `TasbeehCounter` (count, optional target of 33, 99 or 100, progress per round), `TasbeehRepository`, `SqliteTasbeehRepository`
   (table `tasbeeh_counter`, a single row, migration 3), `TasbeehCubit`, `TasbeehPage`. Reached from More ("Tasbeeh counter").
-- It is a plain counter with **no words of its own**: the user decides what they are counting, and a test fails if the feature's code contains any Arabic text.
-- The count goes up the moment a finger touches the circle (pointer down), in memory, before anything is saved, so quick taps are never merged or lost
+- Its only words are the tasbih after the prayer (Sahih Muslim 597), shown under the number: سبحان الله, الحمد لله, الله أكبر
+  thirty-three of each in turn, and with a target of 100 the hundredth is the tahleel. The text is in one file,
+  `domain/subha_dhikr.dart`, copied from "Hisn al-Muslim" (al-Qahtani; after the prayer, dhikr 4) as published, with the
+  joining "wa" left off each short phrase; the English is the book's English edition, shown under the Arabic in English.
+  The owner asked for these words (an exception to "no new religious text"); a test fails if any other file of the feature
+  has Arabic in it. Credited in "Sources and rights".
+- "السبحة" / "Tasbeeh" is a full-screen counter: a tap anywhere counts (only undo and reset, small round buttons, take taps
+  for themselves). The number sits in the middle inside a ring of 33 beads (shown with a target: they fill as the round goes
+  on, a third of the round each for 99 and 100, and turn gold on reaching it). Emerald rises from the bottom of the screen
+  with the round, a ring spreads from the finger on each count, and the number bumps slightly; with "remove animations"
+  none of it moves. The target is chosen from a menu in the title bar; the rounds or "Target reached" sit in a pill below.
+- The count goes up the moment a finger touches the screen (pointer down), in memory, before anything is saved, so quick taps are never merged or lost
   (tests: 100 taps in the cubit, 60 in the widget flow). Saves run in order and each writes the count as it is by then, so the last one holds the total.
   A failed save leaves the count on screen and shows a warning. Taps before the saved count has been read are ignored so they cannot be overwritten by it.
 - Feedback: a light system tick per tap and a firmer one when the count lands on a multiple of the target (through the `Haptics` service; no setting). The
-  ring beside the count is a plain determinate indicator: nothing animates, so nothing waits for an animation.
+  colour, beads and ripple follow the count; the count itself never waits for them.
 - Undo takes one off, reset (with confirmation) zeroes the count and keeps the target; screen readers hear "Count N" as a live region and can activate the circle.
 - Privacy: no network, location or sharing code (tested); nothing is shared.
+
+## Adhkar
+
+- `lib/features/adhkar/`: `AdhkarCategory` (morning, evening, after the prayer, before sleeping, on waking), `Dhikr`,
+  `AdhkarRepository` and `suggestedAdhkar` (domain); `AssetAdhkarRepository` and `parseAdhkar` (data, reads
+  `assets/adhkar/adhkar.json` once through an injected `loadString`, so the data layer has no Flutter import);
+  `AdhkarCubit` (in-memory progress per category and position; nothing is saved), `AdhkarPage` and `AdhkarSessionPage`.
+  `AppDependencies.live` builds the repository; More offers it first.
+- The words are from "Hisn al-Muslim" (al-Qahtani) as published, through two MIT datasets pinned to a commit and turned
+  into the asset by `tool/build_adhkar.py`: see `docs/ADHKAR.md`. The owner asked for them (an exception to "no new
+  religious text"). A test fails if any Dart file of the feature has Arabic in it: every word comes from the asset.
+  The page carries the source line; "Sources and rights" credits the book and both datasets.
+- The adhkar page: the ones for this time of day (`suggestedAdhkar`: by the clock alone, morning 3–12, after the prayer
+  12–15, evening 15–21, sleep otherwise) on the emerald card with the category's colour glowing in its corner and one
+  Start / Continue / Start again button; then every category as a tile (its own colour and icon, "x of y" and a bar, a tick
+  when complete), two to a row or one at large text; then the source.
+- A session is full screen like the subha: the category's colour rises from the bottom as its adhkar are finished, a bar
+  per dhikr across the top, and one card per dhikr in a page view (repeat count and the source's note as tags, the words in
+  the reading font, the English meaning in English, the virtue on request, the reference). The big round button counts
+  (a ring fills, the number left counts down, a tick at the end, a bump and a spreading ring per count); a tap on the words
+  counts too. A finished dhikr stays a moment, then the next one not yet said slides in. Finishing the category shows a
+  closing card (Done, Start again). It opens on the first dhikr not yet said. Category colours only tint backgrounds,
+  rings and icons; text keeps the theme's colours (contrast tested in light and dark).
+- Feedback: a light tick per count, a firmer one when a dhikr is complete (`Haptics`). Screen readers hear
+  "Said N of M times" as a live region on the button and can activate it.
+- Privacy: no network, location or sharing code (tested).
 
 ## Favourite hadiths (Phase 3F-1)
 

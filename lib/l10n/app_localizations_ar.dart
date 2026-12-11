@@ -158,6 +158,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأحاديث وشروحها وترجماتها من موقع HadeethEnc.com، وتُعرض كما نُشرت دون تعديل.';
 
   @override
+  String get aboutAdhkarBody =>
+      'الأذكار من كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني، بنصّها كما نُشرت، عن مجموعتَي بيانات مفتوحتين برخصة MIT: «Morning-And-Evening-Adhkar-DB» لأذكار الصباح والمساء مع تخريجها وفضلها وترجمتها، و«Islamic-Pro Azkar API» لأذكار بعد الصلاة والنوم والاستيقاظ. والذكر في السبحة (التسبيح والتحميد والتكبير والتهليل بعد الصلاة) من صحيح مسلم (٥٩٧).';
+
+  @override
   String get aboutFontsHeading => 'الخطوط';
 
   @override
@@ -253,6 +257,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navMore => 'المزيد';
+
+  @override
+  String get adhkarTitle => 'الأذكار';
+
+  @override
+  String get moreAdhkarBlurb => 'الصباح والمساء والنوم وبعد الصلاة';
+
+  @override
+  String get adhkarMorning => 'أذكار الصباح';
+
+  @override
+  String get adhkarEvening => 'أذكار المساء';
+
+  @override
+  String get adhkarAfterPrayer => 'أذكار بعد الصلاة';
+
+  @override
+  String get adhkarSleep => 'أذكار النوم';
+
+  @override
+  String get adhkarWaking => 'أذكار الاستيقاظ';
+
+  @override
+  String get adhkarNow => 'وقتها الآن';
+
+  @override
+  String get adhkarAll => 'كل الأذكار';
+
+  @override
+  String get adhkarStart => 'ابدأ';
+
+  @override
+  String get adhkarContinue => 'أكمل';
+
+  @override
+  String get adhkarRestart => 'ابدأ من جديد';
+
+  @override
+  String get adhkarFinish => 'تمّ';
+
+  @override
+  String adhkarProgress(Object done, Object total) {
+    return '$done من $total';
+  }
+
+  @override
+  String adhkarCountLabel(Object count, Object said) {
+    return 'التكرار $said من $count';
+  }
+
+  @override
+  String get adhkarTapHint => 'المس للعدّ';
+
+  @override
+  String adhkarRepeat(Object count) {
+    return 'التكرار: $count';
+  }
+
+  @override
+  String get adhkarVirtue => 'الفضل';
+
+  @override
+  String get adhkarReference => 'التخريج';
+
+  @override
+  String adhkarDoneTitle(Object category) {
+    return 'أتممت $category';
+  }
+
+  @override
+  String get adhkarNext => 'الذكر التالي';
+
+  @override
+  String get adhkarPrevious => 'الذكر السابق';
+
+  @override
+  String adhkarPosition(Object index, Object total) {
+    return 'الذكر $index من $total';
+  }
+
+  @override
+  String get adhkarSource =>
+      'المصدر: كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني.';
+
+  @override
+  String get adhkarLoadFailed => 'تعذّر فتح الأذكار.';
+
+  @override
+  String get adhkarRetry => 'حاول مرة أخرى';
+
+  @override
+  String get moreToolsHeading => 'أدواتك';
+
+  @override
+  String get moreAppHeading => 'التطبيق';
+
+  @override
+  String get moreTasbeehBlurb => 'عُدّ بهدف أو بدون هدف';
+
+  @override
+  String get moreTrackerBlurb => 'علّم صلوات اليوم';
+
+  @override
+  String get moreFavoritesBlurb => 'الأحاديث التي حفظتها';
 
   @override
   String get navigationLabel => 'الأقسام الرئيسية';
@@ -822,7 +930,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String trackerCount(String count, String total) {
-    return 'المُعلَّم $count من $total';
+    return 'صلّيت $count من $total';
   }
 
   @override
@@ -848,18 +956,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String trackerDayLabel(String day, String count, String total) {
-    return '$day، المُعلَّم $count من $total';
+    return '$day، صلّيت $count من $total';
   }
 
   @override
-  String get tasbeehTitle => 'عدّاد التسبيح';
+  String trackerNow(Object prayer) {
+    return 'الآن: $prayer';
+  }
 
   @override
-  String get tasbeehHint => 'المس الدائرة للعدّ. يُحفظ العدد على هذا الهاتف.';
+  String get trackerAccepted => 'تقبّل الله منك';
+
+  @override
+  String trackerPrayerLabel(Object prayer, Object time) {
+    return '$prayer، $time';
+  }
+
+  @override
+  String get trackerOptions => 'خيارات';
+
+  @override
+  String get trackerPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get trackerNextMonth => 'الشهر التالي';
+
+  @override
+  String get tasbeehTitle => 'السبحة';
+
+  @override
+  String get tasbeehHint =>
+      'المس الشاشة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.';
 
   @override
   String tasbeehCountLabel(Object count) {
     return 'العدد $count';
+  }
+
+  @override
+  String tasbeehOfTarget(Object target) {
+    return 'من $target';
+  }
+
+  @override
+  String tasbeehDhikrSource(Object number) {
+    return 'رواه مسلم ($number)';
   }
 
   @override

@@ -86,6 +86,9 @@ flutter:
     # docs/QURAN_ASSETS_INTEGRATION_PLAN.md). Only the 40 confirmed SVGs are ever placed here;
     # the pending/provisional ones are never downloaded into this directory.
     - assets/quran_assets/ayah_markers/
+    # Adhkar from “Hisn al-Muslim”, through two MIT-licensed open datasets, as published (built by
+    # tool/build_adhkar.py; see docs/ADHKAR.md).
+    - assets/adhkar/
 
   fonts:
     # UI font (Arabic and Latin). SIL OFL 1.1.

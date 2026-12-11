@@ -374,6 +374,12 @@ abstract class AppLocalizations {
   /// **'الأحاديث وشروحها وترجماتها من موقع HadeethEnc.com، وتُعرض كما نُشرت دون تعديل.'**
   String get aboutContentBody;
 
+  /// No description provided for @aboutAdhkarBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار من كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني، بنصّها كما نُشرت، عن مجموعتَي بيانات مفتوحتين برخصة MIT: «Morning-And-Evening-Adhkar-DB» لأذكار الصباح والمساء مع تخريجها وفضلها وترجمتها، و«Islamic-Pro Azkar API» لأذكار بعد الصلاة والنوم والاستيقاظ. والذكر في السبحة (التسبيح والتحميد والتكبير والتهليل بعد الصلاة) من صحيح مسلم (٥٩٧).'**
+  String get aboutAdhkarBody;
+
   /// No description provided for @aboutFontsHeading.
   ///
   /// In ar, this message translates to:
@@ -559,6 +565,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get navMore;
+
+  /// No description provided for @adhkarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get adhkarTitle;
+
+  /// No description provided for @moreAdhkarBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح والمساء والنوم وبعد الصلاة'**
+  String get moreAdhkarBlurb;
+
+  /// No description provided for @adhkarMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح'**
+  String get adhkarMorning;
+
+  /// No description provided for @adhkarEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المساء'**
+  String get adhkarEvening;
+
+  /// No description provided for @adhkarAfterPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار بعد الصلاة'**
+  String get adhkarAfterPrayer;
+
+  /// No description provided for @adhkarSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم'**
+  String get adhkarSleep;
+
+  /// No description provided for @adhkarWaking.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الاستيقاظ'**
+  String get adhkarWaking;
+
+  /// No description provided for @adhkarNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقتها الآن'**
+  String get adhkarNow;
+
+  /// No description provided for @adhkarAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأذكار'**
+  String get adhkarAll;
+
+  /// No description provided for @adhkarStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get adhkarStart;
+
+  /// No description provided for @adhkarContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل'**
+  String get adhkarContinue;
+
+  /// No description provided for @adhkarRestart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد'**
+  String get adhkarRestart;
+
+  /// No description provided for @adhkarFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ'**
+  String get adhkarFinish;
+
+  /// No description provided for @adhkarProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String adhkarProgress(Object done, Object total);
+
+  /// No description provided for @adhkarCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار {said} من {count}'**
+  String adhkarCountLabel(Object count, Object said);
+
+  /// No description provided for @adhkarTapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس للعدّ'**
+  String get adhkarTapHint;
+
+  /// No description provided for @adhkarRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار: {count}'**
+  String adhkarRepeat(Object count);
+
+  /// No description provided for @adhkarVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفضل'**
+  String get adhkarVirtue;
+
+  /// No description provided for @adhkarReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخريج'**
+  String get adhkarReference;
+
+  /// No description provided for @adhkarDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت {category}'**
+  String adhkarDoneTitle(Object category);
+
+  /// No description provided for @adhkarNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر التالي'**
+  String get adhkarNext;
+
+  /// No description provided for @adhkarPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر السابق'**
+  String get adhkarPrevious;
+
+  /// No description provided for @adhkarPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر {index} من {total}'**
+  String adhkarPosition(Object index, Object total);
+
+  /// No description provided for @adhkarSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني.'**
+  String get adhkarSource;
+
+  /// No description provided for @adhkarLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الأذكار.'**
+  String get adhkarLoadFailed;
+
+  /// No description provided for @adhkarRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get adhkarRetry;
+
+  /// No description provided for @moreToolsHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدواتك'**
+  String get moreToolsHeading;
+
+  /// No description provided for @moreAppHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get moreAppHeading;
+
+  /// No description provided for @moreTasbeehBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُدّ بهدف أو بدون هدف'**
+  String get moreTasbeehBlurb;
+
+  /// No description provided for @moreTrackerBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم صلوات اليوم'**
+  String get moreTrackerBlurb;
+
+  /// No description provided for @moreFavoritesBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحاديث التي حفظتها'**
+  String get moreFavoritesBlurb;
 
   /// No description provided for @navigationLabel.
   ///
@@ -1517,7 +1709,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackerCount.
   ///
   /// In ar, this message translates to:
-  /// **'المُعلَّم {count} من {total}'**
+  /// **'صلّيت {count} من {total}'**
   String trackerCount(String count, String total);
 
   /// No description provided for @trackerSaveFailed.
@@ -1559,19 +1751,55 @@ abstract class AppLocalizations {
   /// No description provided for @trackerDayLabel.
   ///
   /// In ar, this message translates to:
-  /// **'{day}، المُعلَّم {count} من {total}'**
+  /// **'{day}، صلّيت {count} من {total}'**
   String trackerDayLabel(String day, String count, String total);
+
+  /// No description provided for @trackerNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن: {prayer}'**
+  String trackerNow(Object prayer);
+
+  /// No description provided for @trackerAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله منك'**
+  String get trackerAccepted;
+
+  /// No description provided for @trackerPrayerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{prayer}، {time}'**
+  String trackerPrayerLabel(Object prayer, Object time);
+
+  /// No description provided for @trackerOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get trackerOptions;
+
+  /// No description provided for @trackerPreviousMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر السابق'**
+  String get trackerPreviousMonth;
+
+  /// No description provided for @trackerNextMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر التالي'**
+  String get trackerNextMonth;
 
   /// No description provided for @tasbeehTitle.
   ///
   /// In ar, this message translates to:
-  /// **'عدّاد التسبيح'**
+  /// **'السبحة'**
   String get tasbeehTitle;
 
   /// No description provided for @tasbeehHint.
   ///
   /// In ar, this message translates to:
-  /// **'المس الدائرة للعدّ. يُحفظ العدد على هذا الهاتف.'**
+  /// **'المس الشاشة في أي مكان للعدّ. يُحفظ العدد على هذا الهاتف.'**
   String get tasbeehHint;
 
   /// No description provided for @tasbeehCountLabel.
@@ -1579,6 +1807,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العدد {count}'**
   String tasbeehCountLabel(Object count);
+
+  /// No description provided for @tasbeehOfTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {target}'**
+  String tasbeehOfTarget(Object target);
+
+  /// No description provided for @tasbeehDhikrSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواه مسلم ({number})'**
+  String tasbeehDhikrSource(Object number);
 
   /// No description provided for @tasbeehTapHint.
   ///

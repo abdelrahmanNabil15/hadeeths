@@ -8,6 +8,8 @@ import 'package:mynewapp/app/shell/more_page.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
+import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/categories/presentation/pages/home_page.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
@@ -39,6 +41,7 @@ class AppShell extends StatefulWidget {
     this.prayer,
     this.prayerLog,
     this.tasbeeh,
+    this.adhkar,
     this.favorites,
     this.onDeleteAll,
     this.tabRequests,
@@ -61,6 +64,9 @@ class AppShell extends StatefulWidget {
 
   /// The tasbeeh counter's storage; without it "More" does not offer the counter.
   final TasbeehRepository? tasbeeh;
+
+  /// The bundled adhkar; without them "More" does not offer them.
+  final AdhkarRepository? adhkar;
 
   /// Favourite hadiths; without them More does not offer the list.
   final FavoritesRepository? favorites;
@@ -112,6 +118,10 @@ class _AppShellState extends State<AppShell> {
   final Set<int> _opened = {0};
   int _index = 0;
 
+  /// Whether the bar has slid away while the reader scrolls down a page. It comes back on any
+  /// scroll up, at the top of the page, and whenever the page or section changes.
+  bool _barHidden = false;
+
   NavigatorState? get _currentNavigator => _navigators[_index].currentState;
 
   StreamSubscription<ShellTab>? _requests;
@@ -142,8 +152,27 @@ class _AppShellState extends State<AppShell> {
   void _stackChanged() {
     // Navigator callbacks can arrive while the tree is building; update afterwards.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
+      // A page opened or closed: the bar is back for it.
+      if (mounted) setState(() => _barHidden = false);
     });
+  }
+
+  void _showBar(bool show) {
+    if (_barHidden == !show) return;
+    setState(() => _barHidden = !show);
+  }
+
+  /// Scrolling down a page slides the bar away so nothing is read through it; scrolling up, or
+  /// reaching the top, brings it back. Only vertical scrolling counts (turning mushaf pages does
+  /// not), only the reader's own drags (not a page jumping to a place), and never while a screen
+  /// reader is on, which must always find the sections.
+  /// Only pages that ask for it (the mushaf, through `HidesBarOnScroll`) move the bar. With a
+  /// screen reader on it never hides, so its buttons stay where they were found.
+  bool _onBarVisibility(BarVisibilityNotification notification) {
+    _showBar(
+      notification.visible || MediaQuery.accessibleNavigationOf(context),
+    );
+    return true;
   }
 
   void _select(int index) {
@@ -154,6 +183,7 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       _index = index;
       _opened.add(index);
+      _barHidden = false;
     });
     // Selecting the hadith section while it shows its first page is also being back on the home screen.
     if (_tabs[index] == ShellTab.hadiths &&
@@ -181,41 +211,50 @@ class _AppShellState extends State<AppShell> {
         resizeToAvoidBottomInset: false,
         // The bar floats: pages run under it and get its height as bottom padding.
         extendBody: true,
-        body: Stack(
-          children: [
-            for (var i = 0; i < _tabs.length; i++)
-              Offstage(
-                offstage: i != _index,
-                child: TickerMode(
-                  enabled: i == _index,
-                  child: TabFade(
-                    active: i == _index,
-                    child: _opened.contains(i)
-                        ? Navigator(
-                            key: _navigators[i],
-                            observers: [_observers[i]],
-                            onGenerateRoute: (_) => _rootRoute(_tabs[i]),
-                          )
-                        : const SizedBox.shrink(),
+        body: NotificationListener<BarVisibilityNotification>(
+          onNotification: _onBarVisibility,
+          child: Stack(
+            children: [
+              for (var i = 0; i < _tabs.length; i++)
+                Offstage(
+                  offstage: i != _index,
+                  child: TickerMode(
+                    enabled: i == _index,
+                    child: TabFade(
+                      active: i == _index,
+                      child: _opened.contains(i)
+                          ? Navigator(
+                              key: _navigators[i],
+                              observers: [_observers[i]],
+                              onGenerateRoute: (_) => _rootRoute(_tabs[i]),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
-        bottomNavigationBar: Semantics(
-          container: true,
-          label: l10n.navigationLabel,
-          child: GlassNavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: _select,
-            destinations: [
-              for (final tab in _tabs)
-                GlassDestination(
-                  icon: _icon(tab, selected: false),
-                  selectedIcon: _icon(tab, selected: true),
-                  label: _label(l10n, tab),
-                ),
             ],
+          ),
+        ),
+        // Slid away, not removed: the pages keep the same bottom padding, so nothing jumps.
+        bottomNavigationBar: AnimatedSlide(
+          offset: _barHidden ? const Offset(0, 1.3) : Offset.zero,
+          duration: context.motion(AppMotion.medium),
+          curve: AppMotion.standard,
+          child: Semantics(
+            container: true,
+            label: l10n.navigationLabel,
+            child: GlassNavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final tab in _tabs)
+                  GlassDestination(
+                    icon: _icon(tab, selected: false),
+                    selectedIcon: _icon(tab, selected: true),
+                    label: _label(l10n, tab),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -257,6 +296,7 @@ class _AppShellState extends State<AppShell> {
           ? (log: widget.prayerLog!, services: widget.prayer!)
           : null,
       tasbeeh: widget.tasbeeh,
+      adhkar: widget.adhkar,
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
     ),

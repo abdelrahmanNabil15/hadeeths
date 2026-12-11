@@ -174,6 +174,26 @@ void main() {
   });
 
   group('navigation stacks', () {
+    testWidgets('scrolling an ordinary page leaves the bar where it is', (
+      tester,
+    ) async {
+      await _pump(tester, locale: 'en');
+      await tester.tap(_tab('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AnimatedSlide>(
+              find.ancestor(of: _bar, matching: find.byType(AnimatedSlide)),
+            )
+            .offset,
+        Offset.zero,
+      );
+    });
+
     testWidgets('pages opened inside Hadiths keep the bar visible', (
       tester,
     ) async {

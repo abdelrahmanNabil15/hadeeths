@@ -8,6 +8,7 @@ import 'package:mynewapp/core/cache/response_cache.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
+import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
@@ -47,6 +48,7 @@ AppDependencies testDependencies(
   PrayerServices? prayer,
   PrayerLogRepository? prayerLog,
   TasbeehRepository? tasbeeh,
+  AdhkarRepository? adhkar,
   FavoritesRepository? favorites,
   UserDatabase? userData,
   QuranSource? quran,
@@ -67,6 +69,7 @@ AppDependencies testDependencies(
   prayer: prayer,
   prayerLog: prayerLog,
   tasbeeh: tasbeeh,
+  adhkar: adhkar,
   favorites: favorites,
   userData: userData,
   quran: quran,
@@ -95,6 +98,7 @@ Future<void> pumpApp(
   PrayerServices? prayer,
   PrayerLogRepository? prayerLog,
   TasbeehRepository? tasbeeh,
+  AdhkarRepository? adhkar,
   FavoritesRepository? favorites,
   UserDatabase? userData,
   QuranSource? quran,
@@ -118,6 +122,7 @@ Future<void> pumpApp(
         prayer: prayer,
         prayerLog: prayerLog,
         tasbeeh: tasbeeh,
+        adhkar: adhkar,
         favorites: favorites,
         userData: userData,
         quran: quran,

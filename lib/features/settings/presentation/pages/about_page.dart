@@ -46,6 +46,8 @@ class AboutPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
+            SelectionArea(child: Text(l10n.aboutAdhkarBody, style: body)),
+            const SizedBox(height: AppSpacing.xl),
             section(l10n.aboutFontsHeading, l10n.aboutFontsBody),
             section(l10n.aboutPrivacyHeading, l10n.aboutPrivacyBody),
             SelectionArea(child: Text(l10n.aboutPrivacyLocation, style: body)),

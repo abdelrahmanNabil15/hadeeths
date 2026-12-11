@@ -240,11 +240,16 @@ void main() {
           find.textContaining('shown exactly as published'),
           findsOneWidget,
         );
-        expect(find.textContaining('Cairo and Amiri'), findsOneWidget);
-        expect(
-          find.textContaining('collects no personal data'),
-          findsOneWidget,
-        );
+        // The credits run past the screen (the adhkar's sources among them); the list builds
+        // what is below as it scrolls.
+        for (final text in ['Cairo and Amiri', 'collects no personal data']) {
+          await tester.scrollUntilVisible(
+            find.textContaining(text),
+            200,
+            scrollable: find.byType(Scrollable).last,
+          );
+          expect(find.textContaining(text), findsOneWidget);
+        }
       },
     );
   });

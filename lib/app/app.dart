@@ -254,6 +254,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                               prayer: deps.prayer,
                               prayerLog: deps.prayerLog,
                               tasbeeh: deps.tasbeeh,
+                              adhkar: deps.adhkar,
                               favorites: deps.favoritesIfEnabled,
                               onDeleteAll: _eraseAll,
                               tabRequests: _widgetTabs,

@@ -167,6 +167,60 @@ void main() {
     expect(toggle.selected, {QuranReadingMode.mushaf});
   });
 
+  group('the bar slides away while reading', () {
+    final bar = find.byType(NavigationBar);
+    Offset barOffset(WidgetTester tester) => tester
+        .widget<AnimatedSlide>(
+          find.ancestor(of: bar, matching: find.byType(AnimatedSlide)),
+        )
+        .offset;
+
+    Future<void> openShort(WidgetTester tester) async {
+      final (l10n, _) = await _openSura1(tester);
+      await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+      await tester.pumpAndSettle();
+      // A short screen, so the sura scrolls.
+      tester.view.physicalSize = const Size(420, 640);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> scroll(WidgetTester tester, double dy) async {
+      await tester.drag(find.byType(Scrollable).last, Offset(0, dy));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('scrolling down hides it, scrolling up brings it back', (
+      tester,
+    ) async {
+      await openShort(tester);
+      expect(barOffset(tester), Offset.zero);
+      await scroll(tester, -200);
+      expect(barOffset(tester).dy, greaterThan(1));
+      await scroll(tester, 80);
+      expect(barOffset(tester), Offset.zero);
+    });
+
+    testWidgets('it comes back on leaving the sura', (tester) async {
+      await openShort(tester);
+      await scroll(tester, -200);
+      expect(barOffset(tester).dy, greaterThan(1));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(barOffset(tester), Offset.zero);
+    });
+
+    testWidgets('it stays while a screen reader is on', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(accessibleNavigation: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await openShort(tester);
+      await scroll(tester, -200);
+      expect(barOffset(tester), Offset.zero);
+    });
+  });
+
   testWidgets('verse by verse fits at 200% text', (tester) async {
     useSmallPhone(tester, textScale: 2);
     final l10n = lookupAppLocalizations(const Locale('en'));
