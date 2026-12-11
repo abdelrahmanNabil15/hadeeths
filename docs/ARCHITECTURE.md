@@ -237,7 +237,18 @@ translation parity, and the architecture rules. Nothing touches the live API.
   it is read again when the app comes back to the front. The screen shows today and the six days before it; any of them can be marked.
 - A mark shows at once and is saved after it; saves run in the order of the taps; a failed save is taken back and explained.
 - Reached from More ("Prayer tracker") when the prayer section is on and the user database opened. No streaks, scores, notifications or "missed" wording.
-  "Delete tracker data" (with confirmation) removes everything.
+  "Delete tracker data" (with confirmation, from the ⋮ menu in the title bar) removes everything.
+- The screen (redesign): a sky across the top that follows the time of day, so the tracker does not repeat the subha's look:
+  `presentation/widgets/prayer_sky.dart` picks a `SkyPhase` from the prayer whose time it is now (dawn at Fajr, morning after
+  sunrise, blue at Dhuhr, gold at Asr, sunset at Maghrib, a starry night at Isha; by the clock alone without a saved place) and
+  paints its gradient, the sun or a crescent, stars, and a mosque's outline on the horizon. Every sky colour keeps white text
+  above 4.5:1 (unit test). On the sky: a ring of five arcs (Fajr at the top, round in reading direction) that fill as prayers are
+  marked and turn gold with all five, "N of 5 marked", the date in both calendars, and "Now: <prayer>" on today or "May Allah
+  accept it from you" once all five are marked. It collapses into the title bar on scroll.
+  Below: the week as seven cells (name, date, five dots), each a 48-point target, then one card per prayer with its picture
+  and colour, its time at the saved place (from the same calculator as the prayer screen) and a round check; the whole card
+  toggles, and a screen reader hears "Fajr, 5:27 AM" with a checked state. A light tick per mark, a firmer one when the fifth is
+  marked (`Haptics`). The cubit adds the chosen day's times, the current prayer and the Hijri date; nothing new is stored.
 - Privacy: the tracker code imports no network, location or sharing package (a test scans it); no share card includes it.
 
 ## Tasbeeh counter (Phase 3D-2)

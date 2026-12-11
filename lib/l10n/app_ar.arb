@@ -431,6 +431,10 @@
   "trackerDeleteBody": "يزيل هذا كل صلاة معلَّمة من هذا الهاتف، ولا يمكن التراجع عنه.",
   "trackerDeleteConfirm": "حذف",
   "trackerDayLabel": "{day}، المُعلَّم {count} من {total}",
+  "trackerNow": "الآن: {prayer}",
+  "trackerAccepted": "تقبّل الله منك",
+  "trackerPrayerLabel": "{prayer}، {time}",
+  "trackerOptions": "خيارات",
   "@trackerCount": {
     "placeholders": {
       "count": {

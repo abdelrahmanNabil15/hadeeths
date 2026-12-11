@@ -279,6 +279,10 @@
   "trackerDeleteBody": "This removes every marked prayer from this phone. It cannot be undone.",
   "trackerDeleteConfirm": "Delete",
   "trackerDayLabel": "{day}, {count} of {total} marked",
+  "trackerNow": "Now: {prayer}",
+  "trackerAccepted": "May Allah accept it from you",
+  "trackerPrayerLabel": "{prayer}, {time}",
+  "trackerOptions": "Options",
   "@trackerCount": {
     "placeholders": {
       "count": {

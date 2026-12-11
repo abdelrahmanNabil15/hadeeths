@@ -1754,6 +1754,30 @@ abstract class AppLocalizations {
   /// **'{day}، المُعلَّم {count} من {total}'**
   String trackerDayLabel(String day, String count, String total);
 
+  /// No description provided for @trackerNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن: {prayer}'**
+  String trackerNow(Object prayer);
+
+  /// No description provided for @trackerAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله منك'**
+  String get trackerAccepted;
+
+  /// No description provided for @trackerPrayerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{prayer}، {time}'**
+  String trackerPrayerLabel(Object prayer, Object time);
+
+  /// No description provided for @trackerOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get trackerOptions;
+
   /// No description provided for @tasbeehTitle.
   ///
   /// In ar, this message translates to:

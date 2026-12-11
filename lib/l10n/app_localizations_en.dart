@@ -960,6 +960,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trackerNow(Object prayer) {
+    return 'Now: $prayer';
+  }
+
+  @override
+  String get trackerAccepted => 'May Allah accept it from you';
+
+  @override
+  String trackerPrayerLabel(Object prayer, Object time) {
+    return '$prayer, $time';
+  }
+
+  @override
+  String get trackerOptions => 'Options';
+
+  @override
   String get tasbeehTitle => 'Tasbeeh';
 
   @override
