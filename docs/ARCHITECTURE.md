@@ -112,7 +112,8 @@ pages run under it and receive its height as `MediaQuery.padding.bottom`. A scro
 `EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
 the bar. The glass comes from `liquid_glass_easy` (pinned to 5.2.0, approved by the owner for this bar only): the capsule is a
 `LiquidGlassLens` and the selection is a `LiquidGlassMotionPill` that lifts and stretches while it travels on a spring, then
-settles into a tinted rest highlight. The bar can also be dragged: the pill follows the finger and the section under it is chosen
+settles into a tinted rest highlight as soon as it reaches the section. The pill runs under the icons and labels, so the
+section being chosen is never hidden behind the lens. The bar can also be dragged: the pill follows the finger and the section under it is chosen
 on release (start-to-end, so it mirrors in Arabic). On Impeller the glass refracts what is behind it; where the shaders are not
 available (Skia) the package's lite glass is used, so it still reads as frosted. `main.dart` loads the shaders before `runApp`
 and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
