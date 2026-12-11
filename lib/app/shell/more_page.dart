@@ -10,6 +10,8 @@ import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
+import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
+import 'package:mynewapp/features/adhkar/presentation/pages/adhkar_page.dart';
 import 'package:mynewapp/features/app_review/presentation/review_scope.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/favorites/presentation/favorites_page.dart';
@@ -22,13 +24,14 @@ import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
 import 'package:mynewapp/features/tracker/presentation/pages/tracker_page.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
-/// Secondary destinations, in two groups: the personal tools as large tiles (the counter first,
-/// on the emerald card, because it is the one opened most), then the app's own pages as a
+/// Secondary destinations, in two groups: the personal tools as large tiles (the adhkar first,
+/// on the emerald card, as the one used every day), then the app's own pages as a
 /// settings-style list.
 class MorePage extends StatelessWidget {
   const MorePage({
     super.key,
     this.tracker,
+    this.adhkar,
     this.tasbeeh,
     this.favorites,
     this.onDeleteAll,
@@ -39,6 +42,9 @@ class MorePage extends StatelessWidget {
 
   /// Favourite hadiths; null when they are not available.
   final FavoritesRepository? favorites;
+
+  /// The bundled adhkar; null when they are not available.
+  final AdhkarRepository? adhkar;
 
   /// The counter's storage; null when it is not available.
   final TasbeehRepository? tasbeeh;
@@ -52,6 +58,13 @@ class MorePage extends StatelessWidget {
     void open(Widget page) =>
         Navigator.of(context).push(appRoute<void>(builder: (_) => page));
     final tools = [
+      if (adhkar != null)
+        _Tool(
+          icon: Icons.auto_stories_outlined,
+          title: l10n.adhkarTitle,
+          blurb: l10n.moreAdhkarBlurb,
+          onTap: () => open(AdhkarPage(repository: adhkar!)),
+        ),
       if (tasbeeh != null)
         _Tool(
           icon: Icons.radio_button_checked_rounded,

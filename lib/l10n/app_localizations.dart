@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAdhkarBody.
   ///
   /// In ar, this message translates to:
-  /// **'الأذكار في السبحة (التسبيح والتحميد والتكبير والتهليل بعد الصلاة) من صحيح مسلم (٥٩٧)، بنصّها كما في كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني.'**
+  /// **'الأذكار من كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني، بنصّها كما نُشرت، عن مجموعتَي بيانات مفتوحتين برخصة MIT: «Morning-And-Evening-Adhkar-DB» لأذكار الصباح والمساء مع تخريجها وفضلها وترجمتها، و«Islamic-Pro Azkar API» لأذكار بعد الصلاة والنوم والاستيقاظ. والذكر في السبحة (التسبيح والتحميد والتكبير والتهليل بعد الصلاة) من صحيح مسلم (٥٩٧).'**
   String get aboutAdhkarBody;
 
   /// No description provided for @aboutFontsHeading.
@@ -565,6 +565,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get navMore;
+
+  /// No description provided for @adhkarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get adhkarTitle;
+
+  /// No description provided for @moreAdhkarBlurb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح والمساء والنوم وبعد الصلاة'**
+  String get moreAdhkarBlurb;
+
+  /// No description provided for @adhkarMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح'**
+  String get adhkarMorning;
+
+  /// No description provided for @adhkarEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المساء'**
+  String get adhkarEvening;
+
+  /// No description provided for @adhkarAfterPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار بعد الصلاة'**
+  String get adhkarAfterPrayer;
+
+  /// No description provided for @adhkarSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم'**
+  String get adhkarSleep;
+
+  /// No description provided for @adhkarWaking.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الاستيقاظ'**
+  String get adhkarWaking;
+
+  /// No description provided for @adhkarNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقتها الآن'**
+  String get adhkarNow;
+
+  /// No description provided for @adhkarAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأذكار'**
+  String get adhkarAll;
+
+  /// No description provided for @adhkarStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get adhkarStart;
+
+  /// No description provided for @adhkarContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل'**
+  String get adhkarContinue;
+
+  /// No description provided for @adhkarRestart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من جديد'**
+  String get adhkarRestart;
+
+  /// No description provided for @adhkarFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ'**
+  String get adhkarFinish;
+
+  /// No description provided for @adhkarProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String adhkarProgress(Object done, Object total);
+
+  /// No description provided for @adhkarCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار {said} من {count}'**
+  String adhkarCountLabel(Object count, Object said);
+
+  /// No description provided for @adhkarTapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس للعدّ'**
+  String get adhkarTapHint;
+
+  /// No description provided for @adhkarRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار: {count}'**
+  String adhkarRepeat(Object count);
+
+  /// No description provided for @adhkarVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفضل'**
+  String get adhkarVirtue;
+
+  /// No description provided for @adhkarReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخريج'**
+  String get adhkarReference;
+
+  /// No description provided for @adhkarDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت {category}'**
+  String adhkarDoneTitle(Object category);
+
+  /// No description provided for @adhkarNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر التالي'**
+  String get adhkarNext;
+
+  /// No description provided for @adhkarPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر السابق'**
+  String get adhkarPrevious;
+
+  /// No description provided for @adhkarPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر {index} من {total}'**
+  String adhkarPosition(Object index, Object total);
+
+  /// No description provided for @adhkarSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني.'**
+  String get adhkarSource;
+
+  /// No description provided for @adhkarLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الأذكار.'**
+  String get adhkarLoadFailed;
+
+  /// No description provided for @adhkarRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get adhkarRetry;
 
   /// No description provided for @moreToolsHeading.
   ///

@@ -9,6 +9,7 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
+import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/categories/presentation/pages/home_page.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
@@ -40,6 +41,7 @@ class AppShell extends StatefulWidget {
     this.prayer,
     this.prayerLog,
     this.tasbeeh,
+    this.adhkar,
     this.favorites,
     this.onDeleteAll,
     this.tabRequests,
@@ -62,6 +64,9 @@ class AppShell extends StatefulWidget {
 
   /// The tasbeeh counter's storage; without it "More" does not offer the counter.
   final TasbeehRepository? tasbeeh;
+
+  /// The bundled adhkar; without them "More" does not offer them.
+  final AdhkarRepository? adhkar;
 
   /// Favourite hadiths; without them More does not offer the list.
   final FavoritesRepository? favorites;
@@ -291,6 +296,7 @@ class _AppShellState extends State<AppShell> {
           ? (log: widget.prayerLog!, services: widget.prayer!)
           : null,
       tasbeeh: widget.tasbeeh,
+      adhkar: widget.adhkar,
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
     ),

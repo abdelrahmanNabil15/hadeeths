@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/app/user_data_eraser.dart';
@@ -8,6 +9,8 @@ import 'package:mynewapp/core/network/hadeeth_client.dart';
 import 'package:mynewapp/core/network/quran_content_client.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
+import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
+import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/categories/data/categories_remote_data_source.dart';
 import 'package:mynewapp/features/categories/data/categories_repository_impl.dart';
 import 'package:mynewapp/features/categories/domain/categories_repository.dart';
@@ -55,6 +58,7 @@ class AppDependencies {
     this.prayer,
     this.prayerLog,
     this.tasbeeh,
+    this.adhkar,
     this.favorites,
     this.quran,
     this.quranLines,
@@ -106,6 +110,7 @@ class AppDependencies {
           ? null
           : SqlitePrayerLogRepository(userData.db),
       tasbeeh: userData == null ? null : SqliteTasbeehRepository(userData.db),
+      adhkar: AssetAdhkarRepository(loadString: rootBundle.loadString),
       favorites: userData == null
           ? null
           : SqliteFavoritesRepository(userData.db),
@@ -147,6 +152,9 @@ class AppDependencies {
 
   /// The tasbeeh counter's storage; `null` when the user database could not be opened.
   final TasbeehRepository? tasbeeh;
+
+  /// The bundled adhkar; `null` in tests that do not use them.
+  final AdhkarRepository? adhkar;
 
   /// Favourite hadith ids; `null` when the user database could not be opened.
   final FavoritesRepository? favorites;

@@ -14,7 +14,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
+import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
@@ -254,6 +256,9 @@ void main() {
         prayer: fixture.services,
         prayerLog: InMemoryPrayerLog(),
         tasbeeh: _Tasbeeh(),
+        adhkar: AssetAdhkarRepository(
+          loadString: (path) async => File(path).readAsStringSync(),
+        ),
         favorites: _Favorites(),
         imageSharer: _NoSharer(),
       );
@@ -319,6 +324,21 @@ void main() {
       await back();
       await tap(find.text(l10n.tasbeehTitle));
       await shot('tasbeeh');
+      await back();
+      await tap(find.text(l10n.adhkarTitle));
+      await shot('adhkar');
+      await tap(find.text(l10n.adhkarMorning).last);
+      // Two said, the third (three times) begun.
+      for (var i = 0; i < 3; i++) {
+        // On the words, above the virtue button.
+        await tester.tapAt(
+          tester.getTopLeft(find.byType(PageView)) + const Offset(180, 140),
+        );
+        await tester.pump(AppMotion.emphasis * 2);
+        await tester.pumpAndSettle();
+      }
+      await shot('adhkar_session');
+      await back();
       await back();
       await tap(find.text(l10n.settings));
       await shot('settings');

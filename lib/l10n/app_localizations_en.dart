@@ -161,7 +161,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutAdhkarBody =>
-      'The words shown with the Tasbeeh counter (the glorification, praise, takbir and tahleel after the prayer) are from Sahih Muslim (597), in the wording of “Hisn al-Muslim” by Sa’id ibn Ali ibn Wahf al-Qahtani, with its English edition.';
+      'The adhkar are from “Hisn al-Muslim” by Sa’id ibn Ali ibn Wahf al-Qahtani, shown as published, through two open datasets under the MIT licence: “Morning-And-Evening-Adhkar-DB” for the morning and evening adhkar with their references, virtues and translation, and “Islamic-Pro Azkar API” for after the prayer, before sleeping and on waking. The words with the Tasbeeh counter (the glorification, praise, takbir and tahleel after the prayer) are from Sahih Muslim (597).';
 
   @override
   String get aboutFontsHeading => 'Fonts';
@@ -261,6 +261,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navMore => 'More';
+
+  @override
+  String get adhkarTitle => 'Adhkar';
+
+  @override
+  String get moreAdhkarBlurb => 'Morning, evening, sleep and after prayer';
+
+  @override
+  String get adhkarMorning => 'Morning adhkar';
+
+  @override
+  String get adhkarEvening => 'Evening adhkar';
+
+  @override
+  String get adhkarAfterPrayer => 'After the prayer';
+
+  @override
+  String get adhkarSleep => 'Before sleeping';
+
+  @override
+  String get adhkarWaking => 'On waking';
+
+  @override
+  String get adhkarNow => 'Right now';
+
+  @override
+  String get adhkarAll => 'All adhkar';
+
+  @override
+  String get adhkarStart => 'Start';
+
+  @override
+  String get adhkarContinue => 'Continue';
+
+  @override
+  String get adhkarRestart => 'Start again';
+
+  @override
+  String get adhkarFinish => 'Done';
+
+  @override
+  String adhkarProgress(Object done, Object total) {
+    return '$done of $total';
+  }
+
+  @override
+  String adhkarCountLabel(Object count, Object said) {
+    return 'Said $said of $count times';
+  }
+
+  @override
+  String get adhkarTapHint => 'Tap to count';
+
+  @override
+  String adhkarRepeat(Object count) {
+    return 'Repeat: $count';
+  }
+
+  @override
+  String get adhkarVirtue => 'Virtue';
+
+  @override
+  String get adhkarReference => 'Reference';
+
+  @override
+  String adhkarDoneTitle(Object category) {
+    return 'You completed $category';
+  }
+
+  @override
+  String get adhkarNext => 'Next dhikr';
+
+  @override
+  String get adhkarPrevious => 'Previous dhikr';
+
+  @override
+  String adhkarPosition(Object index, Object total) {
+    return 'Dhikr $index of $total';
+  }
+
+  @override
+  String get adhkarSource =>
+      'Source: “Hisn al-Muslim” by Sa’id ibn Ali ibn Wahf al-Qahtani.';
+
+  @override
+  String get adhkarLoadFailed => 'The adhkar could not be opened.';
+
+  @override
+  String get adhkarRetry => 'Try again';
 
   @override
   String get moreToolsHeading => 'Your tools';

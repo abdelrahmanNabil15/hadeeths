@@ -124,8 +124,8 @@ In the mushaf (both reading modes) the bar slides out of the way: the reader is 
 when the text is dragged down and comes back when it is dragged up, reaches the top, or another page opens or closes. Every
 other page leaves the bar where it is.
 Only the bar moves: the bottom inset the pages receive stays the same, so nothing reflows. With a screen reader on it never hides.
-More has two groups: the personal tools as large tiles (the counter first, on the emerald card across the width, then the
-tracker and favourites two to a row, one to a row when they would not fit at large text), then the app's own pages
+More has two groups: the personal tools as large tiles (the adhkar first, on the emerald card across the width, then the
+counter, tracker and favourites two to a row, one to a row when they would not fit at large text), then the app's own pages
 (Settings, Sources and rights, Rate) as a `SettingsSection` list. Each tile is one button for a screen reader.
 Switches and sliders use the same package through `core/widgets/glass_controls.dart`: `AppSwitch` (in
 `SettingsSwitchRow`, `SwitchRow` and the reminders card) and `AppSlider` (reading size, adhan volume). The thumb lifts into
@@ -262,6 +262,32 @@ translation parity, and the architecture rules. Nothing touches the live API.
   colour, beads and ripple follow the count; the count itself never waits for them.
 - Undo takes one off, reset (with confirmation) zeroes the count and keeps the target; screen readers hear "Count N" as a live region and can activate the circle.
 - Privacy: no network, location or sharing code (tested); nothing is shared.
+
+## Adhkar
+
+- `lib/features/adhkar/`: `AdhkarCategory` (morning, evening, after the prayer, before sleeping, on waking), `Dhikr`,
+  `AdhkarRepository` and `suggestedAdhkar` (domain); `AssetAdhkarRepository` and `parseAdhkar` (data, reads
+  `assets/adhkar/adhkar.json` once through an injected `loadString`, so the data layer has no Flutter import);
+  `AdhkarCubit` (in-memory progress per category and position; nothing is saved), `AdhkarPage` and `AdhkarSessionPage`.
+  `AppDependencies.live` builds the repository; More offers it first.
+- The words are from "Hisn al-Muslim" (al-Qahtani) as published, through two MIT datasets pinned to a commit and turned
+  into the asset by `tool/build_adhkar.py`: see `docs/ADHKAR.md`. The owner asked for them (an exception to "no new
+  religious text"). A test fails if any Dart file of the feature has Arabic in it: every word comes from the asset.
+  The page carries the source line; "Sources and rights" credits the book and both datasets.
+- The adhkar page: the ones for this time of day (`suggestedAdhkar`: by the clock alone, morning 3–12, after the prayer
+  12–15, evening 15–21, sleep otherwise) on the emerald card with the category's colour glowing in its corner and one
+  Start / Continue / Start again button; then every category as a tile (its own colour and icon, "x of y" and a bar, a tick
+  when complete), two to a row or one at large text; then the source.
+- A session is full screen like the subha: the category's colour rises from the bottom as its adhkar are finished, a bar
+  per dhikr across the top, and one card per dhikr in a page view (repeat count and the source's note as tags, the words in
+  the reading font, the English meaning in English, the virtue on request, the reference). The big round button counts
+  (a ring fills, the number left counts down, a tick at the end, a bump and a spreading ring per count); a tap on the words
+  counts too. A finished dhikr stays a moment, then the next one not yet said slides in. Finishing the category shows a
+  closing card (Done, Start again). It opens on the first dhikr not yet said. Category colours only tint backgrounds,
+  rings and icons; text keeps the theme's colours (contrast tested in light and dark).
+- Feedback: a light tick per count, a firmer one when a dhikr is complete (`Haptics`). Screen readers hear
+  "Said N of M times" as a live region on the button and can activate it.
+- Privacy: no network, location or sharing code (tested).
 
 ## Favourite hadiths (Phase 3F-1)
 
