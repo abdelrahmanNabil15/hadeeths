@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/features/tasbeeh/data/tasbeeh_repository_impl.dart';
+import 'package:mynewapp/features/tasbeeh/domain/subha_dhikr.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_counter.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tasbeeh/presentation/state/tasbeeh_cubit.dart';
@@ -276,6 +277,41 @@ void main() {
       expect(cubit.state.saveFailed, isTrue);
       await cubit.tap();
       expect(cubit.state.counter.count, 1);
+    });
+  });
+
+  group('SubhaDhikr.next', () {
+    SubhaDhikr at(int count, [int? target]) =>
+        SubhaDhikr.next(count: count, target: target);
+
+    test('thirty-three of each in turn, then round again', () {
+      expect(at(0), SubhaDhikr.tasbih);
+      expect(at(32), SubhaDhikr.tasbih);
+      expect(at(33), SubhaDhikr.tahmid);
+      expect(at(65), SubhaDhikr.tahmid);
+      expect(at(66), SubhaDhikr.takbir);
+      expect(at(98), SubhaDhikr.takbir);
+      expect(at(99), SubhaDhikr.tasbih);
+      expect(at(33, 33), SubhaDhikr.tahmid);
+      expect(at(99, 99), SubhaDhikr.tasbih);
+    });
+
+    test('with 100 the hundredth is the tahleel, then it starts again', () {
+      expect(at(98, 100), SubhaDhikr.takbir);
+      expect(at(99, 100), SubhaDhikr.tahleel);
+      expect(at(100, 100), SubhaDhikr.tasbih);
+      expect(at(133, 100), SubhaDhikr.tahmid);
+      expect(at(199, 100), SubhaDhikr.tahleel);
+    });
+
+    test('the three short phrases stand alone, with no joining "wa"', () {
+      for (final d in [
+        SubhaDhikr.tasbih,
+        SubhaDhikr.tahmid,
+        SubhaDhikr.takbir,
+      ]) {
+        expect(d.arabic.startsWith('\u0648\u064E'), isFalse, reason: d.name);
+      }
     });
   });
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/features/tasbeeh/domain/subha_dhikr.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_counter.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 
@@ -272,6 +273,51 @@ void main() {
     });
   });
 
+  group('the dhikr under the count', () {
+    testWidgets('it starts with the tasbih and turns every 33', (tester) async {
+      await _open(tester, locale: 'ar');
+      expect(find.text(SubhaDhikr.tasbih.arabic), findsOneWidget);
+      expect(find.text('رواه مسلم (٥٩٧)'), findsOneWidget);
+      await _tapCircle(tester, 33);
+      await tester.pumpAndSettle();
+      expect(find.text(SubhaDhikr.tahmid.arabic), findsOneWidget);
+      expect(find.text(SubhaDhikr.tasbih.arabic), findsNothing);
+      await _tapCircle(tester, 33);
+      await tester.pumpAndSettle();
+      expect(find.text(SubhaDhikr.takbir.arabic), findsOneWidget);
+    });
+
+    testWidgets('with a target of 100 the last bead is the tahleel', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        store: _Store(const TasbeehCounter(count: 98, target: 100)),
+      );
+      expect(find.text(SubhaDhikr.takbir.arabic), findsOneWidget);
+      await _tapCircle(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(SubhaDhikr.tahleel.arabic), findsOneWidget);
+      expect(find.text(SubhaDhikr.tahleel.english), findsOneWidget);
+    });
+
+    testWidgets('in English the meaning is shown under the Arabic', (
+      tester,
+    ) async {
+      await _open(tester);
+      expect(find.text(SubhaDhikr.tasbih.arabic), findsOneWidget);
+      expect(find.text('How perfect Allah is'), findsOneWidget);
+      expect(find.text('Sahih Muslim (597)'), findsOneWidget);
+    });
+
+    testWidgets('tapping the words counts too', (tester) async {
+      final store = await _open(tester);
+      await tester.tap(find.text(SubhaDhikr.tasbih.arabic));
+      await tester.pumpAndSettle();
+      expect(store.stored.count, 1);
+    });
+  });
+
   testWidgets('Arabic: Arabic-Indic digits, right to left', (tester) async {
     await _open(tester, locale: 'ar');
     await _tapCircle(tester, 12);
@@ -345,8 +391,14 @@ void main() {
       }
     });
 
-    test('the counter carries no phrases of its own', () {
-      for (final file in files) {
+    test('its only words are the sourced dhikr, kept in one file', () {
+      final dhikr = files.singleWhere(
+        (f) => f.path.endsWith('subha_dhikr.dart'),
+      );
+      final text = dhikr.readAsStringSync();
+      expect(text, contains('Sahih Muslim (597)'));
+      expect(text, contains('Hisn al-Muslim'));
+      for (final file in files.where((f) => f != dhikr)) {
         expect(
           file.readAsStringSync(),
           isNot(matches(RegExp(r'[؀-ۿ]'))),

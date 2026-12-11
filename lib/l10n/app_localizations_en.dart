@@ -160,6 +160,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hadiths, explanations and translations come from HadeethEnc.com and are shown exactly as published.';
 
   @override
+  String get aboutAdhkarBody =>
+      'The words shown with the Tasbeeh counter (the glorification, praise, takbir and tahleel after the prayer) are from Sahih Muslim (597), in the wording of “Hisn al-Muslim” by Sa’id ibn Ali ibn Wahf al-Qahtani, with its English edition.';
+
+  @override
   String get aboutFontsHeading => 'Fonts';
 
   @override
@@ -881,6 +885,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tasbeehOfTarget(Object target) {
     return 'of $target';
+  }
+
+  @override
+  String tasbeehDhikrSource(Object number) {
+    return 'Sahih Muslim ($number)';
   }
 
   @override

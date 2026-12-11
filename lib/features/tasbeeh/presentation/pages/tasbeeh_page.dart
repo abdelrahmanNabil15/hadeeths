@@ -12,6 +12,7 @@ import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 import 'package:mynewapp/features/app_review/presentation/review_scope.dart';
+import 'package:mynewapp/features/tasbeeh/domain/subha_dhikr.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_counter.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tasbeeh/presentation/state/tasbeeh_cubit.dart';
@@ -179,6 +180,7 @@ class _CounterState extends State<_Counter> {
                 children: [
                   // Taps on the number fall through to the screen below it.
                   Expanded(
+                    flex: 3,
                     child: IgnorePointer(
                       child: ExcludeSemantics(
                         child: LayoutBuilder(
@@ -254,6 +256,29 @@ class _CounterState extends State<_Counter> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: AppSpacing.md),
+                  // On a short screen with large text the words shrink to fit rather than push
+                  // the buttons off the screen.
+                  Flexible(
+                    flex: 2,
+                    child: IgnorePointer(
+                      child: LayoutBuilder(
+                        builder: (context, box) => FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: box.maxWidth,
+                            child: _DhikrLine(
+                              dhikr: SubhaDhikr.next(
+                                count: counter.count,
+                                target: target,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -545,4 +570,49 @@ class _BeadPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BeadPainter old) =>
       old.filled != filled || old.bead != bead || old.empty != empty;
+}
+
+/// What to say with the next bead, with its source; in English its meaning too. It changes every 33
+/// (and to the tahleel for the hundredth), fading from one to the next.
+class _DhikrLine extends StatelessWidget {
+  const _DhikrLine({required this.dhikr});
+
+  final SubhaDhikr dhikr;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final type = AppTypography.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final arabicUi = Localizations.localeOf(context).languageCode == 'ar';
+    final long = dhikr == SubhaDhikr.tahleel;
+    return AnimatedSwitcher(
+      duration: context.motion(AppMotion.medium),
+      child: Column(
+        key: ValueKey(dhikr),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            dhikr.arabic,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: type.editorial.copyWith(
+              fontSize: long ? AppTextSize.heading : AppTextSize.title + 4,
+              color: scheme.onSurface,
+            ),
+          ),
+          if (!arabicUi)
+            Text(dhikr.english, textAlign: TextAlign.center, style: type.meta),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.tasbeehDhikrSource(
+              context.digits.format(SubhaDhikr.muslimNumber),
+            ),
+            textAlign: TextAlign.center,
+            style: type.label.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -46,6 +46,7 @@
   "aboutTitle": "Sources and rights",
   "aboutContentHeading": "Content",
   "aboutContentBody": "Hadiths, explanations and translations come from HadeethEnc.com and are shown exactly as published.",
+  "aboutAdhkarBody": "The words shown with the Tasbeeh counter (the glorification, praise, takbir and tahleel after the prayer) are from Sahih Muslim (597), in the wording of “Hisn al-Muslim” by Sa’id ibn Ali ibn Wahf al-Qahtani, with its English edition.",
   "aboutFontsHeading": "Fonts",
   "rateApp": "Rate Sakina",
   "@rateApp": {
@@ -279,6 +280,7 @@
   "tasbeehHint": "Tap anywhere on the screen to count. The count is kept on this phone.",
   "tasbeehCountLabel": "Count {count}",
   "tasbeehOfTarget": "of {target}",
+  "tasbeehDhikrSource": "Sahih Muslim ({number})",
   "tasbeehTapHint": "Tap to count",
   "tasbeehTargetHeading": "Target",
   "tasbeehNoTarget": "No target",

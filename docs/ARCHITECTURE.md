@@ -244,7 +244,12 @@ translation parity, and the architecture rules. Nothing touches the live API.
 
 - `lib/features/tasbeeh/`: `TasbeehCounter` (count, optional target of 33, 99 or 100, progress per round), `TasbeehRepository`, `SqliteTasbeehRepository`
   (table `tasbeeh_counter`, a single row, migration 3), `TasbeehCubit`, `TasbeehPage`. Reached from More ("Tasbeeh counter").
-- It is a plain counter with **no words of its own**: the user decides what they are counting, and a test fails if the feature's code contains any Arabic text.
+- Its only words are the tasbih after the prayer (Sahih Muslim 597), shown under the number: سبحان الله, الحمد لله, الله أكبر
+  thirty-three of each in turn, and with a target of 100 the hundredth is the tahleel. The text is in one file,
+  `domain/subha_dhikr.dart`, copied from "Hisn al-Muslim" (al-Qahtani; after the prayer, dhikr 4) as published, with the
+  joining "wa" left off each short phrase; the English is the book's English edition, shown under the Arabic in English.
+  The owner asked for these words (an exception to "no new religious text"); a test fails if any other file of the feature
+  has Arabic in it. Credited in "Sources and rights".
 - "السبحة" / "Tasbeeh" is a full-screen counter: a tap anywhere counts (only undo and reset, small round buttons, take taps
   for themselves). The number sits in the middle inside a ring of 33 beads (shown with a target: they fill as the round goes
   on, a third of the round each for 99 and 100, and turn gold on reaching it). Emerald rises from the bottom of the screen

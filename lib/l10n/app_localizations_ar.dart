@@ -158,6 +158,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأحاديث وشروحها وترجماتها من موقع HadeethEnc.com، وتُعرض كما نُشرت دون تعديل.';
 
   @override
+  String get aboutAdhkarBody =>
+      'الأذكار في السبحة (التسبيح والتحميد والتكبير والتهليل بعد الصلاة) من صحيح مسلم (٥٩٧)، بنصّها كما في كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني.';
+
+  @override
   String get aboutFontsHeading => 'الخطوط';
 
   @override
@@ -881,6 +885,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String tasbeehOfTarget(Object target) {
     return 'من $target';
+  }
+
+  @override
+  String tasbeehDhikrSource(Object number) {
+    return 'رواه مسلم ($number)';
   }
 
   @override

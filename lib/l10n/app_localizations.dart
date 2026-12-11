@@ -374,6 +374,12 @@ abstract class AppLocalizations {
   /// **'الأحاديث وشروحها وترجماتها من موقع HadeethEnc.com، وتُعرض كما نُشرت دون تعديل.'**
   String get aboutContentBody;
 
+  /// No description provided for @aboutAdhkarBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار في السبحة (التسبيح والتحميد والتكبير والتهليل بعد الصلاة) من صحيح مسلم (٥٩٧)، بنصّها كما في كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني.'**
+  String get aboutAdhkarBody;
+
   /// No description provided for @aboutFontsHeading.
   ///
   /// In ar, this message translates to:
@@ -1615,6 +1621,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من {target}'**
   String tasbeehOfTarget(Object target);
+
+  /// No description provided for @tasbeehDhikrSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواه مسلم ({number})'**
+  String tasbeehDhikrSource(Object number);
 
   /// No description provided for @tasbeehTapHint.
   ///
