@@ -18,11 +18,14 @@ abstract interface class ReviewGateway {
   Future<void> openStoreListing();
 }
 
+/// The Apple ID of the app's record in App Store Connect (App Information).
+const sakinaAppStoreId = '6844748540';
+
 /// [ReviewGateway] over the `in_app_review` plugin (Google Play In-App Review on Android, the
 /// system rating prompt on iOS).
 ///
-/// [appStoreId] is the app's App Store id. It is not known yet (the iOS app is not published),
-/// so the store page is offered on Android only until it is given.
+/// [appStoreId] is the app's App Store id ([sakinaAppStoreId] in the app). Without it the store
+/// page is offered on Android only.
 class InAppReviewBridge implements ReviewGateway {
   InAppReviewBridge({
     InAppReview? plugin,

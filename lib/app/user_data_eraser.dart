@@ -56,7 +56,7 @@ class UserDataEraser {
     final review = this.review;
     if (review != null) await step(review.forget);
     await step(cache.clear);
-    await step(() => settings.save(const AppSettings()));
+    await step(() => settings.save(AppSettings.firstLaunch));
     return ok;
   }
 }
