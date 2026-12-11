@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/shell/coming_soon_page.dart';
 import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
@@ -112,6 +113,10 @@ class _AppShellState extends State<AppShell> {
   final Set<int> _opened = {0};
   int _index = 0;
 
+  /// Whether the bar has slid away while the reader scrolls down a page. It comes back on any
+  /// scroll up, at the top of the page, and whenever the page or section changes.
+  bool _barHidden = false;
+
   NavigatorState? get _currentNavigator => _navigators[_index].currentState;
 
   StreamSubscription<ShellTab>? _requests;
@@ -142,8 +147,41 @@ class _AppShellState extends State<AppShell> {
   void _stackChanged() {
     // Navigator callbacks can arrive while the tree is building; update afterwards.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
+      // A page opened or closed: the bar is back for it.
+      if (mounted) setState(() => _barHidden = false);
     });
+  }
+
+  void _showBar(bool show) {
+    if (_barHidden == !show) return;
+    setState(() => _barHidden = !show);
+  }
+
+  /// Scrolling down a page slides the bar away so nothing is read through it; scrolling up, or
+  /// reaching the top, brings it back. Only vertical scrolling counts (turning mushaf pages does
+  /// not), only the reader's own drags (not a page jumping to a place), and never while a screen
+  /// reader is on, which must always find the sections.
+  bool _onScroll(ScrollNotification notification) {
+    final metrics = notification.metrics;
+    if (metrics.axis != Axis.vertical) return false;
+    if (MediaQuery.accessibleNavigationOf(context)) {
+      _showBar(true);
+      return false;
+    }
+    if (notification is UserScrollNotification) {
+      switch (notification.direction) {
+        case ScrollDirection.reverse when metrics.maxScrollExtent > 0:
+          _showBar(false);
+        case ScrollDirection.forward:
+          _showBar(true);
+        case _:
+          break;
+      }
+    } else if (notification is ScrollUpdateNotification &&
+        metrics.pixels <= metrics.minScrollExtent) {
+      _showBar(true);
+    }
+    return false;
   }
 
   void _select(int index) {
@@ -154,6 +192,7 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       _index = index;
       _opened.add(index);
+      _barHidden = false;
     });
     // Selecting the hadith section while it shows its first page is also being back on the home screen.
     if (_tabs[index] == ShellTab.hadiths &&
@@ -181,41 +220,50 @@ class _AppShellState extends State<AppShell> {
         resizeToAvoidBottomInset: false,
         // The bar floats: pages run under it and get its height as bottom padding.
         extendBody: true,
-        body: Stack(
-          children: [
-            for (var i = 0; i < _tabs.length; i++)
-              Offstage(
-                offstage: i != _index,
-                child: TickerMode(
-                  enabled: i == _index,
-                  child: TabFade(
-                    active: i == _index,
-                    child: _opened.contains(i)
-                        ? Navigator(
-                            key: _navigators[i],
-                            observers: [_observers[i]],
-                            onGenerateRoute: (_) => _rootRoute(_tabs[i]),
-                          )
-                        : const SizedBox.shrink(),
+        body: NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: Stack(
+            children: [
+              for (var i = 0; i < _tabs.length; i++)
+                Offstage(
+                  offstage: i != _index,
+                  child: TickerMode(
+                    enabled: i == _index,
+                    child: TabFade(
+                      active: i == _index,
+                      child: _opened.contains(i)
+                          ? Navigator(
+                              key: _navigators[i],
+                              observers: [_observers[i]],
+                              onGenerateRoute: (_) => _rootRoute(_tabs[i]),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
-        bottomNavigationBar: Semantics(
-          container: true,
-          label: l10n.navigationLabel,
-          child: GlassNavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: _select,
-            destinations: [
-              for (final tab in _tabs)
-                GlassDestination(
-                  icon: _icon(tab, selected: false),
-                  selectedIcon: _icon(tab, selected: true),
-                  label: _label(l10n, tab),
-                ),
             ],
+          ),
+        ),
+        // Slid away, not removed: the pages keep the same bottom padding, so nothing jumps.
+        bottomNavigationBar: AnimatedSlide(
+          offset: _barHidden ? const Offset(0, 1.3) : Offset.zero,
+          duration: context.motion(AppMotion.medium),
+          curve: AppMotion.standard,
+          child: Semantics(
+            container: true,
+            label: l10n.navigationLabel,
+            child: GlassNavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final tab in _tabs)
+                  GlassDestination(
+                    icon: _icon(tab, selected: false),
+                    selectedIcon: _icon(tab, selected: true),
+                    label: _label(l10n, tab),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

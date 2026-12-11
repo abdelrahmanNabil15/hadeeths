@@ -174,6 +174,72 @@ void main() {
   });
 
   group('navigation stacks', () {
+    group('the bar slides away while reading', () {
+      Offset barOffset(WidgetTester tester) => tester
+          .widget<AnimatedSlide>(
+            find.ancestor(of: _bar, matching: find.byType(AnimatedSlide)),
+          )
+          .offset;
+
+      Future<void> openSettings(WidgetTester tester) async {
+        await _pump(tester, locale: 'en');
+        await tester.tap(_tab('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Settings'));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> scroll(WidgetTester tester, double dy) async {
+        await tester.drag(find.byType(Scrollable).first, Offset(0, dy));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('scrolling down hides it, scrolling up brings it back', (
+        tester,
+      ) async {
+        await openSettings(tester);
+        expect(barOffset(tester), Offset.zero);
+        await scroll(tester, -300);
+        expect(barOffset(tester).dy, greaterThan(1));
+        await scroll(tester, 120);
+        expect(barOffset(tester), Offset.zero);
+      });
+
+      testWidgets('it comes back when the page changes', (tester) async {
+        await openSettings(tester);
+        await scroll(tester, -300);
+        expect(barOffset(tester).dy, greaterThan(1));
+        await goBack(tester);
+        expect(barOffset(tester), Offset.zero);
+      });
+
+      testWidgets('it stays while a screen reader is on', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(accessibleNavigation: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await openSettings(tester);
+        await scroll(tester, -300);
+        expect(barOffset(tester), Offset.zero);
+      });
+
+      testWidgets('the page keeps its padding, so nothing jumps', (
+        tester,
+      ) async {
+        await openSettings(tester);
+        final before = MediaQuery.paddingOf(
+          tester.element(find.text('Appearance')),
+        ).bottom;
+        await scroll(tester, -300);
+        final after = MediaQuery.paddingOf(
+          tester.element(find.byType(Scrollable).first),
+        ).bottom;
+        expect(after, before);
+        expect(before, greaterThan(0));
+      });
+    });
+
     testWidgets('pages opened inside Hadiths keep the bar visible', (
       tester,
     ) async {
