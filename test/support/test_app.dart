@@ -140,6 +140,20 @@ Future<void> pumpApp(
   if (settle) await tester.pumpAndSettle();
 }
 
+/// Selects the hadith section. The app opens on the home section; most flows start from the
+/// hadiths. Does nothing when the app has no bottom bar (no section switched on).
+Future<void> openHadiths(WidgetTester tester) async {
+  final tab = find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.byWidgetPredicate(
+      (w) => w is Text && (w.data == 'الأحاديث' || w.data == 'Hadiths'),
+    ),
+  );
+  if (tab.evaluate().isEmpty) return;
+  await tester.tap(tab.first);
+  await tester.pumpAndSettle();
+}
+
 /// A small phone: 360x640 logical pixels.
 void useSmallPhone(WidgetTester tester, {double textScale = 1.0}) {
   tester.view.physicalSize = const Size(360, 640);

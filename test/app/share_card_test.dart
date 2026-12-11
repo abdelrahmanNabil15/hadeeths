@@ -62,6 +62,7 @@ Future<_Sharer> _openCards(
     features: features,
     imageSharer: sharer,
   );
+  await openHadiths(tester);
   await tapText(tester, 'جذر ثان');
   await tapText(tester, 'حديث 100');
   return sharer;

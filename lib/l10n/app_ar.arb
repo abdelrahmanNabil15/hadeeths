@@ -120,6 +120,7 @@
   "pageFrameStyleMadinah": "إطار مصحف المدينة (الافتراضي)",
   "pageFrameStyleNone": "بلا إطار",
   "navHadiths": "الأحاديث",
+  "navHome": "الرئيسية",
   "navQuran": "المصحف",
   "navPrayer": "الصلاة",
   "navMore": "المزيد",
@@ -437,6 +438,14 @@
   "trackerOptions": "خيارات",
   "trackerPreviousMonth": "الشهر السابق",
   "trackerNextMonth": "الشهر التالي",
+  "homeChoosePlace": "اختر مدينتك لتظهر هنا مواقيت الصلاة.",
+  "homeChoosePlaceAction": "اختر المدينة",
+  "homeNextLabel": "{prayer} الساعة {time}، {countdown}",
+  "homeAdhkarCount": "{count, plural, =1{ذكر واحد} =2{ذكران} few{{count} أذكار} other{{count} ذكرًا}}",
+  "homeAdhkarSaid": "قلت {done} من {total}",
+  "homeAdhkarDone": "أتممتها اليوم",
+  "homeReadHadith": "اقرأ الحديث وشرحه",
+  "homeToolsLabel": "أدوات",
   "@trackerCount": {
     "placeholders": {
       "count": {

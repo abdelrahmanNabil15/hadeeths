@@ -17,17 +17,20 @@ import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
+import 'package:mynewapp/features/daily_hadith/data/prefs_daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
+import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/search/presentation/widgets/search_entry.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_counter.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/support/fake_backend.dart';
 import '../test/support/fixtures.dart';
@@ -282,7 +285,9 @@ void main() {
         imageSharer: _NoSharer(),
       );
 
-      // Hadiths section.
+      // Home, then the hadiths section.
+      await shot('today');
+      await tab(l10n.navHadiths);
       await shot('home');
       await tap(find.text(categoriesJson[0]['title']!).first);
       await shot('category');
@@ -376,6 +381,86 @@ void main() {
   }
 
   // Secondary screens, dialogs and sheets (the audit's evidence set).
+  // Home through the day: the whole page on a tall screen, at several times in Cairo (UTC+3).
+  for (final config in [
+    const _Config('ar', ThemePreference.light, size: Size(390, 1900)),
+    const _Config('ar', ThemePreference.dark, size: Size(390, 1900)),
+    const _Config('en', ThemePreference.light, size: Size(390, 1900)),
+    const _Config('ar', ThemePreference.light),
+    const _Config(
+      'ar',
+      ThemePreference.light,
+      textScale: 2.0,
+      size: Size(390, 2600),
+    ),
+  ]) {
+    testWidgets('today ${config.name}_${config.size.height.round()}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = config.size * 2;
+      tester.view.devicePixelRatio = 2.0;
+      tester.platformDispatcher.textScaleFactorTestValue = config.textScale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues({});
+      final dir =
+          'build/screens/$_set/today_${config.name}_${config.size.height.round()}';
+      for (final (name, hour, minute) in [
+        ('1_fajr', 2, 5),
+        ('2_morning', 5, 30),
+        ('3_noon', 10, 0),
+        ('4_golden', 14, 50),
+        ('5_sunset', 15, 25),
+        ('6_night', 19, 0),
+      ]) {
+        final fixture = PrayerFixture(
+          now: DateTime.utc(2026, 10, 9, hour, minute),
+          saved: _cairo(),
+        );
+        await pumpApp(
+          tester,
+          FakeBackend(
+            pages: {
+              '1:1': samplePage(ids: ['100', '101'], totalItems: 2),
+              '2:1': samplePage(ids: ['200', '201'], totalItems: 2),
+            },
+          ),
+          locale: config.locale,
+          settings: AppSettings(theme: config.theme),
+          features: const FeatureFlags(
+            prayer: true,
+            quran: true,
+            dailyHadith: true,
+          ),
+          prayer: fixture.services,
+          prayerLog: _markedLog(),
+          tasbeeh: _Tasbeeh(),
+          adhkar: AssetAdhkarRepository(
+            loadString: (path) async => File(path).readAsStringSync(),
+          ),
+          quran: FakeQuranSource(),
+          quranUserData: InMemoryQuranUserData()..last = const VerseRef(2, 255),
+          dailyHadith: PrefsDailyHadithStore(
+            await SharedPreferences.getInstance(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final view = tester.binding.renderViews.first;
+        final layer = view.debugLayer! as OffsetLayer;
+        await tester.runAsync(() async {
+          final image = await layer.toImage(
+            Offset.zero & tester.view.physicalSize,
+          );
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$dir/$name.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(png!.buffer.asUint8List());
+        });
+      }
+    });
+  }
+
   for (final config in _configs.where(
     (c) => c.textScale == 1.0 && c.label.isEmpty,
   )) {

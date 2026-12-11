@@ -12,6 +12,7 @@ import 'package:mynewapp/core/widgets/section_heading.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/adhkar/presentation/pages/adhkar_page.dart';
+import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
 import 'package:mynewapp/features/app_review/presentation/review_scope.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/favorites/presentation/favorites_page.dart';
@@ -32,6 +33,7 @@ class MorePage extends StatelessWidget {
     super.key,
     this.tracker,
     this.adhkar,
+    this.adhkarProgress,
     this.tasbeeh,
     this.favorites,
     this.onDeleteAll,
@@ -45,6 +47,9 @@ class MorePage extends StatelessWidget {
 
   /// The bundled adhkar; null when they are not available.
   final AdhkarRepository? adhkar;
+
+  /// The adhkar progress the app shares; the adhkar page keeps its own when null.
+  final AdhkarCubit? adhkarProgress;
 
   /// The counter's storage; null when it is not available.
   final TasbeehRepository? tasbeeh;
@@ -63,7 +68,8 @@ class MorePage extends StatelessWidget {
           icon: Icons.auto_stories_outlined,
           title: l10n.adhkarTitle,
           blurb: l10n.moreAdhkarBlurb,
-          onTap: () => open(AdhkarPage(repository: adhkar!)),
+          onTap: () =>
+              open(AdhkarPage(repository: adhkar!, cubit: adhkarProgress)),
         ),
       if (tasbeeh != null)
         _Tool(

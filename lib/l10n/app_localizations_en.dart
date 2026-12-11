@@ -254,6 +254,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHadiths => 'Hadiths';
 
   @override
+  String get navHome => 'Home';
+
+  @override
   String get navQuran => 'Quran';
 
   @override
@@ -980,6 +983,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackerNextMonth => 'Next month';
+
+  @override
+  String get homeChoosePlace =>
+      'Choose your city to see the prayer times here.';
+
+  @override
+  String get homeChoosePlaceAction => 'Choose city';
+
+  @override
+  String homeNextLabel(Object countdown, Object prayer, Object time) {
+    return '$prayer at $time, $countdown';
+  }
+
+  @override
+  String homeAdhkarCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adhkar',
+      one: '1 dhikr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeAdhkarSaid(Object done, Object total) {
+    return '$done of $total said';
+  }
+
+  @override
+  String get homeAdhkarDone => 'Done for today';
+
+  @override
+  String get homeReadHadith => 'Read it with its explanation';
+
+  @override
+  String get homeToolsLabel => 'Tools';
 
   @override
   String get tasbeehTitle => 'Tasbeeh';

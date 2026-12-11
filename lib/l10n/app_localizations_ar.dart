@@ -250,6 +250,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navHadiths => 'الأحاديث';
 
   @override
+  String get navHome => 'الرئيسية';
+
+  @override
   String get navQuran => 'المصحف';
 
   @override
@@ -980,6 +983,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trackerNextMonth => 'الشهر التالي';
+
+  @override
+  String get homeChoosePlace => 'اختر مدينتك لتظهر هنا مواقيت الصلاة.';
+
+  @override
+  String get homeChoosePlaceAction => 'اختر المدينة';
+
+  @override
+  String homeNextLabel(Object countdown, Object prayer, Object time) {
+    return '$prayer الساعة $time، $countdown';
+  }
+
+  @override
+  String homeAdhkarCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ذكرًا',
+      few: '$count أذكار',
+      two: 'ذكران',
+      one: 'ذكر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeAdhkarSaid(Object done, Object total) {
+    return 'قلت $done من $total';
+  }
+
+  @override
+  String get homeAdhkarDone => 'أتممتها اليوم';
+
+  @override
+  String get homeReadHadith => 'اقرأ الحديث وشرحه';
+
+  @override
+  String get homeToolsLabel => 'أدوات';
 
   @override
   String get tasbeehTitle => 'السبحة';

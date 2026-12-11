@@ -13,7 +13,7 @@ lib/
     app_dependencies.dart        builds the repositories once (live) or takes fakes (tests)
     feature_flags.dart           which Phase 3 sections are on (all off in a normal build; preview with
                                  --dart-define=HADEETHS_PREVIEW_SECTIONS=true)
-    shell/                       AppShell (bottom navigation, one Navigator per section, back handling), MorePage,
+    shell/                       AppShell (bottom navigation with Home first, one Navigator per section, back handling), MorePage,
                                  ComingSoonPage. Used only when a section flag is on; otherwise the app opens on HomePage as before
   core/                          shared infrastructure; knows nothing about features
     errors/failure.dart          Failure + FailureKind (what went wrong, no raw exceptions)
@@ -103,9 +103,9 @@ it removes the files. Repositories, cubits and screens are unaware of the cache 
 ## Navigation shell (Phase 3A-3)
 
 With every section flag off the app is unchanged: `HomePage` is the home and there is no bottom bar. When a section is on,
-`AppShell` shows a bottom navigation bar (Hadiths, Quran, Prayer, More; only the sections that are on) and keeps one
+`AppShell` shows a bottom navigation bar (Home, Hadiths, Quran, Prayer, More; only the sections that are on) and keeps one
 `Navigator` per section, so pages opened inside a section keep the bar visible and a section keeps its place when you leave it.
-System back closes the open page, then returns to Hadiths, then leaves the app (`PopScope.canPop` is true only at the very first
+System back closes the open page, then returns to Home, then leaves the app (`PopScope.canPop` is true only at the very first
 page, so Android's back-to-home animation still works). Settings and "Sources and rights" move to More while the bar is showing.
 The bar (`GlassNavigationBar`) is a liquid-glass capsule floating over the sections: the shell's `Scaffold` has `extendBody`, so
 pages run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
@@ -227,6 +227,28 @@ The same design system, refined; no competing system and no new dependency or fo
 `test/` mirrors `lib/`: DTO parsing, data sources and repositories (fake Dio adapter), cubits (fake repositories),
 widget flows through `MyApp` with fake repositories (both languages), accessibility, text-scale and contrast checks across both languages and both themes, search and settings flows,
 translation parity, and the architecture rules. Nothing touches the live API.
+
+## Home (the first section)
+
+- Approved by the owner as a navigation change: with the shell on, the app opens on Home (`ShellTab.home`, "الرئيسية"),
+  before Hadiths. `lib/features/home/`: `SkyMoment`, `SunPosition` and `MoonPhase` (domain, pure Dart, in
+  `sky_timeline.dart`), `HomeSky` and `SkyPalette` (the painted sky), `HadithCalendarPage` and `TodayPage`.
+- The sky follows the place's own prayer times: night until 50 minutes before Fajr, dawn at Fajr, sunrise at sunrise,
+  noon at Dhuhr, afternoon at Asr, the golden hour 50 minutes before Maghrib, sunset at Maghrib, dusk, night at Isha
+  (stages blend in between). The sun rises on the east side at sunrise, is highest at Dhuhr and sets at Maghrib; at night
+  the moon has the shape of the Hijri day (none drawn around the new moon). Without a place the sky follows the phone's
+  clock with a typical day, and the headline asks for a city (its button opens the Prayer section). Under it: a city
+  skyline and a mosque, painted, whose foot fades into the page. No image files.
+- The headline: weekday and Hijri date, the place, then the next prayer in the reading font with its time and what is
+  left ("in 3 hours and 1 minute", to the minute), read as one line. The page redraws on each new minute and moves on
+  when a prayer time comes; it reloads when shown again (section selected, a page above it closed) and on resume.
+- The day card (when the tracker's storage is there) marks today's five prayers with the tracker's own cubit and
+  repository, so a mark made here is the tracker's; the coming prayer is lifted out. At large text it becomes one prayer
+  per row. Then the adhkar for this hour (one `AdhkarCubit` owned by the shell, shared with the adhkar page so progress is
+  the same in both), the hadith of the day as a wall-calendar page (both calendars on its binding, the source credit),
+  "Continue reading" (the shell switches to Quran and asks `QuranPage.openRequests` to open the reader there), and the
+  tools: subha, Qibla, adhkar, tracker.
+- Contrast: `SkyPalette` keeps white text above 4.5:1 over every stage under the headline shade (tested per stage).
 
 ## Prayer tracker (Phase 3D-1)
 

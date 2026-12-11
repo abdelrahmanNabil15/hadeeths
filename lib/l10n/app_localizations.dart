@@ -548,6 +548,12 @@ abstract class AppLocalizations {
   /// **'الأحاديث'**
   String get navHadiths;
 
+  /// No description provided for @navHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
   /// No description provided for @navQuran.
   ///
   /// In ar, this message translates to:
@@ -1789,6 +1795,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الشهر التالي'**
   String get trackerNextMonth;
+
+  /// No description provided for @homeChoosePlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مدينتك لتظهر هنا مواقيت الصلاة.'**
+  String get homeChoosePlace;
+
+  /// No description provided for @homeChoosePlaceAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المدينة'**
+  String get homeChoosePlaceAction;
+
+  /// No description provided for @homeNextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{prayer} الساعة {time}، {countdown}'**
+  String homeNextLabel(Object countdown, Object prayer, Object time);
+
+  /// No description provided for @homeAdhkarCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ذكر واحد} =2{ذكران} few{{count} أذكار} other{{count} ذكرًا}}'**
+  String homeAdhkarCount(num count);
+
+  /// No description provided for @homeAdhkarSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلت {done} من {total}'**
+  String homeAdhkarSaid(Object done, Object total);
+
+  /// No description provided for @homeAdhkarDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممتها اليوم'**
+  String get homeAdhkarDone;
+
+  /// No description provided for @homeReadHadith.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ الحديث وشرحه'**
+  String get homeReadHadith;
+
+  /// No description provided for @homeToolsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات'**
+  String get homeToolsLabel;
 
   /// No description provided for @tasbeehTitle.
   ///

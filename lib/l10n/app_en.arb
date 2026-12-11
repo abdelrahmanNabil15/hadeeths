@@ -78,6 +78,7 @@
   "pageFrameStyleMadinah": "Madinah mushaf style (default)",
   "pageFrameStyleNone": "None",
   "navHadiths": "Hadiths",
+  "navHome": "Home",
   "navQuran": "Quran",
   "navPrayer": "Prayer",
   "navMore": "More",
@@ -285,6 +286,14 @@
   "trackerOptions": "Options",
   "trackerPreviousMonth": "Previous month",
   "trackerNextMonth": "Next month",
+  "homeChoosePlace": "Choose your city to see the prayer times here.",
+  "homeChoosePlaceAction": "Choose city",
+  "homeNextLabel": "{prayer} at {time}, {countdown}",
+  "homeAdhkarCount": "{count, plural, =1{1 dhikr} other{{count} adhkar}}",
+  "homeAdhkarSaid": "{done} of {total} said",
+  "homeAdhkarDone": "Done for today",
+  "homeReadHadith": "Read it with its explanation",
+  "homeToolsLabel": "Tools",
   "@trackerCount": {
     "placeholders": {
       "count": {
