@@ -58,8 +58,9 @@ void openSura(BuildContext context, int sura, {int verse = 1}) {
 ///   holds [sura]:[initialVerse]; swipe to turn the page. Each page is set as in a printed mushaf:
 ///   the verses run on as one justified paragraph, each ending with its number in a rosette, and a
 ///   sura that begins on the page gets its banner and opening line. With the default reading size
-///   and text scale the page is fitted to the screen, so it always shows whole, like a page of
-///   paper; with a larger reading size or system text size it scrolls instead.
+///   and text scale the page is fitted to the screen (pinned to the top), so it always shows whole,
+///   like a page of paper; with another reading size it scrolls instead. The 15-line page then runs
+///   its words on as a paragraph, still in the printed mushaf's page font (`MushafFlowPage`).
 /// - **Verse by verse**: the same sura's verses, one block per verse, scrolled instead of paged, for
 ///   study rather than page-turning.
 ///
@@ -675,7 +676,10 @@ class _MushafPageView extends StatelessWidget {
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ).withBottomInset(context),
+        // Pinned to the top: on a screen the page fills across before it fills down, the spare
+        // room goes below it rather than above the frame.
         child: FittedBox(
+          alignment: Alignment.topCenter,
           child: framed(
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -771,7 +775,46 @@ class _MushafPageView extends StatelessWidget {
           vertical: AppSpacing.sm,
         ).withBottomInset(context),
         child: FittedBox(
+          alignment: Alignment.topCenter,
           child: framed(SizedBox(width: _designWidth, child: content)),
+        ),
+      );
+    }
+    final flowLines = lines;
+    final pageGlyphs = glyphs;
+    // At another reading size the 15-line page's words run on as a paragraph, still in the printed
+    // mushaf's page font; only while that font cannot be had is the page set in the bundled one.
+    if (flowLines != null &&
+        pageGlyphs != null &&
+        layoutStyle == MushafLayoutStyle.madinah15) {
+      final fontSize = MediaQuery.textScalerOf(
+        context,
+      ).scale(quranTextStyle(context, scale: scale).fontSize!);
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg).withBottomInset(context),
+        child: QcfPageFontsBuilder(
+          page: page,
+          lines: flowLines,
+          pageCount: MushafLines.pageCount,
+          builder: (context, qcf) => qcf == null
+              ? content
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    MushafFlowPage(
+                      lines: flowLines,
+                      glyphs: pageGlyphs.page(page),
+                      basmalaGlyphs: pageGlyphs.basmala,
+                      qcf: qcf,
+                      fontSize: fontSize,
+                      bookmarks: bookmarks,
+                      onVerseActions: (ref) =>
+                          onVerseActions(text.verse(ref.sura, ref.verse)),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    _PageNumber(page: page),
+                  ],
+                ),
         ),
       );
     }

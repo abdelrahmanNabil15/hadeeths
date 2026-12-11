@@ -112,7 +112,8 @@ pages run under it and receive its height as `MediaQuery.padding.bottom`. A scro
 `EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
 the bar. The glass comes from `liquid_glass_easy` (pinned to 5.2.0, approved by the owner for this bar only): the capsule is a
 `LiquidGlassLens` and the selection is a `LiquidGlassMotionPill` that lifts and stretches while it travels on a spring, then
-settles into a tinted rest highlight. The bar can also be dragged: the pill follows the finger and the section under it is chosen
+settles into a tinted rest highlight as soon as it reaches the section. The pill runs under the icons and labels, so the
+section being chosen is never hidden behind the lens. The bar can also be dragged: the pill follows the finger and the section under it is chosen
 on release (start-to-end, so it mirrors in Arabic). On Impeller the glass refracts what is behind it; where the shaders are not
 available (Skia) the package's lite glass is used, so it still reads as frosted. `main.dart` loads the shaders before `runApp`
 and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
@@ -279,8 +280,13 @@ translation parity, and the architecture rules. Nothing touches the live API.
   `mushaf-madinah-lines.txt` line for line (same verses, same order, same line ends) and `quran_wiring.dart` records its size and fingerprint;
   if either check fails the lines load without glyphs. The fonts (604 pages and the sura-name font) come from Quran.com's CDN only when a page
   needs one, through `FileQcfFonts` (data), kept in the app's private storage (`qcf_v2/`), and used only if the bytes match
-  `qcf_font_manifest.dart`; a kept file that does not match is deleted. `QcfPageFontsBuilder` (presentation) sets the page in the bundled
-  KFGQPC Hafs font until its font is ready, or for good when it cannot be had, and fetches the neighbouring pages' fonts too. The basmala is
+  `qcf_font_manifest.dart`; a kept file that does not match is deleted. `QcfPageFontsBuilder` (presentation) holds the page's text back
+  (laid out, not drawn) for up to 0.7 s while its font, and page 1's for a basmala, load, then fades it in; only a font that takes longer
+  (a first download, offline) or cannot be had gives way to the bundled KFGQPC Hafs font, so one screen never mixes the two scripts. It
+  fetches two pages either side ahead. `warmMushafFonts` starts the sura-name and page 1 fonts as the app opens (`main.dart`), and the
+  last-read page and its neighbours once the Quran section knows it (`QuranPage`). The fonts total about 209 MB, so nothing else is
+  fetched ahead. At a reading size other than the default, `MushafFlowPage` runs the 15-line page's words on as a right-to-left paragraph
+  in the same page font (sura names and the basmala on their own lines), instead of the bundled font. The basmala is
   drawn with al-Fatihah's first verse in page 1's font. Glyphs are private-use characters, so screen readers are given the words' Unicode text,
   and they are drawn with `QcfGlyphs` (a `RichText`, never bold: a synthesised bold strokes the overlapping outlines and leaves them hollow).
   Rebuild with `dart run tool/build_mushaf_glyphs.dart <cache-dir>`, then record the glyph file's new size and fingerprint.

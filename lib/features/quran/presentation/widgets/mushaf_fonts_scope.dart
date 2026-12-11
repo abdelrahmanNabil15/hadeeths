@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+import 'package:mynewapp/core/design_system/motion.dart';
+import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 
@@ -33,11 +37,32 @@ class QcfPageFonts {
   final String? basmala;
 }
 
+/// Starts loading the fonts the reader is most likely to need first, so its first page opens in the
+/// printed script rather than the bundled one: the sura-name font and page 1's font (whose glyphs
+/// draw the basmala of every sura but one), and, with [page], that page and the ones beside it.
+/// Fire and forget: a font that cannot be had now (offline) is simply asked for again later.
+void warmMushafFonts(
+  MushafPageFonts fonts, {
+  int? page,
+  int pageCount = MushafLines.pageCount,
+}) {
+  fonts.loadSuraNames().ignore();
+  for (final p in [
+    1,
+    if (page != null) ...[page, page + 1, page - 1],
+  ]) {
+    if (p >= 1 && p <= pageCount) fonts.loadPage(p).ignore();
+  }
+}
+
 /// Loads the QCF V2 fonts [lines] need (the page's own font, and page 1's for a basmala) and builds
-/// the page with them once they are ready. Until then, or when they cannot be had (offline, a
-/// changed file), it builds the page with null, which sets it in the bundled Unicode font: the
-/// reader never waits on a download. The neighbouring pages' fonts are fetched too, so turning
-/// the page is usually instant.
+/// the page with them once they are ready.
+///
+/// A font already kept on the phone is ready in a moment, so the page's text is held back for up to
+/// [fallbackAfter] rather than drawn first in the bundled Unicode font and then swapped (which read
+/// as two different scripts, sizes and weights on one screen). Only a font that takes longer (a
+/// first download, or offline) gives way to the bundled font, so the reader never waits on the
+/// network. The neighbouring pages' fonts are fetched too, so turning the page is usually instant.
 class QcfPageFontsBuilder extends StatefulWidget {
   const QcfPageFontsBuilder({
     super.key,
@@ -52,6 +77,12 @@ class QcfPageFontsBuilder extends StatefulWidget {
   final int pageCount;
   final Widget Function(BuildContext context, QcfPageFonts? fonts) builder;
 
+  /// How long the page's text is held back for its fonts before it is set in the bundled font.
+  static const fallbackAfter = mushafFontPatience;
+
+  /// How many pages either side have their fonts fetched ahead.
+  static const lookAhead = 2;
+
   @override
   State<QcfPageFontsBuilder> createState() => _QcfPageFontsBuilderState();
 }
@@ -61,7 +92,14 @@ class _QcfPageFontsBuilderState extends State<QcfPageFontsBuilder> {
   String? _page;
   String? _basmala;
 
+  /// True once the fonts have had [QcfPageFontsBuilder.fallbackAfter] (or failed): the bundled
+  /// font may be shown.
+  bool _gaveUp = false;
+  Timer? _wait;
+
   bool get _needsBasmala => widget.lines.any((l) => l is BasmalaLine);
+
+  bool get _ready => _page != null && (!_needsBasmala || _basmala != null);
 
   @override
   void didChangeDependencies() {
@@ -79,27 +117,67 @@ class _QcfPageFontsBuilderState extends State<QcfPageFontsBuilder> {
     if (oldWidget.page != widget.page) _request();
   }
 
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  void _giveUp() {
+    _wait?.cancel();
+    if (mounted && !_gaveUp) setState(() => _gaveUp = true);
+  }
+
+  void _arrived() {
+    if (_ready) _wait?.cancel();
+  }
+
   void _request() {
     final fonts = _fonts;
     _page = fonts?.loadedPageFamily(widget.page);
     _basmala = _needsBasmala ? fonts?.loadedPageFamily(1) : null;
+    _wait?.cancel();
+    _gaveUp = fonts == null || _ready;
     if (fonts == null) return;
+    if (!_gaveUp) {
+      _wait = Timer(QcfPageFontsBuilder.fallbackAfter, _giveUp);
+    }
     final page = widget.page;
     if (_page == null) {
-      fonts.loadPage(page).then((family) {
-        if (mounted && widget.page == page) setState(() => _page = family);
-      }, onError: (Object _) {});
+      fonts
+          .loadPage(page)
+          .then(
+            (family) {
+              if (mounted && widget.page == page) {
+                setState(() => _page = family);
+                _arrived();
+              }
+            },
+            onError: (Object _) {
+              if (widget.page == page) _giveUp();
+            },
+          );
     }
     if (_needsBasmala && _basmala == null) {
-      fonts.loadPage(1).then((family) {
-        if (mounted && widget.page == page) {
-          setState(() => _basmala = family);
-        }
-      }, onError: (Object _) {});
+      fonts
+          .loadPage(1)
+          .then(
+            (family) {
+              if (mounted && widget.page == page) {
+                setState(() => _basmala = family);
+                _arrived();
+              }
+            },
+            onError: (Object _) {
+              if (widget.page == page) _giveUp();
+            },
+          );
     }
-    for (final next in [page + 1, page - 1]) {
-      if (next >= 1 && next <= widget.pageCount) {
-        fonts.loadPage(next).ignore();
+    for (var step = 1; step <= QcfPageFontsBuilder.lookAhead; step++) {
+      for (final next in [page + step, page - step]) {
+        if (next >= 1 && next <= widget.pageCount) {
+          fonts.loadPage(next).ignore();
+        }
       }
     }
   }
@@ -107,9 +185,14 @@ class _QcfPageFontsBuilderState extends State<QcfPageFontsBuilder> {
   @override
   Widget build(BuildContext context) {
     final page = _page;
-    return widget.builder(
-      context,
-      page == null ? null : QcfPageFonts(page: page, basmala: _basmala),
+    // Held back (but laid out, so nothing moves) until the printed script is ready, then faded in.
+    return AnimatedOpacity(
+      opacity: _ready || _gaveUp ? 1 : 0,
+      duration: context.motion(AppMotion.short),
+      child: widget.builder(
+        context,
+        page == null ? null : QcfPageFonts(page: page, basmala: _basmala),
+      ),
     );
   }
 }

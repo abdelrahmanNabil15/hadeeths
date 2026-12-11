@@ -168,6 +168,84 @@ void main() {
     });
   });
 
+  group('MushafFlowPage at another reading size', () {
+    Widget flow(
+      int page, {
+      double fontSize = 30,
+      void Function(VerseRef)? onVerse,
+    }) => MushafFlowPage(
+      lines: _lines.page(page),
+      glyphs: _glyphs.page(page),
+      basmalaGlyphs: _glyphs.basmala,
+      qcf: QcfPageFonts(page: 'QCF2_P$page', basmala: 'QCF2_P1'),
+      fontSize: fontSize,
+      bookmarks: const [],
+      onVerseActions: onVerse ?? (_) {},
+    );
+
+    Widget narrow(Widget child) => MaterialApp(
+      theme: AppTheme.light(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MushafFontsScope(
+        fonts: _Fonts()..suraNames = true,
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: SizedBox(width: 320, child: child),
+          ),
+        ),
+      ),
+    );
+
+    int printedTokens(int page) {
+      var count = 0;
+      for (final line in _glyphs.page(page)) {
+        for (final piece in line ?? const <GlyphPiece>[]) {
+          count += piece.words.length + (piece.end == null ? 0 : 1);
+        }
+      }
+      return count;
+    }
+
+    testWidgets('keeps every printed word and verse end, in the page font', (
+      tester,
+    ) async {
+      await tester.pumpWidget(narrow(flow(3)));
+      final runs = tester.widgetList<QcfGlyphs>(find.byType(QcfGlyphs));
+      expect(runs.length, printedTokens(3));
+      expect(runs.every((r) => r.style.fontFamily == 'QCF2_P3'), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('wraps to the screen at the largest size without overflow', (
+      tester,
+    ) async {
+      await tester.pumpWidget(narrow(flow(3, fontSize: 48)));
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Wrap), findsOneWidget);
+    });
+
+    testWidgets('gives a sura its name and basmala on lines of their own', (
+      tester,
+    ) async {
+      // Page 50 opens Al Imran: its name, its basmala, then its verses.
+      await tester.pumpWidget(narrow(flow(50)));
+      expect(find.byType(MushafSuraHeader), findsOneWidget);
+      final basmala = tester
+          .widgetList<QcfGlyphs>(find.byType(QcfGlyphs))
+          .where((r) => r.style.fontFamily == 'QCF2_P1');
+      expect(basmala, hasLength(1));
+      expect(find.byType(Wrap), findsOneWidget);
+    });
+
+    testWidgets('long-pressing a word acts on its verse', (tester) async {
+      VerseRef? pressed;
+      await tester.pumpWidget(narrow(flow(3, onVerse: (v) => pressed = v)));
+      await tester.longPress(find.byType(QcfGlyphs).first);
+      expect(pressed, const VerseRef(2, 6));
+    });
+  });
+
   group('QcfPageFontsBuilder', () {
     Widget builder(int page, List<QcfPageFonts?> built) => QcfPageFontsBuilder(
       page: page,
@@ -222,10 +300,104 @@ void main() {
       expect(built.last, isNull);
     });
 
+    double shown(WidgetTester tester) =>
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+
+    testWidgets('holds the text back while the fonts load, then shows it', (
+      tester,
+    ) async {
+      final fonts = _Fonts();
+      final built = <QcfPageFonts?>[];
+      await tester.pumpWidget(_host(builder(300, built), fonts: fonts));
+      // Laid out, but not drawn in the bundled font first.
+      expect(shown(tester), 0);
+      fonts.release(300);
+      await tester.pump();
+      expect(shown(tester), 1);
+      expect(built.last?.page, 'QCF2_P300');
+    });
+
+    testWidgets('waits for the basmala\'s font as well', (tester) async {
+      final fonts = _Fonts();
+      final built = <QcfPageFonts?>[];
+      await tester.pumpWidget(_host(builder(208, built), fonts: fonts));
+      fonts.release(208);
+      await tester.pump();
+      expect(
+        shown(tester),
+        0,
+        reason: 'the basmala would be in the other font',
+      );
+      fonts.release(1);
+      await tester.pump();
+      await tester.pump();
+      expect(shown(tester), 1);
+      expect(built.last?.basmala, 'QCF2_P1');
+    });
+
+    testWidgets('gives way to the bundled font when the fonts take long', (
+      tester,
+    ) async {
+      final fonts = _Fonts();
+      final built = <QcfPageFonts?>[];
+      await tester.pumpWidget(_host(builder(300, built), fonts: fonts));
+      await tester.pump(QcfPageFontsBuilder.fallbackAfter);
+      expect(shown(tester), 1);
+      expect(built.last, isNull);
+      // And the printed script still takes over when it does arrive.
+      fonts.release(300);
+      await tester.pump();
+      expect(built.last?.page, 'QCF2_P300');
+    });
+
+    testWidgets('gives way at once when a font cannot be had', (tester) async {
+      final fonts = _Fonts();
+      await tester.pumpWidget(_host(builder(300, []), fonts: fonts));
+      fonts.fail(300);
+      await tester.pump();
+      expect(shown(tester), 1);
+    });
+
+    testWidgets('a page whose fonts are ready shows at once', (tester) async {
+      final fonts = _Fonts()..loaded.addAll([208, 1]);
+      await tester.pumpWidget(_host(builder(208, []), fonts: fonts));
+      expect(shown(tester), 1);
+    });
+
+    testWidgets('fetches two pages ahead either way', (tester) async {
+      final fonts = _Fonts();
+      await tester.pumpWidget(_host(builder(300, []), fonts: fonts));
+      expect(fonts.asked, containsAll([298, 299, 300, 301, 302]));
+    });
+
     testWidgets('without fonts, nothing is asked for', (tester) async {
       final built = <QcfPageFonts?>[];
       await tester.pumpWidget(_host(builder(300, built)));
       expect(built.single, isNull);
+    });
+  });
+
+  group('warmMushafFonts', () {
+    test(
+      'asks for the sura names, page 1, and the page with its neighbours',
+      () {
+        final fonts = _Fonts();
+        warmMushafFonts(fonts, page: 50);
+        expect(fonts.suraNames, isTrue);
+        expect(fonts.asked, unorderedEquals([1, 50, 51, 49]));
+      },
+    );
+
+    test('without a page, only what nearly every page needs', () {
+      final fonts = _Fonts();
+      warmMushafFonts(fonts);
+      expect(fonts.asked, [1]);
+    });
+
+    test('stays inside the mushaf', () {
+      final fonts = _Fonts();
+      warmMushafFonts(fonts, page: MushafLines.pageCount);
+      expect(fonts.asked, isNot(contains(MushafLines.pageCount + 1)));
     });
   });
 

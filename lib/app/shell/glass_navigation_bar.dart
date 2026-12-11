@@ -68,13 +68,19 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     with SingleTickerProviderStateMixin {
   /// The highlight's centre, as a fraction of the bar's width measured from the reading start
   /// (the right in Arabic): 0.5 / n is the first section.
-  late final AnimationController _position = AnimationController.unbounded(
-    vsync: this,
-    value: _slot(widget.selectedIndex),
-  )..addStatusListener(_settled);
+  late final AnimationController _position =
+      AnimationController.unbounded(
+          vsync: this,
+          value: _slot(widget.selectedIndex),
+        )
+        ..addStatusListener(_settled)
+        ..addListener(_arriving);
 
   /// Whether the highlight is lifted into glass: while it travels or is held.
   bool _lifted = false;
+
+  /// Where the current glide ends, or null when nothing is gliding.
+  double? _target;
   bool _dragging = false;
   double _width = 0;
 
@@ -114,13 +120,30 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       return;
     }
     setState(() => _lifted = true);
+    _target = target;
     _position.animateWith(
       SpringSimulation(_spring, _position.value, target, _position.velocity),
     );
   }
 
+  /// The glass sets down as soon as it reaches the section (about a fifth of a second), while
+  /// the spring's last small settle carries on under the solid highlight. Waiting for the spring
+  /// to rest fully kept the section under glass for over half a second.
+  void _arriving() {
+    final target = _target;
+    if (target == null || _dragging || !_lifted) return;
+    if ((_position.value - target).abs() < _landingDistance / _count) {
+      _target = null;
+      setState(() => _lifted = false);
+    }
+  }
+
+  /// How close to the section counts as arrived: 5% of a section's width.
+  static const _landingDistance = 0.05;
+
   void _settled(AnimationStatus status) {
     if (status == AnimationStatus.completed && !_dragging && _lifted) {
+      _target = null;
       setState(() => _lifted = false);
     }
   }
@@ -142,6 +165,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   void _dragStart(DragStartDetails details) {
     if (context.reduceMotion) return;
     _dragging = true;
+    _target = null;
     _position.stop();
     setState(() => _lifted = true);
     _position.value = _fractionAt(details.localPosition);
@@ -217,15 +241,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                           ),
                         ),
                       ),
-                      // NavigationBar adds the system's bottom inset itself; the capsule already
-                      // sits above it.
-                      MediaQuery.removePadding(
-                        context: context,
-                        removeBottom: true,
-                        removeLeft: true,
-                        removeRight: true,
-                        child: _buttons(scheme),
-                      ),
+                      // The lifted glass travels under the icons and labels, so the section being
+                      // chosen is never hidden behind the lens, whatever the renderer.
                       if (!solid)
                         Positioned.fill(
                           child: IgnorePointer(
@@ -237,6 +254,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             ),
                           ),
                         ),
+                      // NavigationBar adds the system's bottom inset itself; the capsule already
+                      // sits above it.
+                      MediaQuery.removePadding(
+                        context: context,
+                        removeBottom: true,
+                        removeLeft: true,
+                        removeRight: true,
+                        child: _buttons(scheme),
+                      ),
                     ],
                   ),
                 );
@@ -281,7 +307,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     ],
   );
 
-  /// The lifted selection: a clear lens over the icons, a little larger than the bar's own
+  /// The lifted selection: a clear lens under the icons, a little larger than the bar's own
   /// highlight, so it reads as picked up.
   Widget _glassPill(BuildContext context) {
     final slotWidth = _width / _count;
@@ -297,6 +323,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       active: _lifted,
       restSize: rest,
       activeSize: Size(rest.width + 14, GlassNavigationBar.height + 6),
+      // Sets down in about a quarter of a second (the package's default takes over half a
+      // second, which read as the bar lagging behind the tap).
+      contractStiffness: 400,
+      contractDamping: 34,
       style: const LiquidGlassStyle(
         shape: LiquidGlassShape(
           cornerStyle: LiquidGlassCornerStyle.continuousRoundedRectangle,

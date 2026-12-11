@@ -23,6 +23,7 @@ import 'package:mynewapp/features/quran/presentation/pages/quran_search_page.dar
 import 'package:mynewapp/features/quran/presentation/pages/sura_reader_page.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// The Quran section: continue reading, bookmarks, search, go to a verse, and the list of suras.
@@ -65,34 +66,50 @@ class QuranPage extends StatelessWidget {
         features: features,
         audioPlayerFactory: audioPlayerFactory,
       )..load(),
-      // Reading: the saved place moves on to another verse. Counted once per sura per day.
+      // Once the section knows where the reader stopped, that page's fonts are fetched ahead, so
+      // "continue reading" opens straight into the printed script.
       child: BlocListener<QuranCubit, QuranState>(
         listenWhen: (previous, current) =>
-            previous.status == QuranStatus.ready &&
-            previous.lastRead != null &&
-            current.lastRead != null &&
-            previous.lastRead != current.lastRead,
-        listener: (context, state) => ReviewScope.maybeOf(
-          context,
-        )?.recordAction('quran:${state.lastRead!.sura}'),
-        child: Scaffold(
-          appBar: AppBar(title: Text(context.l10n.navQuran)),
-          body: BlocBuilder<QuranCubit, QuranState>(
-            builder: (context, state) => AnimatedStateSwitcher(
-              child: switch (state.status) {
-                QuranStatus.loading => const LoadingView(
-                  key: ValueKey('loading'),
-                ),
-                QuranStatus.unavailable => EmptyView(
-                  key: const ValueKey('unavailable'),
-                  message: context.l10n.quranUnavailable,
-                  icon: Icons.menu_book_outlined,
-                ),
-                QuranStatus.ready => _Index(
-                  key: const ValueKey('ready'),
-                  state: state,
-                ),
-              },
+            previous.status != QuranStatus.ready &&
+            current.status == QuranStatus.ready,
+        listener: (context, state) {
+          final fonts = MushafFontsScope.maybeOf(context);
+          final last = state.lastRead;
+          if (fonts == null) return;
+          warmMushafFonts(
+            fonts,
+            page: last == null ? null : state.lines?.pageOf(last),
+          );
+        },
+        // Reading: the saved place moves on to another verse. Counted once per sura per day.
+        child: BlocListener<QuranCubit, QuranState>(
+          listenWhen: (previous, current) =>
+              previous.status == QuranStatus.ready &&
+              previous.lastRead != null &&
+              current.lastRead != null &&
+              previous.lastRead != current.lastRead,
+          listener: (context, state) => ReviewScope.maybeOf(
+            context,
+          )?.recordAction('quran:${state.lastRead!.sura}'),
+          child: Scaffold(
+            appBar: AppBar(title: Text(context.l10n.navQuran)),
+            body: BlocBuilder<QuranCubit, QuranState>(
+              builder: (context, state) => AnimatedStateSwitcher(
+                child: switch (state.status) {
+                  QuranStatus.loading => const LoadingView(
+                    key: ValueKey('loading'),
+                  ),
+                  QuranStatus.unavailable => EmptyView(
+                    key: const ValueKey('unavailable'),
+                    message: context.l10n.quranUnavailable,
+                    icon: Icons.menu_book_outlined,
+                  ),
+                  QuranStatus.ready => _Index(
+                    key: const ValueKey('ready'),
+                    state: state,
+                  ),
+                },
+              ),
             ),
           ),
         ),

@@ -129,6 +129,11 @@ class MushafGlyphs {
   }
 }
 
+/// How long the reader holds a page's text back for its QCF V2 fonts before setting it in the bundled
+/// font instead. A font kept on the phone is ready well within it; a first download usually is not.
+/// A loading timeout, not an animation.
+const mushafFontPatience = Duration(milliseconds: 700);
+
 /// The fonts the glyphs are drawn in, fetched when first needed and kept on the device. Every font
 /// is checked to be exactly the expected one before it is used; until a page's font is ready (or
 /// when it cannot be had, offline for instance) the page is set in the bundled Unicode font.

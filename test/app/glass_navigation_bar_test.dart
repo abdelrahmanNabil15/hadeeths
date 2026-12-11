@@ -131,6 +131,46 @@ void main() {
     expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
   });
 
+  testWidgets('the glass sets down as soon as it reaches the section', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('More'));
+    await tester.pump();
+    // It used to stay lifted until the spring was fully at rest (over half a second), which
+    // read as the bar lagging behind the tap.
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(lifted(tester), isFalse);
+    await tester.pumpAndSettle();
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
+  });
+
+  testWidgets('icons and labels are drawn above the glass, never behind it', (
+    tester,
+  ) async {
+    await pump(tester);
+    final stack = tester.widget<Stack>(
+      find
+          .ancestor(
+            of: find.byType(LiquidGlassMotionPill),
+            matching: find.byType(Stack),
+          )
+          .first,
+    );
+    bool holds(Widget child, Finder finder) => find
+        .descendant(of: find.byWidget(child), matching: finder)
+        .evaluate()
+        .isNotEmpty;
+    final pillLayer = stack.children.indexWhere(
+      (child) => holds(child, find.byType(LiquidGlassMotionPill)),
+    );
+    final buttonsLayer = stack.children.indexWhere(
+      (child) => holds(child, find.byType(NavigationBar)),
+    );
+    expect(pillLayer, isNonNegative);
+    expect(buttonsLayer, greaterThan(pillLayer));
+  });
+
   testWidgets('with animations off it moves at once and never lifts', (
     tester,
   ) async {

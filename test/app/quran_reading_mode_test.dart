@@ -55,6 +55,21 @@ void main() {
     expect(find.byTooltip(l10n.quranReadingModeVerseByVerse), findsOneWidget);
   });
 
+  testWidgets('the fitted page sits at the top, not pushed down', (
+    tester,
+  ) async {
+    await _openSura1(tester);
+    final page = tester.widget<FittedBox>(
+      find
+          .descendant(
+            of: find.byType(PageView),
+            matching: find.byType(FittedBox),
+          )
+          .first,
+    );
+    expect(page.alignment, Alignment.topCenter);
+  });
+
   testWidgets(
     'switching to verse by verse shows every verse of the sura at once, unpaged',
     (tester) async {
