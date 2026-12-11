@@ -268,13 +268,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         tools: [
           if (widget.tasbeeh != null)
             _Tool(
-              icon: Icons.blur_circular_rounded,
+              glyph: _Glyph.subha,
               label: context.l10n.tasbeehTitle,
               onTap: () => _open(TasbeehPage(repository: widget.tasbeeh!)),
             ),
           if (_prayer != null && info.day != null)
             _Tool(
-              icon: Icons.explore_outlined,
+              glyph: _Glyph.qibla,
               label: context.l10n.qiblaHeading,
               onTap: () => _open(
                 BlocProvider.value(
@@ -288,7 +288,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             ),
           if (adhkar != null)
             _Tool(
-              icon: Icons.auto_awesome_outlined,
+              glyph: _Glyph.adhkar,
               label: context.l10n.adhkarTitle,
               onTap: () => _open(
                 AdhkarPage(repository: adhkar.repository, cubit: adhkar),
@@ -296,7 +296,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             ),
           if (widget.prayerLog != null && widget.prayer != null)
             _Tool(
-              icon: Icons.task_alt_rounded,
+              glyph: _Glyph.tracker,
               label: context.l10n.trackerTitle,
               onTap: () => _open(
                 TrackerPage(log: widget.prayerLog!, services: widget.prayer!),
@@ -992,9 +992,8 @@ class _AdhkarNow extends StatelessWidget {
                         ),
                       ),
                       Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
+                        // Points forward: mirrored in Arabic by the icon itself.
+                        Icons.chevron_right_rounded,
                         color: colors.onHeroMuted,
                       ),
                     ],
@@ -1070,9 +1069,8 @@ class _ContinueQuran extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
+                  // Points forward: mirrored in Arabic by the icon itself.
+                  Icons.chevron_right_rounded,
                   color: scheme.onSurfaceVariant,
                 ),
               ],
@@ -1106,15 +1104,19 @@ class _RibbonPainter extends CustomPainter {
   bool shouldRepaint(_RibbonPainter old) => old.color != color;
 }
 
-class _Tool {
-  const _Tool({required this.icon, required this.label, required this.onTap});
+/// The tools' own line drawings, after the design (not Material icons).
+enum _Glyph { subha, qibla, adhkar, tracker }
 
-  final IconData icon;
+class _Tool {
+  const _Tool({required this.glyph, required this.label, required this.onTap});
+
+  final _Glyph glyph;
   final String label;
   final VoidCallback onTap;
 }
 
-/// The everyday tools, side by side; two to a row when the text is large.
+/// The everyday tools, side by side, each a square of the same size with its name under it;
+/// two to a row when the text is large.
 class _Tools extends StatelessWidget {
   const _Tools({required this.tools});
 
@@ -1135,7 +1137,7 @@ class _Tools extends StatelessWidget {
             style: type.meta.copyWith(fontWeight: FontWeight.w800),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         LayoutBuilder(
           builder: (context, box) {
             final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -1150,18 +1152,16 @@ class _Tools extends StatelessWidget {
             return Column(
               children: [
                 for (final (i, row) in rows.indexed) ...[
-                  if (i > 0) const SizedBox(height: AppSpacing.sm),
+                  if (i > 0) const SizedBox(height: AppSpacing.lg),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (var j = 0; j < perRow; j++) ...[
-                        if (j > 0) const SizedBox(width: AppSpacing.sm),
+                      for (var j = 0; j < perRow; j++)
                         Expanded(
                           child: j < row.length
                               ? _ToolButton(tool: row[j])
                               : const SizedBox.shrink(),
                         ),
-                      ],
                     ],
                   ),
                 ],
@@ -1179,47 +1179,157 @@ class _ToolButton extends StatelessWidget {
 
   final _Tool tool;
 
+  static const double _tile = 58;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(AppRadius.card);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(18);
     return Semantics(
       button: true,
       label: tool.label,
       excludeSemantics: true,
       onTap: tool.onTap,
-      child: Material(
-        color: scheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: tool.onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: AppSpacing.md,
-              horizontal: AppSpacing.xs,
-            ),
-            child: Column(
-              children: [
-                Icon(tool.icon, color: scheme.primary),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  tool.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: AppTypography.of(context).meta.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
-                  ),
+      child: InkWell(
+        onTap: tool.onTap,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: AppSpacing.xs,
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: _tile,
+                height: _tile,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLowest,
+                  borderRadius: radius,
+                  border: dark
+                      ? Border.all(color: scheme.outlineVariant)
+                      : null,
+                  boxShadow: dark
+                      ? null
+                      : const [
+                          BoxShadow(
+                            color: Color(0x140B2A22),
+                            blurRadius: 1,
+                            offset: Offset(0, 1),
+                          ),
+                          BoxShadow(
+                            color: Color(0x1F0B2A22),
+                            blurRadius: 14,
+                            spreadRadius: -6,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
                 ),
-              ],
-            ),
+                alignment: Alignment.center,
+                child: CustomPaint(
+                  size: const Size.square(26),
+                  painter: _GlyphPainter(tool.glyph, scheme.primary),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                tool.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: AppTypography.of(context).meta.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurface,
+                  height: 1.3,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Draws a [_Glyph] as a thin line drawing on a 24-unit grid.
+class _GlyphPainter extends CustomPainter {
+  const _GlyphPainter(this.glyph, this.color);
+
+  final _Glyph glyph;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    switch (glyph) {
+      case _Glyph.subha:
+        // A loop of beads with the tassel at its foot.
+        for (final (x, y) in const [
+          (12.0, 4.0),
+          (18.0, 7.0),
+          (20.0, 13.0),
+          (17.0, 19.0),
+          (6.0, 7.0),
+          (4.0, 13.0),
+          (7.0, 19.0),
+        ]) {
+          canvas.drawCircle(Offset(x, y), 1.6, line);
+        }
+        canvas.drawLine(const Offset(12, 19), const Offset(12, 22.5), line);
+        canvas.drawCircle(
+          const Offset(12, 19),
+          0.9,
+          line..style = PaintingStyle.fill,
+        );
+      case _Glyph.qibla:
+        // A compass with its needle.
+        canvas.drawCircle(const Offset(12, 12), 9, line);
+        canvas.drawPath(
+          Path()
+            ..moveTo(12, 6)
+            ..lineTo(15, 13)
+            ..lineTo(12, 11.5)
+            ..lineTo(9, 13)
+            ..close(),
+          line,
+        );
+      case _Glyph.adhkar:
+        // A crescent.
+        canvas.drawPath(
+          Path()
+            ..moveTo(20, 14)
+            ..arcToPoint(
+              const Offset(10, 4),
+              radius: const Radius.circular(8),
+              largeArc: true,
+            )
+            ..arcToPoint(
+              const Offset(20, 14),
+              radius: const Radius.circular(6),
+              clockwise: false,
+            )
+            ..close(),
+          line,
+        );
+      case _Glyph.tracker:
+        // A calendar page.
+        canvas.drawRRect(
+          RRect.fromLTRBR(3, 5, 21, 21, const Radius.circular(2)),
+          line,
+        );
+        canvas.drawLine(const Offset(3, 10), const Offset(21, 10), line);
+        canvas.drawLine(const Offset(8, 3), const Offset(8, 7), line);
+        canvas.drawLine(const Offset(16, 3), const Offset(16, 7), line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlyphPainter old) =>
+      old.glyph != glyph || old.color != color;
 }

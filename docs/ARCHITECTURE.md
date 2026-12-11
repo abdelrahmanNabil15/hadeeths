@@ -247,7 +247,8 @@ translation parity, and the architecture rules. Nothing touches the live API.
   per row. Then the adhkar for this hour (one `AdhkarCubit` owned by the shell, shared with the adhkar page so progress is
   the same in both), the hadith of the day as a wall-calendar page (both calendars on its binding, the source credit),
   "Continue reading" (the shell switches to Quran and asks `QuranPage.openRequests` to open the reader there), and the
-  tools: subha, Qibla, adhkar, tracker.
+  tools: subha, Qibla, adhkar, tracker, each an equal square with its own line drawing (painted, after the design) and its
+  name under it.
 - Contrast: `SkyPalette` keeps white text above 4.5:1 over every stage under the headline shade (tested per stage).
 
 ## Prayer tracker (Phase 3D-1)
