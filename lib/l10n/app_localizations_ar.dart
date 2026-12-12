@@ -1687,4 +1687,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsStorageHeading => 'الحفظ على الهاتف';
+
+  @override
+  String onboardingWelcome(String appName) {
+    return 'أهلًا بك في $appName';
+  }
+
+  @override
+  String get onboardingWelcomeLine =>
+      'مواقيت صلاتك وأذكارك وحديث كل يوم، في مكان واحد.';
+
+  @override
+  String onboardingStep(String step, String total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get onboardingPlaceTitle => 'أين تصلّي؟';
+
+  @override
+  String get onboardingPlaceBody =>
+      'نحتاج موقعك لنحسب مواقيت الصلاة واتجاه القبلة بدقة حيث أنت. يُقرأ مرة واحدة ويبقى على هاتفك، ولا يُرسَل إلى أي مكان. وإن شئت فاختر مدينتك بنفسك.';
+
+  @override
+  String get onboardingRemindersTitle => 'لا تفُتك صلاة';
+
+  @override
+  String onboardingRemindersBody(String place) {
+    return 'سنذكّرك بكل صلاة عند دخول وقتها في $place. لذلك نطلب إذنك بإرسال الإشعارات، ولن يصلك إلا ما تختاره هنا.';
+  }
+
+  @override
+  String get onboardingRemindersBodyHere =>
+      'سنذكّرك بكل صلاة عند دخول وقتها حيث أنت. لذلك نطلب إذنك بإرسال الإشعارات، ولن يصلك إلا ما تختاره هنا.';
+
+  @override
+  String get onboardingTodayTimes => 'مواقيت اليوم';
+
+  @override
+  String get onboardingAdhan => 'الأذان عند دخول الوقت';
+
+  @override
+  String onboardingAdhanHint(String name) {
+    return 'أذان قصير بصوت $name. تغيّره متى شئت من التذكيرات.';
+  }
+
+  @override
+  String get onboardingSalawat => 'الصلاة على النبي ﷺ';
+
+  @override
+  String get onboardingSalawatHint => 'تذكير لطيف كل ساعتين خلال النهار.';
+
+  @override
+  String get onboardingExactHint =>
+      'ليصل كل تذكير في دقيقته. سيفتح أندرويد صفحة «المنبهات والتذكيرات» لتسمح به.';
+
+  @override
+  String get onboardingTurnOn => 'شغّل التذكيرات';
+
+  @override
+  String onboardingRefused(String prayerTab, String reminders) {
+    return 'لم يُسمح بالإشعارات، فلن تصلك التذكيرات. يمكنك تشغيلها لاحقًا من «$prayerTab» ثم «$reminders».';
+  }
 }

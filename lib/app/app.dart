@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mynewapp/app/app_dependencies.dart';
+import 'package:mynewapp/app/first_run_gate.dart';
 import 'package:mynewapp/app/review_wiring.dart';
 import 'package:mynewapp/app/shell/app_shell.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
@@ -249,22 +250,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                     onGenerateRoute: (settings) => appRoute<void>(
                       settings: settings,
                       builder: (_) => deps.features.usesShell
-                          ? AppShell(
-                              features: deps.features,
-                              prayer: deps.prayer,
-                              prayerLog: deps.prayerLog,
-                              tasbeeh: deps.tasbeeh,
-                              adhkar: deps.adhkar,
-                              favorites: deps.favoritesIfEnabled,
-                              onDeleteAll: _eraseAll,
-                              tabRequests: _widgetTabs,
-                              onHomeReturn: _backOnHome,
-                              quran: deps.quran,
-                              quranLines: deps.quranLines,
-                              quranUserData: deps.quranUserData,
-                              quranContent: deps.quranContentIfEnabled,
-                              quranAudioPlayerFactory:
-                                  deps.quranAudioPlayerFactoryIfEnabled,
+                          ? FirstRunGate(
+                              services: deps.firstRunServices,
+                              child: AppShell(
+                                features: deps.features,
+                                prayer: deps.prayer,
+                                prayerLog: deps.prayerLog,
+                                tasbeeh: deps.tasbeeh,
+                                adhkar: deps.adhkar,
+                                favorites: deps.favoritesIfEnabled,
+                                onDeleteAll: _eraseAll,
+                                tabRequests: _widgetTabs,
+                                onHomeReturn: _backOnHome,
+                                quran: deps.quran,
+                                quranLines: deps.quranLines,
+                                quranUserData: deps.quranUserData,
+                                quranContent: deps.quranContentIfEnabled,
+                                quranAudioPlayerFactory:
+                                    deps.quranAudioPlayerFactoryIfEnabled,
+                              ),
                             )
                           : const HomePage(),
                     ),

@@ -148,6 +148,8 @@ class _SkyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Some shapes reach below the foot; nothing is drawn outside the sky itself.
+    canvas.clipRect(Offset.zero & size);
     final w = size.width, h = size.height;
     final colors = SkyPalette.at(moment);
     final horizon = h * _ground;

@@ -251,6 +251,23 @@ translation parity, and the architecture rules. Nothing touches the live API.
   name under it.
 - Contrast: `SkyPalette` keeps white text above 4.5:1 over every stage under the headline shade (tested per stage).
 
+## First run
+
+- Approved by the owner: with the shell and the prayer section on, the app opens on the first run while no prayer place
+  is saved (a new install, or after "Delete all my data"). `FirstRunGate` (`lib/app/first_run_gate.dart`) reads the saved
+  place, then shows `FirstRunPage` (`lib/features/onboarding/`) or the app. A place already saved opens the app directly,
+  so existing users never see it. `AppDependencies.firstRun` is on in the real app and off by default in tests.
+- Step 1, "Where do you pray?": the same sky as Home and why the location is needed (prayer times and the Qibla; read once,
+  kept on the phone). The words are the explanation, so "Use my location" goes straight to the system prompt. "Choose a
+  city" needs no permission. Problems are shown with the prayer section's own messages and settings actions.
+- Step 2, "Never miss a prayer": today's five times at the place, then three switches that start on: the adhan (a short
+  recording, Ali bin Ahmed Mulla from the Masjid al-Haram, only where the phone can play a downloaded adhan with a
+  reminder), salawat (every two hours, 9:00 to 21:00, the existing defaults) and, on Android, exact timing. "Turn on
+  reminders" asks for notifications (and then Android's "Alarms & reminders" page when exact timing is on), saves the
+  reminders on for the five prayers, and downloads the adhan in the background. Until the download ends the reminders
+  use the phone's sound; then they are planned again with the adhan. "Full adhan" stays off. If notifications are
+  refused, nothing is switched on and the page says where to turn them on later; "Not now" opens the app either way.
+
 ## Prayer tracker (Phase 3D-1)
 
 - `lib/features/tracker/`: `DayKey` (a calendar day with no zone, `yyyy-MM-dd`), `PrayerLogRepository` (interface), `SqlitePrayerLogRepository`

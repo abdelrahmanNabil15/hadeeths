@@ -32,6 +32,7 @@ import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/support/adhan_fakes.dart';
 import '../test/support/fake_backend.dart';
 import '../test/support/fixtures.dart';
 import '../test/support/prayer_fakes.dart';
@@ -458,6 +459,58 @@ void main() {
             ..writeAsBytesSync(png!.buffer.asUint8List());
         });
       }
+    });
+  }
+
+  // The first run: the place step, then the reminders step after choosing Cairo.
+  for (final config in [
+    const _Config('ar', ThemePreference.light),
+    const _Config('ar', ThemePreference.dark),
+    const _Config('en', ThemePreference.light),
+    const _Config('ar', ThemePreference.light, textScale: 2.0),
+  ]) {
+    testWidgets('first run ${config.name}', (tester) async {
+      tester.view.physicalSize = config.size * 2;
+      tester.view.devicePixelRatio = 2.0;
+      tester.platformDispatcher.textScaleFactorTestValue = config.textScale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final l10n = lookupAppLocalizations(Locale(config.locale));
+      final dir = 'build/screens/$_set/first_run_${config.name}';
+      var index = 0;
+      Future<void> shot(String name) async {
+        await tester.pumpAndSettle();
+        final layer =
+            tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+        await tester.runAsync(() async {
+          final image = await layer.toImage(
+            Offset.zero & tester.view.physicalSize,
+          );
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$dir/${++index}_$name.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(png!.buffer.asUint8List());
+        });
+      }
+
+      final fixture = PrayerFixture(
+        now: DateTime.utc(2026, 10, 9, 14, 50),
+        adhan: FakeAdhanLibrary(),
+      );
+      await pumpApp(
+        tester,
+        FakeBackend(),
+        locale: config.locale,
+        settings: AppSettings(theme: config.theme),
+        features: const FeatureFlags(prayer: true, adhanSounds: true),
+        prayer: fixture.services,
+        firstRun: true,
+      );
+      await shot('place');
+      await tester.tap(find.text(l10n.useMyLocation));
+      await shot('reminders');
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await shot('reminders_end');
     });
   }
 

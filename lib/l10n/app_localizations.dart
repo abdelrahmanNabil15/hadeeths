@@ -2875,6 +2875,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحفظ على الهاتف'**
   String get settingsStorageHeading;
+
+  /// The greeting over the sky on the first screen after install.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا بك في {appName}'**
+  String onboardingWelcome(String appName);
+
+  /// One line under the greeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت صلاتك وأذكارك وحديث كل يوم، في مكان واحد.'**
+  String get onboardingWelcomeLine;
+
+  /// Where the user is in the first-run steps; the numbers are already localized.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {step} من {total}'**
+  String onboardingStep(String step, String total);
+
+  /// First-run step 1: setting the place.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين تصلّي؟'**
+  String get onboardingPlaceTitle;
+
+  /// Why the location permission is asked, before the system prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج موقعك لنحسب مواقيت الصلاة واتجاه القبلة بدقة حيث أنت. يُقرأ مرة واحدة ويبقى على هاتفك، ولا يُرسَل إلى أي مكان. وإن شئت فاختر مدينتك بنفسك.'**
+  String get onboardingPlaceBody;
+
+  /// First-run step 2: reminders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تفُتك صلاة'**
+  String get onboardingRemindersTitle;
+
+  /// Why the notification permission is asked, before the system prompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنذكّرك بكل صلاة عند دخول وقتها في {place}. لذلك نطلب إذنك بإرسال الإشعارات، ولن يصلك إلا ما تختاره هنا.'**
+  String onboardingRemindersBody(String place);
+
+  /// As onboardingRemindersBody, when the place has no name (read from the phone's location).
+  ///
+  /// In ar, this message translates to:
+  /// **'سنذكّرك بكل صلاة عند دخول وقتها حيث أنت. لذلك نطلب إذنك بإرسال الإشعارات، ولن يصلك إلا ما تختاره هنا.'**
+  String get onboardingRemindersBodyHere;
+
+  /// Heading over today's five times on the reminders step.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت اليوم'**
+  String get onboardingTodayTimes;
+
+  /// Switch: play an adhan with the prayer-time reminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان عند دخول الوقت'**
+  String get onboardingAdhan;
+
+  /// Under the adhan switch: which recording, and where to change it.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان قصير بصوت {name}. تغيّره متى شئت من التذكيرات.'**
+  String onboardingAdhanHint(String name);
+
+  /// Switch: salawat reminders during the day.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي ﷺ'**
+  String get onboardingSalawat;
+
+  /// Under the salawat switch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير لطيف كل ساعتين خلال النهار.'**
+  String get onboardingSalawatHint;
+
+  /// Under the exact timing switch (Android): what happens next.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليصل كل تذكير في دقيقته. سيفتح أندرويد صفحة «المنبهات والتذكيرات» لتسمح به.'**
+  String get onboardingExactHint;
+
+  /// Main button of the reminders step: asks for the notification permission and saves the choices.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل التذكيرات'**
+  String get onboardingTurnOn;
+
+  /// Shown when the notification permission was refused.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسمح بالإشعارات، فلن تصلك التذكيرات. يمكنك تشغيلها لاحقًا من «{prayerTab}» ثم «{reminders}».'**
+  String onboardingRefused(String prayerTab, String reminders);
 }
 
 class _AppLocalizationsDelegate

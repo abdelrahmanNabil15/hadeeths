@@ -70,6 +70,7 @@ class AppDependencies {
     this.dailyHadith,
     this.homeWidget,
     this.review,
+    this.firstRun = false,
   });
 
   /// Production wiring: the content repositories share one HTTP client and one saved-copy
@@ -125,6 +126,7 @@ class AppDependencies {
       ),
       quranAudioPlayerFactory: JustAudioQuranPlayer.new,
       review: review,
+      firstRun: true,
     );
   }
 
@@ -193,6 +195,14 @@ class AppDependencies {
 
   /// Rating: the rules and memory behind the system's rating sheet; `null` in tests that do not use it.
   final ReviewCoordinator? review;
+
+  /// Whether the app opens on the first run (place, then reminders) while no prayer place is
+  /// saved. On in the real app; tests that open the app directly leave it off.
+  final bool firstRun;
+
+  /// The prayer services for the first run: only when it is on and the prayer section exists.
+  PrayerServices? get firstRunServices =>
+      firstRun && features.prayer && features.usesShell ? prayer : null;
 
   /// Rating as the screens should see it: only when its feature is on.
   ReviewCoordinator? get reviewIfEnabled =>

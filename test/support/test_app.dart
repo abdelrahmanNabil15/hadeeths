@@ -59,6 +59,7 @@ AppDependencies testDependencies(
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
+  bool firstRun = false,
 }) => AppDependencies(
   categories: api,
   hadiths: api,
@@ -80,6 +81,7 @@ AppDependencies testDependencies(
   dailyHadith: dailyHadith,
   homeWidget: homeWidget,
   review: review,
+  firstRun: firstRun,
 );
 
 /// Starts the app against [api].
@@ -109,6 +111,7 @@ Future<void> pumpApp(
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
+  bool firstRun = false,
 }) async {
   tester.platformDispatcher.localesTestValue = [Locale(locale)];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -133,6 +136,7 @@ Future<void> pumpApp(
         dailyHadith: dailyHadith,
         homeWidget: homeWidget,
         review: review,
+        firstRun: firstRun,
       ),
       initialSettings: settings,
     ),

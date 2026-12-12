@@ -614,5 +614,21 @@
   },
   "settingsLanguageHeading": "Language and numbers",
   "settingsMushafHeading": "Mushaf",
-  "settingsStorageHeading": "Kept on this phone"
+  "settingsStorageHeading": "Kept on this phone",
+  "onboardingWelcome": "Welcome to {appName}",
+  "onboardingWelcomeLine": "Your prayer times, adhkar and a hadith a day, in one place.",
+  "onboardingStep": "Step {step} of {total}",
+  "onboardingPlaceTitle": "Where do you pray?",
+  "onboardingPlaceBody": "We use your location to work out accurate prayer times and the qibla where you are. It is read once, stays on your phone and is never sent anywhere. Or choose your city yourself.",
+  "onboardingRemindersTitle": "Never miss a prayer",
+  "onboardingRemindersBody": "We'll remind you as each prayer begins in {place}. That's why we ask to send you notifications, and you'll only get what you choose here.",
+  "onboardingRemindersBodyHere": "We'll remind you as each prayer begins where you are. That's why we ask to send you notifications, and you'll only get what you choose here.",
+  "onboardingTodayTimes": "Today's times",
+  "onboardingAdhan": "The adhan at prayer time",
+  "onboardingAdhanHint": "A short adhan by {name}. Change it any time in Reminders.",
+  "onboardingSalawat": "Salawat on the Prophet ﷺ",
+  "onboardingSalawatHint": "A gentle reminder every two hours during the day.",
+  "onboardingExactHint": "So each reminder arrives on the minute. Android will open its “Alarms & reminders” page for you to allow it.",
+  "onboardingTurnOn": "Turn on reminders",
+  "onboardingRefused": "Notifications weren't allowed, so reminders won't arrive. You can turn them on later from “{prayerTab}”, then “{reminders}”."
 }
