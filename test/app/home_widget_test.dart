@@ -252,7 +252,7 @@ void main() {
       expect(find.byType(PrayerPage), findsOneWidget);
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
+        2,
       );
       expect(find.byType(AppShell), findsOneWidget);
     });

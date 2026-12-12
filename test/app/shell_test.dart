@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/features/home/presentation/pages/today_page.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 import '../support/fake_backend.dart';
@@ -55,28 +56,43 @@ void main() {
   });
 
   group('with the sections switched on', () {
-    testWidgets('four destinations in Arabic, Hadiths first on the right', (
+    testWidgets('five destinations in Arabic, Home first on the right', (
       tester,
     ) async {
       await _pump(tester);
       expect(_bar, findsOneWidget);
-      for (final label in ['الأحاديث', 'المصحف', 'الصلاة', 'المزيد']) {
+      for (final label in [
+        'الرئيسية',
+        'الأحاديث',
+        'المصحف',
+        'الصلاة',
+        'المزيد',
+      ]) {
         expect(_tab(label), findsOneWidget, reason: label);
       }
       // Right-to-left: the first section is the right-most.
       expect(
+        tester.getCenter(_tab('الرئيسية')).dx,
+        greaterThan(tester.getCenter(_tab('الأحاديث')).dx),
+      );
+      expect(
         tester.getCenter(_tab('الأحاديث')).dx,
         greaterThan(tester.getCenter(_tab('المزيد')).dx),
       );
+      expect(find.byType(TodayPage), findsOneWidget);
     });
 
-    testWidgets('four destinations in English, Hadiths first on the left', (
+    testWidgets('five destinations in English, Home first on the left', (
       tester,
     ) async {
       await _pump(tester, locale: 'en');
-      for (final label in ['Hadiths', 'Quran', 'Prayer', 'More']) {
+      for (final label in ['Home', 'Hadiths', 'Quran', 'Prayer', 'More']) {
         expect(_tab(label), findsOneWidget, reason: label);
       }
+      expect(
+        tester.getCenter(_tab('Home')).dx,
+        lessThan(tester.getCenter(_tab('Hadiths')).dx),
+      );
       expect(
         tester.getCenter(_tab('Hadiths')).dx,
         lessThan(tester.getCenter(_tab('More')).dx),
@@ -89,6 +105,7 @@ void main() {
         locale: 'en',
         features: const FeatureFlags(prayer: true),
       );
+      expect(_tab('Home'), findsOneWidget);
       expect(_tab('Hadiths'), findsOneWidget);
       expect(_tab('Prayer'), findsOneWidget);
       expect(_tab('More'), findsOneWidget);
@@ -99,6 +116,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, locale: 'en');
+      await openHadiths(tester);
       expect(find.byIcon(Icons.tune), findsNothing);
       expect(find.text('Sources and rights'), findsNothing);
       expect(find.text('جذر ثان'), findsOneWidget);
@@ -198,6 +216,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, locale: 'en');
+      await openHadiths(tester);
       await tapText(tester, 'جذر ثان');
       expect(find.text('حديث 100'), findsOneWidget);
       expect(_bar, findsOneWidget);
@@ -207,6 +226,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, locale: 'en');
+      await openHadiths(tester);
       await tapText(tester, 'جذر ثان');
       await tester.tap(_tab('More'));
       await tester.pumpAndSettle();
@@ -220,6 +240,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, locale: 'en');
+      await openHadiths(tester);
       await tapText(tester, 'جذر ثان');
       await tester.tap(_tab('Hadiths'));
       await tester.pumpAndSettle();
@@ -229,6 +250,7 @@ void main() {
 
     testWidgets('system back closes the open page first', (tester) async {
       await _pump(tester, locale: 'en');
+      await openHadiths(tester);
       await tapText(tester, 'جذر ثان');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -236,7 +258,7 @@ void main() {
       expect(find.text('Main categories'), findsOneWidget);
     });
 
-    testWidgets('system back from another section returns to Hadiths', (
+    testWidgets('system back from another section returns to Home', (
       tester,
     ) async {
       await _pump(tester, locale: 'en');
@@ -244,7 +266,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Main categories'), findsOneWidget);
+      expect(find.byType(TodayPage), findsOneWidget);
       expect(tester.widget<NavigationBar>(_bar).selectedIndex, 0);
     });
 
@@ -259,7 +281,7 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(find.text('Appearance'), findsNothing);
-        expect(tester.widget<NavigationBar>(_bar).selectedIndex, 3);
+        expect(tester.widget<NavigationBar>(_bar).selectedIndex, 4);
       },
     );
   });
@@ -298,9 +320,9 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(tester, locale: 'en');
       expect(
-        tester.getSemantics(_tab('Hadiths')),
+        tester.getSemantics(_tab('Home')),
         isSemantics(
-          label: 'Hadiths\nTab 1 of 4',
+          label: 'Home\nTab 1 of 5',
           isSelected: true,
           hasTapAction: true,
         ),

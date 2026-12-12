@@ -254,6 +254,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHadiths => 'Hadiths';
 
   @override
+  String get navHome => 'Home';
+
+  @override
   String get navQuran => 'Quran';
 
   @override
@@ -982,6 +985,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackerNextMonth => 'Next month';
 
   @override
+  String get homeChoosePlace =>
+      'Choose your city to see the prayer times here.';
+
+  @override
+  String get homeChoosePlaceAction => 'Choose city';
+
+  @override
+  String homeNextLabel(Object countdown, Object prayer, Object time) {
+    return '$prayer at $time, $countdown';
+  }
+
+  @override
+  String homeAdhkarCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adhkar',
+      one: '1 dhikr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeAdhkarSaid(Object done, Object total) {
+    return '$done of $total said';
+  }
+
+  @override
+  String get homeAdhkarDone => 'Done for today';
+
+  @override
+  String get homeReadHadith => 'Read it with its explanation';
+
+  @override
+  String get homeToolsLabel => 'Tools';
+
+  @override
   String get tasbeehTitle => 'Tasbeeh';
 
   @override
@@ -1637,4 +1677,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsStorageHeading => 'Kept on this phone';
+
+  @override
+  String onboardingWelcome(String appName) {
+    return 'Welcome to $appName';
+  }
+
+  @override
+  String get onboardingWelcomeLine =>
+      'Your prayer times, adhkar and a hadith a day, in one place.';
+
+  @override
+  String onboardingStep(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get onboardingPlaceTitle => 'Where do you pray?';
+
+  @override
+  String get onboardingPlaceBody =>
+      'We use your location to work out accurate prayer times and the qibla where you are. It is read once, stays on your phone and is never sent anywhere. Or choose your city yourself.';
+
+  @override
+  String get onboardingRemindersTitle => 'Never miss a prayer';
+
+  @override
+  String onboardingRemindersBody(String place) {
+    return 'We\'ll remind you as each prayer begins in $place. That\'s why we ask to send you notifications, and you\'ll only get what you choose here.';
+  }
+
+  @override
+  String get onboardingRemindersBodyHere =>
+      'We\'ll remind you as each prayer begins where you are. That\'s why we ask to send you notifications, and you\'ll only get what you choose here.';
+
+  @override
+  String get onboardingTodayTimes => 'Today\'s times';
+
+  @override
+  String get onboardingAdhan => 'The adhan at prayer time';
+
+  @override
+  String onboardingAdhanHint(String name) {
+    return 'A short adhan by $name. Change it any time in Reminders.';
+  }
+
+  @override
+  String get onboardingSalawat => 'Salawat on the Prophet ﷺ';
+
+  @override
+  String get onboardingSalawatHint =>
+      'A gentle reminder every two hours during the day.';
+
+  @override
+  String get onboardingExactHint =>
+      'So each reminder arrives on the minute. Android will open its “Alarms & reminders” page for you to allow it.';
+
+  @override
+  String get onboardingTurnOn => 'Turn on reminders';
+
+  @override
+  String onboardingRefused(String prayerTab, String reminders) {
+    return 'Notifications weren\'t allowed, so reminders won\'t arrive. You can turn them on later from “$prayerTab”, then “$reminders”.';
+  }
 }

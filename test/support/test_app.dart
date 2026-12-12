@@ -59,6 +59,7 @@ AppDependencies testDependencies(
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
+  bool firstRun = false,
 }) => AppDependencies(
   categories: api,
   hadiths: api,
@@ -80,6 +81,7 @@ AppDependencies testDependencies(
   dailyHadith: dailyHadith,
   homeWidget: homeWidget,
   review: review,
+  firstRun: firstRun,
 );
 
 /// Starts the app against [api].
@@ -109,6 +111,7 @@ Future<void> pumpApp(
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
+  bool firstRun = false,
 }) async {
   tester.platformDispatcher.localesTestValue = [Locale(locale)];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -133,11 +136,26 @@ Future<void> pumpApp(
         dailyHadith: dailyHadith,
         homeWidget: homeWidget,
         review: review,
+        firstRun: firstRun,
       ),
       initialSettings: settings,
     ),
   );
   if (settle) await tester.pumpAndSettle();
+}
+
+/// Selects the hadith section. The app opens on the home section; most flows start from the
+/// hadiths. Does nothing when the app has no bottom bar (no section switched on).
+Future<void> openHadiths(WidgetTester tester) async {
+  final tab = find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.byWidgetPredicate(
+      (w) => w is Text && (w.data == 'الأحاديث' || w.data == 'Hadiths'),
+    ),
+  );
+  if (tab.evaluate().isEmpty) return;
+  await tester.tap(tab.first);
+  await tester.pumpAndSettle();
 }
 
 /// A small phone: 360x640 logical pixels.

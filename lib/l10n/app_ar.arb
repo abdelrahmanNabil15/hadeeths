@@ -120,6 +120,7 @@
   "pageFrameStyleMadinah": "إطار مصحف المدينة (الافتراضي)",
   "pageFrameStyleNone": "بلا إطار",
   "navHadiths": "الأحاديث",
+  "navHome": "الرئيسية",
   "navQuran": "المصحف",
   "navPrayer": "الصلاة",
   "navMore": "المزيد",
@@ -437,6 +438,14 @@
   "trackerOptions": "خيارات",
   "trackerPreviousMonth": "الشهر السابق",
   "trackerNextMonth": "الشهر التالي",
+  "homeChoosePlace": "اختر مدينتك لتظهر هنا مواقيت الصلاة.",
+  "homeChoosePlaceAction": "اختر المدينة",
+  "homeNextLabel": "{prayer} الساعة {time}، {countdown}",
+  "homeAdhkarCount": "{count, plural, =1{ذكر واحد} =2{ذكران} few{{count} أذكار} other{{count} ذكرًا}}",
+  "homeAdhkarSaid": "قلت {done} من {total}",
+  "homeAdhkarDone": "أتممتها اليوم",
+  "homeReadHadith": "اقرأ الحديث وشرحه",
+  "homeToolsLabel": "أدوات",
   "@trackerCount": {
     "placeholders": {
       "count": {
@@ -899,5 +908,100 @@
   "settingsStorageHeading": "الحفظ على الهاتف",
   "@settingsStorageHeading": {
     "description": "Settings: heading of a group of rows."
+  },
+  "onboardingWelcome": "أهلًا بك في {appName}",
+  "@onboardingWelcome": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    },
+    "description": "The greeting over the sky on the first screen after install."
+  },
+  "onboardingWelcomeLine": "مواقيت صلاتك وأذكارك وحديث كل يوم، في مكان واحد.",
+  "@onboardingWelcomeLine": {
+    "description": "One line under the greeting."
+  },
+  "onboardingStep": "الخطوة {step} من {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    },
+    "description": "Where the user is in the first-run steps; the numbers are already localized."
+  },
+  "onboardingPlaceTitle": "أين تصلّي؟",
+  "@onboardingPlaceTitle": {
+    "description": "First-run step 1: setting the place."
+  },
+  "onboardingPlaceBody": "نحتاج موقعك لنحسب مواقيت الصلاة واتجاه القبلة بدقة حيث أنت. يُقرأ مرة واحدة ويبقى على هاتفك، ولا يُرسَل إلى أي مكان. وإن شئت فاختر مدينتك بنفسك.",
+  "@onboardingPlaceBody": {
+    "description": "Why the location permission is asked, before the system prompt."
+  },
+  "onboardingRemindersTitle": "لا تفُتك صلاة",
+  "@onboardingRemindersTitle": {
+    "description": "First-run step 2: reminders."
+  },
+  "onboardingRemindersBody": "سنذكّرك بكل صلاة عند دخول وقتها في {place}. لذلك نطلب إذنك بإرسال الإشعارات، ولن يصلك إلا ما تختاره هنا.",
+  "@onboardingRemindersBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    },
+    "description": "Why the notification permission is asked, before the system prompt."
+  },
+  "onboardingRemindersBodyHere": "سنذكّرك بكل صلاة عند دخول وقتها حيث أنت. لذلك نطلب إذنك بإرسال الإشعارات، ولن يصلك إلا ما تختاره هنا.",
+  "@onboardingRemindersBodyHere": {
+    "description": "As onboardingRemindersBody, when the place has no name (read from the phone's location)."
+  },
+  "onboardingTodayTimes": "مواقيت اليوم",
+  "@onboardingTodayTimes": {
+    "description": "Heading over today's five times on the reminders step."
+  },
+  "onboardingAdhan": "الأذان عند دخول الوقت",
+  "@onboardingAdhan": {
+    "description": "Switch: play an adhan with the prayer-time reminder."
+  },
+  "onboardingAdhanHint": "أذان قصير بصوت {name}. تغيّره متى شئت من التذكيرات.",
+  "@onboardingAdhanHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Under the adhan switch: which recording, and where to change it."
+  },
+  "onboardingSalawat": "الصلاة على النبي ﷺ",
+  "@onboardingSalawat": {
+    "description": "Switch: salawat reminders during the day."
+  },
+  "onboardingSalawatHint": "تذكير لطيف كل ساعتين خلال النهار.",
+  "@onboardingSalawatHint": {
+    "description": "Under the salawat switch."
+  },
+  "onboardingExactHint": "ليصل كل تذكير في دقيقته. سيفتح أندرويد صفحة «المنبهات والتذكيرات» لتسمح به.",
+  "@onboardingExactHint": {
+    "description": "Under the exact timing switch (Android): what happens next."
+  },
+  "onboardingTurnOn": "شغّل التذكيرات",
+  "@onboardingTurnOn": {
+    "description": "Main button of the reminders step: asks for the notification permission and saves the choices."
+  },
+  "onboardingRefused": "لم يُسمح بالإشعارات، فلن تصلك التذكيرات. يمكنك تشغيلها لاحقًا من «{prayerTab}» ثم «{reminders}».",
+  "@onboardingRefused": {
+    "placeholders": {
+      "prayerTab": {
+        "type": "String"
+      },
+      "reminders": {
+        "type": "String"
+      }
+    },
+    "description": "Shown when the notification permission was refused."
   }
 }

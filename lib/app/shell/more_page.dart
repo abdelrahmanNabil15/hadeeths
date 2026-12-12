@@ -10,8 +10,10 @@ import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
+import 'package:mynewapp/core/widgets/tool_glyph.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/adhkar/presentation/pages/adhkar_page.dart';
+import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
 import 'package:mynewapp/features/app_review/presentation/review_scope.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/favorites/presentation/favorites_page.dart';
@@ -32,6 +34,7 @@ class MorePage extends StatelessWidget {
     super.key,
     this.tracker,
     this.adhkar,
+    this.adhkarProgress,
     this.tasbeeh,
     this.favorites,
     this.onDeleteAll,
@@ -45,6 +48,9 @@ class MorePage extends StatelessWidget {
 
   /// The bundled adhkar; null when they are not available.
   final AdhkarRepository? adhkar;
+
+  /// The adhkar progress the app shares; the adhkar page keeps its own when null.
+  final AdhkarCubit? adhkarProgress;
 
   /// The counter's storage; null when it is not available.
   final TasbeehRepository? tasbeeh;
@@ -60,21 +66,22 @@ class MorePage extends StatelessWidget {
     final tools = [
       if (adhkar != null)
         _Tool(
-          icon: Icons.auto_stories_outlined,
+          glyph: ToolGlyph.adhkar,
           title: l10n.adhkarTitle,
           blurb: l10n.moreAdhkarBlurb,
-          onTap: () => open(AdhkarPage(repository: adhkar!)),
+          onTap: () =>
+              open(AdhkarPage(repository: adhkar!, cubit: adhkarProgress)),
         ),
       if (tasbeeh != null)
         _Tool(
-          icon: Icons.radio_button_checked_rounded,
+          glyph: ToolGlyph.subha,
           title: l10n.tasbeehTitle,
           blurb: l10n.moreTasbeehBlurb,
           onTap: () => open(TasbeehPage(repository: tasbeeh!)),
         ),
       if (tracker != null)
         _Tool(
-          icon: Icons.event_available_outlined,
+          glyph: ToolGlyph.tracker,
           title: l10n.trackerTitle,
           blurb: l10n.moreTrackerBlurb,
           onTap: () =>
@@ -82,7 +89,7 @@ class MorePage extends StatelessWidget {
         ),
       if (favorites != null)
         _Tool(
-          icon: Icons.bookmark_outline_rounded,
+          glyph: ToolGlyph.favorites,
           title: l10n.favoritesTitle,
           blurb: l10n.moreFavoritesBlurb,
           onTap: () => open(FavoritesPage(repository: favorites!)),
@@ -134,13 +141,13 @@ class MorePage extends StatelessWidget {
 
 class _Tool {
   const _Tool({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.blurb,
     required this.onTap,
   });
 
-  final IconData icon;
+  final ToolGlyph glyph;
   final String title;
   final String blurb;
   final VoidCallback onTap;
@@ -252,7 +259,8 @@ class _ToolTile extends StatelessWidget {
                         color: colors.heroAccent.withValues(alpha: 0.5),
                       ),
                     ),
-                    child: Icon(tool.icon, color: colors.heroAccent),
+                    alignment: Alignment.center,
+                    child: ToolGlyphIcon(tool.glyph, color: colors.heroAccent),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.lg),
@@ -280,7 +288,7 @@ class _ToolTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SettingsIcon(tool.icon),
+            SettingsIcon.glyph(tool.glyph),
             const SizedBox(height: AppSpacing.md),
             title,
             const SizedBox(height: AppSpacing.xs),

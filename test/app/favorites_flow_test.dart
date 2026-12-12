@@ -57,6 +57,7 @@ Future<_Favorites> _start(
     features: features,
     favorites: store,
   );
+  await openHadiths(tester);
   return store;
 }
 

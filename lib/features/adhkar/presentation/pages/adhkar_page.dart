@@ -28,33 +28,42 @@ class AdhkarPage extends StatelessWidget {
     required this.repository,
     this.haptics = const SystemHaptics(),
     this.now,
+    this.cubit,
   });
 
   final AdhkarRepository repository;
   final Haptics haptics;
+
+  /// Progress shared with the rest of the app (the home section); the page keeps its own when
+  /// not given.
+  final AdhkarCubit? cubit;
 
   /// The clock that picks the adhkar for now; the device's own when not given.
   final DateTime Function()? now;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          AdhkarCubit(repository: repository, haptics: haptics)..load(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(context.l10n.adhkarTitle)),
-        body: BlocBuilder<AdhkarCubit, AdhkarState>(
-          builder: (context, state) => switch (state.status) {
-            AdhkarStatus.loading => const LoadingView(),
-            AdhkarStatus.failed => const _LoadFailed(),
-            AdhkarStatus.ready => _Hub(
-              state: state,
-              suggested: suggestedAdhkar((now ?? DateTime.now)()),
-            ),
-          },
-        ),
+    final scaffold = Scaffold(
+      appBar: AppBar(title: Text(context.l10n.adhkarTitle)),
+      body: BlocBuilder<AdhkarCubit, AdhkarState>(
+        builder: (context, state) => switch (state.status) {
+          AdhkarStatus.loading => const LoadingView(),
+          AdhkarStatus.failed => const _LoadFailed(),
+          AdhkarStatus.ready => _Hub(
+            state: state,
+            suggested: suggestedAdhkar((now ?? DateTime.now)()),
+          ),
+        },
       ),
     );
+    final shared = cubit;
+    return shared != null
+        ? BlocProvider.value(value: shared, child: scaffold)
+        : BlocProvider(
+            create: (_) =>
+                AdhkarCubit(repository: repository, haptics: haptics)..load(),
+            child: scaffold,
+          );
   }
 }
 

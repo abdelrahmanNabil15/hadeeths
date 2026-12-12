@@ -37,6 +37,7 @@ class QuranPage extends StatelessWidget {
     this.content,
     this.features = const FeatureFlags(),
     this.audioPlayerFactory,
+    this.openRequests,
   });
 
   final QuranSource source;
@@ -54,6 +55,10 @@ class QuranPage extends StatelessWidget {
 
   /// Builds a fresh audio player for the reader's mini player; `null` when `quranAudio` is off.
   final QuranAudioPlayer Function()? audioPlayerFactory;
+
+  /// A place to open the reader at, asked for from elsewhere in the app ("continue reading" on
+  /// the home section). Taken (set back to null) once the reader opens there.
+  final ValueNotifier<VerseRef?>? openRequests;
 
   @override
   Widget build(BuildContext context) {
@@ -91,24 +96,27 @@ class QuranPage extends StatelessWidget {
           listener: (context, state) => ReviewScope.maybeOf(
             context,
           )?.recordAction('quran:${state.lastRead!.sura}'),
-          child: Scaffold(
-            appBar: AppBar(title: Text(context.l10n.navQuran)),
-            body: BlocBuilder<QuranCubit, QuranState>(
-              builder: (context, state) => AnimatedStateSwitcher(
-                child: switch (state.status) {
-                  QuranStatus.loading => const LoadingView(
-                    key: ValueKey('loading'),
-                  ),
-                  QuranStatus.unavailable => EmptyView(
-                    key: const ValueKey('unavailable'),
-                    message: context.l10n.quranUnavailable,
-                    icon: Icons.menu_book_outlined,
-                  ),
-                  QuranStatus.ready => _Index(
-                    key: const ValueKey('ready'),
-                    state: state,
-                  ),
-                },
+          child: _OpenRequests(
+            requests: openRequests,
+            child: Scaffold(
+              appBar: AppBar(title: Text(context.l10n.navQuran)),
+              body: BlocBuilder<QuranCubit, QuranState>(
+                builder: (context, state) => AnimatedStateSwitcher(
+                  child: switch (state.status) {
+                    QuranStatus.loading => const LoadingView(
+                      key: ValueKey('loading'),
+                    ),
+                    QuranStatus.unavailable => EmptyView(
+                      key: const ValueKey('unavailable'),
+                      message: context.l10n.quranUnavailable,
+                      icon: Icons.menu_book_outlined,
+                    ),
+                    QuranStatus.ready => _Index(
+                      key: const ValueKey('ready'),
+                      state: state,
+                    ),
+                  },
+                ),
               ),
             ),
           ),
@@ -116,6 +124,51 @@ class QuranPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens the reader at each place asked for through [requests], once the section is ready.
+class _OpenRequests extends StatefulWidget {
+  const _OpenRequests({required this.requests, required this.child});
+
+  final ValueNotifier<VerseRef?>? requests;
+  final Widget child;
+
+  @override
+  State<_OpenRequests> createState() => _OpenRequestsState();
+}
+
+class _OpenRequestsState extends State<_OpenRequests> {
+  @override
+  void initState() {
+    super.initState();
+    widget.requests?.addListener(_take);
+    // A request made before the section was first built.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _take());
+  }
+
+  @override
+  void dispose() {
+    widget.requests?.removeListener(_take);
+    super.dispose();
+  }
+
+  void _take() {
+    final requests = widget.requests;
+    final place = requests?.value;
+    if (place == null || !mounted) return;
+    if (context.read<QuranCubit>().state.status != QuranStatus.ready) return;
+    requests!.value = null;
+    openSura(context, place.sura, verse: place.verse);
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocListener<QuranCubit, QuranState>(
+    listenWhen: (previous, current) =>
+        previous.status != QuranStatus.ready &&
+        current.status == QuranStatus.ready,
+    listener: (_, _) => _take(),
+    child: widget.child,
+  );
 }
 
 class _Index extends StatefulWidget {

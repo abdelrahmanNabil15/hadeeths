@@ -204,6 +204,7 @@ void main() {
     ) async {
       final r = _Review();
       await pumpApp(tester, _backend(), features: _all, review: r.coordinator);
+      await openHadiths(tester);
       await _openHadith(tester);
       // Reading counts, but nothing is shown while the hadith is open.
       expect((await r.coordinator.state).actions, 15);
@@ -229,6 +230,7 @@ void main() {
     ) async {
       final r = _Review(_almost().copyWith(actions: 0));
       await pumpApp(tester, _backend(), features: _all, review: r.coordinator);
+      await openHadiths(tester);
       await _openHadith(tester);
       await goBack(tester);
       await tapText(tester, 'حديث 100');
@@ -240,6 +242,7 @@ void main() {
     ) async {
       final r = _Review(_almost().copyWith(actions: 40));
       await pumpApp(tester, _backend(), features: _all, review: r.coordinator);
+      await openHadiths(tester);
       await tapText(tester, 'جذر ثان');
       await goBack(tester);
       await tester.pumpAndSettle();
@@ -249,6 +252,7 @@ void main() {
     testWidgets('automatic requests off: reading never asks', (tester) async {
       final r = _Review(null, false);
       await pumpApp(tester, _backend(), features: _all, review: r.coordinator);
+      await openHadiths(tester);
       await _openHadith(tester);
       await goBack(tester);
       await goBack(tester);
@@ -266,6 +270,7 @@ void main() {
         features: const FeatureFlags(quran: true),
         review: r.coordinator,
       );
+      await openHadiths(tester);
       await _openHadith(tester);
       await goBack(tester);
       await goBack(tester);
@@ -286,6 +291,8 @@ void main() {
         review: r.coordinator,
         tasbeeh: _Counter(const TasbeehCounter(count: 32, target: 33)),
       );
+      // The hadith section has been seen (its categories loaded) before the round.
+      await openHadiths(tester);
       await _openMore(tester);
       await tapText(tester, 'Tasbeeh');
       final center = tester.getCenter(find.byType(FittedBox).first);

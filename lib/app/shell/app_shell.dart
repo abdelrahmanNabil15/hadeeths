@@ -7,11 +7,14 @@ import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
 import 'package:mynewapp/app/shell/more_page.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
+import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
 import 'package:mynewapp/features/categories/presentation/pages/home_page.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/home/presentation/pages/today_page.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/prayer_page.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
@@ -25,7 +28,7 @@ import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// The top-level sections.
-enum ShellTab { hadiths, quran, prayer, more }
+enum ShellTab { home, hadiths, quran, prayer, more }
 
 /// Bottom navigation with one independent navigation stack per section.
 ///
@@ -100,6 +103,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   late final List<ShellTab> _tabs = [
+    ShellTab.home,
     ShellTab.hadiths,
     if (widget.features.quran) ShellTab.quran,
     if (widget.features.prayer) ShellTab.prayer,
@@ -126,28 +130,52 @@ class _AppShellState extends State<AppShell> {
 
   StreamSubscription<ShellTab>? _requests;
 
+  /// The adhkar progress, shared by the home section and the adhkar page so a dhikr counts in
+  /// both. Kept while the app is open, like the page's own was.
+  late final AdhkarCubit? _adhkar = widget.adhkar == null
+      ? null
+      : (AdhkarCubit(repository: widget.adhkar!, haptics: const SystemHaptics())
+          ..load());
+
+  /// Where the home section asked the Quran section to open the reader.
+  final ValueNotifier<VerseRef?> _quranOpen = ValueNotifier(null);
+
   @override
   void initState() {
     super.initState();
     _requests = widget.tabRequests?.listen((tab) {
-      final index = _tabs.indexOf(tab);
-      if (index < 0 || !mounted) return;
-      // Show the section's first page, as a tap on its button would.
-      if (index == _index) {
-        _currentNavigator?.popUntil((route) => route.isFirst);
-      } else {
-        _select(index);
-      }
+      if (mounted) _show(tab);
     });
   }
 
   @override
   void dispose() {
     _requests?.cancel();
+    _adhkar?.close();
+    _quranOpen.dispose();
     super.dispose();
   }
 
   void _homeReturned() => widget.onHomeReturn?.call();
+
+  /// Shows [tab]'s first page, as a tap on its button would.
+  void _show(ShellTab tab) {
+    final index = _tabs.indexOf(tab);
+    if (index < 0) return;
+    if (index == _index) {
+      _currentNavigator?.popUntil((route) => route.isFirst);
+    } else {
+      _navigators[index].currentState?.popUntil((route) => route.isFirst);
+      _select(index);
+    }
+  }
+
+  void _continueQuran(VerseRef place) {
+    _show(ShellTab.quran);
+    // Set afresh, so the same place asked for twice is still opened.
+    _quranOpen.value = null;
+    _quranOpen.value = place;
+  }
 
   void _stackChanged() {
     // Navigator callbacks can arrive while the tree is building; update afterwards.
@@ -269,6 +297,17 @@ class _AppShellState extends State<AppShell> {
   );
 
   Widget _root(ShellTab tab) => switch (tab) {
+    ShellTab.home => TodayPage(
+      prayer: widget.prayer,
+      prayerLog: widget.prayerLog,
+      adhkar: _adhkar,
+      tasbeeh: widget.tasbeeh,
+      quranUserData: widget.quran == null ? null : widget.quranUserData,
+      onContinueQuran: _tabs.contains(ShellTab.quran) ? _continueQuran : null,
+      onChoosePlace: _tabs.contains(ShellTab.prayer)
+          ? () => _show(ShellTab.prayer)
+          : null,
+    ),
     ShellTab.hadiths => const HomePage(inShell: true),
     ShellTab.quran =>
       widget.quran == null
@@ -283,6 +322,7 @@ class _AppShellState extends State<AppShell> {
               content: widget.quranContent,
               features: widget.features,
               audioPlayerFactory: widget.quranAudioPlayerFactory,
+              openRequests: _quranOpen,
             ),
     ShellTab.prayer =>
       widget.prayer == null
@@ -297,12 +337,14 @@ class _AppShellState extends State<AppShell> {
           : null,
       tasbeeh: widget.tasbeeh,
       adhkar: widget.adhkar,
+      adhkarProgress: _adhkar,
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
     ),
   };
 
   static String _label(AppLocalizations l10n, ShellTab tab) => switch (tab) {
+    ShellTab.home => l10n.navHome,
     ShellTab.hadiths => l10n.navHadiths,
     ShellTab.quran => l10n.navQuran,
     ShellTab.prayer => l10n.navPrayer,
@@ -311,6 +353,7 @@ class _AppShellState extends State<AppShell> {
 
   static IconData _icon(ShellTab tab, {required bool selected}) =>
       switch (tab) {
+        ShellTab.home => selected ? Icons.home_rounded : Icons.home_outlined,
         ShellTab.hadiths =>
           selected ? Icons.menu_book : Icons.menu_book_outlined,
         ShellTab.quran =>
