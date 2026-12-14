@@ -733,12 +733,12 @@ void main() {
       final raw = Directory('android/app/src/main/res/raw');
       for (final p in Prayer.values.where((p) => p != Prayer.sunrise)) {
         expect(
-          File('${raw.path}/near_${p.name}.mp3').existsSync(),
+          File('${raw.path}/near_${p.name}.wav').existsSync(),
           isTrue,
           reason: p.name,
         );
       }
-      expect(File('${raw.path}/wake_fajr.mp3').existsSync(), isTrue);
+      expect(File('${raw.path}/wake_fajr.wav').existsSync(), isTrue);
     });
   });
 
@@ -930,7 +930,7 @@ void main() {
       () async {
         for (final tone in SalawatSettings.toneOptions) {
           expect(
-            File('android/app/src/main/res/raw/$tone.mp3').existsSync(),
+            File('android/app/src/main/res/raw/$tone.wav').existsSync(),
             isTrue,
             reason: tone,
           );

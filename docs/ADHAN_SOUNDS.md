@@ -63,14 +63,14 @@ name the owner gave it, and the owner should check that every file says what its
 
 | File | Used for | Length |
 |---|---|---|
-| `near_fajr.mp3`, `near_dhuhr.mp3`, `near_asr.mp3`, `near_maghrib.mp3`, `near_isha.mp3` | an **early reminder** ("how long before" 5 to 30 minutes) for that prayer: the prayer is near | about 3 seconds each |
-| `wake_fajr.mp3` | the **wake-up alarm before Fajr** | about 41 seconds |
+| `near_fajr.wav`, `near_dhuhr.wav`, `near_asr.wav`, `near_maghrib.wav`, `near_isha.wav` | an **early reminder** ("how long before" 5 to 30 minutes) for that prayer: the prayer is near | about 3 seconds each |
+| `wake_fajr.wav` | the **wake-up alarm before Fajr** | about 41 seconds |
 
 - **Early reminders** play the recording for their own prayer instead of the system sound. Reminders at the prayer time are
   unchanged (the system sound, or the downloaded adhan). Not used for sunrise, and not when the reminders' sound is Silent
   (or a prayer reminder is delivered silently in quiet hours).
 - **Wake-up before Fajr** (Reminders → Wake-up before Fajr): off by default; the user picks 15, 30, 45 or 60 minutes before
-  Fajr. It plays `wake_fajr.mp3` through an **alarm-type channel** (importance maximum, played as an alarm, not as a
+  Fajr. It plays `wake_fajr.wav` through an **alarm-type channel** (importance maximum, played as an alarm, not as a
   notification). It is its own choice: it plays even when the reminders are Silent and in quiet hours, and it works with
   the five prayer reminders off (it needs the master switch and a place). Turn on "Exact timing" for it to arrive on the
   minute.
@@ -84,8 +84,8 @@ name the owner gave it, and the owner should check that every file says what its
 
 ## The salawat recordings (supplied by the owner)
 
-Two more recordings ship in `android/app/src/main/res/raw/`: `salawat_1.mp3` (the owner's "نغمة صلي على محمد ﷺ", about 13 seconds)
-and `salawat_2.mp3` ("اللهم صل على محمد وعلى آل محمد", about 7 seconds; lengths estimated from the MP3 headers). As with the other
+Two more recordings ship in `android/app/src/main/res/raw/`: `salawat_1.wav` (the owner's "نغمة صلي على محمد ﷺ", about 13 seconds)
+and `salawat_2.wav` ("اللهم صل على محمد وعلى آل محمد", about 7 seconds; lengths estimated from the MP3 headers). As with the other
 recordings, **I have not listened to them**.
 
 - **Salawat reminders → Sound** offers the two recordings and "The phone's notification sound". The first is the default, so a
@@ -171,3 +171,10 @@ versus what's expected.
 
 None of this has been run on a real device as part of this change; the simulator evidence (see "Checks" above) is the
 only verification so far.
+
+## Loudness of the bundled recordings
+
+Users were startled by the reminders. The bundled recordings in `android/app/src/main/res/raw/` are now mono 22.05 kHz
+WAV files levelled to about -27 dBFS RMS (the wake-up alarm was about -12 and `salawat_2` about -15 before), peaks
+under -8 dBFS, with a soft fade-in (2 seconds for the wake-up alarm, half a second for the rest). The in-app full adhan
+also rises over 2.5 seconds. Heard on a device: NOT RUN (only measured); the system's own volume still applies.

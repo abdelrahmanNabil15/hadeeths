@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:dio/dio.dart';
 import 'package:mynewapp/core/platform/adhan_sound_bridge.dart';
+import 'package:mynewapp/features/adhan_sounds/data/mp3_softener.dart';
 import 'package:mynewapp/features/adhan_sounds/domain/adhan_library.dart';
 import 'package:mynewapp/features/adhan_sounds/domain/adhan_sound.dart';
 
@@ -110,6 +112,7 @@ class FileAdhanLibrary implements AdhanLibrary {
         throw const AdhanDownloadException(AdhanDownloadFailure.notAudio);
       }
       await _check(part, sound);
+      await _soften(part);
       if (target.existsSync()) target.deleteSync();
       part.renameSync(target.path);
       // A phone that cannot list a notification sound at all (older Android) skips the attempt
@@ -139,6 +142,15 @@ class FileAdhanLibrary implements AdhanLibrary {
     } finally {
       if (part.existsSync()) part.deleteSync();
     }
+  }
+
+  /// Lowers the recording's volume and gives it a soft start (see [softenMp3]), so it does not
+  /// startle someone when it plays as a notification. Lossless; a file that is not plain MP3 stays as
+  /// it is.
+  Future<void> _soften(File file) async {
+    final original = await file.readAsBytes();
+    final softened = await Isolate.run(() => softenMp3(original));
+    if (!identical(softened, original)) await file.writeAsBytes(softened);
   }
 
   /// The file is an MP3 of about the size that was listed.
