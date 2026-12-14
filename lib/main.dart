@@ -22,6 +22,7 @@ import 'package:mynewapp/core/platform/app_version_source.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/platform/review_gateway.dart';
 import 'package:mynewapp/features/app_review/data/prefs_review_store.dart';
+import 'package:mynewapp/features/app_update/data/remote_config_update_gateway.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/firebase_options.dart';
 import 'package:path_provider/path_provider.dart';
@@ -116,6 +117,9 @@ Future<void> main() async {
     preferences: preferences,
     prayer: prayer,
     review: review,
+    updateGate: Platform.isAndroid || Platform.isIOS
+        ? RemoteConfigUpdateGateway()
+        : null,
     homeWidget: features.prayer ? homeWidget : null,
     cache: cache,
     userData: userData,

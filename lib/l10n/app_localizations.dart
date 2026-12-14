@@ -398,6 +398,24 @@ abstract class AppLocalizations {
   /// **'خط Cairo وخط Amiri، برخصة SIL Open Font License 1.1.'**
   String get aboutFontsBody;
 
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديث مطلوب'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا الإصدار من سكينة مدعومًا. حدّث التطبيق من المتجر لتكمل استخدامه.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث الآن'**
+  String get updateRequiredButton;
+
   /// No description provided for @aboutPrivacyHeading.
   ///
   /// In ar, this message translates to:

@@ -12,8 +12,10 @@ import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
+import 'package:mynewapp/core/platform/review_gateway.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/app_review/presentation/review_scope.dart';
+import 'package:mynewapp/features/app_update/presentation/force_update_gate.dart';
 import 'package:mynewapp/features/categories/domain/categories_repository.dart';
 import 'package:mynewapp/features/categories/presentation/pages/home_page.dart';
 import 'package:mynewapp/features/categories/presentation/state/categories_cubit.dart';
@@ -47,6 +49,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   // Built once: a new ThemeData on every rebuild never compares equal to the last, which made the
   // theme animate on each settings change.
+  final _updateStore = InAppReviewBridge(appStoreId: sakinaAppStoreId);
   final _lightTheme = AppTheme.light();
   final _darkTheme = AppTheme.dark();
 
@@ -230,7 +233,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         DigitStyle.arabicIndic => true,
                         DigitStyle.western => false,
                       };
-                      return DigitScope(
+                      final updateGate = deps.updateGate;
+                      Widget app = DigitScope(
                         digits: Digits(arabicIndic: arabicIndic),
                         child: ReviewScope(
                           actions: deps.reviewIfEnabled,
@@ -244,6 +248,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           ),
                         ),
                       );
+                      // A build the owner no longer supports is replaced by an "update" page.
+                      if (updateGate != null) {
+                        app = ForceUpdateGate(
+                          gateway: updateGate,
+                          store: _updateStore,
+                          child: app,
+                        );
+                      }
+                      return app;
                     },
                     // The first page is an app route too, so the page under a pushed one is not
                     // moved by a different transition.

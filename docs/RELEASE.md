@@ -46,8 +46,10 @@ Signing). Keep the keystore and passwords outside the repository and back them u
 flutter build ipa --release
 ```
 
-An iOS release build turns every section on by itself (`FeatureFlags.store()`), except the qira'at comparison: its
-proxy route answered 502 in production on 2026-12-09. Android and debug builds are unchanged.
+iOS and Android release builds turn every section on by themselves (`FeatureFlags.store()`), except the qira'at comparison:
+its proxy route answered 502 in production on 2026-12-09. Debug builds keep sections off unless
+`--dart-define=HADEETHS_PREVIEW_SECTIONS=true` is given. (Android release builds were changed to match iOS on 2026-12-14
+at the owner's request.)
 
 ## CI
 

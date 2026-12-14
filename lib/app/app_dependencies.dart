@@ -11,6 +11,7 @@ import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
+import 'package:mynewapp/features/app_update/domain/update_gateway.dart';
 import 'package:mynewapp/features/categories/data/categories_remote_data_source.dart';
 import 'package:mynewapp/features/categories/data/categories_repository_impl.dart';
 import 'package:mynewapp/features/categories/domain/categories_repository.dart';
@@ -70,6 +71,7 @@ class AppDependencies {
     this.dailyHadith,
     this.homeWidget,
     this.review,
+    this.updateGate,
     this.firstRun = false,
   });
 
@@ -88,6 +90,7 @@ class AppDependencies {
     MushafLinesSource? quranLines,
     MushafPageFonts? quranFonts,
     ReviewCoordinator? review,
+    UpdateGateway? updateGate,
   }) {
     final http = client ?? HadeethClient();
     final fetcher = CachedFetcher(cache);
@@ -126,6 +129,7 @@ class AppDependencies {
       ),
       quranAudioPlayerFactory: JustAudioQuranPlayer.new,
       review: review,
+      updateGate: updateGate,
       firstRun: true,
     );
   }
@@ -195,6 +199,10 @@ class AppDependencies {
 
   /// Rating: the rules and memory behind the system's rating sheet; `null` in tests that do not use it.
   final ReviewCoordinator? review;
+
+  /// The check for a build that is too old to keep running; `null` where there is none (tests, and
+  /// platforms other than Android and iOS).
+  final UpdateGateway? updateGate;
 
   /// Whether the app opens on the first run (place, then reminders) while no prayer place is
   /// saved. On in the real app; tests that open the app directly leave it off.

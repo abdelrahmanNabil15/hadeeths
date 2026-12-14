@@ -174,6 +174,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cairo and Amiri, under the SIL Open Font License 1.1.';
 
   @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredBody =>
+      'This version of Sakina is no longer supported. Please update from the store to keep using it.';
+
+  @override
+  String get updateRequiredButton => 'Update now';
+
+  @override
   String get aboutPrivacyHeading => 'Privacy';
 
   @override

@@ -53,6 +53,12 @@
     "description": "Opens the app page in the store, where the user can rate it. Wording approved by the owner."
   },
   "aboutFontsBody": "Cairo and Amiri, under the SIL Open Font License 1.1.",
+  "updateRequiredTitle": "Update required",
+  "@updateRequiredTitle": {
+    "description": "Wording for owner review. Title of the page that replaces the app when this version is no longer supported."
+  },
+  "updateRequiredBody": "This version of Sakina is no longer supported. Please update from the store to keep using it.",
+  "updateRequiredButton": "Update now",
   "aboutPrivacyHeading": "Privacy",
   "aboutPrivacyBody": "The app collects no personal data. It needs the internet to load content, keeps copies of what you open on your device for offline reading, and you can turn that off or clear it in Settings.",
   "offlineCopies": "Offline reading",

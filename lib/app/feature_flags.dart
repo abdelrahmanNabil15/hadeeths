@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// Which Phase 3 sections are switched on in this build.
 ///
-/// The iOS release build ships [FeatureFlags.store]. Everywhere else sections stay off until
+/// The iOS and Android release builds ship [FeatureFlags.store]. Debug builds keep sections off until
 /// they are reviewed; with every flag off the app opens straight on the hadith home screen
 /// with no bottom navigation.
 ///
@@ -55,14 +55,16 @@ class FeatureFlags {
       quranAudio = true,
       quranQiraat = false;
 
-  /// Every iOS release build gets [FeatureFlags.store], however it was started (Flutter or an
-  /// Xcode archive). Other builds have everything off unless
+  /// Every iOS and Android release build gets [FeatureFlags.store], however it was started (Flutter,
+  /// an Xcode archive or the release workflow). Debug and profile builds have everything off unless
   /// `HADEETHS_PREVIEW_SECTIONS` is given.
   factory FeatureFlags.fromEnvironment() {
     if (const bool.fromEnvironment('HADEETHS_PREVIEW_SECTIONS')) {
       return const FeatureFlags.all();
     }
-    if (kReleaseMode && defaultTargetPlatform == TargetPlatform.iOS) {
+    if (kReleaseMode &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.android)) {
       return const FeatureFlags.store();
     }
     return const FeatureFlags();

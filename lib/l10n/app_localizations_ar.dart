@@ -172,6 +172,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'خط Cairo وخط Amiri، برخصة SIL Open Font License 1.1.';
 
   @override
+  String get updateRequiredTitle => 'التحديث مطلوب';
+
+  @override
+  String get updateRequiredBody =>
+      'لم يعد هذا الإصدار من سكينة مدعومًا. حدّث التطبيق من المتجر لتكمل استخدامه.';
+
+  @override
+  String get updateRequiredButton => 'حدّث الآن';
+
+  @override
   String get aboutPrivacyHeading => 'الخصوصية';
 
   @override
