@@ -639,6 +639,38 @@ class _MushafPageView extends StatelessWidget {
   final QuranText text;
   final void Function(Verse verse) onVerseActions;
 
+  /// The widest the page grows when the phone is turned on its side.
+  static const _landscapeMaxWidth = 720.0;
+
+  /// Fits [page] to the screen. Upright, the whole page is scaled to the space above the floating
+  /// navigation bar. On its side that space is so short the page would shrink to a postage stamp, so
+  /// it is scaled to the width instead (the lines stay fifteen, only larger) and scrolls.
+  Widget _fitted(BuildContext context, Widget page) {
+    final padding = const EdgeInsets.symmetric(
+      horizontal: AppSpacing.md,
+      vertical: AppSpacing.sm,
+    ).withBottomInset(context);
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      return SingleChildScrollView(
+        padding: padding,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _landscapeMaxWidth),
+            child: SizedBox(
+              width: double.infinity,
+              child: FittedBox(fit: BoxFit.fitWidth, child: page),
+            ),
+          ),
+        ),
+      );
+    }
+    // The page is fitted to the space above the floating navigation bar.
+    return Padding(
+      padding: padding,
+      child: FittedBox(alignment: Alignment.topCenter, child: page),
+    );
+  }
+
   /// The width the page is laid out at, then scaled to the screen: about fifteen lines of the Quran
   /// font at [_fitFontSize], as in the printed page.
   static const _designWidth = 360.0;
@@ -672,41 +704,34 @@ class _MushafPageView extends StatelessWidget {
     if (scale == 1 &&
         pageLines != null &&
         layoutStyle == MushafLayoutStyle.madinah15) {
-      return Padding(
-        // The page is fitted to the space above the floating navigation bar.
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ).withBottomInset(context),
+      return _fitted(
+        context,
         // Pinned to the top: on a screen the page fills across before it fills down, the spare
         // room goes below it rather than above the frame.
-        child: FittedBox(
-          alignment: Alignment.topCenter,
-          child: framed(
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                QcfPageFontsBuilder(
-                  page: page,
+        framed(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              QcfPageFontsBuilder(
+                page: page,
+                lines: pageLines,
+                pageCount: MushafLines.pageCount,
+                builder: (context, qcf) => MushafLinePage(
                   lines: pageLines,
-                  pageCount: MushafLines.pageCount,
-                  builder: (context, qcf) => MushafLinePage(
-                    lines: pageLines,
-                    page: page,
-                    width: _designWidth,
-                    bookmarks: bookmarks,
-                    markerStyle: markerStyle,
-                    glyphs: glyphs?.page(page),
-                    basmalaGlyphs: glyphs?.basmala,
-                    qcf: glyphs == null ? null : qcf,
-                    onVerseActions: (ref) =>
-                        onVerseActions(text.verse(ref.sura, ref.verse)),
-                  ),
+                  page: page,
+                  width: _designWidth,
+                  bookmarks: bookmarks,
+                  markerStyle: markerStyle,
+                  glyphs: glyphs?.page(page),
+                  basmalaGlyphs: glyphs?.basmala,
+                  qcf: glyphs == null ? null : qcf,
+                  onVerseActions: (ref) =>
+                      onVerseActions(text.verse(ref.sura, ref.verse)),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                _PageNumber(page: page),
-              ],
-            ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _PageNumber(page: page),
+            ],
           ),
         ),
       );
@@ -770,16 +795,9 @@ class _MushafPageView extends StatelessWidget {
       ],
     );
     if (fitted) {
-      return Padding(
-        // The page is fitted to the space above the floating navigation bar.
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ).withBottomInset(context),
-        child: FittedBox(
-          alignment: Alignment.topCenter,
-          child: framed(SizedBox(width: _designWidth, child: content)),
-        ),
+      return _fitted(
+        context,
+        framed(SizedBox(width: _designWidth, child: content)),
       );
     }
     final flowLines = lines;

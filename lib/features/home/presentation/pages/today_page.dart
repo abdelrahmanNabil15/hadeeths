@@ -708,8 +708,10 @@ class _DayCard extends StatelessWidget {
             LayoutBuilder(
               builder: (context, box) {
                 final scale = MediaQuery.textScalerOf(context).scale(1);
-                // Large text: one prayer per row, so names and times keep their size.
-                final wide = box.maxWidth / total < 62 * scale;
+                // Very large text (above 130%): one prayer per row, so names and times keep their
+                // size. Up to 130% the five-column row stays and the labels scale down to fit.
+                final wide =
+                    box.maxWidth / total < 62 * (scale > 1.3 ? scale : 1);
                 final marks = [
                   for (final prayer in TrackerState.prayers)
                     _PrayerMark(
