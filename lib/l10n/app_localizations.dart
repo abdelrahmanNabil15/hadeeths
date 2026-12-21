@@ -3245,7 +3245,7 @@ abstract class AppLocalizations {
   /// No description provided for @imsakiyaFooter.
   ///
   /// In ar, this message translates to:
-  /// **'المواعيد تقريبية · راجع مواعيد مدينتك'**
+  /// **'المواعيد تقريبية، راجع مواعيد مدينتك'**
   String get imsakiyaFooter;
 
   /// No description provided for @imsakiyaNeedsPlace.
@@ -3271,6 +3271,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الموقع الحالي'**
   String get imsakiyaCurrentLocation;
+
+  /// No description provided for @bagPickerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا ستضع في شنطتك؟'**
+  String get bagPickerTitle;
+
+  /// No description provided for @bagPickerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من عادة إلى ثلاث عادات. كلما فعلتها امتلأت الشنطة.'**
+  String get bagPickerBody;
+
+  /// No description provided for @bagHabitWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد يومي من القرآن'**
+  String get bagHabitWird;
+
+  /// No description provided for @bagHabitWirdHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم عندما تنتهي من وردك'**
+  String get bagHabitWirdHint;
+
+  /// No description provided for @bagHabitPrayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلوات الخمس'**
+  String get bagHabitPrayers;
+
+  /// No description provided for @bagHabitPrayersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُسجَّل من صفحة الصلاة'**
+  String get bagHabitPrayersHint;
+
+  /// No description provided for @bagHabitAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح والمساء'**
+  String get bagHabitAdhkar;
+
+  /// No description provided for @bagHabitAdhkarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم عندما تنتهي منها'**
+  String get bagHabitAdhkarHint;
+
+  /// No description provided for @bagStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{هيا نبدأ · عادة واحدة} =2{هيا نبدأ · عادتان} few{هيا نبدأ · {count} عادات} many{هيا نبدأ · {count} عادة} other{هيا نبدأ · {count} عادة}}'**
+  String bagStart(int count);
+
+  /// No description provided for @bagSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حفظ · عادة واحدة} =2{حفظ · عادتان} few{حفظ · {count} عادات} many{حفظ · {count} عادة} other{حفظ · {count} عادة}}'**
+  String bagSave(int count);
+
+  /// No description provided for @bagFilled.
+  ///
+  /// In ar, this message translates to:
+  /// **'امتلأت الشنطة {percent}٪'**
+  String bagFilled(int percent);
+
+  /// No description provided for @bagDaysToRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقٍ يوم واحد على رمضان} =2{باقٍ يومان على رمضان} few{باقٍ {count} أيام على رمضان} many{باقٍ {count} يومًا على رمضان} other{باقٍ {count} يوم على رمضان}}'**
+  String bagDaysToRamadan(int count);
+
+  /// No description provided for @bagStreakLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'متتالية'**
+  String get bagStreakLabel;
+
+  /// No description provided for @bagToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get bagToday;
+
+  /// No description provided for @bagOneTapEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمسة واحدة لكل عادة'**
+  String get bagOneTapEach;
+
+  /// No description provided for @bagDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get bagDone;
+
+  /// No description provided for @bagTapWhenDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس عند الانتهاء'**
+  String get bagTapWhenDone;
+
+  /// No description provided for @bagPrayersSoFar.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من 5 حتى الآن'**
+  String bagPrayersSoFar(int count);
+
+  /// No description provided for @bagPrayersAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّلت الصلوات الخمس'**
+  String get bagPrayersAll;
+
+  /// No description provided for @bagGentle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتك يوم؟ لا بأس. ما في الشنطة لا يضيع.'**
+  String get bagGentle;
+
+  /// No description provided for @bagEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير العادات'**
+  String get bagEdit;
+
+  /// No description provided for @bagSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. حاول مرة أخرى.'**
+  String get bagSaveFailed;
+
+  /// No description provided for @bagUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الشنطة الآن.'**
+  String get bagUnavailable;
 }
 
 class _AppLocalizationsDelegate

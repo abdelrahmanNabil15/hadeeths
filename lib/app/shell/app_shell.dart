@@ -48,6 +48,7 @@ class AppShell extends StatefulWidget {
     this.favorites,
     this.onDeleteAll,
     this.qadaPage,
+    this.bagPage,
     this.imsakiyaPage,
     this.tabRequests,
     this.quran,
@@ -82,6 +83,7 @@ class AppShell extends StatefulWidget {
   /// Builds the make-up fasts screen; "More" offers it only when this is given. Stands in for the
   /// preparation hub until that exists.
   final WidgetBuilder? qadaPage;
+  final WidgetBuilder? bagPage;
 
   /// The Ramadan month table, when the preparation set is on.
   final WidgetBuilder? imsakiyaPage;
@@ -350,6 +352,7 @@ class _AppShellState extends State<AppShell> {
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
       qadaPage: widget.qadaPage,
+      bagPage: widget.bagPage,
       imsakiyaPage: widget.imsakiyaPage,
     ),
   };

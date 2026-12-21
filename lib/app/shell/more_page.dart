@@ -39,11 +39,13 @@ class MorePage extends StatelessWidget {
     this.favorites,
     this.onDeleteAll,
     this.qadaPage,
+    this.bagPage,
     this.imsakiyaPage,
   });
 
   /// Builds the make-up fasts screen; null when it is not offered.
   final WidgetBuilder? qadaPage;
+  final WidgetBuilder? bagPage;
   final WidgetBuilder? imsakiyaPage;
 
   /// Deletes everything the app keeps about the user (offered in Settings).
@@ -122,6 +124,12 @@ class MorePage extends StatelessWidget {
                     icon: Icons.calendar_month_outlined,
                     title: l10n.imsakiyaTitle,
                     onTap: () => open(Builder(builder: imsakiyaPage!)),
+                  ),
+                if (bagPage != null)
+                  SettingsRow(
+                    icon: Icons.backpack_outlined,
+                    title: l10n.ramadanBagTitle,
+                    onTap: () => open(Builder(builder: bagPage!)),
                   ),
                 if (qadaPage != null)
                   SettingsRow(

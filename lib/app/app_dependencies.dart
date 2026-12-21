@@ -13,6 +13,8 @@ import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/app_update/domain/update_gateway.dart';
+import 'package:mynewapp/features/bag/data/bag_repository_impl.dart';
+import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/categories/data/categories_remote_data_source.dart';
 import 'package:mynewapp/features/categories/data/categories_repository_impl.dart';
 import 'package:mynewapp/features/categories/domain/categories_repository.dart';
@@ -65,6 +67,7 @@ class AppDependencies {
     this.prayerLog,
     this.tasbeeh,
     this.qada,
+    this.bag,
     this.qadaReminderStore,
     this.qadaReminders,
     this.adhkar,
@@ -123,6 +126,7 @@ class AppDependencies {
           : SqlitePrayerLogRepository(userData.db),
       tasbeeh: userData == null ? null : SqliteTasbeehRepository(userData.db),
       qada: userData == null ? null : SqliteQadaRepository(userData.db),
+      bag: userData == null ? null : SqliteBagRepository(userData.db),
       qadaReminderStore: PrefsQadaReminderStore(preferences),
       qadaReminders: prayer == null || !features.ramadanPrep
           ? null
@@ -177,6 +181,7 @@ class AppDependencies {
 
   /// The make-up fasts counter's storage; `null` when the user database could not be opened.
   final QadaRepository? qada;
+  final BagRepository? bag;
 
   /// The weekly make-up fasts reminder choice; cleared by "Delete all my data".
   final QadaReminderStore? qadaReminderStore;
@@ -293,6 +298,8 @@ class AppDependencies {
 
   /// The make-up fasts counter, when the preparation set is on.
   QadaRepository? get qadaIfEnabled => features.ramadanPrep ? qada : null;
+
+  BagRepository? get bagIfEnabled => features.ramadanPrep ? bag : null;
 
   FavoritesRepository? get favoritesIfEnabled =>
       features.favorites && features.usesShell ? favorites : null;

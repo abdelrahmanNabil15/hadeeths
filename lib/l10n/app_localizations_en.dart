@@ -1938,4 +1938,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imsakiyaCurrentLocation => 'Current location';
+
+  @override
+  String get bagPickerTitle => 'What will you put in your bag?';
+
+  @override
+  String get bagPickerBody =>
+      'Choose from one to three habits. The bag fills as you do them.';
+
+  @override
+  String get bagHabitWird => 'A daily portion of the Quran';
+
+  @override
+  String get bagHabitWirdHint => 'Tick it when you have read your portion';
+
+  @override
+  String get bagHabitPrayers => 'The five prayers';
+
+  @override
+  String get bagHabitPrayersHint => 'Recorded from the prayer page';
+
+  @override
+  String get bagHabitAdhkar => 'Morning and evening adhkar';
+
+  @override
+  String get bagHabitAdhkarHint => 'Tick it when you have read them';
+
+  @override
+  String bagStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Start · $count habits',
+      one: 'Start · 1 habit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save · $count habits',
+      one: 'Save · 1 habit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagFilled(int percent) {
+    return 'The bag is $percent% full';
+  }
+
+  @override
+  String bagDaysToRamadan(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days to Ramadan',
+      one: '1 day to Ramadan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bagStreakLabel => 'in a row';
+
+  @override
+  String get bagToday => 'Today';
+
+  @override
+  String get bagOneTapEach => 'One tap for each habit';
+
+  @override
+  String get bagDone => 'Done';
+
+  @override
+  String get bagTapWhenDone => 'Tap when you are done';
+
+  @override
+  String bagPrayersSoFar(int count) {
+    return '$count of 5 so far';
+  }
+
+  @override
+  String get bagPrayersAll => 'All five are recorded';
+
+  @override
+  String get bagGentle =>
+      'Missed a day? It is fine. What is in the bag is not lost.';
+
+  @override
+  String get bagEdit => 'Change habits';
+
+  @override
+  String get bagSaveFailed => 'Could not save. Try again.';
+
+  @override
+  String get bagUnavailable => 'The bag could not be opened right now.';
 }

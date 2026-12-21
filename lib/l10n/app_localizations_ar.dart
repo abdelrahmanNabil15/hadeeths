@@ -1954,4 +1954,111 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get imsakiyaCurrentLocation => 'الموقع الحالي';
+
+  @override
+  String get bagPickerTitle => 'ماذا ستضع في شنطتك؟';
+
+  @override
+  String get bagPickerBody =>
+      'اختر من عادة إلى ثلاث عادات. كلما فعلتها امتلأت الشنطة.';
+
+  @override
+  String get bagHabitWird => 'ورد يومي من القرآن';
+
+  @override
+  String get bagHabitWirdHint => 'علّم عندما تنتهي من وردك';
+
+  @override
+  String get bagHabitPrayers => 'الصلوات الخمس';
+
+  @override
+  String get bagHabitPrayersHint => 'تُسجَّل من صفحة الصلاة';
+
+  @override
+  String get bagHabitAdhkar => 'أذكار الصباح والمساء';
+
+  @override
+  String get bagHabitAdhkarHint => 'علّم عندما تنتهي منها';
+
+  @override
+  String bagStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هيا نبدأ · $count عادة',
+      many: 'هيا نبدأ · $count عادة',
+      few: 'هيا نبدأ · $count عادات',
+      two: 'هيا نبدأ · عادتان',
+      one: 'هيا نبدأ · عادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظ · $count عادة',
+      many: 'حفظ · $count عادة',
+      few: 'حفظ · $count عادات',
+      two: 'حفظ · عادتان',
+      one: 'حفظ · عادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagFilled(int percent) {
+    return 'امتلأت الشنطة $percent٪';
+  }
+
+  @override
+  String bagDaysToRamadan(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقٍ $count يوم على رمضان',
+      many: 'باقٍ $count يومًا على رمضان',
+      few: 'باقٍ $count أيام على رمضان',
+      two: 'باقٍ يومان على رمضان',
+      one: 'باقٍ يوم واحد على رمضان',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bagStreakLabel => 'متتالية';
+
+  @override
+  String get bagToday => 'اليوم';
+
+  @override
+  String get bagOneTapEach => 'لمسة واحدة لكل عادة';
+
+  @override
+  String get bagDone => 'تم';
+
+  @override
+  String get bagTapWhenDone => 'المس عند الانتهاء';
+
+  @override
+  String bagPrayersSoFar(int count) {
+    return '$count من 5 حتى الآن';
+  }
+
+  @override
+  String get bagPrayersAll => 'سُجّلت الصلوات الخمس';
+
+  @override
+  String get bagGentle => 'فاتك يوم؟ لا بأس. ما في الشنطة لا يضيع.';
+
+  @override
+  String get bagEdit => 'تغيير العادات';
+
+  @override
+  String get bagSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get bagUnavailable => 'تعذّر فتح الشنطة الآن.';
 }

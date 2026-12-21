@@ -17,6 +17,7 @@ import 'package:mynewapp/core/platform/review_gateway.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/app_review/presentation/review_scope.dart';
 import 'package:mynewapp/features/app_update/presentation/force_update_gate.dart';
+import 'package:mynewapp/features/bag/presentation/pages/bag_page.dart';
 import 'package:mynewapp/features/categories/domain/categories_repository.dart';
 import 'package:mynewapp/features/categories/presentation/pages/home_page.dart';
 import 'package:mynewapp/features/categories/presentation/state/categories_cubit.dart';
@@ -282,6 +283,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                         repository: deps.qadaIfEnabled!,
                                         reminders: deps.qadaReminders,
                                         nextRamadanDays: nextRamadanDaysFor(
+                                          deps.prayer,
+                                        ),
+                                      ),
+                                bagPage: deps.bagIfEnabled == null
+                                    ? null
+                                    : (_) => BagPage(
+                                        repository: deps.bagIfEnabled!,
+                                        daysToRamadan: nextRamadanDaysFor(
                                           deps.prayer,
                                         ),
                                       ),
