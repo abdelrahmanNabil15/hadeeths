@@ -2,10 +2,17 @@ import 'package:mynewapp/features/prayer_times/presentation/date_labels.dart';
 import 'package:mynewapp/features/ramadan/domain/imsakiya.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
-/// "8:05" for a wall-clock value. Latin digits and 24-hour form always: the Arabic-Indic zero
-/// reads as a dot in Cairo, and a table of times is read at a glance.
-String imsakiyaTime(DateTime wallClock) =>
-    '${wallClock.hour}:${wallClock.minute.toString().padLeft(2, '0')}';
+/// "5:13 ص" / "5:38 م" (AM and PM in English) for a wall-clock value. Latin digits always: the
+/// Arabic-Indic zero reads as a dot in Cairo, and a table of times is read at a glance.
+String imsakiyaTime(AppLocalizations l10n, DateTime wallClock) {
+  final hour = wallClock.hour % 12 == 0 ? 12 : wallClock.hour % 12;
+  final minute = wallClock.minute.toString().padLeft(2, '0');
+  final morning = wallClock.hour < 12;
+  final suffix = l10n.localeName == 'ar'
+      ? (morning ? 'ص' : 'م')
+      : (morning ? 'AM' : 'PM');
+  return '$hour:$minute $suffix';
+}
 
 /// "8 February" for the row's date, with Latin digits.
 String imsakiyaDate(AppLocalizations l10n, ImsakiyaRow row) =>

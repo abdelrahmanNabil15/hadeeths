@@ -15,7 +15,7 @@ Color imsakiyaMaghribColor(Brightness b) =>
 const _compactRowHeight = 17.5;
 
 /// Column widths, shared by the header and the rows so they line up.
-const _flexes = [1.0, 2.3, 1.5, 1.6];
+const _flexes = [0.95, 2.05, 1.8, 1.8];
 
 /// The month table: day, date, Fajr, Maghrib. [highlight] is the row for today, if any.
 ///
@@ -225,12 +225,17 @@ class _Row extends StatelessWidget {
     Widget cell(int i, String text, {bool bold = false, Color? color}) =>
         Expanded(
           flex: (_flexes[i] * 10).round(),
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: style(
-              bold: bold,
-            ).copyWith(color: color, height: compact ? 1.15 : null),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.center,
+              style: style(
+                bold: bold,
+              ).copyWith(color: color, height: compact ? 1.15 : null),
+            ),
           ),
         );
     return Semantics(
@@ -256,13 +261,13 @@ class _Row extends StatelessWidget {
             cell(1, imsakiyaDate(l10n, row)),
             cell(
               2,
-              imsakiyaTime(row.fajr),
+              imsakiyaTime(l10n, row.fajr),
               bold: true,
               color: imsakiyaFajrColor(scheme.brightness),
             ),
             cell(
               3,
-              imsakiyaTime(row.maghrib),
+              imsakiyaTime(l10n, row.maghrib),
               bold: true,
               color: imsakiyaMaghribColor(scheme.brightness),
             ),

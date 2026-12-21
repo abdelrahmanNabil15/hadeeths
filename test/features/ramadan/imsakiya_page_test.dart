@@ -124,8 +124,19 @@ void main() {
     );
   });
 
-  testWidgets('the Arabic table keeps Latin digits', (tester) async {
+  testWidgets('times use the 12-hour form with AM and PM', (tester) async {
+    await show(tester, saved: _withCairo());
+    expect(find.text('5:13 AM'), findsOneWidget);
+    expect(find.text('5:38 PM'), findsWidgets);
+    expect(find.textContaining('17:'), findsNothing);
+  });
+
+  testWidgets('the Arabic table keeps Latin digits and uses ص and م', (
+    tester,
+  ) async {
     await show(tester, saved: _withCairo(), locale: 'ar');
+    expect(find.text('5:13 ص'), findsOneWidget);
+    expect(find.text('5:38 م'), findsWidgets);
     expect(find.text('رمضان 1448 هـ'), findsOneWidget);
     expect(find.text('8 فبراير'), findsOneWidget);
   });
