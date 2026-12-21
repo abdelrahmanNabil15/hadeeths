@@ -1762,4 +1762,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ramadanBagTitle => 'Ramadan bag';
+
+  @override
+  String get qadaEmptyTitle => 'Not set yet';
+
+  @override
+  String get qadaEmptyBody =>
+      'If you have days of Ramadan to make up, enter them here and we\'ll count them with you, one day at a time.';
+
+  @override
+  String get qadaHowMany => 'How many days do you owe?';
+
+  @override
+  String get qadaOther => 'Other';
+
+  @override
+  String get qadaNotSure =>
+      'Not sure? Pick an estimate; you can change it later.';
+
+  @override
+  String qadaSaveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'Save $_temp0';
+  }
+
+  @override
+  String get qadaNothingOwed => 'I owe nothing · hide this';
+
+  @override
+  String get qadaOwedLabel => 'You still owe';
+
+  @override
+  String qadaDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String qadaProgress(int done, int total) {
+    return '$done of $total made up';
+  }
+
+  @override
+  String get qadaMarkToday => 'I fasted a make-up day today';
+
+  @override
+  String get qadaMarkedToday => 'Logged for today';
+
+  @override
+  String get qadaUndo => 'Logged by mistake? Remove a day';
+
+  @override
+  String qadaAdvice(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Take your time. It is best to finish before next Ramadan, which is $days days away.',
+      one:
+          'Take your time. It is best to finish before next Ramadan, which is 1 day away.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get qadaTotalTitle => 'Days you owed';
+
+  @override
+  String get qadaTotalHint =>
+      'If you remember a different number, change it here.';
+
+  @override
+  String get qadaIncrease => 'One more day owed';
+
+  @override
+  String get qadaDecrease => 'One fewer day owed';
+
+  @override
+  String get qadaRecentTitle => 'Latest days logged';
+
+  @override
+  String get qadaFinished => 'You have made up all your days';
+
+  @override
+  String get qadaOtherTitle => 'Number of days';
+
+  @override
+  String get qadaSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get qadaUnavailable =>
+      'The make-up fasts counter isn\'t available right now.';
 }

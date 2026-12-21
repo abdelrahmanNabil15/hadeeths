@@ -3013,6 +3013,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شنطة رمضان'**
   String get ramadanBagTitle;
+
+  /// No description provided for @qadaEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحدّد بعد'**
+  String get qadaEmptyTitle;
+
+  /// No description provided for @qadaEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن كان عليك أيام من رمضان فاتتك، سجّلها هنا وسنعدّها معك يومًا بيوم.'**
+  String get qadaEmptyBody;
+
+  /// No description provided for @qadaHowMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم يومًا عليك؟'**
+  String get qadaHowMany;
+
+  /// No description provided for @qadaOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد آخر'**
+  String get qadaOther;
+
+  /// No description provided for @qadaNotSure.
+  ///
+  /// In ar, this message translates to:
+  /// **'لست متأكدًا؟ اختر تقريبًا، ويمكنك تعديله لاحقًا.'**
+  String get qadaNotSure;
+
+  /// No description provided for @qadaSaveDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ {count, plural, =1{يومًا واحدًا} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String qadaSaveDays(int count);
+
+  /// No description provided for @qadaNothingOwed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء عليّ · أخفِ هذا'**
+  String get qadaNothingOwed;
+
+  /// No description provided for @qadaOwedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما زال عليك'**
+  String get qadaOwedLabel;
+
+  /// No description provided for @qadaDaysCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String qadaDaysCount(int count);
+
+  /// No description provided for @qadaProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم {done} من {total}'**
+  String qadaProgress(int done, int total);
+
+  /// No description provided for @qadaMarkToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'صمتُ اليوم يوم قضاء'**
+  String get qadaMarkToday;
+
+  /// No description provided for @qadaMarkedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّل اليوم'**
+  String get qadaMarkedToday;
+
+  /// No description provided for @qadaUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلتَ بالخطأ؟ أزِل يومًا'**
+  String get qadaUndo;
+
+  /// No description provided for @qadaAdvice.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يوم واحد.} =2{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يومان.} few{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له {days} أيام.} many{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له {days} يومًا.} other{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له {days} يوم.}}'**
+  String qadaAdvice(int days);
+
+  /// No description provided for @qadaTotalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام التي كانت عليك'**
+  String get qadaTotalTitle;
+
+  /// No description provided for @qadaTotalHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن تذكّرت عددًا آخر، عدّله هنا.'**
+  String get qadaTotalHint;
+
+  /// No description provided for @qadaIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة يوم'**
+  String get qadaIncrease;
+
+  /// No description provided for @qadaDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص يوم'**
+  String get qadaDecrease;
+
+  /// No description provided for @qadaRecentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الأيام المسجّلة'**
+  String get qadaRecentTitle;
+
+  /// No description provided for @qadaFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممتَ أيام القضاء'**
+  String get qadaFinished;
+
+  /// No description provided for @qadaOtherTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأيام'**
+  String get qadaOtherTitle;
+
+  /// No description provided for @qadaSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. حاول مرة أخرى.'**
+  String get qadaSaveFailed;
+
+  /// No description provided for @qadaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّاد القضاء غير متاح الآن.'**
+  String get qadaUnavailable;
 }
 
 class _AppLocalizationsDelegate

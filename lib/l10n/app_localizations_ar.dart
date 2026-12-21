@@ -1771,4 +1771,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ramadanBagTitle => 'شنطة رمضان';
+
+  @override
+  String get qadaEmptyTitle => 'لم تحدّد بعد';
+
+  @override
+  String get qadaEmptyBody =>
+      'إن كان عليك أيام من رمضان فاتتك، سجّلها هنا وسنعدّها معك يومًا بيوم.';
+
+  @override
+  String get qadaHowMany => 'كم يومًا عليك؟';
+
+  @override
+  String get qadaOther => 'عدد آخر';
+
+  @override
+  String get qadaNotSure => 'لست متأكدًا؟ اختر تقريبًا، ويمكنك تعديله لاحقًا.';
+
+  @override
+  String qadaSaveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يومًا واحدًا',
+    );
+    return 'احفظ $_temp0';
+  }
+
+  @override
+  String get qadaNothingOwed => 'لا شيء عليّ · أخفِ هذا';
+
+  @override
+  String get qadaOwedLabel => 'ما زال عليك';
+
+  @override
+  String qadaDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String qadaProgress(int done, int total) {
+    return 'تم $done من $total';
+  }
+
+  @override
+  String get qadaMarkToday => 'صمتُ اليوم يوم قضاء';
+
+  @override
+  String get qadaMarkedToday => 'سُجّل اليوم';
+
+  @override
+  String get qadaUndo => 'سجّلتَ بالخطأ؟ أزِل يومًا';
+
+  @override
+  String qadaAdvice(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له $days يوم.',
+      many:
+          'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له $days يومًا.',
+      few: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له $days أيام.',
+      two: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يومان.',
+      one: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يوم واحد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get qadaTotalTitle => 'الأيام التي كانت عليك';
+
+  @override
+  String get qadaTotalHint => 'إن تذكّرت عددًا آخر، عدّله هنا.';
+
+  @override
+  String get qadaIncrease => 'زيادة يوم';
+
+  @override
+  String get qadaDecrease => 'إنقاص يوم';
+
+  @override
+  String get qadaRecentTitle => 'آخر الأيام المسجّلة';
+
+  @override
+  String get qadaFinished => 'أتممتَ أيام القضاء';
+
+  @override
+  String get qadaOtherTitle => 'عدد الأيام';
+
+  @override
+  String get qadaSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get qadaUnavailable => 'عدّاد القضاء غير متاح الآن.';
 }

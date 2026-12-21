@@ -24,6 +24,8 @@ import 'package:mynewapp/features/hadiths/data/hadiths_remote_data_source.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_repository_impl.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
+import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/quran/data/just_audio_quran_player.dart';
 import 'package:mynewapp/features/quran/data/quran_content_remote_data_source.dart';
 import 'package:mynewapp/features/quran/data/quran_content_repository_impl.dart';
@@ -59,6 +61,7 @@ class AppDependencies {
     this.prayer,
     this.prayerLog,
     this.tasbeeh,
+    this.qada,
     this.adhkar,
     this.favorites,
     this.quran,
@@ -114,6 +117,7 @@ class AppDependencies {
           ? null
           : SqlitePrayerLogRepository(userData.db),
       tasbeeh: userData == null ? null : SqliteTasbeehRepository(userData.db),
+      qada: userData == null ? null : SqliteQadaRepository(userData.db),
       adhkar: AssetAdhkarRepository(loadString: rootBundle.loadString),
       favorites: userData == null
           ? null
@@ -158,6 +162,9 @@ class AppDependencies {
 
   /// The tasbeeh counter's storage; `null` when the user database could not be opened.
   final TasbeehRepository? tasbeeh;
+
+  /// The make-up fasts counter's storage; `null` when the user database could not be opened.
+  final QadaRepository? qada;
 
   /// The bundled adhkar; `null` in tests that do not use them.
   final AdhkarRepository? adhkar;
@@ -263,6 +270,9 @@ class AppDependencies {
     dailyHadith: dailyHadith,
     review: review,
   );
+
+  /// The make-up fasts counter, when the preparation set is on.
+  QadaRepository? get qadaIfEnabled => features.ramadanPrep ? qada : null;
 
   FavoritesRepository? get favoritesIfEnabled =>
       features.favorites && features.usesShell ? favorites : null;
