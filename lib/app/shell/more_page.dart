@@ -38,15 +38,11 @@ class MorePage extends StatelessWidget {
     this.tasbeeh,
     this.favorites,
     this.onDeleteAll,
-    this.qadaPage,
-    this.bagPage,
-    this.imsakiyaPage,
+    this.ramadanHubPage,
   });
 
-  /// Builds the make-up fasts screen; null when it is not offered.
-  final WidgetBuilder? qadaPage;
-  final WidgetBuilder? bagPage;
-  final WidgetBuilder? imsakiyaPage;
+  /// Builds the Ramadan preparation hub; null when it is not offered.
+  final WidgetBuilder? ramadanHubPage;
 
   /// Deletes everything the app keeps about the user (offered in Settings).
   final Future<bool> Function()? onDeleteAll;
@@ -119,23 +115,11 @@ class MorePage extends StatelessWidget {
             SettingsSection(
               title: l10n.moreAppHeading,
               children: [
-                if (imsakiyaPage != null)
+                if (ramadanHubPage != null)
                   SettingsRow(
-                    icon: Icons.calendar_month_outlined,
-                    title: l10n.imsakiyaTitle,
-                    onTap: () => open(Builder(builder: imsakiyaPage!)),
-                  ),
-                if (bagPage != null)
-                  SettingsRow(
-                    icon: Icons.backpack_outlined,
-                    title: l10n.ramadanBagTitle,
-                    onTap: () => open(Builder(builder: bagPage!)),
-                  ),
-                if (qadaPage != null)
-                  SettingsRow(
-                    icon: Icons.event_available_outlined,
-                    title: l10n.qadaTitle,
-                    onTap: () => open(Builder(builder: qadaPage!)),
+                    icon: Icons.nightlight_outlined,
+                    title: l10n.ramadanPrepTitle,
+                    onTap: () => open(Builder(builder: ramadanHubPage!)),
                   ),
                 SettingsRow(
                   icon: AppIcons.settings,

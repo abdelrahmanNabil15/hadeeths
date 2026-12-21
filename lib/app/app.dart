@@ -15,6 +15,7 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/platform/review_gateway.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
+import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/features/app_review/presentation/review_scope.dart';
 import 'package:mynewapp/features/app_update/presentation/force_update_gate.dart';
 import 'package:mynewapp/features/bag/presentation/pages/bag_page.dart';
@@ -28,6 +29,8 @@ import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
 import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/imsakiya_page.dart';
+import 'package:mynewapp/features/ramadan/presentation/pages/ramadan_hub_page.dart';
+import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_home_entry.dart';
 import 'package:mynewapp/features/search/domain/search_repository.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -84,6 +87,60 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     widget.dependencies.settings,
     widget.initialSettings,
   );
+
+  WidgetBuilder? _bagPage(AppDependencies deps) => deps.bagIfEnabled == null
+      ? null
+      : (_) => BagPage(
+          repository: deps.bagIfEnabled!,
+          daysToRamadan: nextRamadanDaysFor(deps.prayer),
+        );
+
+  WidgetBuilder? _qadaPage(AppDependencies deps) => deps.qadaIfEnabled == null
+      ? null
+      : (_) => QadaPage(
+          repository: deps.qadaIfEnabled!,
+          reminders: deps.qadaReminders,
+          nextRamadanDays: nextRamadanDaysFor(deps.prayer),
+        );
+
+  WidgetBuilder? _imsakiyaPage(AppDependencies deps) =>
+      deps.prayer == null || !deps.features.ramadanPrep
+      ? null
+      : (_) => ImsakiyaPage(
+          preferences: deps.prayer!.preferences,
+          calculator: deps.prayer!.calculator,
+          hijri: deps.prayer!.hijri,
+          clock: deps.prayer!.clock,
+          sharer: deps.imageSharerIfEnabled,
+        );
+
+  /// The preparation hub, listing the items that are available; null when the set is off.
+  WidgetBuilder? _ramadanHub(AppDependencies deps) => !deps.features.ramadanPrep
+      ? null
+      : (_) => RamadanHubPage(
+          clock: const SystemClock(),
+          bag: deps.bagIfEnabled,
+          qada: deps.qadaIfEnabled,
+          facts: ramadanFactsFor(deps.prayer),
+          bagPage: _bagPage(deps),
+          qadaPage: _qadaPage(deps),
+          imsakiyaPage: _imsakiyaPage(deps),
+        );
+
+  /// The preparation entry on Home; it needs the bag to offer its card.
+  Widget? _ramadanEntry(AppDependencies deps) {
+    final hub = _ramadanHub(deps);
+    final bag = _bagPage(deps);
+    if (hub == null || bag == null) return null;
+    return RamadanHomeEntry(
+      clock: const SystemClock(),
+      bag: deps.bagIfEnabled,
+      qada: deps.qadaIfEnabled,
+      facts: ramadanFactsFor(deps.prayer),
+      hubPage: hub,
+      bagPage: bag,
+    );
+  }
 
   Future<bool> _eraseAll() async {
     final ok = await widget.dependencies.eraser.eraseAll();
@@ -277,34 +334,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                 adhkar: deps.adhkar,
                                 favorites: deps.favoritesIfEnabled,
                                 onDeleteAll: _eraseAll,
-                                qadaPage: deps.qadaIfEnabled == null
-                                    ? null
-                                    : (_) => QadaPage(
-                                        repository: deps.qadaIfEnabled!,
-                                        reminders: deps.qadaReminders,
-                                        nextRamadanDays: nextRamadanDaysFor(
-                                          deps.prayer,
-                                        ),
-                                      ),
-                                bagPage: deps.bagIfEnabled == null
-                                    ? null
-                                    : (_) => BagPage(
-                                        repository: deps.bagIfEnabled!,
-                                        daysToRamadan: nextRamadanDaysFor(
-                                          deps.prayer,
-                                        ),
-                                      ),
-                                imsakiyaPage:
-                                    deps.prayer == null ||
-                                        !deps.features.ramadanPrep
-                                    ? null
-                                    : (_) => ImsakiyaPage(
-                                        preferences: deps.prayer!.preferences,
-                                        calculator: deps.prayer!.calculator,
-                                        hijri: deps.prayer!.hijri,
-                                        clock: deps.prayer!.clock,
-                                        sharer: deps.imageSharerIfEnabled,
-                                      ),
+                                ramadanHubPage: _ramadanHub(deps),
+                                ramadanEntry: _ramadanEntry(deps),
                                 tabRequests: _widgetTabs,
                                 onHomeReturn: _backOnHome,
                                 quran: deps.quran,

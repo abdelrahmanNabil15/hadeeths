@@ -1087,5 +1087,17 @@
   "bagGentle": "فاتك يوم؟ لا بأس. ما في الشنطة لا يضيع.",
   "bagEdit": "تغيير العادات",
   "bagSaveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
-  "bagUnavailable": "تعذّر فتح الشنطة الآن."
+  "bagUnavailable": "تعذّر فتح الشنطة الآن.",
+  "hubSubtitle": "كل ما هنا اختياري، خذ ما يناسبك.",
+  "hubDaysIn": "{count, plural, =1{رمضان بعد يوم واحد} =2{رمضان بعد يومين} few{رمضان بعد {count} أيام} many{رمضان بعد {count} يومًا} other{رمضان بعد {count} يوم}}",
+  "@hubDaysIn": {"placeholders":{"count":{"type":"int"}}},
+  "hubChipActive": "قيد الاستخدام",
+  "hubChipStart": "ابدأ",
+  "hubChipReady": "جاهزة",
+  "hubChipDone": "أُنجز",
+  "hubBagIdle": "اختر عادات صغيرة",
+  "hubQadaIdle": "سجّل أيام القضاء",
+  "homeBadge": "جديد · تجهيزات رمضان",
+  "homeTagline": "ثلاث عادات صغيرة من الآن، تصل رمضان وأنت مستعد.",
+  "homeCta": "جهّز شنطتك"
 }

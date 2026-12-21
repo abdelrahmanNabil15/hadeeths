@@ -3409,6 +3409,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر فتح الشنطة الآن.'**
   String get bagUnavailable;
+
+  /// No description provided for @hubSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما هنا اختياري، خذ ما يناسبك.'**
+  String get hubSubtitle;
+
+  /// No description provided for @hubDaysIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{رمضان بعد يوم واحد} =2{رمضان بعد يومين} few{رمضان بعد {count} أيام} many{رمضان بعد {count} يومًا} other{رمضان بعد {count} يوم}}'**
+  String hubDaysIn(int count);
+
+  /// No description provided for @hubChipActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الاستخدام'**
+  String get hubChipActive;
+
+  /// No description provided for @hubChipStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get hubChipStart;
+
+  /// No description provided for @hubChipReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزة'**
+  String get hubChipReady;
+
+  /// No description provided for @hubChipDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنجز'**
+  String get hubChipDone;
+
+  /// No description provided for @hubBagIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عادات صغيرة'**
+  String get hubBagIdle;
+
+  /// No description provided for @hubQadaIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أيام القضاء'**
+  String get hubQadaIdle;
+
+  /// No description provided for @homeBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد · تجهيزات رمضان'**
+  String get homeBadge;
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث عادات صغيرة من الآن، تصل رمضان وأنت مستعد.'**
+  String get homeTagline;
+
+  /// No description provided for @homeCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز شنطتك'**
+  String get homeCta;
 }
 
 class _AppLocalizationsDelegate

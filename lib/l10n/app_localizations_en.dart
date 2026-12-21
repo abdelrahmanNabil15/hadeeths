@@ -2037,4 +2037,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bagUnavailable => 'The bag could not be opened right now.';
+
+  @override
+  String get hubSubtitle => 'Everything here is optional. Take what suits you.';
+
+  @override
+  String hubDaysIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ramadan in $count days',
+      one: 'Ramadan in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hubChipActive => 'In use';
+
+  @override
+  String get hubChipStart => 'Start';
+
+  @override
+  String get hubChipReady => 'Ready';
+
+  @override
+  String get hubChipDone => 'Done';
+
+  @override
+  String get hubBagIdle => 'Pick a few small habits';
+
+  @override
+  String get hubQadaIdle => 'Log your make-up days';
+
+  @override
+  String get homeBadge => 'New · Ramadan preparation';
+
+  @override
+  String get homeTagline =>
+      'Three small habits from now, so you arrive at Ramadan ready.';
+
+  @override
+  String get homeCta => 'Prepare your bag';
 }

@@ -717,5 +717,17 @@
   "bagGentle": "Missed a day? It is fine. What is in the bag is not lost.",
   "bagEdit": "Change habits",
   "bagSaveFailed": "Could not save. Try again.",
-  "bagUnavailable": "The bag could not be opened right now."
+  "bagUnavailable": "The bag could not be opened right now.",
+  "hubSubtitle": "Everything here is optional. Take what suits you.",
+  "hubDaysIn": "{count, plural, =1{Ramadan in 1 day} other{Ramadan in {count} days}}",
+  "@hubDaysIn": {"placeholders":{"count":{"type":"int"}}},
+  "hubChipActive": "In use",
+  "hubChipStart": "Start",
+  "hubChipReady": "Ready",
+  "hubChipDone": "Done",
+  "hubBagIdle": "Pick a few small habits",
+  "hubQadaIdle": "Log your make-up days",
+  "homeBadge": "New · Ramadan preparation",
+  "homeTagline": "Three small habits from now, so you arrive at Ramadan ready.",
+  "homeCta": "Prepare your bag"
 }

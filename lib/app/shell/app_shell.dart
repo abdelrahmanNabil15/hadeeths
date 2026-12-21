@@ -47,9 +47,8 @@ class AppShell extends StatefulWidget {
     this.adhkar,
     this.favorites,
     this.onDeleteAll,
-    this.qadaPage,
-    this.bagPage,
-    this.imsakiyaPage,
+    this.ramadanHubPage,
+    this.ramadanEntry,
     this.tabRequests,
     this.quran,
     this.quranLines,
@@ -80,13 +79,11 @@ class AppShell extends StatefulWidget {
   /// Deletes everything the app keeps about the user.
   final Future<bool> Function()? onDeleteAll;
 
-  /// Builds the make-up fasts screen; "More" offers it only when this is given. Stands in for the
-  /// preparation hub until that exists.
-  final WidgetBuilder? qadaPage;
-  final WidgetBuilder? bagPage;
+  /// The Ramadan preparation hub, when the preparation set is on: "More" lists it.
+  final WidgetBuilder? ramadanHubPage;
 
-  /// The Ramadan month table, when the preparation set is on.
-  final WidgetBuilder? imsakiyaPage;
+  /// The preparation entry on Home (card and row), when the preparation set is on.
+  final Widget? ramadanEntry;
 
   /// Sections to switch to from outside the app (a tap on the home-screen widget).
   final Stream<ShellTab>? tabRequests;
@@ -315,6 +312,7 @@ class _AppShellState extends State<AppShell> {
       tasbeeh: widget.tasbeeh,
       quranUserData: widget.quran == null ? null : widget.quranUserData,
       onContinueQuran: _tabs.contains(ShellTab.quran) ? _continueQuran : null,
+      ramadanEntry: widget.ramadanEntry,
       onChoosePlace: _tabs.contains(ShellTab.prayer)
           ? () => _show(ShellTab.prayer)
           : null,
@@ -351,9 +349,7 @@ class _AppShellState extends State<AppShell> {
       adhkarProgress: _adhkar,
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
-      qadaPage: widget.qadaPage,
-      bagPage: widget.bagPage,
-      imsakiyaPage: widget.imsakiyaPage,
+      ramadanHubPage: widget.ramadanHubPage,
     ),
   };
 

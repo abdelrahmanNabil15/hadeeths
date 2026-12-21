@@ -2061,4 +2061,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bagUnavailable => 'تعذّر فتح الشنطة الآن.';
+
+  @override
+  String get hubSubtitle => 'كل ما هنا اختياري، خذ ما يناسبك.';
+
+  @override
+  String hubDaysIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رمضان بعد $count يوم',
+      many: 'رمضان بعد $count يومًا',
+      few: 'رمضان بعد $count أيام',
+      two: 'رمضان بعد يومين',
+      one: 'رمضان بعد يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hubChipActive => 'قيد الاستخدام';
+
+  @override
+  String get hubChipStart => 'ابدأ';
+
+  @override
+  String get hubChipReady => 'جاهزة';
+
+  @override
+  String get hubChipDone => 'أُنجز';
+
+  @override
+  String get hubBagIdle => 'اختر عادات صغيرة';
+
+  @override
+  String get hubQadaIdle => 'سجّل أيام القضاء';
+
+  @override
+  String get homeBadge => 'جديد · تجهيزات رمضان';
+
+  @override
+  String get homeTagline => 'ثلاث عادات صغيرة من الآن، تصل رمضان وأنت مستعد.';
+
+  @override
+  String get homeCta => 'جهّز شنطتك';
 }
