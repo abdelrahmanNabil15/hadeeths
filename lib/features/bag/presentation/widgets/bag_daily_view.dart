@@ -253,7 +253,7 @@ class _DayDot extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            name.characters.first,
+            _initial(name),
             style: TextStyle(
               fontSize: AppTextSize.meta,
               color: scheme.onSurfaceVariant,
@@ -417,4 +417,12 @@ class _Trailing extends StatelessWidget {
       child: Icon(Icons.add_rounded, color: scheme.primary, size: 30),
     );
   }
+}
+
+/// One letter for a weekday: the first after the Arabic "ال" (which all start the same).
+String _initial(String name) {
+  final bare = name.startsWith('ال') && name.length > 2
+      ? name.substring(2)
+      : name;
+  return bare.characters.first;
 }
