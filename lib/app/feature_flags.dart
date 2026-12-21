@@ -22,6 +22,9 @@ class FeatureFlags {
     this.quranTranslationSearch = false,
     this.quranAudio = false,
     this.quranQiraat = false,
+    this.khatma = false,
+    this.ramadanMode = false,
+    this.ramadanPrep = false,
   });
 
   /// Everything on (previews and tests).
@@ -37,7 +40,10 @@ class FeatureFlags {
       quranTafsir = true,
       quranTranslationSearch = true,
       quranAudio = true,
-      quranQiraat = true;
+      quranQiraat = true,
+      khatma = true,
+      ramadanMode = true,
+      ramadanPrep = true;
 
   /// What the App Store build ships: everything except the qira'at comparison, whose proxy
   /// route answers 502 in production. Turn it on here once that route works.
@@ -53,7 +59,10 @@ class FeatureFlags {
       quranTafsir = true,
       quranTranslationSearch = true,
       quranAudio = true,
-      quranQiraat = false;
+      quranQiraat = false,
+      khatma = false,
+      ramadanMode = false,
+      ramadanPrep = false;
 
   /// Every iOS and Android release build gets [FeatureFlags.store], however it was started (Flutter,
   /// an Xcode archive or the release workflow). Debug and profile builds have everything off unless
@@ -117,6 +126,17 @@ class FeatureFlags {
   /// not offering the action, since whether a verse has variations is itself not obvious to a
   /// reader. Off until reviewed on a device.
   final bool quranQiraat;
+
+  /// Khatma (completion plan) with its daily wird. Off until Release B is reviewed on a device.
+  final bool khatma;
+
+  /// Ramadan mode on Home and the Ramadan decor, switched on automatically from the Hijri date.
+  /// Off until Release C is reviewed.
+  final bool ramadanMode;
+
+  /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. Off in `store` until
+  /// Release A is reviewed on a device.
+  final bool ramadanPrep;
 
   /// The bottom navigation appears once there is more than the hadith home to switch to.
   bool get usesShell => quran || prayer;
