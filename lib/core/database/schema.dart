@@ -56,4 +56,19 @@ CREATE TABLE quran_bookmarks (
   PRIMARY KEY (sura, verse)
 ) WITHOUT ROWID''');
   }),
+  Migration(6, 'make-up fasts (qada)', (db) {
+    // How many days are still owed (a single row) and one row per calendar day (yyyy-MM-dd) on
+    // which a make-up fast was logged. Counts and dates only; nothing else is kept.
+    db.execute('''
+CREATE TABLE qada (
+  id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+  owed INTEGER NOT NULL CHECK (owed >= 0),
+  updated_at INTEGER NOT NULL
+) WITHOUT ROWID''');
+    db.execute('''
+CREATE TABLE qada_log (
+  day TEXT NOT NULL PRIMARY KEY,
+  delta INTEGER NOT NULL
+) WITHOUT ROWID''');
+  }),
 ];

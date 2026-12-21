@@ -50,6 +50,8 @@ void _fill(UserDatabase database) {
     'INSERT INTO tasbeeh_counter (id, count, target) VALUES (1, 40, 33)',
   );
   db.execute("INSERT INTO favorites (hadith_id, added_at) VALUES ('100', 1)");
+  db.execute('INSERT INTO qada (id, owed, updated_at) VALUES (1, 5, 1)');
+  db.execute("INSERT INTO qada_log (day, delta) VALUES ('2026-10-09', 1)");
 }
 
 int _rows(UserDatabase database, String table) =>
@@ -61,7 +63,13 @@ void main() {
       final database = UserDatabase.inMemory();
       _fill(database);
       database.clearUserTables();
-      for (final table in ['prayer_log', 'tasbeeh_counter', 'favorites']) {
+      for (final table in [
+        'prayer_log',
+        'tasbeeh_counter',
+        'favorites',
+        'qada',
+        'qada_log',
+      ]) {
         expect(_rows(database, table), 0, reason: table);
       }
       expect(_rows(database, 'app_meta'), 1);
@@ -88,6 +96,8 @@ void main() {
         'favorites',
         'quran_last_read',
         'quran_bookmarks',
+        'qada',
+        'qada_log',
       });
       database.close();
     });
@@ -131,6 +141,8 @@ void main() {
       expect(_rows(database, 'prayer_log'), 0);
       expect(_rows(database, 'tasbeeh_counter'), 0);
       expect(_rows(database, 'favorites'), 0);
+      expect(_rows(database, 'qada'), 0);
+      expect(_rows(database, 'qada_log'), 0);
       expect(cache.clears, 1);
       expect(settings.saved, AppSettings.firstLaunch);
     });
@@ -180,6 +192,8 @@ void main() {
       );
       expect(await erase.eraseAll(), isFalse);
       expect(_rows(database, 'favorites'), 0);
+      expect(_rows(database, 'qada'), 0);
+      expect(_rows(database, 'qada_log'), 0);
       expect(cache.clears, 1);
     });
 

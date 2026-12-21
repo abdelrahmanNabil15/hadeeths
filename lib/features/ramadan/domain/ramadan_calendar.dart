@@ -84,6 +84,19 @@ class RamadanCalendar {
     return RamadanSeason(hijriYear: hijriYear, start: start, eid: eid);
   }
 
+  /// Whole days until the next 1 Ramadan that has not started yet (at least 1), or null when
+  /// the calendar does not cover it. During Ramadan this counts to the following one.
+  int? daysUntilNext(DateTime today) {
+    final date = DateTime.utc(today.year, today.month, today.day);
+    final hijri = converter.convert(date, settings);
+    if (hijri == null) return null;
+    for (final year in [hijri.year, hijri.year + 1]) {
+      final days = seasonOf(year)?.daysUntilStart(date);
+      if (days != null && days > 0) return days;
+    }
+    return null;
+  }
+
   /// The Ramadan to show on [today]: the current or next one, and the one after once the decor
   /// of the last one has ended. Null when the calendar does not cover it.
   RamadanSeason? seasonFor(DateTime today) {

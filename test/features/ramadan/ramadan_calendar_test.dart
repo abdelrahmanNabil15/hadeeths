@@ -100,4 +100,20 @@ void main() {
       expect(_calendar().seasonFor(DateTime(2027, 7, 1))!.hijriYear, 1449);
     });
   });
+
+  group('daysUntilNext', () {
+    test('counts to 1 Ramadan 1448', () {
+      expect(_calendar().daysUntilNext(DateTime(2027, 2, 1)), 7);
+      expect(_calendar().daysUntilNext(DateTime(2026, 12, 21)), 49);
+    });
+
+    test('on the first day and during Ramadan it counts to the next one', () {
+      final next = _calendar().seasonOf(1449)!;
+      final today = DateTime(2027, 2, 8);
+      expect(
+        _calendar().daysUntilNext(today),
+        next.start.difference(DateTime.utc(2027, 2, 8)).inDays,
+      );
+    });
+  });
 }
