@@ -5,6 +5,12 @@ import 'package:mynewapp/features/ramadan/domain/imsakiya.dart';
 import 'package:mynewapp/features/ramadan/presentation/widgets/imsakiya_labels.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
+/// Fajr is the night's end: an indigo. Maghrib is the sunset: a warm amber. Lighter in dark mode.
+Color imsakiyaFajrColor(Brightness b) =>
+    b == Brightness.dark ? const Color(0xFF9DB0FF) : const Color(0xFF2E3F8F);
+Color imsakiyaMaghribColor(Brightness b) =>
+    b == Brightness.dark ? const Color(0xFFFFB066) : const Color(0xFFC2561A);
+
 /// Column widths, shared by the header and the rows so they line up.
 const _flexes = [1.0, 2.3, 1.5, 1.6];
 
@@ -76,11 +82,18 @@ class _HeaderRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final big = compact ? 10.0 : AppTextSize.body;
     final small = compact ? 7.5 : AppTextSize.meta - 2;
-    Widget cell(int i, String title, [String? sub]) => Expanded(
+    Widget cell(
+      int i,
+      String title, [
+      String? sub,
+      Color? tint,
+      IconData? icon,
+    ]) => Expanded(
       flex: (_flexes[i] * 10).round(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (icon != null) Icon(icon, size: compact ? 11 : 18, color: tint),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -90,7 +103,7 @@ class _HeaderRow extends StatelessWidget {
                 height: compact ? 1.15 : null,
                 fontSize: big,
                 fontWeight: FontWeight.w800,
-                color: scheme.onSurface,
+                color: tint ?? scheme.onSurface,
               ),
             ),
           ),
@@ -102,14 +115,25 @@ class _HeaderRow extends StatelessWidget {
                 height: compact ? 1.1 : null,
                 fontSize: small,
                 fontWeight: FontWeight.w700,
-                color: colors.gold,
+                color: tint ?? colors.gold,
               ),
             ),
         ],
       ),
     );
     return Container(
-      color: colors.goldSoft.withValues(alpha: 0.45),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [
+            imsakiyaFajrColor(scheme.brightness).withValues(alpha: 0.12),
+            colors.goldSoft.withValues(alpha: 0.5),
+            imsakiyaMaghribColor(scheme.brightness).withValues(alpha: 0.14),
+          ],
+          stops: const [0, 0.5, 1],
+        ),
+      ),
       padding: EdgeInsets.symmetric(
         vertical: compact ? 4 : AppSpacing.md,
         horizontal: compact ? 4 : AppSpacing.sm,
@@ -119,8 +143,20 @@ class _HeaderRow extends StatelessWidget {
         children: [
           cell(0, l10n.imsakiyaColDay),
           cell(1, l10n.imsakiyaColDate),
-          cell(2, l10n.imsakiyaColFajr, l10n.imsakiyaColFajrSub),
-          cell(3, l10n.imsakiyaColMaghrib, l10n.imsakiyaColMaghribSub),
+          cell(
+            2,
+            l10n.imsakiyaColFajr,
+            l10n.imsakiyaColFajrSub,
+            imsakiyaFajrColor(scheme.brightness),
+            Icons.nightlight_round,
+          ),
+          cell(
+            3,
+            l10n.imsakiyaColMaghrib,
+            l10n.imsakiyaColMaghribSub,
+            imsakiyaMaghribColor(scheme.brightness),
+            Icons.wb_twilight,
+          ),
         ],
       ),
     );
@@ -190,8 +226,18 @@ class _Row extends StatelessWidget {
           children: [
             cell(0, '${row.ramadanDay}', bold: true, color: scheme.primary),
             cell(1, imsakiyaDate(l10n, row)),
-            cell(2, imsakiyaTime(row.fajr)),
-            cell(3, imsakiyaTime(row.maghrib)),
+            cell(
+              2,
+              imsakiyaTime(row.fajr),
+              bold: true,
+              color: imsakiyaFajrColor(scheme.brightness),
+            ),
+            cell(
+              3,
+              imsakiyaTime(row.maghrib),
+              bold: true,
+              color: imsakiyaMaghribColor(scheme.brightness),
+            ),
           ],
         ),
       ),

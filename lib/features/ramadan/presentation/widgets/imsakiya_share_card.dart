@@ -46,24 +46,29 @@ class ImsakiyaShareCard extends StatelessWidget {
         child: SizedBox.fromSize(
           size: imsakiyaShareSize,
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color.lerp(colors.hero, Colors.white, 0.1)!,
-                  colors.hero,
-                  Color.lerp(colors.hero, Colors.black, 0.45)!,
+                  Color(0xFF111B45),
+                  Color(0xFF0E3B52),
+                  Color(0xFF0B4A3E),
+                  Color(0xFF06241F),
                 ],
+                stops: [0, 0.38, 0.72, 1],
               ),
             ),
             child: Stack(
               children: [
                 Positioned.fill(
                   child: GeometricPattern(
-                    color: colors.onHero.withValues(alpha: 0.06),
+                    color: colors.onHero.withValues(alpha: 0.045),
                     tileSize: 56,
                   ),
+                ),
+                const Positioned.fill(
+                  child: CustomPaint(painter: _SkyPainter()),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
@@ -71,18 +76,26 @@ class ImsakiyaShareCard extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.nightlight_round,
-                        size: 16,
-                        color: colors.heroAccent,
+                        size: 20,
+                        color: const Color(0xFFFFE9A6),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        l10n.imsakiyaTitle,
-                        style: TextStyle(
-                          fontFamily: AppFonts.editorial,
-                          fontSize: 34,
-                          height: 1.15,
-                          fontWeight: FontWeight.w700,
-                          color: colors.heroAccent,
+                      ShaderMask(
+                        shaderCallback: (rect) => const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFFF0B8), Color(0xFFE2B24E)],
+                        ).createShader(rect),
+                        blendMode: BlendMode.srcIn,
+                        child: Text(
+                          l10n.imsakiyaTitle,
+                          style: const TextStyle(
+                            fontFamily: AppFonts.editorial,
+                            fontSize: 34,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -164,4 +177,96 @@ class ImsakiyaShareCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The night behind the card: a warm glow under the title, scattered stars and two lanterns
+/// hanging from the top corners. Drawn, deterministic, no images.
+class _SkyPainter extends CustomPainter {
+  const _SkyPainter();
+
+  static const _gold = Color(0xFFF2C65C);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Warm glow behind the title.
+    final glowCentre = Offset(size.width / 2, 52);
+    canvas.drawCircle(
+      glowCentre,
+      150,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [_gold.withValues(alpha: 0.28), _gold.withValues(alpha: 0)],
+        ).createShader(Rect.fromCircle(center: glowCentre, radius: 150)),
+    );
+    // Stars: a fixed pseudo-random scatter in the top half.
+    var seed = 7;
+    double next() {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    }
+
+    final star = Paint();
+    for (var i = 0; i < 46; i++) {
+      final x = next() * size.width;
+      final y = next() * size.height * 0.42;
+      final r = 0.5 + next() * 1.1;
+      star.color = Colors.white.withValues(alpha: 0.25 + next() * 0.55);
+      canvas.drawCircle(Offset(x, y), r, star);
+    }
+    _lantern(canvas, Offset(30, 0), 46, 15);
+    _lantern(canvas, Offset(size.width - 34, 0), 30, 11);
+    _lantern(canvas, Offset(size.width - 78, 0), 18, 8);
+  }
+
+  /// A lantern on a string of [drop] length from [top], with a body [half] wide on each side.
+  void _lantern(Canvas canvas, Offset top, double drop, double half) {
+    final line = Paint()
+      ..color = _gold.withValues(alpha: 0.7)
+      ..strokeWidth = 1;
+    canvas.drawLine(top, top.translate(0, drop), line);
+    final cx = top.dx;
+    final y0 = top.dy + drop;
+    final h = half * 2.5;
+    // Glow.
+    final centre = Offset(cx, y0 + h / 2);
+    canvas.drawCircle(
+      centre,
+      half * 2.6,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [_gold.withValues(alpha: 0.35), _gold.withValues(alpha: 0)],
+        ).createShader(Rect.fromCircle(center: centre, radius: half * 2.6)),
+    );
+    final body = Path()
+      ..moveTo(cx - half * 0.55, y0)
+      ..lineTo(cx + half * 0.55, y0)
+      ..lineTo(cx + half, y0 + h * 0.4)
+      ..lineTo(cx + half * 0.6, y0 + h * 0.85)
+      ..lineTo(cx, y0 + h)
+      ..lineTo(cx - half * 0.6, y0 + h * 0.85)
+      ..lineTo(cx - half, y0 + h * 0.4)
+      ..close();
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFE9A6), Color(0xFFD99A2B)],
+        ).createShader(Rect.fromLTWH(cx - half, y0, half * 2, h)),
+    );
+    final rib = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = const Color(0xFF7A4A08).withValues(alpha: 0.6);
+    canvas.drawLine(Offset(cx, y0), Offset(cx, y0 + h), rib);
+    canvas.drawPath(body, rib);
+    canvas.drawRect(
+      Rect.fromLTWH(cx - half * 0.7, y0 - 3, half * 1.4, 3),
+      Paint()..color = const Color(0xFFB9791B),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SkyPainter old) => false;
 }
