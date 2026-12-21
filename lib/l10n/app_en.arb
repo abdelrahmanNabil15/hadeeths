@@ -636,5 +636,9 @@
   "onboardingSalawatHint": "A gentle reminder every two hours during the day.",
   "onboardingExactHint": "So each reminder arrives on the minute. Android will open its “Alarms & reminders” page for you to allow it.",
   "onboardingTurnOn": "Turn on reminders",
-  "onboardingRefused": "Notifications weren't allowed, so reminders won't arrive. You can turn them on later from “{prayerTab}”, then “{reminders}”."
+  "onboardingRefused": "Notifications weren't allowed, so reminders won't arrive. You can turn them on later from “{prayerTab}”, then “{reminders}”.",
+  "ramadanPrepTitle": "Ramadan preparation",
+  "imsakiyaTitle": "Imsakiya",
+  "qadaTitle": "Make-up fasts",
+  "ramadanBagTitle": "Ramadan bag"
 }

@@ -1750,4 +1750,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingRefused(String prayerTab, String reminders) {
     return 'Notifications weren\'t allowed, so reminders won\'t arrive. You can turn them on later from “$prayerTab”, then “$reminders”.';
   }
+
+  @override
+  String get ramadanPrepTitle => 'Ramadan preparation';
+
+  @override
+  String get imsakiyaTitle => 'Imsakiya';
+
+  @override
+  String get qadaTitle => 'Make-up fasts';
+
+  @override
+  String get ramadanBagTitle => 'Ramadan bag';
 }

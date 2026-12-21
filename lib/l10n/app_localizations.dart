@@ -2989,6 +2989,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يُسمح بالإشعارات، فلن تصلك التذكيرات. يمكنك تشغيلها لاحقًا من «{prayerTab}» ثم «{reminders}».'**
   String onboardingRefused(String prayerTab, String reminders);
+
+  /// No description provided for @ramadanPrepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيزات رمضان'**
+  String get ramadanPrepTitle;
+
+  /// No description provided for @imsakiyaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإمساكية'**
+  String get imsakiyaTitle;
+
+  /// No description provided for @qadaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قضاء الصيام'**
+  String get qadaTitle;
+
+  /// No description provided for @ramadanBagTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شنطة رمضان'**
+  String get ramadanBagTitle;
 }
 
 class _AppLocalizationsDelegate

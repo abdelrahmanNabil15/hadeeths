@@ -1759,4 +1759,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String onboardingRefused(String prayerTab, String reminders) {
     return 'لم يُسمح بالإشعارات، فلن تصلك التذكيرات. يمكنك تشغيلها لاحقًا من «$prayerTab» ثم «$reminders».';
   }
+
+  @override
+  String get ramadanPrepTitle => 'تجهيزات رمضان';
+
+  @override
+  String get imsakiyaTitle => 'الإمساكية';
+
+  @override
+  String get qadaTitle => 'قضاء الصيام';
+
+  @override
+  String get ramadanBagTitle => 'شنطة رمضان';
 }

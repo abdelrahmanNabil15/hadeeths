@@ -1006,5 +1006,9 @@
       }
     },
     "description": "Shown when the notification permission was refused."
-  }
+  },
+  "ramadanPrepTitle": "تجهيزات رمضان",
+  "imsakiyaTitle": "الإمساكية",
+  "qadaTitle": "قضاء الصيام",
+  "ramadanBagTitle": "شنطة رمضان"
 }
