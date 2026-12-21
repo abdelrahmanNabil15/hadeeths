@@ -1,0 +1,834 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سكينة — تجهيزات رمضان</title><style>
+@font-face{font-family:Cairo;src:url(../../../assets/fonts/Cairo.ttf);font-weight:200 1000}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Regular.ttf)}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Bold.ttf);font-weight:700}
+@font-face{font-family:AmiriQ;src:url(../../../assets/fonts/AmiriQuran.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 0%,#efe8d6,#d8d0bb 70%);font-family:Cairo,sans-serif;padding:48px 40px 56px}
+h1.title{text-align:center;font-family:Amiri;font-weight:700;font-size:44px;color:#0B4A3B;line-height:1.3}
+p.sub{text-align:center;font-size:16px;font-weight:700;color:#6b6553;margin:4px 0 36px}
+#sheet{display:grid;grid-template-columns:repeat(4,430px);gap:30px 18px;justify-content:center}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.frame{padding:20px 20px 34px}
+.cap{font-weight:900;font-size:18px;color:#1E2320;text-align:center;line-height:1.5;max-width:400px}
+.cap small{display:block;font-weight:600;font-size:13.5px;color:#655f50;line-height:1.6}
+
+/* ---------- tokens ---------- */
+.phone{--surface:#FAF6EC;--card:#FFFDF8;--ink:#1E2320;--ink2:#62665E;--hair:#E6DFCD;--primary:#0B4A3B;--pc:#DCE8E0;--onPc:#083A2E;--gold:#86651B;--gold2:#D6B568;--high:#EFE9D8;--glass:rgba(255,253,248,.80);--paper:#FBF6E9;
+  width:390px;height:844px;border-radius:50px;overflow:hidden;position:relative;background:var(--surface);color:var(--ink);
+  box-shadow:0 0 0 10px #101a17,0 0 0 11.5px #3c4b45,0 40px 70px -20px rgba(20,30,25,.55),0 18px 30px -18px rgba(0,0,0,.4)}
+.phone.dark{--surface:#0D1311;--card:#141C19;--ink:#E9E5D9;--ink2:#9AA49C;--hair:#25302B;--primary:#7FD2B1;--pc:#1B3A30;--onPc:#BFEBD8;--gold:#D6B568;--gold2:#D6B568;--high:#1C2723;--glass:rgba(20,28,25,.78);--paper:#101715}
+.phone:after{content:"";position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:18px;background:#0a0f0d;z-index:50}
+.status{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0;font-size:15px;font-weight:800;direction:ltr;z-index:20;color:var(--ink)}
+.status.w{color:#fff}
+.status .ic{display:flex;gap:6px;align-items:center}
+.status svg{fill:currentColor}
+
+/* ---------- hero ---------- */
+.hero{position:absolute;top:0;left:0;right:0;overflow:hidden}
+.hero>svg.sk{position:absolute;left:0;top:0;width:100%;height:100%}
+.htxt{position:absolute;right:24px;left:24px;color:#fff;text-shadow:0 1px 10px rgba(0,20,30,.35)}
+.hdate{font-size:13.5px;font-weight:700;opacity:.95}
+.gpill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px 4px 10px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(10px);font-size:12.5px;font-weight:800;text-shadow:none}
+.gpill b{color:#F6DE9C;font-weight:900}
+.pname{font-family:Amiri;font-weight:700;font-size:60px;line-height:1.05;margin-top:2px}
+.prow{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.cd{font-size:34px;font-weight:800;direction:ltr;letter-spacing:.5px;line-height:1.1;font-feature-settings:"tnum"}
+.plbl{font-size:13px;font-weight:700;opacity:.9}
+
+/* ---------- cards ---------- */
+.body{position:absolute;left:16px;right:16px}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:24px;padding:14px 16px;box-shadow:0 10px 30px -14px rgba(30,40,30,.22)}
+.dark .card{box-shadow:none}
+.wird{position:relative;border-radius:28px;padding:18px 18px 16px;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 90% at 100% 0%,#17604C 0%,#0B4A3B 45%,#083428 100%);box-shadow:0 18px 36px -16px rgba(8,52,40,.65),inset 0 1px 0 rgba(255,255,255,.12)}
+.dark .wird{background:radial-gradient(120% 90% at 100% 0%,#174F40 0%,#0F3A2F 45%,#0A2620 100%);box-shadow:inset 0 0 0 1px rgba(214,181,104,.22)}
+.pat{position:absolute;inset:0;opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%23F2D78E' stroke-width='1'><path d='M28 6l6 8h10v10l8 4-8 4v10H34l-6 8-6-8H12V32l-8-4 8-4V14h10z'/><rect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/><circle cx='28' cy='28' r='4'/></g></svg>");background-size:56px;-webkit-mask-image:linear-gradient(200deg,#000 10%,transparent 75%);mask-image:linear-gradient(200deg,#000 10%,transparent 75%)}
+.wird>*:not(.pat){position:relative}
+.tagg{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#F2D78E;background:rgba(242,215,142,.12);border:1px solid rgba(242,215,142,.28);border-radius:12px;padding:1px 10px}
+.wt{font-family:Amiri;font-weight:700;font-size:29px;line-height:1.25;margin-top:6px}
+.ws{font-size:13px;font-weight:700;opacity:.82;margin-top:2px}
+.ws b{color:#F2D78E;font-weight:900}
+.cta{margin-top:14px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:16px;color:#3B2B06;
+  background:linear-gradient(180deg,#F6E2A6,#DDB866);box-shadow:0 6px 16px -6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.cta svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cta span.pg{font-weight:900}
+
+.ph{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900}
+.ph small{font-size:12px;font-weight:800;color:var(--gold)}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px;gap:2px}
+.pcl{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0 8px;border-radius:16px;font-size:12.5px;font-weight:800}
+.pcl small{font-size:11px;font-weight:700;color:var(--ink2)}
+.pcl.now{background:linear-gradient(180deg,rgba(214,181,104,.22),rgba(214,181,104,.06));box-shadow:inset 0 0 0 1px rgba(214,181,104,.45)}
+.pcl.now small{color:var(--gold)}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--hair);margin-top:6px;display:flex;align-items:center;justify-content:center}
+.ck.ok{background:var(--primary);border-color:var(--primary)}
+.ck.ok:after{content:"";width:10px;height:5px;border-left:2.4px solid var(--surface);border-bottom:2.4px solid var(--surface);transform:rotate(-45deg) translate(1px,-1px)}
+.ck.cur{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(214,181,104,.18)}
+
+.had{position:relative;overflow:hidden}
+.had .q{font-variant-ligatures:no-common-ligatures;font-family:Amiri;font-size:21px;line-height:1.8;margin-top:4px}
+.had .src{font-size:11.5px;font-weight:700;color:var(--ink2)}
+
+.nav{position:absolute;bottom:16px;left:14px;right:14px;height:70px;border-radius:35px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.6);display:flex;justify-content:space-around;align-items:center;padding:0 6px;box-shadow:0 14px 34px -10px rgba(20,30,25,.35);z-index:15}
+.dark .nav{border-color:rgba(255,255,255,.08)}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:800;color:var(--ink2);width:64px;padding:7px 0 6px;border-radius:28px}
+.nav div.on{background:var(--pc);color:var(--onPc)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- create ---------- */
+.topbar{position:absolute;top:54px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between}
+.rnd{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;flex:none}
+.rnd svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;height:124px;border-radius:22px;background:var(--card);border:1px solid var(--hair);padding:14px 14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.tile .num{position:absolute;top:10px;right:14px;font-family:Amiri;font-weight:700;font-size:34px;line-height:1;color:var(--gold)}
+.tile b{font-size:15.5px;font-weight:900;line-height:1.3}
+.tile small{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.4}
+.tile.on{color:#fff;border:0;background:radial-gradient(130% 100% at 100% 0%,#17604C,#0B4A3B 55%,#083428);box-shadow:0 14px 28px -12px rgba(8,52,40,.7),0 0 0 2px #D6B568}
+.tile.on small{color:rgba(255,255,255,.78)}
+.tile.on .num{color:#F2D78E}
+.tick{position:absolute;top:12px;left:12px;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#F6E2A6,#DDB866);display:flex;align-items:center;justify-content:center}
+.tick:after{content:"";width:9px;height:4.5px;border-left:2.3px solid #3B2B06;border-bottom:2.3px solid #3B2B06;transform:rotate(-45deg) translate(1px,-1px)}
+.badge{position:absolute;top:13px;left:42px;font-size:10px;font-weight:900;color:#3B2B06;background:#F2E7C8;border-radius:8px;padding:0 7px;line-height:20px}
+.sum{border-radius:24px;padding:16px 18px;background:linear-gradient(180deg,#F4EBD3,#FBF5E6);border:1px solid #E7D7AE;position:relative;overflow:hidden}
+.bars{display:flex;gap:3px;align-items:flex-end;height:34px;margin-top:12px;direction:rtl}
+.bars i{flex:1;border-radius:3px;background:linear-gradient(180deg,#2E7A62,#0B4A3B);opacity:.9}
+.bars i.d{background:#0B4A3B;opacity:1}
+.note{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;font-weight:700;color:#4b4d45;background:rgba(255,255,255,.65);border-radius:12px;padding:7px 10px}
+.note svg{width:17px;height:17px;stroke:#0B4A3B;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.big{height:58px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:17.5px;color:#fff;background:linear-gradient(180deg,#14614D,#0B4A3B);box-shadow:0 14px 26px -12px rgba(8,52,40,.8),inset 0 1px 0 rgba(255,255,255,.18)}
+
+/* ---------- reader ---------- */
+.paper{position:absolute;inset:0;background:radial-gradient(130% 70% at 50% 40%,#FFFBF0 0%,#F8F0DC 75%,#F0E5C9 100%)}
+.dark .paper{background:radial-gradient(130% 70% at 50% 40%,#131B18 0%,#0E1412 80%,#0A0F0D 100%)}
+.rhead{position:absolute;top:54px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;font-family:Amiri;font-weight:700;font-size:16px;color:var(--gold)}
+.orn{position:absolute;left:22px;right:22px;height:10px}
+.frm{position:absolute;left:14px;right:14px;border:1px solid rgba(134,101,27,.35);border-radius:6px}
+.frm:before{content:"";position:absolute;inset:3px;border:0.75px solid rgba(134,101,27,.22);border-radius:4px}
+.dark .frm{border-color:rgba(214,181,104,.22)}.dark .frm:before{border-color:rgba(214,181,104,.12)}
+.qtext{position:absolute;left:28px;right:28px;font-family:AmiriQ;color:var(--ink);text-align:justify;text-align-last:center}
+.dark .qtext{color:#E6E0CF}
+.am{font-family:AmiriQ;color:var(--gold)}
+.hl{background:linear-gradient(180deg,rgba(214,181,104,0) 8%,rgba(214,181,104,.32) 8%,rgba(214,181,104,.32) 92%,rgba(214,181,104,0) 92%);border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 3px}
+.strip{position:absolute;left:14px;right:14px;bottom:22px;height:62px;border-radius:31px;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);display:flex;align-items:center;gap:10px;padding:0 10px 0 10px;box-shadow:0 12px 28px -14px rgba(40,30,10,.4);z-index:5}
+.sep{width:1px;height:30px;background:var(--hair);flex:none}
+.eye{width:40px;height:40px;border-radius:50%;background:var(--high);display:flex;align-items:center;justify-content:center;flex:none}
+.eye svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pgno{font-family:Amiri;font-weight:700;font-size:17px;color:var(--gold);min-width:34px;text-align:center}
+.play{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#14614D,#0B4A3B);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px -6px rgba(8,52,40,.8)}
+.dark .play{background:linear-gradient(180deg,#8FDDBD,#6CC3A1)}
+.play svg{width:18px;height:18px;fill:#fff}
+.dark .play svg{fill:#0D1311}
+.aud{position:absolute;left:12px;right:12px;bottom:18px;border-radius:30px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);padding:14px 16px 14px;box-shadow:0 16px 34px -14px rgba(40,30,10,.45);z-index:5}
+.av{width:42px;height:42px;border-radius:14px;flex:none;background:radial-gradient(circle at 30% 20%,#1d6b55,#0B4A3B 70%);display:flex;align-items:center;justify-content:center}
+.av svg{width:22px;height:22px;stroke:#F2D78E;fill:none;stroke-width:2;stroke-linecap:round}
+.prog{height:4px;border-radius:2px;background:var(--high);margin:12px 0 0;position:relative}
+.prog i{position:absolute;right:0;top:0;bottom:0;width:58%;border-radius:2px;background:linear-gradient(270deg,#0B4A3B,#2E7A62)}
+.prog i:after{content:"";position:absolute;left:-5px;top:-4px;width:12px;height:12px;border-radius:50%;background:#0B4A3B;box-shadow:0 0 0 3px rgba(11,74,59,.15)}
+.ctr{display:flex;align-items:center;justify-content:center;gap:28px;margin:10px 0 12px}
+.ctr .s{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ctr .s svg{width:22px;height:22px;fill:var(--ink)}
+.pp{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#14614D,#0B4A3B);box-shadow:0 0 0 5px rgba(214,181,104,.35),0 10px 20px -8px rgba(8,52,40,.8)}
+.pp svg{width:22px;height:22px;fill:#fff}
+.chips{display:flex;justify-content:center;gap:8px}
+.chip{height:32px;border-radius:16px;background:var(--high);display:flex;align-items:center;gap:6px;padding:0 13px;font-weight:800;font-size:12px;color:var(--ink)}
+.chip svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip.on{background:var(--pc);color:var(--onPc)}
+
+/* ---------- behind sheet ---------- */
+.dim{position:absolute;inset:0;background:rgba(12,22,18,.38);backdrop-filter:blur(2px);z-index:30}
+.bs{position:absolute;left:0;right:0;bottom:0;z-index:31;background:var(--card);border-radius:34px 34px 0 0;padding:12px 22px 34px;box-shadow:0 -20px 50px rgba(0,0,0,.25)}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--hair);margin:0 auto 6px}
+.chart{display:flex;gap:6px;align-items:flex-end;height:78px;margin-top:6px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink2)}
+.chart i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:#DCE8E0;position:relative}
+.chart i.add{background:linear-gradient(180deg,#E9D49A 0 22%,#DCE8E0 22%)}
+.chart div.skip i{background:repeating-linear-gradient(135deg,#EFE9D8 0 4px,#F7F2E5 4px 8px)}
+
+/* ================= prep additions ================= */
+#main{padding-bottom:10px}
+#shares{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;margin-top:80px}
+.ico24{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ttl{font-family:Amiri;font-weight:700;font-size:32px;line-height:1.3}
+.subt{font-size:13.5px;color:var(--ink2);font-weight:700;line-height:1.6}
+.bgpat{position:absolute;left:0;right:0;top:0;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%2386651B' stroke-width='1'><path d='M28 6l6 8h10v10l8 4-8 4v10H34l-6 8-6-8H12V32l-8-4 8-4V14h10z'/><rect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/><circle cx='28' cy='28' r='4'/></g></svg>");background-size:56px;-webkit-mask-image:linear-gradient(180deg,#000 20%,transparent);mask-image:linear-gradient(180deg,#000 20%,transparent)}
+.dark .bgpat{filter:invert(1) sepia(1) saturate(3) hue-rotate(5deg);opacity:.08}
+.ttlbar{font-weight:900;font-size:15px;color:var(--ink2)}
+
+/* hub tiles */
+.htiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ht{position:relative;height:128px;border-radius:22px;background:var(--card);border:1px solid var(--hair);padding:12px 14px 12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 26px -16px rgba(30,40,30,.25)}
+.ht .ib{width:40px;height:40px;border-radius:13px;background:var(--pc);color:var(--primary);display:flex;align-items:center;justify-content:center}
+.ht b{font-size:15px;font-weight:900;line-height:1.3;margin-top:auto}
+.ht small{font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.5}
+.ht .st{position:absolute;top:14px;left:12px;font-size:10.5px;font-weight:900;border-radius:9px;padding:0 8px;line-height:20px;background:var(--high);color:var(--ink2)}
+.ht .st.ok{background:#DCE8E0;color:#0B4A3B}
+.ht .st.new{background:#F2E7C8;color:#6B5015}
+.ht .mb{height:5px;border-radius:3px;background:var(--high);margin-top:6px;position:relative;overflow:hidden}
+.ht .mb i{position:absolute;right:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(270deg,#0B4A3B,#2E7A62)}
+.ht.on{border:0;color:#fff;background:radial-gradient(130% 100% at 100% 0%,#17604C,#0B4A3B 55%,#083428);box-shadow:0 14px 28px -12px rgba(8,52,40,.7),0 0 0 2px #D6B568}
+.ht.on small{color:rgba(255,255,255,.8)}
+.ht.on .ib{background:rgba(242,215,142,.16);color:#F2D78E}
+.ht.on .mb{background:rgba(255,255,255,.16)}
+.ht.on .mb i{background:linear-gradient(270deg,#F6E2A6,#D2A851)}
+
+/* habit rows */
+.hb{display:flex;align-items:center;gap:12px;height:68px;border-radius:22px;background:var(--card);border:1px solid var(--hair);padding:0 12px 0 10px;margin-bottom:9px}
+.hb .ic{width:44px;height:44px;border-radius:15px;background:var(--pc);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none}
+.hb .tx{flex:1;line-height:1.35;min-width:0}
+.hb .tx b{display:block;font-size:15.5px;font-weight:900}
+.hb .tx small{font-size:12px;font-weight:700;color:var(--ink2)}
+.hb .go{width:50px;height:50px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;border:2px dashed var(--gold2);color:var(--gold)}
+.hb .go svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hb.done{background:linear-gradient(270deg,rgba(220,232,224,.9),var(--card))}
+.hb.done .go{border:0;background:linear-gradient(180deg,#14614D,#0B4A3B);color:#fff;box-shadow:0 6px 14px -6px rgba(8,52,40,.8)}
+.hb.half .go{border-style:solid}
+
+/* picker options */
+.opt{position:relative;display:flex;align-items:center;gap:12px;border-radius:22px;background:var(--card);border:1.5px solid var(--hair);padding:14px 14px;margin-bottom:10px}
+.opt .ic{width:48px;height:48px;border-radius:16px;background:var(--pc);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none}
+.opt .tx{flex:1;line-height:1.45}
+.opt .tx b{display:block;font-size:16px;font-weight:900}
+.opt .tx small{font-size:12px;font-weight:700;color:var(--ink2)}
+.opt .cb{width:28px;height:28px;border-radius:9px;border:2px solid var(--hair);flex:none;display:flex;align-items:center;justify-content:center}
+.opt.on{border-color:#D6B568;background:linear-gradient(270deg,#FBF4E0,var(--card));box-shadow:0 10px 24px -14px rgba(134,101,27,.55)}
+.opt.on .cb{border:0;background:linear-gradient(180deg,#14614D,#0B4A3B)}
+.opt.on .cb:after{content:"";width:10px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+
+/* toggles / steppers */
+.tg{width:48px;height:28px;border-radius:14px;background:var(--high);border:1px solid var(--hair);position:relative;flex:none}
+.tg:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tg.on{background:var(--primary);border-color:var(--primary)}.tg.on:after{right:auto;left:3px}
+.stp{width:40px;height:40px;border-radius:50%;background:var(--high);display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.stp svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round}
+.srow{display:flex;align-items:center;gap:12px;padding:10px 0}
+.srow+.srow{border-top:1px solid var(--hair)}
+.srow .tx{flex:1;line-height:1.4}
+.srow .tx b{display:block;font-size:14.5px;font-weight:900}
+.srow .tx small{font-size:11.5px;font-weight:700;color:var(--ink2)}
+.qchip{height:44px;min-width:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;background:var(--card);border:1px solid var(--hair);padding:0 12px}
+.qchip.on{background:var(--primary);color:var(--surface);border-color:var(--primary)}
+.ghost{height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:var(--ink2);border:1.5px solid var(--hair);background:transparent}
+
+/* imsakiya table */
+.itab{border-radius:20px;background:var(--card);border:1px solid var(--hair);overflow:hidden}
+.itr{display:grid;grid-template-columns:54px 1fr 74px 74px;align-items:center;height:17.6px;font-size:11.5px;font-weight:800;text-align:center;padding:0 8px}
+.itr:nth-child(even){background:rgba(239,233,216,.45)}
+.itr .t{font-family:Cairo;direction:ltr;font-feature-settings:"tnum";letter-spacing:.2px}
+.itr.h{height:40px;background:var(--high)!important;font-size:11.5px;font-weight:900;color:var(--ink2);line-height:1.15}
+.itr.h small{display:block;font-size:9.5px;font-weight:800;color:var(--gold)}
+.itr.today{background:linear-gradient(90deg,#F4E2AE,#F8EBC4)!important;color:#3B2B06;font-weight:900;box-shadow:inset 0 0 0 1.5px #D6B568;border-radius:8px;height:22px;margin:1px 4px}
+.itr .fri{color:var(--gold)}
+
+/* widgets */
+.wall{position:absolute;inset:0}
+.wg{position:absolute;border-radius:28px;overflow:hidden}
+.appi{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:800;width:72px}
+.appi i{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center}
+.appi i svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* share cards */
+.share{width:540px;height:675px;position:relative;overflow:hidden;flex:none;font-family:Cairo}
+.thumb{border-radius:12px;overflow:hidden;position:relative;flex:none}
+.thumb>.share{transform-origin:top right;position:absolute;top:0;right:0}
+</style></head><body>
+<div id="main"><h1 class="title">سكينة · تجهيزات رمضان</h1>
+<p class="sub">من رجب لحد العيد · كل حاجة بلمسة أو اتنين · وكلها اختيارية</p>
+<div id="sheet"></div></div>
+<div id="shares"></div>
+<script>
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+/* deterministic random for stars */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const statusBar = (white) => `<div class="status ${white?'w':''}"><span>٩:٤١</span><span class="ic">
+ <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+ <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.500" y="2.500" width="16" height="8" rx="2"/><rect x="25" y="4.500" width="1.600" height="4" rx=".8" opacity=".45"/></svg></span></div>`;
+
+/* layered skyline: far / mid / near. win = lit window colour */
+function skyline(c, id){
+  const minaret = (x, top) => `<g fill="${c.near}">
+    <rect x="${x-4}" y="${top}" width="8" height="${200-top}"/>
+    <rect x="${x-7}" y="${top+24}" width="14" height="3.500" rx="1"/><rect x="${x-6}" y="${top+52}" width="12" height="3" rx="1"/>
+    <path d="M${x-4} ${top} L${x} ${top-14} L${x+4} ${top} Z"/><circle cx="${x}" cy="${top-17}" r="1.600"/></g>
+    <rect x="${x-1}" y="${top+8}" width="2" height="7" rx="1" fill="${c.win}"/><rect x="${x-1}" y="${top+34}" width="2" height="7" rx="1" fill="${c.win}"/>`;
+  return `<svg viewBox="0 0 390 200" preserveAspectRatio="xMidYMax slice" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:200px">
+  <defs><linearGradient id="hz${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haze}" stop-opacity="0"/><stop offset="1" stop-color="${c.haze}" stop-opacity=".55"/></linearGradient></defs>
+  <rect x="0" y="90" width="390" height="110" fill="url(#hz${id})"/>
+  <g fill="${c.far}">
+    <rect x="0" y="140" width="34" height="60"/><rect x="30" y="126" width="22" height="74"/><path d="M60 200v-52h26v-8a13 13 0 0126 0v8h10v52z"/>
+    <rect x="128" y="146" width="30" height="54"/><path d="M262 200v-58h18v-14l6-10 6 10v14h22v58z"/><rect x="318" y="136" width="26" height="64"/><path d="M344 200v-50a16 16 0 0132 0v50z"/><rect x="372" y="130" width="18" height="70"/>
+  </g>
+  <g fill="${c.mid}">
+    <rect x="0" y="162" width="58" height="38"/><path d="M14 162v-38l4-10 4 10v38z"/><rect x="58" y="170" width="40" height="30"/><path d="M98 200v-36a14 14 0 0128 0v36z"/>
+    <rect x="252" y="168" width="44" height="32"/><path d="M296 200v-30a18 18 0 0136 0v30z"/><rect x="330" y="160" width="60" height="40"/><path d="M362 160v-30l4-9 4 9v30z"/>
+  </g>
+  <g fill="${c.win}" opacity=".9">
+    <rect x="66" y="176" width="3" height="5" rx="1.500"/><rect x="76" y="176" width="3" height="5" rx="1.500"/><rect x="86" y="182" width="3" height="5" rx="1.500"/>
+    <rect x="262" y="178" width="3" height="5" rx="1.500"/><rect x="272" y="178" width="3" height="5" rx="1.500"/><rect x="340" y="172" width="3" height="5" rx="1.500"/><rect x="350" y="180" width="3" height="5" rx="1.500"/><rect x="376" y="172" width="3" height="5" rx="1.500"/>
+    <rect x="22" y="174" width="3" height="5" rx="1.500"/><rect x="40" y="180" width="3" height="5" rx="1.500"/>
+  </g>
+  <g transform="translate(-72 0)">${minaret(140, 58)}${minaret(250, 58)}
+  <g fill="${c.near}">
+    <path d="M150 200v-46h90v46z"/>
+    <path d="M158 156c0-26 16-40 37-52 21 12 37 26 37 52z"/>
+    <rect x="193.500" y="88" width="3" height="16"/>
+    <path d="M195 76a7 7 0 1 0 5 12a5.500 5.500 0 1 1 -5 -12z"/>
+    <path d="M150 168a14 14 0 0128 0z"/><path d="M212 168a14 14 0 0128 0z"/>
+    <rect x="118" y="178" width="154" height="22"/>
+  </g>
+  <g fill="${c.win}">
+    <path d="M168 200v-18a4 4 0 018 0v18z" opacity=".9"/><path d="M214 200v-18a4 4 0 018 0v18z" opacity=".9"/>
+    <path d="M189 200v-26a6 6 0 0112 0v26z"/>
+    <path d="M174 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/><path d="M186 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/><path d="M199 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/><path d="M211 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/>
+  </g></g></svg>`;
+}
+
+const SKIES = {
+  day:{ h:340, stops:[['0','#18365A'],['.42','#4B7397'],['.78','#C9B596'],['1','#EBCB9A']], sun:[110,112,'#FFF3D6'],
+        city:{far:'#A69C88',mid:'#6F6A60',near:'#1F2A2A',win:'#F3CF7A',haze:'#F1D7A8'}, stars:0 },
+  dayDark:{ h:340, stops:[['0','#0B1828'],['.5','#1F3A55'],['.85','#6E6152'],['1','#8F7556']], sun:[110,112,'#E8C98F'],
+        city:{far:'#3F4A4C',mid:'#28302F',near:'#0D1311',win:'#D6B568',haze:'#8F7556'}, stars:0 },
+  night:{ h:350, stops:[['0','#060B1E'],['.45','#13204A'],['.8','#3B3466'],['1','#6E4E6E']], moon:true,
+        city:{far:'#2B2D4E',mid:'#1A1C36',near:'#0A0C1A',win:'#F6CF6E',haze:'#8A5C76'}, stars:70 }
+};
+function sky(k, id){
+  const s = SKIES[k]; let o = `<svg class="sk" viewBox="0 0 390 ${s.h}" preserveAspectRatio="none"><defs>
+   <linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">${s.stops.map(t=>`<stop offset="${t[0]}" stop-color="${t[1]}"/>`).join('')}</linearGradient>
+   <radialGradient id="sg${id}"><stop offset="0" stop-color="${s.sun?s.sun[2]:'#FFF1C9'}" stop-opacity=".95"/><stop offset=".18" stop-color="${s.sun?s.sun[2]:'#FFF1C9'}" stop-opacity=".55"/><stop offset="1" stop-color="${s.sun?s.sun[2]:'#FFF1C9'}" stop-opacity="0"/></radialGradient>
+   <filter id="bl${id}"><feGaussianBlur stdDeviation="8"/></filter></defs>
+   <rect width="390" height="${s.h}" fill="url(#g${id})"/>`;
+  if (s.sun){ o += `<circle cx="${s.sun[0]}" cy="${s.sun[1]}" r="120" fill="url(#sg${id})"/><circle cx="${s.sun[0]}" cy="${s.sun[1]}" r="17" fill="${s.sun[2]}" opacity=".9"/>
+     <g filter="url(#bl${id})" fill="#fff" opacity=".16"><ellipse cx="90" cy="120" rx="90" ry="14"/><ellipse cx="250" cy="96" rx="70" ry="10"/><ellipse cx="160" cy="200" rx="110" ry="12"/></g>`; }
+  if (s.stars){ for(let i=0;i<s.stars;i++){ const x=rnd()*390, y=rnd()*210+40, r=rnd()*1.1+.3; o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.25).toFixed(2)}"/>`; } }
+  if (s.moon){ o += `<circle cx="172" cy="140" r="80" fill="url(#sg${id})" opacity=".5"/>
+     <path d="M172 116a24 24 0 1 0 18 40a19.500 19.500 0 1 1 -18 -40z" fill="#FBE7B0" transform="rotate(-20 172 140)"/>`;
+     // lanterns
+     const lan=(x,len,sc)=>`<g transform="translate(${x} 0)"><line x1="0" y1="0" x2="0" y2="${len}" stroke="#D6B568" stroke-width="1" opacity=".7"/>
+       <g transform="translate(0 ${len}) scale(${sc})"><circle cx="0" cy="22" r="22" fill="#F6CF6E" opacity=".18"/><path d="M-6 0h12l3 6h-18z" fill="#C99A3D"/><path d="M-9 6h18l-3 26h-12z" fill="#F6CF6E"/><path d="M-9 6h18l-3 26h-12z" fill="none" stroke="#9C7526" stroke-width="1.200"/><path d="M0 6v26M-5 6l1 26M5 6l-1 26" stroke="#9C7526" stroke-width=".8"/><path d="M-6 32h12l-6 7z" fill="#C99A3D"/></g></g>`;
+     o += lan(78,70,.85) + lan(104,104,.7) + lan(126,54,.55); }
+  return o + `</svg>` + skyline(s.city, id);
+}
+
+/* segmented ring: 21 page pills */
+function ring(size, done, total, light, center){
+  const R = 42, n = total, gap = 4.5, out = [];
+  for (let i=0;i<n;i++){
+    const a0 = -90 + i*360/n + gap/2, a1 = -90 + (i+1)*360/n - gap/2;
+    const p = a => [50 + R*Math.cos(a*Math.PI/180), 50 + R*Math.sin(a*Math.PI/180)];
+    const [x0,y0] = p(a0), [x1,y1] = p(a1);
+    out.push(`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${i<done?'url(#rg)':light}" stroke-width="7" stroke-linecap="round" fill="none"/>`);
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none;overflow:visible"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E6AE"/><stop offset="1" stop-color="#D2A851"/></linearGradient></defs>${out.join('')}${center||''}</svg>`;
+}
+
+const ICON = {
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',
+  hadith:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/>',
+  mushaf:'<path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13"/>',
+  salah:'<path d="M4 20h16M6 20v-7a6 6 0 0112 0v7M12 4v3M10.500 5.500h3"/>',
+  more:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>'
+};
+const nav = () => `<div class="nav">${[['home','الرئيسية',1],['hadith','الأحاديث'],['mushaf','المصحف'],['salah','الصلاة'],['more','المزيد']].map(t=>`<div class="${t[2]?'on':''}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg>${t[1]}</div>`).join('')}</div>`;
+
+const arrowL = '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const crescent = (c='#F6DE9C',s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15A7.500 7.500 0 1 1 15 3z" fill="${c}"/></svg>`;
+
+function wirdCard(o){
+  const center = `<text x="50" y="50" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="25" fill="#fff">${ar(o.done)}</text><text x="50" y="68" text-anchor="middle" font-family="Cairo" font-weight="700" font-size="11.500" fill="#F2D78E">من ${ar(o.total)}</text>`;
+  return `<div class="wird"><div class="pat"></div>
+   <div style="display:flex;align-items:center;gap:14px">
+    <div style="flex:1;min-width:0"><span class="tagg">${crescent('#F2D78E',12)} ${o.tag}</span>
+      <div class="wt">${o.title}</div><div class="ws">${o.sub}</div></div>
+    ${ring(94,o.done,o.total,'rgba(255,255,255,.16)',center)}
+   </div>
+   <div class="cta">كمّل من صفحة <span class="pg">${ar(o.page)}</span>${arrowL}</div></div>`;
+}
+function prayerCard(names, times, ok, cur, head){
+  return `<div class="card"><div class="ph"><span>${head}</span><small>${ok.length?'صلّيت '+ar(ok.length)+' من ٥':''}</small></div><div class="pgrid">${names.map((n,i)=>`<div class="pcl ${i===cur?'now':''}"><span>${n}</span><small>${times[i]}</small><span class="ck ${ok.includes(i)?'ok':''} ${i===cur?'cur':''}"></span></div>`).join('')}</div></div>`;
+}
+const PN = ['الفجر','الظهر','العصر','المغرب','العشاء'];
+const hadith = `<div class="card had"><div class="ph"><span>حديث اليوم</span><small>مشاركة</small></div><div class="q">«إنما الأعمال بالنيات…»</div><div class="src">متفق عليه</div></div>`;
+
+function home(o){
+  const dark = o.dark;
+  return `<div class="phone ${dark?'dark':''}">${statusBar(true)}
+   <div class="hero" style="height:${o.night?350:340}px">${sky(o.sky,o.id)}
+     <div class="htxt" style="top:62px"><div class="hdate">${o.date}</div><span class="gpill">${crescent()} ${o.pill}</span></div>
+     <div class="htxt" style="top:${o.night?134:140}px">${o.big}</div>
+   </div>
+   <div class="body" style="top:${o.night?314:300}px">${wirdCard(o.wird)}
+     <div style="height:10px"></div>${prayerCard(PN,o.times,o.ok,o.cur,o.night?'صلوات النهارده':'صلواتك النهارده')}
+     <div style="height:10px"></div>${hadith}</div>
+   ${nav()}${o.extra||''}</div>`;
+}
+
+const dayHome = (dark, id, extra) => home({ id, dark, sky: dark?'dayDark':'day',
+  date:'الأحد · ١١ شعبان ١٤٤٨ هـ', pill:'رمضان بعد <b>١٨</b> يوم',
+  big:`<div class="plbl">الصلاة الجاية · ١٢:١٤ م</div><div class="pname">الظهر</div><div class="prow"><span class="plbl">باقي</span><span class="cd">٢:١٤:٣٢</span></div>`,
+  wird:{tag:'ختمة رمضان', title:'ورد النهارده', sub:'قريت <b>٨</b> من ٢١ صفحة · باقي ١٣', done:8,total:21,page:571},
+  times:['٥:٢٢ ص','١٢:١٤ م','٢:٤٦ م','٥:١٣ م','٦:٣٨ م'], ok:[0], cur:1, extra });
+
+/* ================= prep screens ================= */
+const I = {
+  back:'<path d="M9 6l6 6-6 6"/>',
+  bag:'<path d="M5 9.5h14l-1.2 10.5H6.2z"/><path d="M9 9.5V7.5a3 3 0 016 0v2"/><path d="M5.6 14h12.8"/>',
+  mushaf:'<path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13"/>',
+  salah:'<path d="M4 20h16M6 20v-7a6 6 0 0112 0v7M12 4v3M10.5 5.5h3"/>',
+  beads:'<circle cx="12" cy="10" r="6" stroke-dasharray="0.1 3.1" stroke-width="3"/><path d="M12 16.5v2.5M10.3 21h3.4"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+  table:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M4 14.5h16M10 9.5V20"/>',
+  sunrise:'<path d="M3.5 18.5h17M7 18.5a5 5 0 0110 0M12 5v3M5.6 9.6l1.6 1.6M18.4 9.6l-1.6 1.6"/>',
+  widget:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>',
+  card:'<rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>',
+  share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chevL:'<path d="M15 6l-6 6 6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7"/>',
+  bell:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+  undo:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2"/>',
+  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  phone:'<path d="M6 3.5h3l1.5 4.5-2 1.5a11 11 0 006 6l1.5-2 4.5 1.5v3a2 2 0 01-2 2A16 16 0 014 5.5a2 2 0 012-2z"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>', cam:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
+};
+const sv = (k, s=22, st='') => `<svg class="ico24" viewBox="0 0 24 24" style="width:${s}px;height:${s}px;${st}">${I[k]}</svg>`;
+const topbar = (title, left='') => `<div class="topbar" style="z-index:6"><div class="rnd"><svg viewBox="0 0 24 24">${I.back}</svg></div><div class="ttlbar">${title}</div>${left?`<div class="rnd"><svg viewBox="0 0 24 24">${I[left]}</svg></div>`:'<div style="width:40px"></div>'}</div>`;
+const paperBg = (h=300) => `<div class="paper" style="background:linear-gradient(180deg,#F3ECD9 0,#FAF6EC ${h}px)"></div><div class="bgpat" style="height:${h}px"></div>`;
+const navOn = (on) => `<div class="nav">${[['home','الرئيسية'],['hadith','الأحاديث'],['mushaf','المصحف'],['salah','الصلاة'],['more','المزيد']].map((t,i)=>`<div class="${i===on?'on':''}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg>${t[1]}</div>`).join('')}</div>`;
+const sparkle = (x,y,s,c='#E9C46A') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10C1 -3 3 -1 10 0C3 1 1 3 0 10C-1 3 -3 1 -10 0C-3 -1 -1 -3 0 -10z" fill="${c}"/>`;
+const lanG = (x,len,sc,glow=.18) => `<g transform="translate(${x} 0)"><line x1="0" y1="0" x2="0" y2="${len}" stroke="#D6B568" stroke-width="1.2" opacity=".7"/>
+   <defs><radialGradient id="lglow"><stop offset="0" stop-color="#F6CF6E" stop-opacity=".75"/><stop offset=".45" stop-color="#F6CF6E" stop-opacity=".25"/><stop offset="1" stop-color="#F6CF6E" stop-opacity="0"/></radialGradient></defs><g transform="translate(0 ${len}) scale(${sc})"><circle cx="0" cy="20" r="34" fill="url(#lglow)" opacity="${Math.min(1,glow*3)}"/><path d="M-6 0h12l3 6h-18z" fill="#C99A3D"/><path d="M-9 6h18l-3 26h-12z" fill="#F6CF6E"/><path d="M-9 6h18l-3 26h-12z" fill="none" stroke="#9C7526" stroke-width="1.2"/><path d="M0 6v26M-5 6l1 26M5 6l-1 26" stroke="#9C7526" stroke-width=".8"/><path d="M-6 32h12l-6 7z" fill="#C99A3D"/></g></g>`;
+
+/* ---------- the bag illustration ---------- */
+function bagSVG(w, o={}){
+  const beads = Array.from({length:13},(_,i)=>{const t=i/12; return `<circle cx="${(84+52*t).toFixed(1)}" cy="${(112+36*Math.sin(Math.PI*t)).toFixed(1)}" r="3.6" fill="#E9C877" stroke="#9C7526" stroke-width=".8"/>`}).join('');
+  return `<svg width="${w}" height="${w*260/320}" viewBox="0 0 320 260" style="display:block;overflow:visible">
+  <defs>
+   <radialGradient id="bglow"><stop offset="0" stop-color="#F6DE9C" stop-opacity=".75"/><stop offset=".55" stop-color="#F6DE9C" stop-opacity=".18"/><stop offset="1" stop-color="#F6DE9C" stop-opacity="0"/></radialGradient>
+   <linearGradient id="bbody" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#1B6E57"/><stop offset=".5" stop-color="#0B4A3B"/><stop offset="1" stop-color="#062C23"/></linearGradient>
+   <linearGradient id="bband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C877"/><stop offset="1" stop-color="#B68A36"/></linearGradient>
+   <pattern id="bpat" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 3l3.5 4.5h5v5L28 15l-4.5 2.5v5h-5L15 27l-3.5-4.5h-5v-5L2 15l4.5-2.5v-5h5z" fill="none" stroke="#F2D78E" stroke-width=".8" opacity=".28"/></pattern>
+   <clipPath id="bclip"><path d="M42 104 A118 20 0 0 0 278 104 L290 222 Q292 240 272 240 H48 Q28 240 30 222 Z"/></clipPath>
+  </defs>
+  ${o.glow===false?'':'<circle cx="160" cy="130" r="150" fill="url(#bglow)"/>'}
+  <ellipse cx="160" cy="246" rx="128" ry="9" fill="rgba(60,40,10,.20)"/>
+  <path d="M112 104C112 38 208 38 208 104" stroke="#6E4E1A" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M114 96C116 46 204 46 206 96" stroke="#D6B568" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="160" cy="104" rx="118" ry="20" fill="#04221A"/>
+  <g transform="translate(226 52) rotate(14)"><rect x="0" y="0" width="24" height="70" rx="11" fill="#A9473A"/><path d="M0 14h24M0 22h24M0 48h24M0 56h24" stroke="#E9C877" stroke-width="2.4"/><ellipse cx="12" cy="3" rx="11" ry="4" fill="#C9665A"/></g>
+  <g transform="translate(112 36) rotate(-14)"><rect width="54" height="72" rx="5" fill="#0E5544" stroke="#D6B568" stroke-width="2.4"/><rect x="5.5" y="5.5" width="43" height="61" rx="3" fill="none" stroke="#D6B568" stroke-width=".9"/><path d="M27 20l11 14-11 14-11-14z" fill="none" stroke="#F2D78E" stroke-width="1.6"/><circle cx="27" cy="34" r="3" fill="#F2D78E"/></g>
+  <g transform="translate(186 20) scale(1.55)"><circle cx="0" cy="22" r="24" fill="#F6CF6E" opacity=".35"/><path d="M-2 -6a2 2 0 014 0v6h-4z" fill="#9C7526"/><path d="M-6 0h12l3 6h-18z" fill="#C99A3D"/><path d="M-9 6h18l-3 26h-12z" fill="#F6CF6E"/><path d="M-9 6h18l-3 26h-12z" fill="none" stroke="#9C7526" stroke-width="1.2"/><path d="M0 6v26M-5 6l1 26M5 6l-1 26" stroke="#9C7526" stroke-width=".8"/><path d="M-6 32h12l-6 7z" fill="#C99A3D"/></g>
+  <path d="M42 104 A118 20 0 0 0 278 104 L290 222 Q292 240 272 240 H48 Q28 240 30 222 Z" fill="url(#bbody)"/>
+  <g clip-path="url(#bclip)">
+    <rect x="0" y="80" width="320" height="180" fill="url(#bpat)"/>
+    <ellipse cx="96" cy="150" rx="60" ry="40" fill="#fff" opacity=".06"/>
+    <rect x="84" y="90" width="16" height="170" fill="#B68A36" opacity=".9"/><rect x="220" y="90" width="16" height="170" fill="#B68A36" opacity=".9"/>
+    <path d="M87 120V240M97 120V240M223 120V240M233 120V240" stroke="#6E4E1A" stroke-width=".9" stroke-dasharray="3 3"/>
+    <rect x="0" y="160" width="320" height="28" fill="url(#bband)"/>
+    <path d="M0 164.5H320M0 183.5H320" stroke="#6E4E1A" stroke-width=".9" stroke-dasharray="3 3" opacity=".8"/>
+    <rect x="0" y="226" width="320" height="20" fill="#03190F" opacity=".45"/>
+  </g>
+  <rect x="142" y="152" width="36" height="44" rx="7" fill="#0B4A3B" stroke="#F6E2A6" stroke-width="4"/>
+  <rect x="157" y="160" width="6" height="28" rx="3" fill="#F6E2A6"/>
+  <path d="M42 104 A118 20 0 0 0 278 104" stroke="#D6B568" stroke-width="5" fill="none"/>
+  ${beads}<path d="M110 148v14M106 162h8" stroke="#C99A3D" stroke-width="2.4" stroke-linecap="round"/>
+  ${o.fly===false?'':`<path d="M306 190C318 120 296 74 252 70" stroke="#C99A3D" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" fill="none"/>
+  <g transform="translate(262 52)"><circle r="20" fill="#F6DE9C" opacity=".35"/><path d="M4 -11a11 11 0 1 0 7 19A9 9 0 1 1 4 -11z" fill="#E2B54E" transform="rotate(-20)"/></g>
+  ${sparkle(292,40,.9)}${sparkle(44,70,.7)}${sparkle(30,140,.5,'#D6B568')}${sparkle(296,128,.55,'#D6B568')}
+  <g transform="translate(266 12)"><rect x="-17" y="-11" width="34" height="22" rx="11" fill="#0B4A3B"/><text x="0" y="5" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="13" fill="#F6DE9C">+١</text></g>`}
+  </svg>`;
+}
+
+/* ---------- 7 · hub ---------- */
+function hub(){
+  const t = (on,ic,title,sub,st,bar) => `<div class="ht ${on?'on':''}"><div class="ib">${sv(ic,22)}</div>${st?`<span class="st ${st[1]||''}">${st[0]}</span>`:''}<b>${title}</b><small>${sub}</small>${bar!=null?`<div class="mb"><i style="width:${bar}%"></i></div>`:''}</div>`;
+  return `<div class="phone">${statusBar(true)}
+   <div class="hero" style="height:340px">${sky('night','hub')}
+     <div class="topbar"><div class="rnd" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)"><svg viewBox="0 0 24 24" style="stroke:#fff">${I.back}</svg></div></div>
+     <div class="htxt" style="top:108px"><span class="gpill" style="margin:0">${crescent()} رمضان بعد <b>٤٩</b> يوم</span>
+       <div class="pname" style="font-size:50px;line-height:1.15;margin-top:8px">تجهيزات<br>رمضان</div>
+       <div class="hdate" style="margin-top:4px">كل حاجة هنا اختيارية · خد اللي يريحك</div></div>
+   </div>
+   <div class="body" style="top:306px"><div class="htiles">
+     ${t(1,'bag','شنطة رمضان','٥ أيام ورا بعض · ٤٥٪',['شغّالة',''],45)}
+     ${t(0,'cal','قضاء رمضان الفايت','باقي ٦ من ٩ أيام',null,33)}
+     ${t(0,'table','إمساكية رمضان','القاهرة · الشهر كله',['جاهزة','ok'])}
+     ${t(0,'sunrise','تسخين الختمة','يبدأ مع شعبان',['قريب',''])}
+     ${t(0,'widget','ودجت الشاشة','العدّاد قدام عينك',null)}
+     ${t(0,'card','كروت تهنئة','٣ تصميمات باسمك',['جديد','new'])}
+   </div></div>
+   ${navOn(4)}</div>`;
+}
+
+/* ---------- home before ramadan with bag entry ---------- */
+function homeBag(){
+  return `<div class="phone">${statusBar(true)}
+   <div class="hero" style="height:340px">${sky('day','hb')}
+     <div class="htxt" style="top:62px"><div class="hdate">الثلاثاء، ١٢ رجب ١٤٤٨ هـ</div><span class="gpill">${crescent()} رمضان بعد <b>٤٩</b> يوم</span></div>
+     <div class="htxt" style="top:140px"><div class="plbl">الصلاة الجاية · ٣:١٢ م</div><div class="pname">العصر</div><div class="prow"><span class="plbl">باقي</span><span class="cd">١:٢٧:٤٣</span></div></div>
+   </div>
+   <div class="body" style="top:300px">
+     <div class="wird"><div class="pat"></div>
+       <div style="display:flex;align-items:center;gap:6px">
+         <div style="flex:1;min-width:0"><span class="tagg">${crescent('#F2D78E',12)} جديد · تجهيزات رمضان</span>
+           <div class="wt">شنطة رمضان</div><div class="ws" style="line-height:1.6">٣ عادات صغيرة من دلوقتي<br>توصل رمضان وانت <b>جاهز</b></div></div>
+         <div style="margin:-6px -6px -4px 0">${bagSVG(132,{fly:false})}</div>
+       </div>
+       <div class="cta">جهّز شنطتك ${arrowL}</div></div>
+     <div style="height:10px"></div>
+     <div class="card" style="display:flex;align-items:center;gap:12px;padding:11px 14px">
+       <div style="width:40px;height:40px;border-radius:13px;background:#F2E7C8;color:#86651B;display:flex;align-items:center;justify-content:center">${sv('table',21)}</div>
+       <div style="flex:1;line-height:1.35"><div style="font-weight:900;font-size:14.5px">تجهيزات رمضان</div><div style="font-size:11.5px;font-weight:700;color:var(--ink2)">إمساكية · قضاء · كروت تهنئة · ودجت</div></div>
+       ${sv('chevL',20,'color:var(--ink2)')}</div>
+     <div style="height:10px"></div>${prayerCard(PN,['٥:٢٢ ص','١٢:١١ م','٣:١٢ م','٥:٣٤ م','٦:٥٦ م'],[0,1],2,'صلواتك النهارده')}
+   </div>${nav()}</div>`;
+}
+
+/* ---------- 1b · bag picker ---------- */
+function bagPick(){
+  const o = (on,ic,t,s) => `<div class="opt ${on?'on':''}"><div class="ic">${sv(ic,24)}</div><div class="tx"><b>${t}</b><small>${s}</small></div><div class="cb"></div></div>`;
+  return `<div class="phone">${paperBg(320)}${statusBar(false)}${topbar('شنطة رمضان')}
+    <div style="position:absolute;top:96px;left:0;right:0;display:flex;justify-content:center">${bagSVG(210,{fly:false})}</div>
+    <div style="position:absolute;top:282px;left:18px;right:18px">
+      <div class="ttl" style="text-align:center">إيه اللي هتحطه في شنطتك؟</div>
+      <div class="subt" style="text-align:center;margin:0 0 16px">اختار من ١ لـ ٣ عادات. كل ما تعملها، الشنطة تتملي.</div>
+      ${o(1,'mushaf','ورد يومي من القرآن','صفحتين في اليوم · تقدر تغيّرها')}
+      ${o(1,'salah','الصلاة في وقتها','٥ صلوات · بتتعلّم من صفحة الصلاة')}
+      ${o(0,'beads','أذكار الصباح والمساء','مرة الصبح ومرة بالليل')}
+    </div>
+    <div style="position:absolute;left:18px;right:18px;bottom:30px">
+      <div class="big">يلا نبدأ · عادتين ${crescent('#F2D78E',16)}</div>
+      <div style="text-align:center;font-size:12.5px;font-weight:800;color:var(--ink2);margin-top:12px">تذكير واحد لطيف في اليوم · تقدر تقفله</div>
+    </div></div>`;
+}
+
+/* ---------- 1c · bag main ---------- */
+function bagMain(){
+  const days = ['س','ح','ن','ث','ر','خ','ج'];
+  const st = [2,1,1,1,1,1,0]; // 2 = rest day (no guilt), 1 done, 0 today
+  const seg = Array.from({length:20},(_,i)=>`<i style="flex:1;height:10px;border-radius:5px;background:${i<9?'linear-gradient(180deg,#F2D78E,#D2A851)':'var(--high)'}"></i>`).join('');
+  return `<div class="phone"><div class="paper" style="background:radial-gradient(90% 40% at 50% 26%,#FBEFCF 0,#FAF6EC 70%)"></div><div class="bgpat" style="height:360px"></div>${statusBar(false)}${topbar('شنطة رمضان','edit')}
+    <div style="position:absolute;top:92px;left:0;right:0;display:flex;justify-content:center">${bagSVG(250)}</div>
+    <div style="position:absolute;top:312px;left:18px;right:18px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between"><div style="font-family:Amiri;font-weight:700;font-size:25px">الشنطة اتملت <span style="color:var(--gold)">٤٥٪</span></div><div style="font-size:12px;font-weight:800;color:var(--ink2)">باقي ٤٩ يوم على رمضان</div></div>
+      <div style="display:flex;gap:3px;margin-top:6px">${seg}</div>
+      <div class="card" style="margin-top:14px;padding:10px 14px;display:flex;align-items:center;gap:12px">
+        <div style="line-height:1.2;text-align:center;flex:none"><div style="font-family:Amiri;font-weight:700;font-size:30px;color:var(--primary)">٥</div><div style="font-size:11px;font-weight:900;color:var(--ink2)">أيام ورا بعض</div></div>
+        <div style="width:1px;height:42px;background:var(--hair)"></div>
+        <div style="flex:1;display:flex;justify-content:space-between">${days.map((d,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--ink2)"><span style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;${st[i]===1?'background:var(--primary)':st[i]===0?'border:2px solid var(--gold2);box-shadow:0 0 0 3px rgba(214,181,104,.18)':'background:var(--high)'}">${st[i]===1?`<svg width="12" height="12" viewBox="0 0 24 24" style="stroke:#fff;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round">${I.check}</svg>`:''}</span>${d}</div>`).join('')}</div>
+      </div>
+      <div style="font-weight:900;font-size:15px;margin:16px 2px 8px;display:flex;justify-content:space-between"><span>النهارده</span><small style="font-size:12px;color:var(--gold)">لمسة واحدة لكل عادة</small></div>
+      <div class="hb done"><div class="ic">${sv('mushaf',22)}</div><div class="tx"><b>ورد يومي من القرآن</b><small>قريت صفحتين · تمام</small></div><div class="go"><svg viewBox="0 0 24 24">${I.check}</svg></div></div>
+      <div class="hb half"><div class="ic">${sv('salah',22)}</div><div class="tx"><b>الصلاة في وقتها</b><small>٣ من ٥ لحد دلوقتي</small></div><div class="go" style="flex-direction:column;line-height:1.05;font-weight:900;font-size:16px;font-family:Cairo">٣<small style="font-size:9.5px;font-weight:800">من ٥</small></div></div>
+      <div class="hb"><div class="ic">${sv('beads',22)}</div><div class="tx"><b>أذكار الصباح والمساء</b><small>الصبح ✓ · فاضل المسا</small></div><div class="go"><svg viewBox="0 0 24 24">${I.plus}</svg></div></div>
+    </div>
+    <div style="position:absolute;left:18px;right:18px;bottom:24px" class="note">${sv('leaf',17,'stroke:#0B4A3B')}فاتك يوم؟ عادي. اللي في الشنطة مش بيضيع</div>
+  </div>`;
+}
+
+/* ---------- 2 · qada ---------- */
+function qada(){
+  const total=9, done=3;
+  const dots = Array.from({length:total},(_,i)=>`<span style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;${i<done?'background:linear-gradient(180deg,#F6E2A6,#D2A851)':'border:1.5px solid rgba(255,255,255,.35)'}">${i<done?crescent('#3B2B06',13):''}</span>`).join('');
+  const center = `<text x="50" y="56" text-anchor="middle" font-family="Amiri" font-weight="700" font-size="38" fill="#fff">٦</text><text x="50" y="72" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="10.5" fill="#F2D78E">أيام</text>`;
+  return `<div class="phone">${paperBg(300)}${statusBar(false)}${topbar('قضاء رمضان الفايت')}
+   <div style="position:absolute;top:106px;left:16px;right:16px">
+    <div class="wird" style="padding:18px 18px 18px"><div class="pat"></div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="flex:1"><span class="tagg">${crescent('#F2D78E',12)} قضاء ١٤٤٧</span>
+          <div style="font-size:14px;font-weight:800;opacity:.85;margin-top:10px">عليّا</div>
+          <div style="font-family:Amiri;font-weight:700;font-size:46px;line-height:1.05">٦ أيام</div>
+          <div class="ws" style="margin-top:4px">صمت <b>٣</b> من ٩ · ماشي كويس</div></div>
+        ${ring(112,done,total,'rgba(255,255,255,.16)',center)}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px">${dots}</div>
+    </div>
+    <div class="cta" style="height:60px;font-size:17px;border-radius:20px;margin-top:16px">${sv('check',22,'stroke-width:2.6')} صمت يوم قضاء النهارده</div>
+    <div style="display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ink2);margin-top:10px">${sv('undo',16)}سجّلت بالغلط؟ شيل يوم</div>
+    <div class="note" style="background:#F4EBD3;border:1px solid #E7D7AE;margin-top:18px;padding:10px 12px;line-height:1.6">${sv('leaf',18,'stroke:#86651B')}على مهلك. الأحسن تخلّصهم قبل رمضان الجاي، وقدامك ٤٩ يوم.</div>
+    <div class="card" style="margin-top:14px;padding:4px 16px">
+      <div class="srow"><div class="tx"><b>الأيام اللي كانت عليّا</b><small>لو افتكرت عدد تاني، عدّله هنا</small></div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="stp"><svg viewBox="0 0 24 24">${I.minus}</svg></div><b style="font-size:18px;font-weight:900;min-width:22px;text-align:center">٩</b><div class="stp"><svg viewBox="0 0 24 24">${I.plus}</svg></div></div></div>
+      <div class="srow"><div class="tx"><b>فكّرني <span style="font-weight:700;color:var(--ink2);font-size:12px">(اختياري)</span></b><small>تذكير هادي مرة في الأسبوع</small></div><div class="tg"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px 16px">
+      <div style="font-weight:900;font-size:13.5px;color:var(--ink2);margin-bottom:4px">آخر أيام صمتها</div>
+      ${[['الخميس','٨ رجب'],['الاثنين','٥ رجب']].map(d=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13.5px;font-weight:800"><span style="width:22px;height:22px;border-radius:50%;background:var(--pc);display:flex;align-items:center;justify-content:center">${crescent('#0B4A3B',12)}</span><span style="flex:1">${d[0]}</span><span style="color:var(--ink2);font-weight:700">${d[1]}</span></div>`).join('')}
+    </div>
+   </div>
+</div>`;
+}
+function qadaEmpty(){
+  return `<div class="phone dark"><div class="paper"></div><div class="bgpat" style="height:320px"></div>${statusBar(false)}${topbar('قضاء رمضان الفايت')}
+   <div style="position:absolute;top:150px;left:0;right:0;display:flex;justify-content:center">
+    <svg width="185" height="160" viewBox="0 0 150 130"><circle cx="75" cy="66" r="62" fill="#D6B568" opacity=".08"/>
+     <rect x="30" y="30" width="90" height="82" rx="16" fill="#141C19" stroke="#D6B568" stroke-width="2"/>
+     <path d="M30 54h90" stroke="#D6B568" stroke-width="2"/><path d="M52 20v18M98 20v18" stroke="#D6B568" stroke-width="3.5" stroke-linecap="round"/>
+     <g fill="#25302B"><rect x="44" y="66" width="12" height="10" rx="3"/><rect x="62" y="66" width="12" height="10" rx="3"/><rect x="80" y="66" width="12" height="10" rx="3"/><rect x="98" y="66" width="10" height="10" rx="3"/><rect x="44" y="84" width="12" height="10" rx="3"/><rect x="62" y="84" width="12" height="10" rx="3"/></g>
+     <path d="M90 78a14 14 0 1 0 12 22a11 11 0 1 1 -12 -22z" fill="#D6B568"/>${sparkle(120,30,.6)}</svg></div>
+   <div style="position:absolute;top:330px;left:22px;right:22px;text-align:center">
+     <div class="ttl" style="font-size:34px">لسه ما حددتش</div>
+     <div class="subt" style="font-size:14px">لو عليك أيام من رمضان اللي فات، سجّلها هنا<br>وإحنا نعدّ معاك يوم بيوم.</div>
+   </div>
+   <div class="card" style="position:absolute;top:478px;left:16px;right:16px;padding:16px">
+     <div style="font-weight:900;font-size:15px;margin-bottom:12px">كام يوم عليك؟</div>
+     <div style="display:flex;gap:8px;justify-content:space-between">${['٣','٥','٧'].map(n=>`<div class="qchip ${n==='٧'?'on':''}" style="flex:1">${n}</div>`).join('')}<div class="qchip" style="flex:1.6;font-size:13.5px;color:var(--ink2);white-space:nowrap;gap:6px">${sv('edit',16)}عدد تاني</div></div>
+     <div style="font-size:12px;font-weight:700;color:var(--ink2);margin-top:12px;text-align:center">مش متأكد؟ اختار التقريبي، تقدر تعدّله بعدين</div>
+   </div>
+   <div style="position:absolute;left:16px;right:16px;bottom:30px">
+     <div class="big" style="background:linear-gradient(180deg,#8FDDBD,#6CC3A1);color:#0D1311">احفظ ٧ أيام</div>
+     <div style="text-align:center;font-size:13px;font-weight:800;color:var(--gold);margin-top:12px">مفيش عليّا قضاء · اخفي ده</div>
+   </div></div>`;
+}
+
+/* ---------- 3 · imsakiya ---------- */
+const MON = ['فبراير','مارس'];
+const IMS = Array.from({length:30},(_,i)=>{
+  const d = i+1, g = 8+i, gd = g<=28?g:g-28, gm = g<=28?0:1;
+  const f = Math.round(5*60+8 - (26*i/29)), m = Math.round(17*60+38 + (21*i/29));
+  const t = x => `${Math.floor(x/60)%12||12}:${String(x%60).padStart(2,'0')}`;
+  return {d, date:`${ar(gd)} ${MON[gm]}`, fajr:t(f), magh:t(m)};
+});
+function imsak(){
+  const rows = IMS.map(r=>`<div class="itr ${r.d===12?'today':''}"><span>${ar(r.d)}</span><span>${r.date}</span><span class="t">${r.fajr}</span><span class="t">${r.magh}</span></div>`).join('');
+  return `<div class="phone">${paperBg(240)}${statusBar(false)}${topbar('إمساكية رمضان','share')}
+   <div style="position:absolute;top:104px;left:16px;right:16px">
+     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+       <div style="line-height:1.2"><div style="font-family:Amiri;font-weight:700;font-size:24px">رمضان ١٤٤٨ هـ</div><div style="font-size:11.5px;font-weight:700;color:var(--ink2)">فبراير – مارس ٢٠٢٧ · مواعيد تقريبية</div></div>
+       <div class="chip" style="height:36px;border-radius:18px;background:var(--card);border:1px solid var(--hair);font-size:13px">${sv('pin',16,'color:var(--gold)')}القاهرة${sv('down',14)}</div>
+     </div>
+     <div class="itab">
+       <div class="itr h"><span>رمضان</span><span>التاريخ</span><span>الفجر<small>آخر سحور</small></span><span>المغرب<small>الإفطار</small></span></div>
+       ${rows}
+     </div>
+   </div>
+   <div style="position:absolute;left:16px;right:16px;bottom:26px;display:flex;gap:10px">
+     <div class="big" style="flex:1">${sv('share',20,'stroke:#F2D78E')} مشاركة كصورة</div>
+     <div class="rnd" style="width:58px;height:58px;border-radius:20px">${sv('dl',22)}</div>
+   </div></div>`;
+}
+function imsakShare(){
+  const half = (a) => `<div style="flex:1;border-radius:18px;background:#FBF6E9;overflow:hidden;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)">
+     <div style="display:grid;grid-template-columns:44px 1fr 52px 52px;height:34px;align-items:center;text-align:center;font-size:12.5px;font-weight:900;color:#86651B;background:#F1E6C8;padding:0 6px"><span>رمضان</span><span>التاريخ</span><span>الفجر</span><span>المغرب</span></div>
+     ${a.map((r,i)=>`<div style="display:grid;grid-template-columns:44px 1fr 52px 52px;height:26.6px;align-items:center;text-align:center;font-size:13px;font-weight:800;color:#1E2320;padding:0 6px;${i%2?'background:rgba(239,229,200,.5)':''}"><span style="font-weight:900;color:#0B4A3B">${ar(r.d)}</span><span>${r.date}</span><span style="direction:ltr;font-feature-settings:'tnum'">${r.fajr}</span><span style="direction:ltr;font-feature-settings:'tnum'">${r.magh}</span></div>`).join('')}</div>`;
+  return `<div class="share" id="shareImsak" style="background:radial-gradient(120% 70% at 50% 0%,#17604C,#0B4A3B 50%,#062A21)">
+    <div class="pat" style="opacity:.14;background-size:64px;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 40%);mask-image:linear-gradient(180deg,#000 0,transparent 40%)"></div>
+    <svg width="540" height="140" style="position:absolute;top:0;left:0">${lanG(56,30,1.05,.25)}${lanG(92,62,.8,.25)}${lanG(484,46,.95,.25)}</svg>
+    <div style="position:absolute;top:30px;left:0;right:0;text-align:center;color:#fff">
+      <div>${crescent('#F2D78E',30)}</div>
+      <div style="font-family:Amiri;font-weight:700;font-size:46px;line-height:1.2;color:#F6E2A6">إمساكية رمضان</div>
+      <div style="font-size:17px;font-weight:800;opacity:.9">١٤٤٨ هـ · القاهرة · فبراير – مارس ٢٠٢٧</div>
+    </div>
+    <div style="position:absolute;top:172px;left:22px;right:22px;display:flex;gap:12px">${half(IMS.slice(0,15))}${half(IMS.slice(15))}</div>
+    <div style="position:absolute;bottom:20px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,.8);font-size:12.5px;font-weight:700">
+      <span>المواعيد تقريبية · راجع مواعيد مدينتك</span>
+      <span style="display:flex;align-items:center;gap:6px;font-family:Amiri;font-weight:700;font-size:22px;color:#F2D78E">${crescent('#F2D78E',16)}سكينة</span></div>
+  </div>`;
+}
+
+/* ---------- 4 · warm-up ---------- */
+function warmHome(){
+  return `<div class="phone">${statusBar(true)}
+   <div class="hero" style="height:340px">${sky('day','wh')}
+     <div class="htxt" style="top:62px"><div class="hdate">الأحد، ١ شعبان ١٤٤٨ هـ</div><span class="gpill">${crescent()} رمضان بعد <b>٢٩</b> يوم</span></div>
+     <div class="htxt" style="top:140px"><div class="plbl">الصلاة الجاية · ١٢:٢٣ م</div><div class="pname">الظهر</div><div class="prow"><span class="plbl">باقي</span><span class="cd">٢:٣٨:١٤</span></div></div>
+   </div>
+   <div class="body" style="top:300px">
+     <div class="sum" style="padding:16px 18px 16px;box-shadow:0 14px 30px -16px rgba(134,101,27,.5)">
+       <div class="pat" style="opacity:.10;filter:brightness(.6)"></div>
+       <div style="position:relative">
+       <div style="display:flex;align-items:center;justify-content:space-between">
+         <span class="tagg" style="color:#86651B;background:rgba(134,101,27,.08);border-color:rgba(134,101,27,.25)">${sv('sunrise',13)} اقتراح لشعبان · اختياري</span>
+         <span style="font-size:18px;color:#a39570;line-height:1">✕</span></div>
+       <div style="font-family:Amiri;font-weight:700;font-size:28px;line-height:1.3;margin-top:6px;color:#0B4A3B">تسخين الختمة</div>
+       <div style="font-size:14px;font-weight:700;line-height:1.7;color:#3d3f38">ابدأ بنص الورد من دلوقتي <b style="color:#86651B">(١١ صفحة)</b> علشان رمضان يبقى أخف</div>
+       <div style="margin-top:10px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:12px;font-weight:800;color:#6b6553">
+         <span>شعبان</span><i style="height:10px;border-radius:5px;background:linear-gradient(270deg,#F2D78E,#D2A851);width:52%"></i><span>١١ صفحة</span>
+         <span>رمضان</span><i style="height:10px;border-radius:5px;background:linear-gradient(270deg,#2E7A62,#0B4A3B)"></i><span>٢١ صفحة</span></div>
+       <div style="display:flex;gap:10px;margin-top:14px">
+         <div class="big" style="flex:1.5;height:50px;font-size:16px;border-radius:16px">ابدأ تسخين</div>
+         <div class="ghost" style="flex:1;height:50px;border-color:#E2D3AA;color:#6b6553">مش دلوقتي</div></div>
+       </div>
+     </div>
+     <div style="height:10px"></div>${prayerCard(PN,['٥:١٩ ص','١٢:٢٣ م','٣:٢٤ م','٥:٤٦ م','٦:٥٧ م'],[0],1,'صلواتك النهارده')}
+   </div>${nav()}</div>`;
+}
+function warmPlan(){
+  const bars = Array.from({length:59},(_,i)=>`<i style="flex:1;border-radius:2px;height:${i<29?16:30}px;background:${i<29?'linear-gradient(180deg,#F2D78E,#D2A851)':'linear-gradient(180deg,#2E7A62,#0B4A3B)'}${i===0?';box-shadow:0 0 0 2px #FAF6EC,0 0 0 3.5px #86651B':''}"></i>`).join('');
+  const node = (c,ttl,sub,chip,last) => `<div style="display:flex;gap:12px;position:relative;padding-bottom:${last?0:18}px">
+     <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:28px">${c}${last?'':'<i style="flex:1;width:2px;background:repeating-linear-gradient(180deg,#D6B568 0 4px,transparent 4px 8px);margin-top:4px"></i>'}</div>
+     <div style="flex:1;line-height:1.45;padding-top:2px"><div style="font-size:12px;font-weight:800;color:var(--gold)">${ttl}</div><div style="font-size:15px;font-weight:900">${sub}</div></div>
+     ${chip?`<span style="align-self:flex-start;margin-top:6px;font-size:12px;font-weight:900;background:var(--high);border-radius:10px;padding:2px 10px">${chip}</span>`:''}</div>`;
+  const dot = (bg, inner='') => `<span style="width:28px;height:28px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;flex:none">${inner}</span>`;
+  return `<div class="phone">${paperBg(300)}${statusBar(false)}${topbar('خطة التسخين')}
+   <div style="position:absolute;top:104px;left:18px;right:18px">
+     <div class="ttl">من النهارده لحد العيد</div>
+     <div class="subt" style="margin-bottom:14px">خطوة صغيرة كل يوم، والباقي علينا.</div>
+     <div class="sum">
+       <div style="display:flex;align-items:flex-end;gap:10px">
+         <div style="font-family:Amiri;font-weight:700;font-size:54px;line-height:.9;color:#86651B">١١</div>
+         <div style="padding-bottom:4px;line-height:1.35"><div style="font-size:11.5px;font-weight:800;color:#86651B">ورد التسخين</div><div style="font-weight:900;font-size:15px">صفحة في اليوم</div></div>
+         <div style="margin-right:auto;text-align:left;padding-bottom:4px;line-height:1.4"><div style="font-weight:900;font-size:14px;color:#0B4A3B">≈ ١٣ دقيقة</div><div style="font-size:11.5px;font-weight:700;color:#6b6553">نص ورد رمضان</div></div>
+       </div>
+       <div style="display:flex;gap:2px;align-items:flex-end;height:34px;margin-top:14px">${bars}</div>
+       <div style="position:relative;display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#8a7f60;margin-top:6px"><span>النهارده</span><span style="position:absolute;right:49%;transform:translateX(50%)">١ رمضان</span><span>العيد ✦</span></div>
+     </div>
+     <div class="card" style="margin-top:14px;padding:16px">
+       ${node(dot('linear-gradient(180deg,#F6E2A6,#D2A851)',sv('sunrise',16,'stroke:#3B2B06;stroke-width:2.2')),'النهارده، ١ شعبان','تسخين: ١١ صفحة في اليوم','٢٩ يوم')}
+       ${node(dot('#0B4A3B',crescent('#F2D78E',14)),'١ رمضان (متوقع ٨ فبراير)','الختمة: ٢١ صفحة في اليوم','٣٠ يوم')}
+       ${node(dot('#F2E7C8',`<span style="color:#86651B;font-size:14px">✦</span>`),'العيد','ختمتك خلصت',null,true)}
+     </div>
+     <div class="note" style="margin-top:14px;background:var(--high)">${sv('leaf',17,'stroke:#0B4A3B')}التسخين اختياري: لو وقفته، ختمة رمضان زي ما هي</div>
+   </div>
+   <div style="position:absolute;left:18px;right:18px;bottom:28px">
+     <div class="big">تمام، ابدأ النهارده</div>
+     <div style="text-align:center;font-size:13.5px;font-weight:800;color:#86651B;margin-top:12px">غيّر عدد الصفحات</div>
+   </div></div>`;
+}
+
+/* ---------- 5 · widgets ---------- */
+function widgets(dark){
+  const ink = dark?'#E9E5D9':'#1E2320', ink2 = dark?'#9AA49C':'#62665E';
+  let stars=''; if(dark){ for(let i=0;i<60;i++){ stars+=`<circle cx="${(rnd()*390).toFixed(1)}" cy="${(rnd()*844).toFixed(1)}" r="${(rnd()*1+.3).toFixed(2)}" fill="#fff" opacity="${(rnd()*.5+.2).toFixed(2)}"/>`; } }
+  const wall = dark
+    ? `<div class="wall" style="background:radial-gradient(80% 50% at 80% 10%,#22305E 0,transparent 70%),radial-gradient(70% 45% at 10% 90%,#3B2D52 0,transparent 70%),linear-gradient(180deg,#070C1F,#111A3A 60%,#1D1B3A)"><svg width="390" height="844" style="position:absolute;inset:0">${stars}</svg></div>`
+    : `<div class="wall" style="background:radial-gradient(70% 40% at 85% 8%,#F6E6BE 0,transparent 70%),radial-gradient(80% 45% at 0% 95%,#BFD7C9 0,transparent 70%),linear-gradient(180deg,#EDE5D0,#DCE6DD 60%,#CFE0D5)"></div>`;
+  const glass = dark ? 'background:rgba(20,28,25,.82);border:1px solid rgba(255,255,255,.08)' : 'background:rgba(255,253,248,.9);border:1px solid rgba(255,255,255,.8)';
+  const sh = 'box-shadow:0 16px 30px -14px rgba(10,20,15,.45)';
+  const center = `<text x="50" y="55" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="27" fill="${ink}">${ar(8)}</text><text x="50" y="71" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="11" fill="${dark?'#D6B568':'#86651B'}">من ${ar(11)}</text>`;
+  const app = (bg,ic,l) => `<div class="appi" style="color:${dark?'#fff':'#1E2320'}"><i style="background:${bg}">${ic}</i>${l}</div>`;
+  const ramadanSky = `<svg width="350" height="160" viewBox="0 0 350 160" style="position:absolute;inset:0"><defs><linearGradient id="rw${dark?1:0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1230"/><stop offset=".7" stop-color="#2A2A57"/><stop offset="1" stop-color="#5B4266"/></linearGradient></defs><rect width="350" height="160" fill="url(#rw${dark?1:0})"/>
+     ${Array.from({length:24},()=>`<circle cx="${(rnd()*350).toFixed(1)}" cy="${(rnd()*120).toFixed(1)}" r="${(rnd()*.9+.3).toFixed(2)}" fill="#fff" opacity="${(rnd()*.5+.3).toFixed(2)}"/>`).join('')}
+     <circle cx="150" cy="52" r="28" fill="#FBE7B0" opacity=".10"/><path d="M150 38a14 14 0 1 0 11 23a11 11 0 1 1 -11 -23z" fill="#FBE7B0" transform="rotate(-20 150 52)"/>
+     <path d="M0 160v-18h20v-8h14v26zM300 160v-22a12 12 0 0124 0v22zM326 160v-30l3-7 3 7v30zM334 160v-16h16v16z" fill="#0A0C1A" opacity=".9"/></svg>`;
+  return `<div class="phone ${dark?'dark':''}">${wall}${statusBar(dark)}
+   <div class="wg" style="top:66px;left:20px;right:20px;height:160px;${glass};${sh};padding:16px 18px;display:flex;align-items:center;gap:14px;color:${ink}">
+     <div style="flex:1;min-width:0">
+       <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:${dark?'#D6B568':'#86651B'}">${crescent(dark?'#D6B568':'#C99A3D',13)} سكينة · قبل رمضان</div>
+       <div style="font-family:Amiri;font-weight:700;font-size:27px;line-height:1.3;margin-top:2px">رمضان بعد ٢٩ يوم</div>
+       <div style="font-size:12px;font-weight:800;color:${ink2}">تسخين الختمة · النهارده</div>
+       <div style="height:6px;border-radius:3px;background:${dark?'#25302B':'#EFE9D8'};margin-top:8px;position:relative"><i style="position:absolute;right:0;top:0;bottom:0;width:73%;border-radius:3px;background:linear-gradient(270deg,#D2A851,#F2D78E)"></i></div>
+     </div>
+     ${ring(96,8,11,dark?'#25302B':'#E8DFC6',center)}
+   </div>
+   <div class="wg" style="top:244px;right:20px;width:165px;height:165px;${sh};background:radial-gradient(120% 90% at 100% 0%,#17604C 0%,#0B4A3B 50%,#083428 100%);color:#fff;padding:14px 16px;display:flex;flex-direction:column">
+     <div class="pat" style="opacity:.14"></div>
+     <div style="position:relative;display:flex;justify-content:space-between;align-items:center">${crescent('#F2D78E',22)}<span style="font-size:10.5px;font-weight:800;opacity:.7">سكينة</span></div>
+     <div style="position:relative;margin-top:auto;line-height:1.1">
+       <div style="font-size:14px;font-weight:800;color:#F2D78E">رمضان بعد</div>
+       <div style="display:flex;align-items:baseline;gap:6px"><span style="font-family:Amiri;font-weight:700;font-size:64px;line-height:1">٢٩</span><span style="font-size:17px;font-weight:900">يوم</span></div></div>
+   </div>
+   <div style="position:absolute;top:252px;left:22px;width:170px;display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;justify-items:center">
+     ${app('linear-gradient(180deg,#5DB37E,#2E8A57)',sv('phone',26),'الهاتف')}${app('linear-gradient(180deg,#5CA9F0,#2C7AD1)',sv('msg',26),'الرسائل')}
+     ${app('linear-gradient(180deg,#8E8E93,#5B5B60)',sv('cam',26),'الكاميرا')}${app('linear-gradient(180deg,#F2A65A,#D9762B)',sv('globe',26),'المتصفح')}
+   </div>
+   <div style="position:absolute;top:424px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;color:${dark?'#D6B568':'#6B5015'}"><span>وفي رمضان بتتحول لـ</span><span style="flex:1;height:1px;margin:0 10px;background:${dark?'rgba(214,181,104,.3)':'rgba(107,80,21,.25)'}"></span>${crescent(dark?'#D6B568':'#86651B',14)}</div>
+   <div class="wg" style="top:452px;left:20px;right:20px;height:160px;${sh};color:#fff">${ramadanSky}
+     <div style="position:absolute;top:16px;right:18px;left:18px;display:flex;justify-content:space-between">
+       <div style="line-height:1.15"><div style="font-size:12px;font-weight:800;color:#F2D78E">٣ رمضان · الإفطار بعد</div>
+         <div style="font-size:42px;font-weight:800;direction:ltr;text-align:right;font-feature-settings:'tnum';line-height:1.2">١:٢٤:٣٧</div>
+         <div style="font-size:12.5px;font-weight:800;opacity:.85">المغرب ٥:٤٤ م</div></div>
+       <div style="text-align:center;line-height:1.3;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);align-self:flex-start;margin-top:4px">
+         <div style="font-size:11px;font-weight:800;opacity:.8">السحور لحد</div><div style="font-size:19px;font-weight:900;color:#FBE7B0">٤:٥٧ ص</div></div>
+     </div>
+     <div style="position:absolute;left:96px;right:18px;bottom:16px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)"><i style="position:absolute;right:0;top:0;bottom:0;width:78%;border-radius:3px;background:linear-gradient(270deg,#F2D78E,#E6A94F)"></i><i style="position:absolute;right:78%;top:-4px;width:13px;height:13px;margin-right:-6px;border-radius:50%;background:#FBE7B0;box-shadow:0 0 10px #F6CF6E"></i></div>
+   </div>
+   <div style="position:absolute;top:636px;left:20px;right:20px;display:flex;justify-content:space-between">
+     ${app('radial-gradient(circle at 30% 20%,#1d6b55,#0B4A3B 70%)',crescent('#F2D78E',28),'سكينة')}${app('linear-gradient(180deg,#F07B7B,#D04848)',sv('cal',26),'التقويم')}${app('linear-gradient(180deg,#B48CF0,#7C55D1)',sv('bell',26),'المنبّه')}${app('linear-gradient(180deg,#59C2C2,#2A8F94)',sv('globe',26),'الطقس')}
+   </div>
+   <div style="position:absolute;left:24px;right:24px;bottom:42px;height:52px;border-radius:26px;${glass};display:flex;align-items:center;gap:10px;padding:0 18px;color:${ink2};font-weight:800;font-size:14px">${sv('search',20)}بحث</div>
+   <div style="position:absolute;bottom:14px;left:50%;width:120px;margin-left:-60px;height:4px;border-radius:2px;background:${dark?'rgba(255,255,255,.6)':'rgba(0,0,0,.4)'}"></div>
+  </div>`;
+}
+
+/* ---------- 6 · greeting cards ---------- */
+const goldText = 'background:linear-gradient(180deg,#FFF1C9 10%,#E9C46A 55%,#C08F35);-webkit-background-clip:text;background-clip:text;color:transparent';
+function card1(name){
+  let st=''; for(let i=0;i<90;i++) st+=`<circle cx="${(rnd()*540).toFixed(1)}" cy="${(rnd()*420).toFixed(1)}" r="${(rnd()*1.3+.3).toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`;
+  const sk = skyline({far:'#2B2D4E',mid:'#1A1C36',near:'#0A0C1A',win:'#F6CF6E',haze:'#8A5C76'},'c1').replace('height:200px','height:270px');
+  return `<div class="share" style="background:linear-gradient(180deg,#060B1E,#13204A 45%,#3B3466 78%,#6E4E6E)">
+   <svg width="540" height="675" style="position:absolute;inset:0">${st}
+     <defs><radialGradient id="mglow"><stop offset="0" stop-color="#FBE7B0" stop-opacity=".35"/><stop offset="1" stop-color="#FBE7B0" stop-opacity="0"/></radialGradient></defs><circle cx="270" cy="96" r="90" fill="url(#mglow)"/><path d="M270 66a30 30 0 1 0 22 50a24 24 0 1 1 -22 -50z" fill="#FBE7B0" transform="rotate(-20 270 96)"/>
+     ${lanG(70,70,1.5,.22)}${lanG(126,140,1.1,.22)}${lanG(414,110,1.25,.22)}${lanG(470,48,1.55,.22)}</svg>
+   ${sk}
+   <div style="position:absolute;top:196px;left:0;right:0;text-align:center">
+     <div style="font-family:Amiri;font-weight:700;font-size:92px;line-height:1.5;${goldText}">رمضان كريم</div>
+     <div style="font-size:22px;font-weight:800;color:rgba(255,255,255,.92);margin-top:-8px">كل عام وأنتم بخير</div>
+     <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;font-size:19px;font-weight:800;color:#F2D78E"><i style="width:50px;height:1px;background:rgba(242,215,142,.6)"></i>من: ${name}<i style="width:50px;height:1px;background:rgba(242,215,142,.6)"></i></div>
+     <div style="font-family:Amiri;font-weight:700;font-size:14px;color:rgba(242,215,142,.6);margin-top:8px">سكينة</div>
+   </div>
+  </div>`;
+}
+function card2(name){
+  return `<div class="share" style="background:radial-gradient(110% 80% at 50% 22%,#1B6E57 0%,#0B4A3B 48%,#05261E 100%)">
+   <div class="pat" style="opacity:.13;background-size:72px;-webkit-mask-image:radial-gradient(circle at 50% 40%,transparent 20%,#000 75%);mask-image:radial-gradient(circle at 50% 40%,transparent 20%,#000 75%)"></div>
+   <div style="position:absolute;inset:22px;border:1.5px solid rgba(214,181,104,.75);border-radius:26px"></div>
+   <div style="position:absolute;inset:30px;border:1px solid rgba(214,181,104,.35);border-radius:20px"></div>
+   <svg width="540" height="300" style="position:absolute;top:30px;left:0"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C9"/><stop offset=".5" stop-color="#E9C46A"/><stop offset="1" stop-color="#B07F2C"/></linearGradient><radialGradient id="cg2g"><stop offset="0" stop-color="#F6DE9C" stop-opacity=".45"/><stop offset="1" stop-color="#F6DE9C" stop-opacity="0"/></radialGradient></defs>
+     <circle cx="270" cy="140" r="140" fill="url(#cg2g)"/>
+     <path d="M262 52a92 92 0 1 0 74 150a74 74 0 1 1 -74 -150z" fill="url(#cg2)" transform="rotate(-24 270 140)"/>
+     ${sparkle(330,92,1.4,'#F6E2A6')}${sparkle(196,70,.7,'#E9C46A')}${sparkle(360,200,.6,'#E9C46A')}${sparkle(170,210,.5,'#E9C46A')}</svg>
+   <div style="position:absolute;top:318px;left:0;right:0;text-align:center">
+     <div style="font-family:Amiri;font-weight:700;font-size:88px;line-height:1.5;${goldText}">رمضان كريم</div>
+     <div style="font-size:22px;font-weight:800;color:rgba(255,255,255,.92);margin-top:-6px">كل عام وأنتم بخير</div>
+   </div>
+   <div style="position:absolute;bottom:62px;left:0;right:0;display:flex;justify-content:center">
+     <div style="padding:6px 26px;border-radius:24px;background:linear-gradient(180deg,#F6E2A6,#DDB866);color:#3B2B06;font-size:19px;font-weight:900">من: ${name}</div></div>
+   <div style="position:absolute;bottom:34px;left:0;right:0;text-align:center;font-family:Amiri;font-weight:700;font-size:14px;color:rgba(242,215,142,.7)">سكينة</div>
+  </div>`;
+}
+function card3(name){
+  return `<div class="share" style="background:radial-gradient(120% 80% at 50% 30%,#FFFBF0,#F6EEDB 80%,#EFE4C8)">
+   <div class="bgpat" style="height:675px;opacity:.06;-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 45%,#000 80%);mask-image:radial-gradient(circle at 50% 50%,transparent 45%,#000 80%)"></div>
+   <div style="position:absolute;top:150px;left:0;right:0;text-align:center">
+     <svg width="80" height="80" viewBox="0 0 80 80"><path d="M46 12a28 28 0 1 0 22 44a22 22 0 1 1 -22 -44z" fill="none" stroke="#0B4A3B" stroke-width="2.4"/>${sparkle(58,24,.7,'#C99A3D')}</svg>
+     <div style="font-family:Amiri;font-weight:700;font-size:96px;line-height:1.45;color:#0B4A3B;margin-top:6px">رمضان كريم</div>
+     <svg width="200" height="14" viewBox="0 0 200 14"><path d="M0 7H86M114 7H200" stroke="#C99A3D" stroke-width="1"/><path d="M100 1l6 6-6 6-6-6z" fill="#C99A3D"/></svg>
+     <div style="font-size:22px;font-weight:700;color:#62665E;margin-top:12px">كل عام وأنتم بخير</div>
+   </div>
+   <div style="position:absolute;bottom:58px;left:0;right:0;text-align:center;font-size:19px;font-weight:800;color:#86651B">من: ${name}</div>
+   <div style="position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:Amiri;font-weight:700;font-size:14px;color:rgba(11,74,59,.45)">سكينة</div>
+  </div>`;
+}
+const CARDS = [card1, card2, card3];
+const scaled = (fn, w, extra='') => { const s = w/540; return `<div class="thumb" style="width:${w}px;height:${675*s}px;${extra}"><div style="transform:scale(${s});transform-origin:top right;position:absolute;top:0;right:0">${fn('أحمد')}</div></div>`; };
+function cardPicker(){
+  return `<div class="phone">${paperBg(260)}${statusBar(false)}${topbar('كارت تهنئة')}
+   <div style="position:absolute;top:100px;left:0;right:0;display:flex;justify-content:center">${scaled(card1,296,'border-radius:20px;box-shadow:0 24px 40px -18px rgba(10,20,40,.6)')}</div>
+   <div style="position:absolute;top:490px;left:18px;right:18px;display:flex;justify-content:center;gap:14px">
+     ${scaled(card1,76,'box-shadow:0 0 0 2.5px #FAF6EC,0 0 0 5px #D6B568')}${scaled(card2,76,'opacity:.95')}${scaled(card3,76,'box-shadow:0 0 0 1px #E6DFCD')}
+   </div>
+   <div style="position:absolute;top:614px;left:18px;right:18px">
+     <div style="font-size:12.5px;font-weight:900;color:var(--ink2);margin:0 4px 6px">اسمك على الكارت</div>
+     <div style="height:54px;border-radius:17px;background:var(--card);border:1.5px solid #D6B568;display:flex;align-items:center;padding:0 16px;font-size:17px;font-weight:800;box-shadow:0 0 0 4px rgba(214,181,104,.15)">أحمد<i style="width:2px;height:22px;background:#0B4A3B;margin-right:2px"></i><span style="margin-right:auto;font-size:12px;color:var(--ink2);font-weight:700">من: أحمد</span></div>
+   </div>
+   <div style="position:absolute;left:18px;right:18px;bottom:28px;display:flex;gap:10px">
+     <div class="big" style="flex:1">${sv('share',20,'stroke:#F2D78E')} مشاركة</div>
+     <div class="rnd" style="width:58px;height:58px;border-radius:20px">${sv('dl',22)}</div>
+   </div></div>`;
+}
+
+const screens = [
+  [hub(), '١ · تجهيزات رمضان', 'مكان واحد لكل حاجة، وكل كارت بيقولك وصلت لفين'],
+  [homeBag(), '٢ · الرئيسية في رجب', 'كارت «شنطة رمضان» مكان الورد + مدخل للتجهيزات'],
+  [bagPick(), '٣ · جهّز شنطتك', 'اختار ١–٣ عادات بلمسة، والباقي إعدادات جاهزة'],
+  [bagMain(), '٤ · شنطة رمضان', 'كل عادة لمسة واحدة، والشنطة تتملي. مفيش لوم لو يوم فات'],
+  [qada(), '٥ · قضاء رمضان الفايت', 'رقم واحد كبير وزرار واحد: «صمت يوم قضاء»'],
+  [qadaEmpty(), '٦ · القضاء · أول مرة', 'لسه ما حددتش؟ اختار العدد بلمسة · وضع ليلي'],
+  [imsak(), '٧ · إمساكية رمضان', 'الشهر كله في صفحة، والنهارده متعلّم. مشاركة كصورة بلمسة'],
+  [warmHome(), '٨ · تسخين الختمة', 'اقتراح اختياري في شعبان: «ابدأ تسخين» أو «مش دلوقتي»'],
+  [warmPlan(), '٩ · خطة التسخين', 'من النهارده لرمضان للعيد في سطر واحد'],
+  [widgets(false), '١٠ · ودجت الشاشة', 'صغير · متوسط بالختمة · ونسخة رمضان بعدّاد الإفطار'],
+  [widgets(true), '١١ · ودجت · خلفية داكنة', 'نفس الودجت على خلفية ليلية'],
+  [cardPicker(), '١٢ · كارت تهنئة', 'اختار شكل، اكتب اسمك، «مشاركة»'],
+];
+document.getElementById('sheet').innerHTML = screens.map((s,i)=>`<div class="cell"><div class="frame" id="s${i+1}">${s[0]}</div><div class="cap">${s[1]}<small>${s[2]}</small></div></div>`).join('');
+document.getElementById('shares').innerHTML = imsakShare() + CARDS.map((f,i)=>`<div id="card${i+1}">${f('أحمد')}</div>`).join('');
+</script></body></html>
