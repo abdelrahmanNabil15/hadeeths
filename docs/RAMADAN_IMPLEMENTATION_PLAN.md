@@ -95,9 +95,10 @@ Size is hands-on hours. "Needs" lists hard dependencies.
 | **12** | Greeting cards | 3 templates, name field, render-to-image, share | 5 | shareCards infra |
 | **13** | Widgets | Extend the existing Android widget and snapshot (Ramadan countdown, iftar/suhoor, khatma progress). **iOS WidgetKit: not possible to verify without a Mac, so it is not committed to in this plan.** | 10 | 6 |
 | **14** | Preparation hub | "تجهيزات رمضان" screen listing the items with their status | 3 | 9–12 |
+| **16** | Ramadan atmosphere (زينة رمضان) | Decor layer that switches on automatically 10 days before 1 Ramadan and stays through Eid (window from the Ramadan date helper, ±adjustment); swaying glowing lanterns, glowing crescent, twinkling garland on the Home hero, soft gold glow on the khatma ring / iftar countdown / active nav item, Ramadan icon set (lantern, crescent, star, dates) used while the mode is on, one-time welcome moment; **built with `CustomPainter` + `AnimationController` only (no Lottie, no new dependency)**; Settings toggle ("زينة رمضان", on by default, off = fully static); respects the system reduce-motion setting; animation ticker stops when the screen is not visible; **the Mushaf page is never decorated**; tests for the date window, toggle, reduce-motion and no ticker when hidden | 14 | 0, 6 |
 | **15** | Hardening | TalkBack/VoiceOver labels, 200% text, RTL, dark mode pass, l10n AR/EN completeness, coverage gate (80%), integration tests on the emulator, `PROGRESS.md` and docs updates | 10 | all |
 
-Total about **107 hands-on hours**; the core Ramadan path (0–7, 15 partial) is about **66**; the preparation set (8–12, 14) about **30**; widgets about **10**.
+Total about **121 hands-on hours**; the core Ramadan path (0–7, 15 partial) is about **66**; the preparation set (8–12, 14) about **30**; widgets about **10**; atmosphere (16) about **14**.
 
 ## 5. How we finish it (delivery shape)
 
@@ -107,10 +108,10 @@ Ship in small, separately releasable slices, each behind a flag, so a late item 
 |---|---|---|
 | **A — quick wins** | WP 0, 8, 9, 10, 14 | Useful immediately (Rajab/Shaban), no change to the reader or the schema's existing tables, lowest risk |
 | **B — khatma and reader** | WP 1, 2, 3, 4, 5, 11 | Biggest change; needs time on devices and owner review; must be in users' hands before Ramadan so they can start the wird |
-| **C — Ramadan mode** | WP 6, 7, 12, 13 | Needs the khatma; the reminders need approved dua text; closest to Ramadan so it can be adjusted last |
+| **C — Ramadan mode** | WP 6, 7, 12, 13, 16 | Needs the khatma; the reminders need approved dua text; closest to Ramadan so it can be adjusted last |
 | **Hardening** | WP 15 runs through all three | Every release passes format, analyze, tests, coverage, release-config check |
 
-If time gets tight: drop in this order — widget (13), greeting cards (12), bag artwork polish (10), warm-up (11). Never drop hardening or the eraser changes.
+If time gets tight: drop in this order — widget (13), animated parts of the atmosphere (16, keep the static decor), greeting cards (12), bag artwork polish (10), warm-up (11). Never drop hardening or the eraser changes.
 
 ## 6. Tests and quality gates (per work package)
 
@@ -131,6 +132,7 @@ If time gets tight: drop in this order — widget (13), greeting cards (12), bag
 | Start of Ramadan differs by sighting | Reuse `HijriSettings.adjustmentDays`; show a one-tap ±1 day correction in Ramadan mode |
 | Auto page marking counts pages the user only skimmed | Dwell threshold (8 s) as a named constant; "وصلت إلى هنا" lets the user correct it |
 | Immersive reader hides navigation, which TalkBack users need | Explicit eye button, large touch target, announced state; test with TalkBack on a device |
+| Animations drain battery or janks low-end phones | Two or three cheap tickers only, paused when the page is hidden, off under reduce-motion or the Settings switch; profile on a low-end device before release |
 | Arabic-Indic zero renders as a dot in Cairo, making countdowns hard to read | Decision needed (section 8): Latin digits for countdowns and the imsakiya |
 | Religious text not approved in time | Reminder and dua screens ship with the dua text hidden behind the approved-content check; nothing is invented |
 | Store review (Play Data safety / Apple) | No new data collection, so declarations stay valid; the greeting-card name stays on the device |
@@ -147,6 +149,7 @@ If time gets tight: drop in this order — widget (13), greeting cards (12), bag
 8. Countdown digits: **Latin digits** for countdowns and the imsakiya table.
 9. Dua source: owner supplies or approves the text, with source and grading, before WP 7.
 10. Which release to start with (section 5 recommends A, then B).
+11. Atmosphere (16): on by default with a Settings off switch (recommended); starts 10 days before 1 Ramadan and ends 3 days into Shawwal (recommended); no change to the launcher icon (an alternate launcher icon needs native Android activity aliases and iOS alternate icons, so it is out of scope unless the owner asks).
 
 ## 9. Not in this plan (kept for later)
 
