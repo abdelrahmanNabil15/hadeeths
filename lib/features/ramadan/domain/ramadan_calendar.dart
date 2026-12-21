@@ -68,6 +68,7 @@ class RamadanCalendar {
   final HijriConverter converter;
   final HijriSettings settings;
 
+  static const _shaban = 8;
   static const _ramadan = 9;
   static const _shawwal = 10;
 
@@ -95,6 +96,13 @@ class RamadanCalendar {
       if (days != null && days > 0) return days;
     }
     return null;
+  }
+
+  /// Whether [today] is in Shaban, the month before Ramadan (the preparation card starts on
+  /// 1 Shaban). False when the calendar does not cover the date.
+  bool inShaban(DateTime today) {
+    final date = DateTime.utc(today.year, today.month, today.day);
+    return converter.convert(date, settings)?.month == _shaban;
   }
 
   /// The Ramadan to show on [today]: the current or next one, and the one after once the decor

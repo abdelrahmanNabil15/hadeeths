@@ -3,6 +3,7 @@ import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 
 /// The Ramadan calendar for the user's Hijri choices (reference and manual correction); the
 /// defaults when the prayer section is not available.
@@ -24,3 +25,13 @@ Future<RamadanCalendar> ramadanCalendar(PrayerServices? prayer) async {
 /// Days until the next Ramadan, read from the saved Hijri choices each time it is asked.
 NextRamadanDays nextRamadanDaysFor(PrayerServices? prayer) =>
     (today) async => (await ramadanCalendar(prayer)).daysUntilNext(today);
+
+/// What the preparation screens need to know about the date: days to the next Ramadan and
+/// whether it is Shaban now.
+RamadanFacts ramadanFactsFor(PrayerServices? prayer) => (today) async {
+  final calendar = await ramadanCalendar(prayer);
+  return (
+    daysToRamadan: calendar.daysUntilNext(today),
+    inShaban: calendar.inShaban(today),
+  );
+};

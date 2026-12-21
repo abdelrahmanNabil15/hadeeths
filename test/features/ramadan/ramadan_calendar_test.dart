@@ -116,4 +116,24 @@ void main() {
       );
     });
   });
+
+  group('inShaban', () {
+    test('is true from 1 Shaban to the eve of Ramadan, 29 or 30 days', () {
+      final calendar = _calendar();
+      final ramadan = DateTime.utc(2027, 2, 8);
+      final days = <DateTime>[
+        for (
+          var d = DateTime.utc(2027, 1, 1);
+          d.isBefore(ramadan.add(const Duration(days: 3)));
+          d = d.add(const Duration(days: 1))
+        )
+          d,
+      ];
+      final shaban = days.where(calendar.inShaban).toList();
+      expect(shaban.last, ramadan.subtract(const Duration(days: 1)));
+      expect(ramadan.difference(shaban.first).inDays, anyOf(29, 30));
+      expect(calendar.inShaban(ramadan), isFalse);
+      expect(calendar.inShaban(DateTime.utc(2026, 12, 21)), isFalse);
+    });
+  });
 }
