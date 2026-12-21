@@ -11,6 +11,9 @@ Color imsakiyaFajrColor(Brightness b) =>
 Color imsakiyaMaghribColor(Brightness b) =>
     b == Brightness.dark ? const Color(0xFFFFB066) : const Color(0xFFC2561A);
 
+/// Every row of the shared image is exactly this tall.
+const _compactRowHeight = 17.5;
+
 /// Column widths, shared by the header and the rows so they line up.
 const _flexes = [1.0, 2.3, 1.5, 1.6];
 
@@ -24,6 +27,7 @@ class ImsakiyaTable extends StatelessWidget {
     required this.rows,
     this.highlight,
     this.compact = false,
+    this.padRows = 0,
   });
 
   final List<ImsakiyaRow> rows;
@@ -31,6 +35,9 @@ class ImsakiyaTable extends StatelessWidget {
 
   /// Smaller type and tighter rows, for the shared image.
   final bool compact;
+
+  /// Empty rows added at the end so two tables side by side end at the same height.
+  final int padRows;
 
   @override
   Widget build(BuildContext context) {
@@ -63,9 +70,27 @@ class ImsakiyaTable extends StatelessWidget {
                 scheme: scheme,
                 l10n: l10n,
               ),
+            for (var i = 0; i < padRows; i++)
+              _BlankRow(stripe: (rows.length + i).isOdd),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// An empty row that keeps the stripe going, so a shorter table matches its neighbour.
+class _BlankRow extends StatelessWidget {
+  const _BlankRow({required this.stripe});
+
+  final bool stripe;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: _compactRowHeight,
+      color: stripe ? scheme.onSurface.withValues(alpha: 0.035) : null,
     );
   }
 }
@@ -93,7 +118,7 @@ class _HeaderRow extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) Icon(icon, size: compact ? 11 : 18, color: tint),
+          if (icon != null && !compact) Icon(icon, size: 18, color: tint),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -123,6 +148,9 @@ class _HeaderRow extends StatelessWidget {
     );
     return Container(
       decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: colors.gold.withValues(alpha: 0.7)),
+        ),
         gradient: LinearGradient(
           begin: AlignmentDirectional.centerStart,
           end: AlignmentDirectional.centerEnd,

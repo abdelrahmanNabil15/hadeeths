@@ -1939,7 +1939,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get imsakiyaShare => 'مشاركة كصورة';
 
   @override
-  String get imsakiyaFooter => 'المواعيد تقريبية · راجع مواعيد مدينتك';
+  String get imsakiyaFooter => 'المواعيد تقريبية، راجع مواعيد مدينتك';
 
   @override
   String get imsakiyaNeedsPlace =>
