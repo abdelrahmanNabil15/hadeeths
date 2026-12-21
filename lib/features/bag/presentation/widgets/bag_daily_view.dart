@@ -300,6 +300,7 @@ class _HabitRow extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
+            canRequestFocus: false,
             borderRadius: BorderRadius.circular(24),
             onTap: byHand ? () => context.read<BagCubit>().toggle(habit) : null,
             child: ConstrainedBox(

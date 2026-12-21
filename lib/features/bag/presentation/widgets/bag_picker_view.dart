@@ -177,6 +177,7 @@ class _HabitCard extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
+            canRequestFocus: false,
             borderRadius: radius,
             onTap: onTap,
             child: ConstrainedBox(
