@@ -40,6 +40,10 @@ Add tests for each new calculation, migration (upgrade from every earlier versio
 - Work on branch claude/trusting-carson-izpjus. Commit after each work package. Do not push, open a PR or merge until I say so.
 - After each work package, tell me: what was built, files touched, test results, what was not run on a device, and any decision you need from me.
 - If something in the plan conflicts with the real code, stop and tell me instead of guessing.
-- Do not start Release B (khatma, reader, audio) or Release C yet.
+- Do not start Release B (khatma, reader, audio) or Release C yet. Release C includes WP 16 (Ramadan atmosphere: animated lanterns and glow, switched on 10 days before Ramadan); read it in the plan so Release A leaves room for it (for example, put the Ramadan date helper where WP 16 can reuse it), but build nothing of it now.
+
+## Model guidance (for the person running this)
+- Opus 5.5 for WP 0 and WP 9 (first migration, eraser pattern, date helper): they set the pattern for everything after.
+- Sonnet 5.5 is fine for WP 8, 10, 14 once that pattern is established (screens, tests, l10n).
 
 Start with WP 0 and show me your short implementation plan for it before writing code.
