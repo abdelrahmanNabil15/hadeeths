@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موكابات رمضان - سكينة</title>
+<style>
+@font-face{font-family:Cairo;src:url(../../../assets/fonts/Cairo.ttf);font-weight:200 1000}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Regular.ttf)}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#0B4A3B;--onPrimary:#fff;--pc:#DCE8E0;--onPc:#083A2E;
+  --gold:#86651B;--goldc:#F2E7C8;--ongoldc:#47370C;
+  --surface:#FAF6EC;--ink:#1E2320;--ink2:#585B53;--outline:#8A8371;--hair:#E6DFCD;
+  --card:#FFFDF8;--low:#F6F1E5;--cont:#F2EDE0;--high:#EBE5D3;--error:#A12A2A;
+}
+.dark{
+  --primary:#7FD2B1;--onPrimary:#04261C;--pc:#143F33;--onPc:#CDEEE0;
+  --gold:#D9B666;--goldc:#46381A;--ongoldc:#F3E3B5;
+  --surface:#0D1311;--ink:#EDE8DA;--ink2:#B6B1A1;--outline:#7B877F;--hair:#26332D;
+  --card:#131B18;--low:#16201C;--cont:#1A2420;--high:#202B26;--error:#F29A9A;
+}
+body{background:#d9d4c4;font-family:Cairo,sans-serif;padding:40px}
+#sheet{display:grid;grid-template-columns:repeat(4,390px);gap:56px 40px;justify-content:center}
+.cell{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.cap{font-family:Cairo;font-weight:800;font-size:19px;color:#1E2320;text-align:center;line-height:1.5}
+.cap small{display:block;font-weight:600;font-size:14px;color:#585B53}
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:var(--surface);color:var(--ink);
+  box-shadow:0 0 0 9px #14201c,0 0 0 11px #3a4a44,0 30px 60px rgba(0,0,0,.28)}
+.status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:700;direction:ltr}
+.status i{display:inline-block;width:22px;height:11px;border:2px solid currentColor;border-radius:4px;position:relative;margin-left:6px}
+.status i:after{content:"";position:absolute;inset:1px;width:70%;background:currentColor;border-radius:1px}
+.body{position:absolute;top:44px;bottom:76px;left:0;right:0;overflow:hidden;padding:6px 16px 0}
+.nav{position:absolute;bottom:0;left:0;right:0;height:76px;background:var(--card);border-top:1px solid var(--hair);display:flex;justify-content:space-around;align-items:center;padding:6px 8px 10px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--ink2);width:76px}
+.nav div .pill{width:56px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.nav div.on{color:var(--primary)}
+.nav div.on .pill{background:var(--pc)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px}
+.appbar h1{font-family:Amiri,serif;font-size:30px;font-weight:700;color:var(--ink)}
+.appbar .sub{font-size:12.5px;color:var(--ink2);font-weight:600}
+.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--hair);background:var(--card);display:flex;align-items:center;justify-content:center}
+.round svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:14px 16px}
+.h2{font-size:16px;font-weight:800;margin:18px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.h2 small{font-size:12.5px;font-weight:700;color:var(--primary)}
+.muted{color:var(--ink2)}
+.hero{background:var(--primary);color:var(--onPrimary);border-radius:20px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.dark .hero{background:var(--pc);color:var(--onPc)}
+.hero:before{content:"";position:absolute;inset:0;opacity:.12;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 160 160'><g fill='none' stroke='%23D6B568' stroke-width='3'><path d='M80 20 L92 48 L120 36 L108 64 L136 76 L108 88 L120 116 L92 104 L80 132 L68 104 L40 116 L52 88 L24 76 L52 64 L40 36 L68 48 Z'/></g></svg>");background-size:90px}
+.hero>*{position:relative}
+.eyebrow{font-size:13px;font-weight:700;opacity:.85}
+.big{font-weight:900;line-height:1}
+.gold{color:#E7C873}
+.btn{height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;gap:8px}
+.btn.fill{background:var(--primary);color:var(--onPrimary)}
+.dark .btn.fill{color:var(--onPrimary)}
+.btn.tonal{background:var(--pc);color:var(--onPc)}
+.btn.gold{background:#E7C873;color:#3a2c07}
+.chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--hair);display:flex;align-items:center;font-size:13px;font-weight:700;background:var(--card);white-space:nowrap}
+.chip.on{background:var(--pc);color:var(--onPc);border-color:var(--primary)}
+.row{display:flex;align-items:center;gap:12px}
+.tog{width:46px;height:26px;border-radius:13px;background:var(--high);position:relative;flex:none}
+.tog.on{background:var(--primary)}
+.tog:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--outline)}
+.tog.on:after{right:auto;left:3px;background:#fff}
+.dark .tog.on:after{background:var(--onPrimary)}
+.bar{height:8px;border-radius:4px;background:var(--high);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.num{font-feature-settings:"tnum";font-variant-numeric:tabular-nums}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--pc);color:var(--onPc);display:flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--outline);flex:none;display:flex;align-items:center;justify-content:center}
+.chk.on{background:var(--primary);border-color:var(--primary)}
+.chk.on:after{content:"";width:9px;height:5px;border-left:2.5px solid var(--onPrimary);border-bottom:2.5px solid var(--onPrimary);transform:rotate(-45deg) translate(1px,-1px)}
+.note{position:absolute;font-size:11.5px;font-weight:800;background:#C0392B;color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;display:flex;align-items:center;justify-content:center;z-index:9}
+</style>
+</head>
+<body>
+<div id="sheet">
+
+<!-- 1: pre-Ramadan home (light) -->
+<div class="cell"><div class="phone" id="p1">
+  <div class="status"><span>٩:٤١</span><span>100% <i></i></span></div>
+  <div class="body">
+    <div class="appbar"><div><div class="sub">السلام عليكم</div><h1>سكينة</h1></div><div class="round"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></div></div>
+
+    <div class="hero">
+      <div class="eyebrow">رمضان ١٤٤٨ يبدأ بعد</div>
+      <div class="row" style="align-items:flex-end;margin-top:8px;gap:10px"><div class="big gold num" style="font-size:78px">٤٦</div><div style="font-size:22px;font-weight:800;margin-bottom:10px">يوم</div></div>
+      <div style="font-size:12.5px;opacity:.8;margin-top:6px">الموعد المتوقع ٨ فبراير · يتأكد بالرؤية</div>
+      <div class="btn gold" style="margin-top:14px">جهّز رمضانك ←</div>
+    </div>
+
+    <div class="h2"><span>شنطة رمضان</span><small>٢ من ٥</small></div>
+    <div class="card" style="padding:6px 16px">
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--hair)"><div class="chk on"></div><div style="font-weight:700;font-size:14.5px;flex:1">النية: أكتب هدفي من رمضان</div></div>
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--hair)"><div class="chk on"></div><div style="font-weight:700;font-size:14.5px;flex:1">أختار خطة الختمة</div></div>
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--hair)"><div class="chk"></div><div style="font-weight:700;font-size:14.5px;flex:1">أفعّل تذكير السحور والإفطار</div></div>
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--hair)"><div class="chk"></div><div style="font-weight:700;font-size:14.5px;flex:1">أقضي ما عليّ من صيام</div></div>
+      <div class="row" style="padding:10px 0"><div class="chk"></div><div style="font-weight:700;font-size:14.5px;flex:1">أصلح ما بيني وبين الناس</div></div>
+    </div>
+
+    <div class="h2"><span>حديث اليوم</span><small>عرض</small></div>
+    <div class="card"><div style="font-family:Amiri,serif;font-size:19px;line-height:1.9;color:var(--ink)">[نص الحديث من HadeethEnc كما هو]</div><div class="muted" style="font-size:12px;margin-top:6px">المصدر: HadeethEnc.com</div></div>
+  </div>
+  <div class="nav"><div class="on"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>الرئيسية</div><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg></span>المصحف</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>الصلاة</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>المزيد</div></div>
+</div><div class="cap">١ · الرئيسية قبل رمضان<small>عد تنازلي + قائمة تجهيز "شنطة رمضان"</small></div></div>
+
+<!-- 2: during Ramadan home (dark) -->
+<div class="cell"><div class="phone dark" id="p2">
+  <div class="status"><span>٢:٥٤</span><span>78% <i></i></span></div>
+  <div class="body">
+    <div class="appbar"><div><div class="sub">رمضان كريم</div><h1>اليوم ١٢ من رمضان</h1></div><div class="round"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></div></div>
+
+    <div class="hero" style="padding:20px 18px">
+      <div class="eyebrow" style="text-align:center">الإفطار بعد</div>
+      <div class="big num" style="font-size:64px;text-align:center;margin:10px 0 4px;color:#E7C873;direction:ltr;letter-spacing:1px">٢:١٤:٣٢</div>
+      <div style="text-align:center;font-size:13px;opacity:.85">أذان المغرب ٥:٠٨ م · القاهرة</div>
+      <div class="bar" style="margin-top:14px;background:rgba(255,255,255,.14)"><i style="width:78%;background:#E7C873"></i></div>
+    </div>
+
+    <div class="row" style="margin-top:12px;gap:10px">
+      <div class="card" style="flex:1;padding:12px 14px"><div class="muted" style="font-size:12px;font-weight:700">السحور · الفجر</div><div class="num" style="font-size:22px;font-weight:900;margin-top:2px">٥:١٢ ص</div><div class="muted" style="font-size:11.5px;margin-top:2px">غداً</div></div>
+      <div class="card" style="flex:1;padding:12px 14px"><div class="muted" style="font-size:12px;font-weight:700">الإفطار · المغرب</div><div class="num" style="font-size:22px;font-weight:900;margin-top:2px">٥:٠٨ م</div><div class="muted" style="font-size:11.5px;margin-top:2px">اليوم</div></div>
+    </div>
+
+    <div class="h2"><span>رحلتك اليوم</span></div>
+    <div class="row" style="gap:10px">
+      <div class="card" style="flex:1;padding:12px;text-align:center"><div class="ico" style="margin:0 auto 6px"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg></div><div style="font-weight:800;font-size:13.5px">الختمة</div><div class="muted num" style="font-size:12px">٤٠٪</div></div>
+      <div class="card" style="flex:1;padding:12px;text-align:center"><div class="ico" style="margin:0 auto 6px"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 11c0 5.500-7 10-7 10z"/></svg></div><div style="font-weight:800;font-size:13.5px">الأدعية</div><div class="muted" style="font-size:12px">٦ أدعية</div></div>
+      <div class="card" style="flex:1;padding:12px;text-align:center"><div class="ico" style="margin:0 auto 6px"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a6.500 6.500 0 0010 10z"/></svg></div><div style="font-weight:800;font-size:13.5px">الصيام</div><div class="muted num" style="font-size:12px">١٢ / ١٢</div></div>
+    </div>
+
+    <div class="h2"><span>الصلاة القادمة</span></div>
+    <div class="card row" style="justify-content:space-between"><div style="font-weight:800;font-size:16px">المغرب</div><div class="num" style="font-weight:900;font-size:18px">٥:٠٨ م</div></div>
+  </div>
+  <div class="nav"><div class="on"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>الرئيسية</div><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg></span>المصحف</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>الصلاة</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>المزيد</div></div>
+</div><div class="cap">٢ · الرئيسية أثناء رمضان (داكن)<small>عد تنازلي للإفطار + السحور + اختصارات</small></div></div>
+
+<!-- 3: imsakiyya -->
+<div class="cell"><div class="phone" id="p3">
+  <div class="status"><span>٩:٤١</span><span>100% <i></i></span></div>
+  <div class="body">
+    <div class="appbar"><div><div class="sub">القاهرة · الهيئة المصرية العامة للمساحة</div><h1>إمساكية رمضان</h1></div><div class="round"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19 12l2-1-1-3-2 .5-1.500-1.500.5-2-3-1-1 2h-2l-1-2-3 1 .5 2L6 8l-2-.5-1 3 2 1v2l-2 1 1 3 2-.5L7.500 18l-.5 2 3 1 1-2h2l1 2 3-1-.5-2 1.500-1.500 2 .5 1-3-2-1z"/></svg></div></div>
+    <div class="row" style="gap:8px"><div class="chip on">الإمساكية</div><div class="chip">اليوم</div></div>
+
+    <div class="card" style="margin-top:12px;padding:6px 16px">
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--hair)"><div style="flex:1"><div style="font-weight:800;font-size:14px">تذكير السحور</div><div class="muted" style="font-size:12px">قبل الفجر بـ ٣٠ دقيقة</div></div><div class="tog on"></div></div>
+      <div class="row" style="padding:10px 0"><div style="flex:1"><div style="font-weight:800;font-size:14px">تذكير الإفطار</div><div class="muted" style="font-size:12px">قبل المغرب بـ ١٠ دقائق</div></div><div class="tog on"></div></div>
+    </div>
+
+    <div class="card" style="margin-top:12px;padding:0;overflow:hidden">
+      <div id="imsak"></div>
+    </div>
+    <div class="muted" style="font-size:11.5px;margin:8px 4px">الأوقات بحسب موقعك وطريقة الحساب. بداية الشهر تتأكد بالرؤية، وفيه تعديل ±١ يوم.</div>
+  </div>
+  <div class="nav"><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>الرئيسية</div><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg></span>المصحف</div><div class="on"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>الصلاة</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>المزيد</div></div>
+</div><div class="cap">٣ · الإمساكية والتذكيرات<small>جدول ٣٠ يوم داخل تبويب الصلاة</small></div></div>
+
+<!-- 4: khatma -->
+<div class="cell"><div class="phone" id="p4">
+  <div class="status"><span>٩:٤١</span><span>100% <i></i></span></div>
+  <div class="body">
+    <div class="appbar"><div><div class="sub">ختمة في ٣٠ يوم</div><h1>ختمة رمضان</h1></div><div class="round"><svg viewBox="0 0 24 24"><path d="M5 7l5-4 5 4M5 17l5 4 5-4"/></svg></div></div>
+
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;padding:14px 16px 12px">
+      <svg width="136" height="136" viewBox="0 0 170 170"><circle cx="85" cy="85" r="72" fill="none" stroke="var(--high)" stroke-width="14"/><circle cx="85" cy="85" r="72" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="271" transform="rotate(-90 85 85)"/><text x="85" y="86" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="34" fill="var(--ink)">٤٠٪</text><text x="85" y="112" text-anchor="middle" font-family="Cairo" font-weight="700" font-size="13" fill="var(--ink2)">١٢ من ٣٠ جزء</text></svg>
+    </div>
+
+    <div class="h2"><span>ورد اليوم</span><small>تعديل</small></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><div style="font-weight:800;font-size:15px">ص ٢٢٢ → ٢٤١</div><div class="muted num" style="font-size:13px;font-weight:700">٢٠ صفحة</div></div>
+      <div class="bar" style="margin:10px 0 6px"><i style="width:40%"></i></div>
+      <div class="muted num" style="font-size:12.5px;font-weight:600">قرأت ٨ من ٢٠ صفحة</div>
+      <div class="btn fill" style="margin-top:12px">كمّل القراءة من ص ٢٣٠</div>
+    </div>
+
+    <div class="row" style="gap:10px;margin-top:12px">
+      <div class="card" style="flex:1;padding:12px 14px"><div class="muted" style="font-size:12px;font-weight:700">أيام متتالية</div><div class="num" style="font-size:24px;font-weight:900">٥ 🔥</div></div>
+      <div class="card" style="flex:1;padding:12px 14px"><div class="muted" style="font-size:12px;font-weight:700">متأخر عن الخطة</div><div class="num" style="font-size:24px;font-weight:900">٠ صفحة</div></div>
+    </div>
+
+    <div class="h2"><span>مدة الختمة</span></div>
+    <div class="row" style="gap:8px"><div class="chip on">٣٠ يوم</div><div class="chip">١٥ يوم</div><div class="chip">١٠ أيام</div><div class="chip">مخصص</div></div>
+  </div>
+  <div class="nav"><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>الرئيسية</div><div class="on"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg></span>المصحف</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>الصلاة</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>المزيد</div></div>
+</div><div class="cap">٤ · مخطط الختمة<small>ورد يومي من المصحف وآخر قراءة</small></div></div>
+
+<!-- 5: duas -->
+<div class="cell"><div class="phone" id="p5">
+  <div class="status"><span>٩:٤١</span><span>100% <i></i></span></div>
+  <div class="body">
+    <div class="appbar"><div><div class="sub">من مصادر معتمدة بتخريجها</div><h1>أدعية رمضان</h1></div><div class="round"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+    <div class="row" style="gap:8px;overflow:hidden"><div class="chip on">الإفطار</div><div class="chip">السحور</div><div class="chip">ليلة القدر</div><div class="chip">العشر الأواخر</div></div>
+
+    <div class="card" style="margin-top:12px;padding:16px">
+      <div style="font-weight:800;font-size:14.5px;color:var(--primary);margin-bottom:8px">دعاء الإفطار</div>
+      <div style="border:1.5px dashed var(--outline);border-radius:12px;padding:20px 12px;text-align:center;font-family:Amiri,serif;font-size:21px;line-height:2;color:var(--ink2)">[نص الدعاء من المصدر المعتمد<br>حرفياً بتشكيله]</div>
+      <div class="row" style="justify-content:space-between;margin-top:12px"><div class="muted" style="font-size:12px">المصدر: …<br>الدرجة: …</div><div class="chip" style="height:30px">× ١</div></div>
+      <div class="row" style="gap:8px;margin-top:12px"><div class="btn tonal" style="flex:1;height:40px">مشاركة</div><div class="btn tonal" style="flex:1;height:40px">حفظ</div></div>
+    </div>
+
+    <div class="card row" style="margin-top:10px;justify-content:space-between"><div><div style="font-weight:800;font-size:14.5px">دعاء السحور</div><div class="muted" style="font-size:12px">المصدر: …</div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="card row" style="margin-top:10px;justify-content:space-between"><div><div style="font-weight:800;font-size:14.5px">دعاء ليلة القدر</div><div class="muted" style="font-size:12px">المصدر: …</div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="muted" style="font-size:11.5px;margin:10px 4px;line-height:1.7">النصوص تُضاف فقط من مصدر معتمد، ولا يُضاف أي دعاء ضعيف الإسناد.</div>
+  </div>
+  <div class="nav"><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>الرئيسية</div><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg></span>المصحف</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>الصلاة</div><div class="on"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>المزيد</div></div>
+</div><div class="cap">٥ · أدعية رمضان<small>النصوص مكانها محجوز لحد ما تتراجع من المصدر</small></div></div>
+
+<!-- 6: fasting tracker -->
+<div class="cell"><div class="phone" id="p6">
+  <div class="status"><span>٩:٤١</span><span>100% <i></i></span></div>
+  <div class="body">
+    <div class="appbar"><div><div class="sub">رمضان ١٤٤٨</div><h1>متابع الصيام</h1></div><div class="round"><svg viewBox="0 0 24 24"><path d="M5 7l5-4 5 4M5 17l5 4 5-4"/></svg></div></div>
+    <div class="row" style="gap:8px">
+      <div class="card" style="flex:1;padding:12px;text-align:center"><div class="num" style="font-size:24px;font-weight:900;color:var(--primary)">١١</div><div class="muted" style="font-size:12px;font-weight:700">صائم</div></div>
+      <div class="card" style="flex:1;padding:12px;text-align:center"><div class="num" style="font-size:24px;font-weight:900;color:var(--gold)">١</div><div class="muted" style="font-size:12px;font-weight:700">عذر / قضاء</div></div>
+      <div class="card" style="flex:1;padding:12px;text-align:center"><div class="num" style="font-size:24px;font-weight:900">١٨</div><div class="muted" style="font-size:12px;font-weight:700">متبقي</div></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:14px"><div id="grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px"></div></div>
+    <div class="row" style="gap:14px;margin:12px 4px;font-size:12px;font-weight:700;flex-wrap:wrap">
+      <span class="row" style="gap:6px"><i style="width:14px;height:14px;border-radius:50%;background:var(--primary)"></i>صائم</span>
+      <span class="row" style="gap:6px"><i style="width:14px;height:14px;border-radius:50%;background:#C9A24E"></i>عذر</span>
+      <span class="row" style="gap:6px"><i style="width:14px;height:14px;border-radius:50%;border:2px solid var(--outline)"></i>لم أصم</span>
+    </div>
+    <div class="btn fill" style="margin-top:8px">سجّل صيام اليوم</div>
+    <div class="muted" style="font-size:11.5px;margin:10px 4px;line-height:1.7">التسجيل محلي على جهازك فقط، ويتمسح مع «حذف كل بياناتي».</div>
+  </div>
+  <div class="nav"><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>الرئيسية</div><div><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg></span>المصحف</div><div><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>الصلاة</div><div class="on"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>المزيد</div></div>
+</div><div class="cap">٦ · متابع الصيام<small>يمتد من متابع الصلاة الموجود</small></div></div>
+
+<!-- 7: widget + notification -->
+<div class="cell"><div class="phone dark" id="p7" style="background:linear-gradient(170deg,#0f3b31,#0a1f1a 60%,#06100d)">
+  <div class="status" style="color:#fff"><span>٤:٥٢</span><span>78% <i></i></span></div>
+  <div class="body" style="padding-top:14px">
+    <div style="background:rgba(19,27,24,.92);border:1px solid #26332D;border-radius:22px;padding:14px 16px;color:#EDE8DA">
+      <div class="row" style="gap:8px;font-size:12px;color:#B6B1A1;font-weight:700"><span style="width:18px;height:18px;border-radius:50%;background:#D6B568;display:inline-block"></span>سكينة · الآن</div>
+      <div style="font-weight:800;font-size:15.5px;margin-top:6px">الإفطار بعد ١٠ دقائق</div>
+      <div style="font-size:13px;color:#B6B1A1;margin-top:2px">أذان المغرب ٥:٠٨ م · القاهرة</div>
+    </div>
+
+    <div style="margin-top:110px;color:#fff;text-align:center;font-weight:700;font-size:13px;opacity:.6">الشاشة الرئيسية للهاتف</div>
+
+    <div style="margin-top:14px;background:rgba(13,19,17,.85);border:1px solid #26332D;border-radius:26px;padding:16px 18px;color:#EDE8DA;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:12.5px;color:#B6B1A1;font-weight:700">الإفطار بعد</div><div class="num" style="font-size:34px;font-weight:900;color:#E7C873;direction:ltr;text-align:right;margin-top:2px">١٦:٠٨</div></div>
+      <div style="text-align:left"><div style="font-size:12.5px;color:#B6B1A1;font-weight:700">المغرب</div><div class="num" style="font-size:20px;font-weight:900">٥:٠٨ م</div><div style="font-size:11.5px;color:#B6B1A1;margin-top:2px">اليوم ١٢</div></div>
+    </div>
+
+    <div style="margin-top:12px;background:rgba(13,19,17,.85);border:1px solid #26332D;border-radius:26px;padding:16px 18px;color:#EDE8DA">
+      <div class="row" style="justify-content:space-between"><div style="font-weight:800;font-size:15px">رمضان · اليوم ١٢</div><div class="num" style="font-size:12.5px;color:#B6B1A1;font-weight:700">ختمة ٤٠٪</div></div>
+      <div class="row" style="gap:10px;margin-top:12px">
+        <div style="flex:1;background:#16201C;border-radius:14px;padding:10px 12px"><div style="font-size:11.5px;color:#B6B1A1;font-weight:700">السحور</div><div class="num" style="font-size:18px;font-weight:900">٥:١٢ ص</div></div>
+        <div style="flex:1;background:#16201C;border-radius:14px;padding:10px 12px"><div style="font-size:11.5px;color:#B6B1A1;font-weight:700">الإفطار</div><div class="num" style="font-size:18px;font-weight:900">٥:٠٨ م</div></div>
+      </div>
+    </div>
+  </div>
+</div><div class="cap">٧ · ويدجت وإشعار<small>ويدجت أندرويد صغير وكبير + إشعار الإفطار</small></div></div>
+
+</div>
+
+<script>
+// imsakiyya rows
+(function(){
+  const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const host=document.getElementById('imsak');
+  let h='<div style="display:grid;grid-template-columns:44px 1fr 86px 86px;background:var(--cont);padding:9px 12px;font-size:12px;font-weight:800;color:var(--ink2)"><div>اليوم</div><div>التاريخ</div><div>السحور</div><div>الإفطار</div></div>';
+  const rows=[[10,'٢٠ فبراير','٥:١٤ ص','٥:٠٦ م'],[11,'٢١ فبراير','٥:١٣ ص','٥:٠٧ م'],[12,'٢٢ فبراير','٥:١٢ ص','٥:٠٨ م'],[13,'٢٣ فبراير','٥:١١ ص','٥:٠٩ م'],[14,'٢٤ فبراير','٥:١٠ ص','٥:٠٩ م'],[15,'٢٥ فبراير','٥:٠٩ ص','٥:١٠ م'],[16,'٢٦ فبراير','٥:٠٨ ص','٥:١١ م'],[17,'٢٧ فبراير','٥:٠٧ ص','٥:١٢ م']];
+  rows.forEach(r=>{
+    const cur=r[0]===12;
+    h+=`<div style="display:grid;grid-template-columns:44px 1fr 86px 86px;padding:10px 12px;font-size:13px;font-weight:700;border-top:1px solid var(--hair);${cur?'background:var(--pc);color:var(--onPc);font-weight:900':''}"><div class="num">${ar(r[0])}</div><div>${r[1]}</div><div class="num">${r[2]}</div><div class="num">${r[3]}</div></div>`;
+  });
+  host.innerHTML=h;
+  // fasting grid
+  const g=document.getElementById('grid');
+  const state={};for(let i=1;i<=11;i++)state[i]='f';state[7]='e';state[12]='today';
+  let gh='';
+  for(let i=1;i<=30;i++){
+    let st=state[i]||'future',style='';
+    if(st==='f')style='background:var(--primary);color:var(--onPrimary)';
+    else if(st==='e')style='background:#C9A24E;color:#2b2006';
+    else if(st==='today')style='border:2.5px solid var(--primary);color:var(--primary)';
+    else style='border:1.5px solid var(--hair);color:var(--ink2);opacity:.65';
+    gh+=`<div class="num" style="aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;${style}">${ar(i)}</div>`;
+  }
+  g.innerHTML=gh;
+})();
+</script>
+</body>
+</html>
