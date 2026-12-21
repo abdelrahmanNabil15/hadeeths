@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شنطة رمضان - سكينة</title>
+<style>
+@font-face{font-family:Cairo;src:url(../../../assets/fonts/Cairo.ttf);font-weight:200 1000}
+@font-face{font-family:Hafs;src:url(../../../assets/fonts/UthmanicHafs1Ver18.ttf)}
+@font-face{font-family:AmiriQ;src:url(../../../assets/fonts/AmiriQuran.ttf)}
+:root{--em:#0B3F33;--em2:#062A22;--em3:#0E5242;--gold:#D6B568;--gold2:#F0D58F;--gold3:#9C7A2E;--ivory:#FAF6EC;--mist:#DCE8E0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#04201a}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Cairo,sans-serif;color:var(--ivory);
+  background:radial-gradient(1200px 900px at 50% 38%,var(--em3) 0%,var(--em) 42%,var(--em2) 100%)}
+.abs{position:absolute;left:0;width:1080px;text-align:center}
+#pattern{position:absolute;inset:-200px;opacity:.09;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><g fill='none' stroke='%23D6B568' stroke-width='2'><path d='M80 20 L92 48 L120 36 L108 64 L136 76 L108 88 L120 116 L92 104 L80 132 L68 104 L40 116 L52 88 L24 76 L52 64 L40 36 L68 48 Z'/><circle cx='80' cy='76' r='9'/></g></svg>");
+  background-size:160px 160px}
+#vignette{position:absolute;inset:0;background:radial-gradient(900px 1300px at 50% 50%,transparent 50%,rgba(0,0,0,.45) 100%);pointer-events:none;z-index:50}
+#glow{position:absolute;left:140px;top:380px;width:800px;height:800px;border-radius:50%;
+  background:radial-gradient(circle,rgba(214,181,104,.30),rgba(214,181,104,0) 68%)}
+.mote{position:absolute;border-radius:50%;background:radial-gradient(circle,#F0D58F,rgba(240,213,143,0));}
+/* header */
+#hdr{top:78px;display:flex;justify-content:center;align-items:center;gap:20px;direction:rtl}
+#hdr svg{width:78px;height:78px}
+#hdr b{font-weight:900;font-size:54px;color:var(--gold);letter-spacing:0}
+/* dots */
+#dots{top:208px;display:flex;justify-content:center;gap:22px;direction:rtl}
+.dot{width:26px;height:26px;border-radius:50%;border:3px solid rgba(214,181,104,.55);background:transparent}
+/* text blocks */
+.h1{font-weight:900;line-height:1.25}
+.t-hook1{top:380px;font-size:74px;font-weight:700;color:var(--mist)}
+.t-hook2{top:490px;font-size:98px;font-weight:900;line-height:1.2}
+.gold{color:var(--gold)}
+.t-s1a{top:420px;font-size:80px;font-weight:700;color:var(--mist)}
+.t-s1b{top:540px;font-size:230px;font-weight:900;color:var(--gold);line-height:1.1;text-shadow:0 10px 60px rgba(214,181,104,.35)}
+.t-s1c{top:790px;font-size:96px;font-weight:900}
+/* cards */
+.card{top:300px;height:700px}
+.badge{position:absolute;left:50%;top:0;width:280px;height:280px;margin-left:-140px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#157058,#0A3A2E 70%);border:6px solid var(--gold);
+  box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 0 40px rgba(214,181,104,.25),0 0 0 14px rgba(214,181,104,.10)}
+.num{position:absolute;left:50%;top:-34px;margin-left:78px;width:96px;height:96px;border-radius:50%;
+  background:linear-gradient(145deg,var(--gold2),var(--gold) 55%,var(--gold3));color:var(--em2);
+  font-weight:900;font-size:68px;line-height:100px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:3}
+.ttl{position:absolute;left:0;width:1080px;top:340px;text-align:center;font-weight:900;font-size:150px;line-height:1.15;
+  text-shadow:0 8px 40px rgba(0,0,0,.4)}
+.sub{position:absolute;left:0;width:1080px;top:520px;text-align:center;font-weight:600;font-size:56px;line-height:1.5;color:var(--mist)}
+.ico{position:absolute;left:50%;top:0;width:280px;height:280px;margin-left:-140px}
+.ico svg{width:100%;height:100%}
+/* bag */
+.bag{position:absolute;left:160px;top:940px;width:760px;height:651px}
+.bag svg{width:100%;height:100%;overflow:visible}
+#flyLayer .fly{position:absolute;left:400px;top:420px;width:280px;height:280px}
+/* verse */
+.verse{top:380px}
+.verse .pre{font-size:56px;font-weight:700;color:var(--mist)}
+.verse .ay{font-family:AmiriQ,Hafs,serif;font-size:122px;line-height:1.75;white-space:nowrap;color:var(--ivory);margin:34px 0 0}
+.verse .ay i{font-style:normal;color:var(--gold)}
+.verse .ref{font-size:50px;font-weight:700;color:var(--gold);margin-top:26px}
+.orn{position:absolute;left:290px;width:500px;height:40px}
+/* cta */
+#cta{top:0;height:1920px}
+.logoBig{position:absolute;left:0;width:1080px;top:150px;text-align:center}
+.logoBig svg{width:150px;height:150px}
+.logoBig b{display:block;font-weight:900;font-size:104px;color:var(--gold);line-height:1.1;margin-top:4px}
+.logoBig span{display:block;font-weight:600;font-size:44px;color:var(--mist);margin-top:8px}
+#phone{position:absolute;left:325px;top:560px;width:430px;height:740px;border-radius:70px;background:#0b0f0e;
+  box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 3px #2a3a35,0 0 120px rgba(214,181,104,.22);padding:16px}
+#phone .scr{width:100%;height:100%;border-radius:56px;background:var(--ivory);overflow:hidden;position:relative;color:#1E2320}
+#phone .scr img{width:100%;height:100%;object-fit:cover;display:block}
+.mock-h{background:var(--em);color:var(--ivory);padding:44px 26px 16px;font-weight:900;font-size:36px}
+.mock-h small{display:block;font-size:22px;font-weight:600;color:var(--gold);margin-top:4px}
+.row{margin:14px 20px 0;background:#fff;border-radius:22px;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 4px 14px rgba(11,63,51,.10);border:1px solid #E6DFCD}
+.row b{font-size:27px;font-weight:800;color:var(--em);line-height:1.25}
+.row em{display:block;font-style:normal;font-size:20px;color:#585B53;font-weight:600;margin-top:0;line-height:1.25}
+.tog{width:64px;height:36px;border-radius:20px;background:var(--em);position:relative;flex:none}
+.tog:after{content:"";position:absolute;left:5px;top:5px;width:26px;height:26px;border-radius:50%;background:var(--gold)}
+.cta-btn{position:absolute;left:190px;top:1415px;width:700px;height:130px;border-radius:70px;text-align:center;
+  background:linear-gradient(145deg,var(--gold2),var(--gold) 55%,var(--gold3));color:var(--em2);font-weight:900;font-size:62px;line-height:130px;
+  overflow:hidden;box-shadow:0 18px 50px rgba(214,181,104,.40)}
+.cta-note{position:absolute;left:0;width:1080px;top:1335px;text-align:center}
+.shine{position:absolute;top:0;left:-200px;width:120px;height:130px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="pattern"></div>
+  <div id="glow"></div>
+  <div id="motes"></div>
+
+  <!-- header -->
+  <div class="abs" id="hdr">
+    <svg viewBox="0 0 1024 1024"><use href="#logoArt"/></svg><b>سكينة</b>
+  </div>
+  <div class="abs" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+
+  <!-- scene 0 -->
+  <div class="abs h1 t-hook1" id="h1">رمضان قرّب…</div>
+  <div class="abs h1 t-hook2" id="h2">شنطتك لسه <span class="gold">فاضية؟</span></div>
+  <!-- scene 1 -->
+  <div class="abs h1 t-s1a" id="s1a">رجب فرصتك تجهّزها</div>
+  <div class="abs h1 t-s1b" id="s1b">٥</div>
+  <div class="abs h1 t-s1c" id="s1c">حاجات بس</div>
+
+  <!-- item cards (under icons) -->
+  <div id="cards"></div>
+  <!-- bag back + icons + front -->
+  <div class="bag" id="bagBack"><svg viewBox="0 0 700 600"><use href="#bagBackArt"/></svg></div>
+  <div id="flyLayer" class="abs" style="top:0;height:1920px"></div>
+  <div class="bag" id="bagFront"><svg viewBox="0 0 700 600"><use href="#bagFrontArt"/></svg></div>
+
+
+  <!-- verse -->
+  <div class="abs verse" id="verse">
+    <div class="pre">رجب من الأشهر الحُرُم، قال تعالى:</div>
+    <div class="ay">﴿فَلَا تَظْلِمُوا۟ فِيهِنَّ <i>أَنفُسَكُمْ</i>﴾</div>
+    <div class="ref">سورة التوبة · ٣٦</div>
+  </div>
+
+  <!-- cta -->
+  <div class="abs" id="cta">
+    <div class="logoBig"><svg viewBox="0 0 1024 1024"><use href="#logoArt"/></svg><b>سكينة</b><span>جهّز شنطتك من النهارده</span></div>
+    <div id="phone"><div class="scr" id="scr"></div></div>
+    <div class="cta-note" id="ctaNote" style="font-size:44px;font-weight:700;color:var(--mist)">فعّل تذكير الورد اليومي</div>
+    <div class="cta-btn" id="ctaBtn">حمّل سكينة 🌙<div class="shine" id="shine"></div></div>
+  </div>
+  <div id="vignette"></div>
+</div>
+
+<!-- shared SVG defs -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0D58F"/><stop offset=".5" stop-color="#D6B568"/><stop offset="1" stop-color="#9C7A2E"/></linearGradient>
+  <linearGradient id="gBag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9CB7E"/><stop offset=".55" stop-color="#C9A24E"/><stop offset="1" stop-color="#8F6E24"/></linearGradient>
+  <linearGradient id="gEm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#157058"/><stop offset="1" stop-color="#083A2E"/></linearGradient>
+
+  <!-- brand logo: Quran on rehal (from branding/app_icon) -->
+  <g id="logoArt">
+    <circle cx="512" cy="512" r="470" fill="#D6B568"/>
+    <g transform="translate(512 512) scale(0.77) translate(-512 -557)">
+      <path d="M350 640 L674 900 M674 640 L350 900" fill="none" stroke="#0B3F33" stroke-width="34" stroke-linecap="round"/>
+      <path d="M512 358 Q360 312 186 334 L186 662 Q360 640 512 692 Q664 640 838 662 L838 334 Q664 312 512 358 Z" fill="#0B3F33"/>
+      <path d="M500 376 Q356 332 208 352 L208 636 Q356 616 500 660 Z" fill="#FAF6EC"/>
+      <path d="M524 376 Q668 332 816 352 L816 636 Q668 616 524 660 Z" fill="#FAF6EC"/>
+      <g stroke="#0B3F33" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55">
+        <path d="M256 446 Q354 438 452 460"/><path d="M768 446 Q670 438 572 460"/>
+        <path d="M256 484 Q354 476 452 498"/><path d="M768 484 Q670 476 572 498"/>
+        <path d="M256 522 Q354 514 452 536"/><path d="M768 522 Q670 514 572 536"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- bag: interior + handles -->
+  <g id="bagBackArt">
+    <path d="M205 225 Q350 40 495 225" fill="none" stroke="#7A5A1C" stroke-width="30" stroke-linecap="round"/>
+    <path d="M205 225 Q350 40 495 225" fill="none" stroke="url(#gG)" stroke-width="20" stroke-linecap="round"/>
+    <ellipse cx="350" cy="232" rx="238" ry="64" fill="#031712" stroke="url(#gG)" stroke-width="12"/>
+    <ellipse cx="350" cy="240" rx="200" ry="46" fill="#0a2e25" opacity=".9"/>
+  </g>
+  <!-- bag: front body -->
+  <g id="bagFrontArt">
+    <path d="M112 232 Q350 300 588 232 L624 462 Q626 548 540 552 L160 552 Q74 548 76 462 Z" fill="url(#gBag)"/>
+    <path d="M112 232 Q350 300 588 232" fill="none" stroke="#F6E2A6" stroke-width="10" stroke-linecap="round"/>
+    <path d="M96 340 Q350 410 604 340" fill="none" stroke="#7A5A1C" stroke-width="5" stroke-dasharray="16 12" opacity=".7"/>
+    <rect x="316" y="268" width="68" height="284" rx="10" fill="url(#gEm)" opacity=".92"/>
+    <rect x="322" y="268" width="56" height="284" rx="8" fill="none" stroke="#D6B568" stroke-width="3" stroke-dasharray="10 8"/>
+    <rect x="322" y="396" width="56" height="62" rx="12" fill="url(#gG)" stroke="#7A5A1C" stroke-width="3"/>
+    <path d="M118 270 Q112 420 112 520" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="16" stroke-linecap="round"/>
+    <g transform="translate(180 440)">
+      <path d="M0 -52 A52 52 0 1 0 38 36 A42 42 0 1 1 0 -52 Z" fill="#0B3F33"/>
+      <path d="M44 -16 l6 14 l15 2 l-11 10 l3 15 l-13 -8 l-13 8 l3 -15 l-11 -10 l15 -2 Z" fill="#0B3F33"/>
+    </g>
+    <g transform="translate(520 440)">
+      <path d="M0 -52 A52 52 0 1 0 38 36 A42 42 0 1 1 0 -52 Z" fill="#0B3F33"/>
+      <path d="M44 -16 l6 14 l15 2 l-11 10 l3 15 l-13 -8 l-13 8 l3 -15 l-11 -10 l15 -2 Z" fill="#0B3F33"/>
+    </g>
+    <ellipse cx="350" cy="572" rx="240" ry="14" fill="#000" opacity=".28"/>
+  </g>
+  <!-- bag closed flap (used at the end) -->
+  <g id="bagFlapArt">
+    <ellipse cx="350" cy="232" rx="238" ry="64" fill="url(#gBag)" stroke="#F6E2A6" stroke-width="8"/>
+    <path d="M150 232 Q350 276 550 232" fill="none" stroke="#7A5A1C" stroke-width="4" stroke-dasharray="14 10" opacity=".7"/>
+    <circle cx="350" cy="228" r="22" fill="#0B3F33" stroke="#F6E2A6" stroke-width="5"/>
+  </g>
+
+  <!-- icons -->
+  <g id="icoHeart">
+    <path d="M140 218 C60 160 48 100 86 70 C112 50 138 62 140 90 C142 62 168 50 194 70 C232 100 220 160 140 218 Z" fill="url(#gG)" stroke="#FFF2C4" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M140 40 L148 62 L170 64 L153 78 L158 100 L140 88 L122 100 L127 78 L110 64 L132 62 Z" transform="translate(0 -12) scale(1)" fill="#FAF6EC" opacity=".95"/>
+  </g>
+  <g id="icoQuran">
+    <path d="M350 640 L674 900 M674 640 L350 900" fill="none" stroke="#D6B568" stroke-width="44" stroke-linecap="round"/>
+    <path d="M512 358 Q360 312 186 334 L186 662 Q360 640 512 692 Q664 640 838 662 L838 334 Q664 312 512 358 Z" fill="#D6B568"/>
+    <path d="M500 376 Q356 332 208 352 L208 636 Q356 616 500 660 Z" fill="#FAF6EC"/>
+    <path d="M524 376 Q668 332 816 352 L816 636 Q668 616 524 660 Z" fill="#FAF6EC"/>
+    <g stroke="#0B3F33" stroke-width="10" stroke-linecap="round" fill="none" opacity=".6">
+      <path d="M256 446 Q354 438 452 460"/><path d="M768 446 Q670 438 572 460"/>
+      <path d="M256 484 Q354 476 452 498"/><path d="M768 484 Q670 476 572 498"/>
+      <path d="M256 522 Q354 514 452 536"/><path d="M768 522 Q670 514 572 536"/>
+    </g>
+  </g>
+  <g id="icoBeads">
+    <g fill="url(#gG)" stroke="#FFF2C4" stroke-width="3">
+      <circle cx="140" cy="52" r="16"/><circle cx="188" cy="64" r="16"/><circle cx="222" cy="98" r="16"/><circle cx="234" cy="146" r="16"/>
+      <circle cx="222" cy="194" r="16"/><circle cx="188" cy="228" r="16"/><circle cx="92" cy="64" r="16"/><circle cx="58" cy="98" r="16"/>
+      <circle cx="46" cy="146" r="16"/><circle cx="58" cy="194" r="16"/><circle cx="92" cy="228" r="16"/>
+    </g>
+    <path d="M140 240 L140 262" stroke="#D6B568" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="140" cy="276" rx="14" ry="20" fill="#FAF6EC"/>
+    <path d="M140 296 l-10 24 M140 296 l10 24" stroke="#D6B568" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g id="icoCrescent">
+    <path d="M168 40 A112 112 0 1 0 214 214 A92 92 0 1 1 168 40 Z" fill="url(#gG)" stroke="#FFF2C4" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M214 92 l12 28 l30 4 l-22 20 l7 30 l-27 -16 l-27 16 l7 -30 l-22 -20 l30 -4 Z" fill="#FAF6EC"/>
+  </g>
+  <g id="icoPeace">
+    <path d="M60 240 Q92 130 214 54" fill="none" stroke="#D6B568" stroke-width="12" stroke-linecap="round"/>
+    <g fill="url(#gG)" stroke="#FFF2C4" stroke-width="3">
+      <path d="M92 188 q-46 -14 -50 -62 q46 6 50 62 Z"/><path d="M116 150 q50 -4 62 -54 q-52 2 -62 54 Z"/>
+      <path d="M142 118 q-44 -22 -42 -74 q44 22 42 74 Z"/><path d="M172 90 q52 6 74 -42 q-54 -6 -74 42 Z"/>
+      <path d="M196 66 q-30 -34 -18 -76 q36 28 18 76 Z"/><path d="M68 218 q-52 12 -66 -34 q50 -10 66 34 Z"/>
+    </g>
+    <path d="M150 262 C100 232 86 188 120 170 C140 160 150 176 150 190 C150 176 162 160 182 170 C216 188 204 232 150 262 Z" fill="#FAF6EC" opacity=".95"/>
+  </g>
+</defs>
+</svg>
+
+<script>
+/* ---------- timeline helpers (deterministic: every animation is paused and scrubbed) ---------- */
+const anims=[];
+const EASE={out:'cubic-bezier(.16,1,.3,1)',io:'cubic-bezier(.65,0,.35,1)',back:'cubic-bezier(.34,1.56,.64,1)',lin:'linear',in:'cubic-bezier(.5,0,.9,.4)'};
+function A(el,kf,t,d,ease,fill){
+  el=typeof el==='string'?document.querySelector(el):el;
+  const a=el.animate(kf,{delay:t*1000,duration:d*1000,easing:ease||EASE.out,fill:fill||'both'});
+  a.pause();anims.push(a);return a;
+}
+const IN=(el,t,o={})=>A(el,[{opacity:0,transform:`translateY(${o.y??50}px) scale(${o.s??1})`},{opacity:1,transform:'translateY(0) scale(1)'}],t,o.d??.7,o.e);
+const OUT=(el,t,o={})=>A(el,[{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:`translateY(${o.y??-40}px) scale(${o.s??1})`}],t,o.d??.45,o.e||EASE.io,'forwards');
+window.seek=t=>{anims.forEach(a=>{a.currentTime=t*1000});};
+window.DURATION=38.4;
+
+/* ---------- build dynamic bits ---------- */
+// floating golden motes
+(function(){
+  const host=document.getElementById('motes');
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<26;i++){
+    const m=document.createElement('div');m.className='mote';
+    const z=10+r()*26;m.style.cssText=`left:${r()*1080}px;top:${r()*1920}px;width:${z}px;height:${z}px;opacity:.0`;
+    host.appendChild(m);
+    const dur=7+r()*7, dy=-(160+r()*260), dx=(r()-.5)*120, ph=-r()*dur;
+    const a=m.animate([{transform:'translate(0,0)',opacity:0},{opacity:.55,offset:.3},{opacity:.55,offset:.7},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],
+      {duration:dur*1000,delay:ph*1000,iterations:Infinity,easing:'linear',fill:'both'});
+    a.pause();anims.push(a);
+  }
+})();
+
+/* bag: big & centred at the start, settles lower once items begin */
+['bagBack','bagFront'].forEach(id=>{
+  A('#'+id,[{opacity:0,transform:'translateY(120px) scale(.7)'},{opacity:1,transform:'translateY(-240px) scale(1.12)'}],.2,1.1,EASE.back); // intro (hook)
+});
+// ^ intro animation targets transform on same el; later bag animations (squash) override via order -> handle the settle explicitly:
+['bagBack','bagFront'].forEach(id=>{
+  A('#'+id,[{transform:'translateY(-240px) scale(1.12)'},{transform:'translateY(0) scale(1)'}],3.1,1.0,EASE.io,'forwards');
+});
+/* idle bob while empty */
+A('#glow',[{opacity:.0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}],.4,1.4);
+
+
+const ITEMS=[
+ {n:'١',t:'النية',    s:'اسأل نفسك: عايز إيه من رمضان ده؟',        ico:'icoHeart',   vb:'0 0 280 260'},
+ {n:'٢',t:'الورد',    s:'حتى لو صفحة في اليوم… المهم تثبت',         ico:'icoQuran',   vb:'160 300 700 620'},
+ {n:'٣',t:'الذكر',    s:'دقيقتين استغفار بعد كل صلاة',             ico:'icoBeads',   vb:'0 0 280 330'},
+ {n:'٤',t:'الصيام',   s:'الاثنين والخميس والأيام البيض،\nوقضي اللي عليك',ico:'icoCrescent',vb:'0 0 280 260'},
+ {n:'٥',t:'صلح القلب',s:'سامح… اعتذر… وفضّي اللي في صدرك',        ico:'icoPeace',   vb:'0 0 280 280'},
+];
+const T0=7.0, STEP=4.0;
+const cards=document.getElementById('cards'), fly=document.getElementById('flyLayer');
+const dotEls=[...document.querySelectorAll('.dot')];
+
+ITEMS.forEach((it,i)=>{
+  const s=T0+i*STEP;
+  const card=document.createElement('div');card.className='abs card';
+  card.innerHTML=`<div class="badge"></div><div class="num">${it.n}</div>
+    <div class="ttl">${it.t}</div><div class="sub">${it.s.replace('\n','<br>')}</div>`;
+  cards.appendChild(card);
+  const badge=card.querySelector('.badge'),num=card.querySelector('.num'),ttl=card.querySelector('.ttl'),sub=card.querySelector('.sub');
+  [badge,num,ttl,sub].forEach(e=>e.style.opacity=0);
+
+  // icon lives in the fly layer so it can travel into the bag; absolute page coords
+  const ic=document.createElement('div');ic.className='fly';
+  ic.style.cssText='position:absolute;left:400px;top:300px;width:280px;height:280px;opacity:0';
+  ic.innerHTML=`<svg viewBox="${it.vb}" style="width:100%;height:100%;overflow:visible"><use href="#${it.ico}"/></svg>`;
+  fly.appendChild(ic);
+
+  // enter
+  A(badge,[{opacity:0,transform:'scale(.5) rotate(-12deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],s,.7,EASE.back);
+  A(num,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1)'}],s+.25,.5,EASE.back);
+  A(ic,[{opacity:0,transform:'scale(.4) translateY(40px)'},{opacity:1,transform:'scale(.74) translateY(0)'}],s+.12,.7,EASE.back);
+  A(ttl,[{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'translateY(0)'}],s+.35,.7);
+  A(sub,[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'translateY(0)'}],s+.7,.7);
+  // idle float of icon while text reads
+  // exit text/badge, then icon flies into the bag
+  const ex=s+2.55;
+  A(ttl,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-40px)'}],ex,.4,EASE.io,'forwards');
+  A(sub,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-30px)'}],ex,.4,EASE.io,'forwards');
+  A(badge,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.25)'}],ex+.1,.45,EASE.io,'forwards');
+  A(num,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(0)'}],ex,.35,EASE.io,'forwards');
+  // icon flight: (300 top, centre y≈440) -> bag opening (~1300) & below the lip
+  A(ic,[
+    {opacity:1,transform:'translate(0,0) scale(.74)',offset:0},
+    {opacity:1,transform:'translate(-34px,170px) scale(.66)',offset:.3},
+    {opacity:1,transform:'translate(14px,540px) scale(.48)',offset:.72},
+    {opacity:1,transform:'translate(0,875px) scale(.3)',offset:.97},
+    {opacity:0,transform:'translate(0,890px) scale(.3)',offset:1}
+  ],s+2.7,.85,EASE.in,'forwards');
+
+  // dot fill + bag squash + sparkle at landing
+  const land=s+3.55;
+  A(dotEls[i],[{background:'transparent',transform:'scale(1)',borderColor:'rgba(214,181,104,.55)'},{background:'#D6B568',transform:'scale(1.5)',borderColor:'#F0D58F',offset:.4},{background:'#D6B568',transform:'scale(1)',borderColor:'#F0D58F'}],land-.1,.5,EASE.out);
+  ['bagBack','bagFront'].forEach(id=>{
+    A('#'+id,[{transform:`translateY(0) scale(1,1)`},{transform:'translateY(14px) scale(1.04,.94)',offset:.35},{transform:'translateY(-8px) scale(.98,1.04)',offset:.7},{transform:'translateY(0) scale(1,1)'}],land,.55,EASE.out,'forwards');
+  });
+});
+
+/* scene 0/1 text */
+IN('#h1',.25,{d:.7});
+IN('#h2',.6,{d:.9,s:.92,e:EASE.back});
+OUT('#h1',3.0);OUT('#h2',3.0);
+IN('#s1a',3.5,{d:.6});
+A('#s1b',[{opacity:0,transform:'scale(.2) rotate(-14deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],3.9,.8,EASE.back);
+IN('#s1c',4.35,{d:.6});
+OUT('#s1a',6.3);OUT('#s1b',6.3);OUT('#s1c',6.3);
+
+/* header + dots */
+IN('#hdr',.1,{y:-30,d:.8});
+A('#dots',[{opacity:0},{opacity:1}],6.4,.6);
+A('#dots',[{opacity:1},{opacity:0}],27.4,.6,EASE.io,'forwards');
+
+/* scene 7: close bag + verse */
+(function(){
+  const t=27.1;
+  // flap
+  const flapHost=document.createElement('div');flapHost.className='bag';flapHost.style.opacity=0;flapHost.id='flap';
+  flapHost.innerHTML='<svg viewBox="0 0 700 600"><use href="#bagFlapArt"/></svg>';
+  document.getElementById('stage').insertBefore(flapHost,document.getElementById('cards'));
+  A(flapHost,[{opacity:0,transform:'translateY(-90px) scaleY(.2)'},{opacity:1,transform:'translateY(0) scaleY(1)'}],t,.55,EASE.back);
+  // glow burst
+  A('#glow',[{transform:'scale(1)',opacity:1},{transform:'scale(1.5)',opacity:1,offset:.35},{transform:'scale(1.15)',opacity:.8}],t+.3,1.4,EASE.out,'forwards');
+  // move whole bag + flap down & smaller, then keep as sign-off
+  ['bagBack','bagFront','flap'].forEach(id=>{
+    A('#'+id,[{transform:'translateY(0) scale(1)'},{transform:'translateY(120px) scale(.86)'}],t+1.1,.9,EASE.io,'forwards');
+  });
+  IN('#verse',t+1.1,{y:50,d:1.0});
+  OUT('#verse',31.9,{d:.5});
+  // exit bag for CTA
+  ['bagBack','bagFront','flap'].forEach(id=>{
+    A('#'+id,[{opacity:1,transform:'translateY(120px) scale(.86)'},{opacity:0,transform:'translateY(200px) scale(.7)'}],31.9,.55,EASE.io,'forwards');
+  });
+})();
+
+/* scene 8: CTA */
+(function(){
+  const t=32.3;
+  const scr=document.getElementById('scr');
+  const img=new Image();img.src='app-screen.png';
+  img.onload=()=>{scr.innerHTML='';scr.appendChild(img);};
+  scr.innerHTML=`<div class="mock-h">التذكيرات<small>رحلة رجب · رمضان</small></div>
+   <div class="row"><div><b>النية</b><em>كل يوم الصبح</em></div><div class="tog"></div></div>
+   <div class="row"><div><b>ورد القرآن</b><em>بعد الفجر</em></div><div class="tog"></div></div>
+   <div class="row"><div><b>أذكار الصلاة</b><em>بعد كل فرض</em></div><div class="tog"></div></div>
+   <div class="row"><div><b>الصيام</b><em>الاثنين والخميس</em></div><div class="tog"></div></div>
+   <div class="row"><div><b>الأيام البيض</b><em>١٣ · ١٤ · ١٥</em></div><div class="tog"></div></div>`;
+  const cta=document.getElementById('cta');
+  ['.logoBig','#phone','#ctaNote','#ctaBtn'].forEach((sel,i)=>{
+    const el=cta.querySelector(sel);
+    A(el,[{opacity:0,transform:`translateY(${i==1?160:60}px) scale(${i==1?.94:1})`},{opacity:1,transform:'translateY(0) scale(1)'}],t+i*.28,.9,EASE.out);
+  });
+  // phone gentle float + button pulse + shine sweep
+  A('#phone',[{transform:'translateY(0)'},{transform:'translateY(-14px)'},{transform:'translateY(0)'}],t+1.2,4.2,EASE.io,'forwards');
+  A('#ctaBtn',[{transform:'scale(1)'},{transform:'scale(1.045)'},{transform:'scale(1)'},{transform:'scale(1.045)'},{transform:'scale(1)'}],t+1.4,4.4,EASE.io,'forwards');
+  A('#shine',[{left:'-200px'},{left:'820px'}],t+2.0,1.1,EASE.io,'forwards');
+  A('#shine',[{left:'-200px'},{left:'820px'}],t+4.2,1.1,EASE.io,'forwards');
+})();
+A('#hdr',[{opacity:1},{opacity:0}],32.2,.4,EASE.io,'forwards');
+window.seek(0);
+</script>
+</body>
+</html>
