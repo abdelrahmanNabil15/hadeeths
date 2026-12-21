@@ -674,5 +674,20 @@
   "qadaReminderHint": "One quiet reminder a week, on Friday at 5 pm. It never mentions what the counter is for.",
   "qadaReminderProblem": "The reminder couldn't be switched on. Check that notifications are allowed for the app.",
   "qadaDayUnit": "{count, plural, =1{{count} day} other{{count} days}}",
-  "@qadaDayUnit": {"placeholders": {"count": {"type": "int"}}}
+  "@qadaDayUnit": {"placeholders": {"count": {"type": "int"}}},
+  "imsakiyaHeading": "Ramadan {year} AH",
+  "@imsakiyaHeading": {"placeholders":{"year":{"type":"String"}}},
+  "imsakiyaApprox": "Approximate times",
+  "imsakiyaColDay": "Ramadan",
+  "imsakiyaColDate": "Date",
+  "imsakiyaColFajr": "Fajr",
+  "imsakiyaColFajrSub": "Last suhoor",
+  "imsakiyaColMaghrib": "Maghrib",
+  "imsakiyaColMaghribSub": "Iftar",
+  "imsakiyaShare": "Share as image",
+  "imsakiyaFooter": "Times are approximate. Check your city's times.",
+  "imsakiyaNeedsPlace": "Set your city in the prayer times section first, then the table is worked out on your device.",
+  "imsakiyaUnavailable": "The table could not be worked out for this place or year.",
+  "imsakiyaShareFailed": "Could not share the image. Try again.",
+  "imsakiyaCurrentLocation": "Current location"
 }

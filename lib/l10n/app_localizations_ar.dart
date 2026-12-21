@@ -1908,4 +1908,50 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String imsakiyaHeading(String year) {
+    return 'رمضان $year هـ';
+  }
+
+  @override
+  String get imsakiyaApprox => 'مواعيد تقريبية';
+
+  @override
+  String get imsakiyaColDay => 'رمضان';
+
+  @override
+  String get imsakiyaColDate => 'التاريخ';
+
+  @override
+  String get imsakiyaColFajr => 'الفجر';
+
+  @override
+  String get imsakiyaColFajrSub => 'آخر سحور';
+
+  @override
+  String get imsakiyaColMaghrib => 'المغرب';
+
+  @override
+  String get imsakiyaColMaghribSub => 'الإفطار';
+
+  @override
+  String get imsakiyaShare => 'مشاركة كصورة';
+
+  @override
+  String get imsakiyaFooter => 'المواعيد تقريبية · راجع مواعيد مدينتك';
+
+  @override
+  String get imsakiyaNeedsPlace =>
+      'حدّد مدينتك أولًا من قسم مواقيت الصلاة، وبعدها يُحسب الجدول على جهازك.';
+
+  @override
+  String get imsakiyaUnavailable =>
+      'تعذّر حساب الجدول لهذا المكان أو هذه السنة.';
+
+  @override
+  String get imsakiyaShareFailed => 'تعذّرت مشاركة الصورة. حاول مرة أخرى.';
+
+  @override
+  String get imsakiyaCurrentLocation => 'الموقع الحالي';
 }

@@ -3187,6 +3187,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{{count} يوم} =2{{count} يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
   String qadaDayUnit(int count);
+
+  /// No description provided for @imsakiyaHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان {year} هـ'**
+  String imsakiyaHeading(String year);
+
+  /// No description provided for @imsakiyaApprox.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد تقريبية'**
+  String get imsakiyaApprox;
+
+  /// No description provided for @imsakiyaColDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get imsakiyaColDay;
+
+  /// No description provided for @imsakiyaColDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get imsakiyaColDate;
+
+  /// No description provided for @imsakiyaColFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر'**
+  String get imsakiyaColFajr;
+
+  /// No description provided for @imsakiyaColFajrSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر سحور'**
+  String get imsakiyaColFajrSub;
+
+  /// No description provided for @imsakiyaColMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب'**
+  String get imsakiyaColMaghrib;
+
+  /// No description provided for @imsakiyaColMaghribSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإفطار'**
+  String get imsakiyaColMaghribSub;
+
+  /// No description provided for @imsakiyaShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة كصورة'**
+  String get imsakiyaShare;
+
+  /// No description provided for @imsakiyaFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد تقريبية · راجع مواعيد مدينتك'**
+  String get imsakiyaFooter;
+
+  /// No description provided for @imsakiyaNeedsPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد مدينتك أولًا من قسم مواقيت الصلاة، وبعدها يُحسب الجدول على جهازك.'**
+  String get imsakiyaNeedsPlace;
+
+  /// No description provided for @imsakiyaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حساب الجدول لهذا المكان أو هذه السنة.'**
+  String get imsakiyaUnavailable;
+
+  /// No description provided for @imsakiyaShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة الصورة. حاول مرة أخرى.'**
+  String get imsakiyaShareFailed;
+
+  /// No description provided for @imsakiyaCurrentLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع الحالي'**
+  String get imsakiyaCurrentLocation;
 }
 
 class _AppLocalizationsDelegate

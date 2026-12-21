@@ -1044,5 +1044,20 @@
   "qadaReminderHint": "تذكير هادئ مرة في الأسبوع، يوم الجمعة الساعة 5 مساءً. لا يذكر سبب العدّاد.",
   "qadaReminderProblem": "تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.",
   "qadaDayUnit": "{count, plural, =1{{count} يوم} =2{{count} يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
-  "@qadaDayUnit": {"placeholders": {"count": {"type": "int"}}}
+  "@qadaDayUnit": {"placeholders": {"count": {"type": "int"}}},
+  "imsakiyaHeading": "رمضان {year} هـ",
+  "@imsakiyaHeading": {"placeholders":{"year":{"type":"String"}}},
+  "imsakiyaApprox": "مواعيد تقريبية",
+  "imsakiyaColDay": "رمضان",
+  "imsakiyaColDate": "التاريخ",
+  "imsakiyaColFajr": "الفجر",
+  "imsakiyaColFajrSub": "آخر سحور",
+  "imsakiyaColMaghrib": "المغرب",
+  "imsakiyaColMaghribSub": "الإفطار",
+  "imsakiyaShare": "مشاركة كصورة",
+  "imsakiyaFooter": "المواعيد تقريبية · راجع مواعيد مدينتك",
+  "imsakiyaNeedsPlace": "حدّد مدينتك أولًا من قسم مواقيت الصلاة، وبعدها يُحسب الجدول على جهازك.",
+  "imsakiyaUnavailable": "تعذّر حساب الجدول لهذا المكان أو هذه السنة.",
+  "imsakiyaShareFailed": "تعذّرت مشاركة الصورة. حاول مرة أخرى.",
+  "imsakiyaCurrentLocation": "الموقع الحالي"
 }

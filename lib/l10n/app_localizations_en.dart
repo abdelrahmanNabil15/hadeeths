@@ -1891,4 +1891,51 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String imsakiyaHeading(String year) {
+    return 'Ramadan $year AH';
+  }
+
+  @override
+  String get imsakiyaApprox => 'Approximate times';
+
+  @override
+  String get imsakiyaColDay => 'Ramadan';
+
+  @override
+  String get imsakiyaColDate => 'Date';
+
+  @override
+  String get imsakiyaColFajr => 'Fajr';
+
+  @override
+  String get imsakiyaColFajrSub => 'Last suhoor';
+
+  @override
+  String get imsakiyaColMaghrib => 'Maghrib';
+
+  @override
+  String get imsakiyaColMaghribSub => 'Iftar';
+
+  @override
+  String get imsakiyaShare => 'Share as image';
+
+  @override
+  String get imsakiyaFooter =>
+      'Times are approximate. Check your city\'s times.';
+
+  @override
+  String get imsakiyaNeedsPlace =>
+      'Set your city in the prayer times section first, then the table is worked out on your device.';
+
+  @override
+  String get imsakiyaUnavailable =>
+      'The table could not be worked out for this place or year.';
+
+  @override
+  String get imsakiyaShareFailed => 'Could not share the image. Try again.';
+
+  @override
+  String get imsakiyaCurrentLocation => 'Current location';
 }

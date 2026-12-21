@@ -26,6 +26,7 @@ import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
 import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
+import 'package:mynewapp/features/ramadan/presentation/pages/imsakiya_page.dart';
 import 'package:mynewapp/features/search/domain/search_repository.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -283,6 +284,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                         nextRamadanDays: nextRamadanDaysFor(
                                           deps.prayer,
                                         ),
+                                      ),
+                                imsakiyaPage:
+                                    deps.prayer == null ||
+                                        !deps.features.ramadanPrep
+                                    ? null
+                                    : (_) => ImsakiyaPage(
+                                        preferences: deps.prayer!.preferences,
+                                        calculator: deps.prayer!.calculator,
+                                        hijri: deps.prayer!.hijri,
+                                        clock: deps.prayer!.clock,
+                                        sharer: deps.imageSharerIfEnabled,
                                       ),
                                 tabRequests: _widgetTabs,
                                 onHomeReturn: _backOnHome,
