@@ -81,14 +81,17 @@ class _HeaderRow extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              height: compact ? 1.15 : null,
-              fontSize: big,
-              fontWeight: FontWeight.w800,
-              color: scheme.onSurface,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                height: compact ? 1.15 : null,
+                fontSize: big,
+                fontWeight: FontWeight.w800,
+                color: scheme.onSurface,
+              ),
             ),
           ),
           if (sub != null)
