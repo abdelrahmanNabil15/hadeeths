@@ -47,6 +47,7 @@ class AppShell extends StatefulWidget {
     this.adhkar,
     this.favorites,
     this.onDeleteAll,
+    this.qadaPage,
     this.tabRequests,
     this.quran,
     this.quranLines,
@@ -76,6 +77,10 @@ class AppShell extends StatefulWidget {
 
   /// Deletes everything the app keeps about the user.
   final Future<bool> Function()? onDeleteAll;
+
+  /// Builds the make-up fasts screen; "More" offers it only when this is given. Stands in for the
+  /// preparation hub until that exists.
+  final WidgetBuilder? qadaPage;
 
   /// Sections to switch to from outside the app (a tap on the home-screen widget).
   final Stream<ShellTab>? tabRequests;
@@ -340,6 +345,7 @@ class _AppShellState extends State<AppShell> {
       adhkarProgress: _adhkar,
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
+      qadaPage: widget.qadaPage,
     ),
   };
 

@@ -38,7 +38,11 @@ class MorePage extends StatelessWidget {
     this.tasbeeh,
     this.favorites,
     this.onDeleteAll,
+    this.qadaPage,
   });
+
+  /// Builds the make-up fasts screen; null when it is not offered.
+  final WidgetBuilder? qadaPage;
 
   /// Deletes everything the app keeps about the user (offered in Settings).
   final Future<bool> Function()? onDeleteAll;
@@ -111,6 +115,12 @@ class MorePage extends StatelessWidget {
             SettingsSection(
               title: l10n.moreAppHeading,
               children: [
+                if (qadaPage != null)
+                  SettingsRow(
+                    icon: Icons.event_available_outlined,
+                    title: l10n.qadaTitle,
+                    onTap: () => open(Builder(builder: qadaPage!)),
+                  ),
                 SettingsRow(
                   icon: AppIcons.settings,
                   title: l10n.settings,

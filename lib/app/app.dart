@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mynewapp/app/app_dependencies.dart';
 import 'package:mynewapp/app/first_run_gate.dart';
+import 'package:mynewapp/app/ramadan_wiring.dart';
 import 'package:mynewapp/app/review_wiring.dart';
 import 'package:mynewapp/app/shell/app_shell.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
@@ -23,6 +24,7 @@ import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart'
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
+import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/search/domain/search_repository.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
@@ -273,6 +275,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                 adhkar: deps.adhkar,
                                 favorites: deps.favoritesIfEnabled,
                                 onDeleteAll: _eraseAll,
+                                qadaPage: deps.qadaIfEnabled == null
+                                    ? null
+                                    : (_) => QadaPage(
+                                        repository: deps.qadaIfEnabled!,
+                                        reminders: deps.qadaReminders,
+                                        nextRamadanDays: nextRamadanDaysFor(
+                                          deps.prayer,
+                                        ),
+                                      ),
                                 tabRequests: _widgetTabs,
                                 onHomeReturn: _backOnHome,
                                 quran: deps.quran,
