@@ -53,6 +53,10 @@ void _fill(UserDatabase database) {
   db.execute("INSERT INTO favorites (hadith_id, added_at) VALUES ('100', 1)");
   db.execute('INSERT INTO qada (id, owed, updated_at) VALUES (1, 5, 1)');
   db.execute("INSERT INTO qada_log (day, delta) VALUES ('2026-10-09', 1)");
+  db.execute(
+    "INSERT INTO bag_habit (habit, enabled, updated_at) VALUES ('wird', 1, 1)",
+  );
+  db.execute("INSERT INTO bag_log (day, habit) VALUES ('2026-10-09', 'wird')");
 }
 
 int _rows(UserDatabase database, String table) =>
@@ -70,6 +74,8 @@ void main() {
         'favorites',
         'qada',
         'qada_log',
+        'bag_habit',
+        'bag_log',
       ]) {
         expect(_rows(database, table), 0, reason: table);
       }
@@ -99,6 +105,8 @@ void main() {
         'quran_bookmarks',
         'qada',
         'qada_log',
+        'bag_habit',
+        'bag_log',
       });
       database.close();
     });
@@ -144,6 +152,8 @@ void main() {
       expect(_rows(database, 'favorites'), 0);
       expect(_rows(database, 'qada'), 0);
       expect(_rows(database, 'qada_log'), 0);
+      expect(_rows(database, 'bag_habit'), 0);
+      expect(_rows(database, 'bag_log'), 0);
       expect(cache.clears, 1);
       expect(settings.saved, AppSettings.firstLaunch);
     });
@@ -195,6 +205,8 @@ void main() {
       expect(_rows(database, 'favorites'), 0);
       expect(_rows(database, 'qada'), 0);
       expect(_rows(database, 'qada_log'), 0);
+      expect(_rows(database, 'bag_habit'), 0);
+      expect(_rows(database, 'bag_log'), 0);
       expect(cache.clears, 1);
     });
 

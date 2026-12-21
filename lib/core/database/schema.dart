@@ -71,4 +71,21 @@ CREATE TABLE qada_log (
   delta INTEGER NOT NULL
 ) WITHOUT ROWID''');
   }),
+  Migration(7, 'Ramadan bag', (db) {
+    // Which of the three habits the user put in the bag (one row each, enabled or not) and one
+    // row per habit ticked on a calendar day (yyyy-MM-dd). The prayer habit is not ticked by
+    // hand: it follows the prayer log. Nothing else is kept.
+    db.execute('''
+CREATE TABLE bag_habit (
+  habit TEXT NOT NULL PRIMARY KEY CHECK (habit IN ('wird', 'prayer_on_time', 'adhkar')),
+  enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+  updated_at INTEGER NOT NULL
+) WITHOUT ROWID''');
+    db.execute('''
+CREATE TABLE bag_log (
+  day TEXT NOT NULL,
+  habit TEXT NOT NULL CHECK (habit IN ('wird', 'prayer_on_time', 'adhkar')),
+  PRIMARY KEY (day, habit)
+) WITHOUT ROWID''');
+  }),
 ];

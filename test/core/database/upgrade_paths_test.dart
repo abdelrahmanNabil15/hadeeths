@@ -17,6 +17,9 @@ const _samples = {
       'INSERT INTO quran_bookmarks (sura, verse, added_at) VALUES (36, 1, 1)',
   'qada': 'INSERT INTO qada (id, owed, updated_at) VALUES (1, 5, 1)',
   'qada_log': "INSERT INTO qada_log (day, delta) VALUES ('2026-10-09', 1)",
+  'bag_habit':
+      "INSERT INTO bag_habit (habit, enabled, updated_at) VALUES ('wird', 1, 1)",
+  'bag_log': "INSERT INTO bag_log (day, habit) VALUES ('2026-10-09', 'wird')",
 };
 
 Set<String> _tables(Database db) => db
