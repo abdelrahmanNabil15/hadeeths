@@ -3,6 +3,7 @@ import 'package:mynewapp/core/cache/response_cache.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 
@@ -20,6 +21,7 @@ class UserDataEraser {
     this.prayer,
     this.dailyHadith,
     this.review,
+    this.qadaReminder,
   });
 
   final SettingsRepository settings;
@@ -32,6 +34,9 @@ class UserDataEraser {
 
   /// The rating prompt's memory (days of use, counts, requests made).
   final ReviewCoordinator? review;
+
+  /// The weekly make-up fasts reminder choice.
+  final QadaReminderStore? qadaReminder;
 
   /// True when every step succeeded.
   Future<bool> eraseAll() async {
@@ -55,6 +60,8 @@ class UserDataEraser {
     if (dailyHadith != null) await step(dailyHadith.clear);
     final review = this.review;
     if (review != null) await step(review.forget);
+    final qadaReminder = this.qadaReminder;
+    if (qadaReminder != null) await step(qadaReminder.clear);
     await step(cache.clear);
     await step(() => settings.save(AppSettings.firstLaunch));
     return ok;

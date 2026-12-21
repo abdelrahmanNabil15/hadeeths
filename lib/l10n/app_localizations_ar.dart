@@ -1877,4 +1877,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qadaUnavailable => 'عدّاد القضاء غير متاح الآن.';
+
+  @override
+  String get qadaReminderTitle => 'تذكير هادئ';
+
+  @override
+  String get qadaReminderBody => 'افتح التطبيق لتحديث عدّادك.';
+
+  @override
+  String get qadaReminderSwitch => 'ذكّرني (اختياري)';
+
+  @override
+  String get qadaReminderHint =>
+      'تذكير هادئ مرة في الأسبوع، يوم الجمعة الساعة 5 مساءً. لا يذكر سبب العدّاد.';
+
+  @override
+  String get qadaReminderProblem =>
+      'تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.';
 }

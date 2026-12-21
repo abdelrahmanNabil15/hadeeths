@@ -1863,4 +1863,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qadaUnavailable =>
       'The make-up fasts counter isn\'t available right now.';
+
+  @override
+  String get qadaReminderTitle => 'A gentle reminder';
+
+  @override
+  String get qadaReminderBody => 'Open the app to update your counter.';
+
+  @override
+  String get qadaReminderSwitch => 'Remind me (optional)';
+
+  @override
+  String get qadaReminderHint =>
+      'One quiet reminder a week, on Friday at 5 pm. It never mentions what the counter is for.';
+
+  @override
+  String get qadaReminderProblem =>
+      'The reminder couldn\'t be switched on. Check that notifications are allowed for the app.';
 }

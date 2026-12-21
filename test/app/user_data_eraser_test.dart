@@ -8,6 +8,7 @@ import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/features/app_review/domain/review_state.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 
@@ -215,6 +216,17 @@ void main() {
       expect(_rows(database, 'favorites'), 0);
     });
 
+    test('forgets the weekly make-up fasts reminder choice', () async {
+      final store = _QadaStore()..value = true;
+      final ok = await UserDataEraser(
+        settings: settings,
+        cache: cache,
+        qadaReminder: store,
+      ).eraseAll();
+      expect(ok, isTrue);
+      expect(store.value, isFalse);
+    });
+
     test('works without the user database or the prayer section', () async {
       final result = await UserDataEraser(
         settings: settings,
@@ -224,6 +236,19 @@ void main() {
       expect(settings.saved, AppSettings.firstLaunch);
     });
   });
+}
+
+class _QadaStore implements QadaReminderStore {
+  bool value = false;
+
+  @override
+  Future<bool> load() async => value;
+
+  @override
+  Future<void> save({required bool on}) async => value = on;
+
+  @override
+  Future<void> clear() async => value = false;
 }
 
 class _FailingReview extends ReviewCoordinator {

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/app/qada_reminders.dart';
 import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/app/user_data_eraser.dart';
 import 'package:mynewapp/core/cache/cached_fetcher.dart';
@@ -24,7 +25,9 @@ import 'package:mynewapp/features/hadiths/data/hadiths_remote_data_source.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_repository_impl.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/qada/data/prefs_qada_reminder_store.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/quran/data/just_audio_quran_player.dart';
 import 'package:mynewapp/features/quran/data/quran_content_remote_data_source.dart';
@@ -62,6 +65,8 @@ class AppDependencies {
     this.prayerLog,
     this.tasbeeh,
     this.qada,
+    this.qadaReminderStore,
+    this.qadaReminders,
     this.adhkar,
     this.favorites,
     this.quran,
@@ -118,6 +123,13 @@ class AppDependencies {
           : SqlitePrayerLogRepository(userData.db),
       tasbeeh: userData == null ? null : SqliteTasbeehRepository(userData.db),
       qada: userData == null ? null : SqliteQadaRepository(userData.db),
+      qadaReminderStore: PrefsQadaReminderStore(preferences),
+      qadaReminders: prayer == null || !features.ramadanPrep
+          ? null
+          : SystemQadaReminders(
+              store: PrefsQadaReminderStore(preferences),
+              services: prayer,
+            ),
       adhkar: AssetAdhkarRepository(loadString: rootBundle.loadString),
       favorites: userData == null
           ? null
@@ -165,6 +177,13 @@ class AppDependencies {
 
   /// The make-up fasts counter's storage; `null` when the user database could not be opened.
   final QadaRepository? qada;
+
+  /// The weekly make-up fasts reminder choice; cleared by "Delete all my data".
+  final QadaReminderStore? qadaReminderStore;
+
+  /// The weekly reminder as the make-up fasts screen uses it; null without the prayer section's
+  /// reminder service or while the preparation set is off.
+  final QadaReminders? qadaReminders;
 
   /// The bundled adhkar; `null` in tests that do not use them.
   final AdhkarRepository? adhkar;
@@ -269,6 +288,7 @@ class AppDependencies {
     prayer: prayer,
     dailyHadith: dailyHadith,
     review: review,
+    qadaReminder: qadaReminderStore,
   );
 
   /// The make-up fasts counter, when the preparation set is on.

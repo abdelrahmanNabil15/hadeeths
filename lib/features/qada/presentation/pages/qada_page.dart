@@ -12,8 +12,11 @@ import 'package:mynewapp/core/widgets/app_card.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
+import 'package:mynewapp/core/widgets/switch_row.dart';
 import 'package:mynewapp/features/prayer_times/presentation/date_labels.dart';
+import 'package:mynewapp/features/prayer_times/presentation/notification_explain.dart';
 import 'package:mynewapp/features/qada/domain/qada.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
@@ -27,11 +30,15 @@ class QadaPage extends StatelessWidget {
     required this.repository,
     this.clock = const SystemClock(),
     this.nextRamadanDays,
+    this.reminders,
   });
 
   final QadaRepository repository;
   final Clock clock;
   final NextRamadanDays? nextRamadanDays;
+
+  /// The weekly reminder; the switch is not offered without it.
+  final QadaReminders? reminders;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +47,7 @@ class QadaPage extends StatelessWidget {
         repository: repository,
         clock: clock,
         nextRamadanDays: nextRamadanDays,
+        reminders: reminders,
       )..load(),
       child: BlocConsumer<QadaCubit, QadaState>(
         listenWhen: (previous, current) =>
@@ -298,6 +306,10 @@ class _Plan extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
           _TotalCard(total: snapshot.total, floor: snapshot.done),
+          if (cubit.reminders != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _ReminderRow(state: state),
+          ],
           if (snapshot.recent.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
             _RecentCard(days: snapshot.recent),
@@ -563,4 +575,48 @@ class _RecentCard extends StatelessWidget {
 
   String _short(AppLocalizations l10n, Digits digits, DayKey day) =>
       '${digits.format(day.day)} ${gregorianMonthName(l10n, day.month)}';
+}
+
+/// The optional weekly reminder: one switch, off until the user turns it on.
+class _ReminderRow extends StatelessWidget {
+  const _ReminderRow({required this.state});
+
+  final QadaState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cubit = context.read<QadaCubit>();
+    final problem = state.reminderProblem;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchRow(
+          title: l10n.qadaReminderSwitch,
+          subtitle: _localized(context.digits, l10n.qadaReminderHint),
+          value: state.reminderOn,
+          onChanged: (on) => cubit.setReminder(
+            on,
+            explain: () => explainNotifications(context),
+          ),
+        ),
+        if (problem == QadaReminderOutcome.needsSettings ||
+            problem == QadaReminderOutcome.denied) ...[
+          const SizedBox(height: AppSpacing.md),
+          StatusBanner(
+            message: l10n.remindersDenied,
+            kind: StatusKind.warning,
+            actionLabel: l10n.openSettings,
+            onAction: cubit.openNotificationSettings,
+          ),
+        ] else if (problem == QadaReminderOutcome.unavailable) ...[
+          const SizedBox(height: AppSpacing.md),
+          StatusBanner(
+            message: l10n.qadaReminderProblem,
+            kind: StatusKind.warning,
+          ),
+        ],
+      ],
+    );
+  }
 }

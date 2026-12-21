@@ -667,5 +667,10 @@
   "qadaFinished": "You have made up all your days",
   "qadaOtherTitle": "Number of days",
   "qadaSaveFailed": "Couldn't save. Please try again.",
-  "qadaUnavailable": "The make-up fasts counter isn't available right now."
+  "qadaUnavailable": "The make-up fasts counter isn't available right now.",
+  "qadaReminderTitle": "A gentle reminder",
+  "qadaReminderBody": "Open the app to update your counter.",
+  "qadaReminderSwitch": "Remind me (optional)",
+  "qadaReminderHint": "One quiet reminder a week, on Friday at 5 pm. It never mentions what the counter is for.",
+  "qadaReminderProblem": "The reminder couldn't be switched on. Check that notifications are allowed for the app."
 }

@@ -40,6 +40,7 @@ PrayerServices buildPrayerServices({
   required Future<AppSettings> Function() loadAppSettings,
   HomeWidgetBridge? homeWidget,
   bool adhanSounds = false,
+  Future<bool> Function()? qadaReminderWanted,
 }) {
   Future<Map<String, dynamic>> asset(String path) async =>
       jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
@@ -87,6 +88,7 @@ PrayerServices buildPrayerServices({
     calculator: calculator,
     gateway: notifications,
     loadAppSettings: loadAppSettings,
+    qadaWanted: qadaReminderWanted,
   );
   return PrayerServices(
     preferences: prayerPreferences,

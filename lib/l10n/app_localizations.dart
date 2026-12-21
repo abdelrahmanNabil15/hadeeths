@@ -3151,6 +3151,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدّاد القضاء غير متاح الآن.'**
   String get qadaUnavailable;
+
+  /// No description provided for @qadaReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير هادئ'**
+  String get qadaReminderTitle;
+
+  /// No description provided for @qadaReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التطبيق لتحديث عدّادك.'**
+  String get qadaReminderBody;
+
+  /// No description provided for @qadaReminderSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني (اختياري)'**
+  String get qadaReminderSwitch;
+
+  /// No description provided for @qadaReminderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير هادئ مرة في الأسبوع، يوم الجمعة الساعة 5 مساءً. لا يذكر سبب العدّاد.'**
+  String get qadaReminderHint;
+
+  /// No description provided for @qadaReminderProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.'**
+  String get qadaReminderProblem;
 }
 
 class _AppLocalizationsDelegate

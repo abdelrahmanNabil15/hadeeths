@@ -1037,5 +1037,10 @@
   "qadaFinished": "أتممتَ أيام القضاء",
   "qadaOtherTitle": "عدد الأيام",
   "qadaSaveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
-  "qadaUnavailable": "عدّاد القضاء غير متاح الآن."
+  "qadaUnavailable": "عدّاد القضاء غير متاح الآن.",
+  "qadaReminderTitle": "تذكير هادئ",
+  "qadaReminderBody": "افتح التطبيق لتحديث عدّادك.",
+  "qadaReminderSwitch": "ذكّرني (اختياري)",
+  "qadaReminderHint": "تذكير هادئ مرة في الأسبوع، يوم الجمعة الساعة 5 مساءً. لا يذكر سبب العدّاد.",
+  "qadaReminderProblem": "تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق."
 }

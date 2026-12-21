@@ -10,6 +10,7 @@ import 'package:mynewapp/app/app.dart';
 import 'package:mynewapp/app/app_dependencies.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/prayer_wiring.dart';
+import 'package:mynewapp/app/qada_reminders.dart';
 import 'package:mynewapp/app/quran_wiring.dart';
 import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/app/review_wiring.dart';
@@ -100,6 +101,10 @@ Future<void> main() async {
     // Android can use a downloaded recording as the reminder's sound; iOS cannot, but can still
     // download one and play it in the app (see docs/ADHAN_SOUNDS.md).
     adhanSounds: features.adhanSounds && (Platform.isAndroid || Platform.isIOS),
+    // The weekly make-up fasts reminder is planned with the prayer reminders, by the same service.
+    qadaReminderWanted: features.ramadanPrep
+        ? qadaReminderWantedFor(preferences: preferences, userData: userData)
+        : null,
   );
   // Asking for a rating (Android and iOS only). It leaves a due prayer and a download alone.
   final review = features.inAppReview && (Platform.isAndroid || Platform.isIOS)

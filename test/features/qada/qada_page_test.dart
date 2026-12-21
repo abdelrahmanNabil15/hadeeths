@@ -4,12 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../../support/time_support.dart';
+import 'qada_cubit_test.dart' show FakeQadaReminders;
 
 void main() {
   late UserDatabase database;
@@ -29,6 +32,7 @@ void main() {
     bool dark = false,
     double scale = 1,
     Digits digits = Digits.western,
+    QadaReminders? reminders,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 2;
@@ -54,6 +58,7 @@ void main() {
           repository: repository,
           clock: clock,
           nextRamadanDays: (_) async => 49,
+          reminders: reminders,
         ),
       ),
     );
@@ -157,5 +162,65 @@ void main() {
     await show(tester, locale: 'ar', digits: Digits.arabicIndicDigits);
     expect(find.text('٩'), findsWidgets);
     expect(find.text('تم 0 من ٩'), findsOneWidget);
+  });
+
+  group('the reminder switch', () {
+    testWidgets('is not offered without the reminder service', (tester) async {
+      await repository.setTotal(3);
+      await show(tester);
+      expect(find.text('Remind me (optional)'), findsNothing);
+    });
+
+    testWidgets('is off by default and turns on with one tap', (tester) async {
+      await repository.setTotal(3);
+      final reminders = FakeQadaReminders();
+      await show(tester, reminders: reminders);
+      expect(find.text('Remind me (optional)'), findsOneWidget);
+      expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isFalse);
+      await tester.ensureVisible(find.byType(AppSwitch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(AppSwitch));
+      await tester.pumpAndSettle();
+      // The explanation comes first; continuing asks for permission.
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(reminders.on, isTrue);
+      expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
+    });
+
+    testWidgets('a refused permission shows the settings banner', (
+      tester,
+    ) async {
+      await repository.setTotal(3);
+      final reminders = FakeQadaReminders()
+        ..next = QadaReminderOutcome.needsSettings;
+      await show(tester, reminders: reminders);
+      await tester.ensureVisible(find.byType(AppSwitch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(AppSwitch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isFalse);
+      await tester.ensureVisible(find.text('Open settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open settings'));
+      await tester.pumpAndSettle();
+      expect(reminders.settingsOpened, 1);
+    });
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('lays out at 200% text ($locale)', (tester) async {
+        await repository.setTotal(3);
+        await show(
+          tester,
+          locale: locale,
+          scale: 2,
+          reminders: FakeQadaReminders(),
+        );
+        await tester.scrollUntilVisible(find.byType(AppSwitch), 300);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

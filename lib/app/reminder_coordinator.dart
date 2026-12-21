@@ -51,6 +51,7 @@ class ReminderCoordinator implements ReminderService {
     ReminderEnvironment Function()? environment,
     this._clock = const SystemClock(),
     this._deviceZone = const DeviceTimeZone(),
+    this._qadaWanted,
   }) : _sync = NotificationSync(_gateway),
        _environment = environment ?? ReminderEnvironment.current;
 
@@ -64,6 +65,10 @@ class ReminderCoordinator implements ReminderService {
 
   /// The phone's own zone: salawat times and quiet hours follow it.
   final TimeZoneRules _deviceZone;
+
+  /// Whether the weekly make-up fasts reminder is switched on and something is still owed; null
+  /// when that feature is not offered.
+  final Future<bool> Function()? _qadaWanted;
 
   /// Two runs at once would race on the platform's list; the second waits for the first.
   Future<ReminderStatus>? _running;
@@ -93,13 +98,19 @@ class ReminderCoordinator implements ReminderService {
       final prayersOn =
           settings.enabled && (settings.active.isNotEmpty || settings.wakeUp);
       final salawatOn = settings.salawat.enabled;
-      if (!prayersOn && !salawatOn) {
+      var qadaOn = false;
+      try {
+        qadaOn = await _qadaWanted?.call() ?? false;
+      } on Object {
+        // Without an answer the weekly reminder is simply not planned.
+      }
+      if (!prayersOn && !salawatOn && !qadaOn) {
         await _sync.cancelAll();
         return status();
       }
       // Salawat needs no place (it follows the phone's clock), so a missing place only stops prayer
       // reminders.
-      if (prayersOn && place == null && !salawatOn) {
+      if (prayersOn && place == null && !salawatOn && !qadaOn) {
         await _sync.cancelAll();
         return const ReminderStatus(needsPlace: true);
       }
@@ -191,6 +202,22 @@ class ReminderCoordinator implements ReminderService {
               settings.sound.name,
               settings.vibrate,
               digits.arabicIndic,
+              settings.exactTiming,
+            ].join('|'),
+          ),
+        );
+      }
+      if (qadaOn) {
+        candidates.addAll(
+          ReminderPlanBuilder.qadaCandidates(
+            wanted: true,
+            zone: _deviceZone,
+            now: now,
+            signature: [
+              'v1',
+              language,
+              settings.sound.name,
+              settings.vibrate,
               settings.exactTiming,
             ].join('|'),
           ),

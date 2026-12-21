@@ -33,6 +33,9 @@ NotificationContent reminderContent({
       silent: silent,
     );
   }
+  if (notification.kind == NotificationKind.qada) {
+    return qadaContent(l10n: l10n, settings: settings, silent: silent);
+  }
   if (notification.kind == NotificationKind.wakeUp) {
     return wakeUpContent(
       l10n: l10n,
@@ -119,6 +122,19 @@ NotificationContent wakeUpContent({
     label: l10n.wakeUpChannel,
     alarm: true,
   ),
+);
+
+/// The weekly make-up fasts reminder. Deliberately generic: it never says fasting, make-up or a
+/// number, because a notification can be read on a locked screen and this is a private matter.
+NotificationContent qadaContent({
+  required AppLocalizations l10n,
+  required ReminderSettings settings,
+  bool silent = false,
+}) => NotificationContent(
+  title: l10n.qadaReminderTitle,
+  body: l10n.qadaReminderBody,
+  sound: silent ? NotificationSound.silent : settings.sound,
+  vibrate: !silent && settings.vibrate,
 );
 
 /// The downloaded adhan chosen in [settings], named in the user's language, or null (system sound).

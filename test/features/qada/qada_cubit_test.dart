@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
 import 'package:mynewapp/features/qada/domain/qada.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
@@ -17,6 +18,35 @@ class _Failing implements QadaRepository {
   Future<bool> markFasted(DayKey day) async => throw StateError('db');
   @override
   Future<DayKey?> undoLast() async => throw StateError('db');
+}
+
+class FakeQadaReminders implements QadaReminders {
+  bool on = false;
+  int refreshes = 0;
+  int settingsOpened = 0;
+  QadaReminderOutcome next = QadaReminderOutcome.done;
+  bool throws = false;
+
+  @override
+  Future<bool> isOn() async => on;
+
+  @override
+  Future<QadaReminderOutcome> setOn(
+    bool value, {
+    required Future<bool> Function() explain,
+  }) async {
+    if (throws) throw StateError('x');
+    // The real service explains first, then asks the system.
+    if (value && !await explain()) return QadaReminderOutcome.declined;
+    if (next == QadaReminderOutcome.done) on = value;
+    return next;
+  }
+
+  @override
+  Future<void> refresh() async => refreshes++;
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }
 
 void main() {
@@ -95,5 +125,75 @@ void main() {
     expect(failing.state.saveFailed, isTrue);
     expect(failing.state.snapshot, isNull);
     await failing.close();
+  });
+
+  group('the weekly reminder', () {
+    late FakeQadaReminders reminders;
+    QadaCubit withReminders() => QadaCubit(
+      repository: SqliteQadaRepository(database.db, clock: clock),
+      clock: clock,
+      reminders: reminders,
+    );
+
+    setUp(() => reminders = FakeQadaReminders());
+
+    test('is off to begin with and reads the saved choice', () async {
+      reminders.on = true;
+      final c = withReminders();
+      await c.load();
+      expect(c.state.reminderOn, isTrue);
+      await c.close();
+    });
+
+    test('switching on and off follows the outcome', () async {
+      final c = withReminders();
+      await c.load();
+      await c.setReminder(true, explain: () async => true);
+      expect(c.state.reminderOn, isTrue);
+      expect(c.state.reminderProblem, isNull);
+      await c.setReminder(false, explain: () async => true);
+      expect(c.state.reminderOn, isFalse);
+      await c.close();
+    });
+
+    test('a refusal keeps it off and says why', () async {
+      reminders.next = QadaReminderOutcome.needsSettings;
+      final c = withReminders();
+      await c.load();
+      await c.setReminder(true, explain: () async => true);
+      expect(c.state.reminderOn, isFalse);
+      expect(c.state.reminderProblem, QadaReminderOutcome.needsSettings);
+      await c.openNotificationSettings();
+      expect(reminders.settingsOpened, 1);
+      await c.close();
+    });
+
+    test('an error becomes "unavailable"', () async {
+      reminders.throws = true;
+      final c = withReminders();
+      await c.load();
+      await c.setReminder(true, explain: () async => true);
+      expect(c.state.reminderProblem, QadaReminderOutcome.unavailable);
+      await c.close();
+    });
+
+    test('plans again after a change, only while it is on', () async {
+      final c = withReminders();
+      await c.load();
+      await c.setTotal(3);
+      expect(reminders.refreshes, 0);
+      await c.setReminder(true, explain: () async => true);
+      await c.markToday();
+      expect(reminders.refreshes, 1);
+      await c.undo();
+      expect(reminders.refreshes, 2);
+      await c.close();
+    });
+
+    test('without a reminder service nothing happens', () async {
+      await cubit.load();
+      await cubit.setReminder(true, explain: () async => true);
+      expect(cubit.state.reminderOn, isFalse);
+    });
   });
 }

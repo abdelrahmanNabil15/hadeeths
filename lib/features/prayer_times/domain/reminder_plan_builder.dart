@@ -22,6 +22,15 @@ abstract final class ReminderPlanBuilder {
   /// Priority of salawat reminders: below prayers, so they can never push a prayer reminder out.
   static const salawatPriority = 5;
 
+  /// Priority of the weekly make-up fasts reminder: the lowest, so it can never push out a prayer
+  /// or a salawat reminder.
+  static const qadaPriority = 3;
+
+  /// Key, weekday and time of the weekly make-up fasts reminder (Friday, 5 pm on the phone's clock).
+  static const qadaKey = 'qada_weekly';
+  static const qadaWeekday = DateTime.friday;
+  static const qadaMinuteOfDay = 17 * 60;
+
   /// Key of a salawat reminder at its time, and of the optional one before it.
   static const salawatKey = 'salawat';
   static const salawatSoonKey = 'salawat_soon';
@@ -120,4 +129,30 @@ abstract final class ReminderPlanBuilder {
         signature: signature,
       ),
   ];
+
+  /// The weekly make-up fasts reminder: the next two Fridays at [qadaMinuteOfDay] on the phone's
+  /// clock ([zone]); the planner keeps the ones inside its horizon. It respects quiet hours. Nothing
+  /// unless [wanted].
+  static List<NotificationCandidate> qadaCandidates({
+    required bool wanted,
+    required TimeZoneRules zone,
+    required DateTime now,
+    required String signature,
+  }) {
+    if (!wanted) return const [];
+    final today = zone.localDateAt(now);
+    return [
+      for (var day = 0; day < 15; day++)
+        if (today.add(Duration(days: day)).weekday == qadaWeekday)
+          NotificationCandidate(
+            kind: NotificationKind.qada,
+            key: qadaKey,
+            fireAt: zone.utcFromWallClock(
+              today.add(Duration(days: day, minutes: qadaMinuteOfDay)),
+            ),
+            priority: qadaPriority,
+            signature: signature,
+          ),
+    ];
+  }
 }
