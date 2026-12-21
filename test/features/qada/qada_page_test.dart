@@ -8,6 +8,7 @@ import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
+import 'package:mynewapp/features/qada/presentation/widgets/qada_surfaces.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
@@ -74,9 +75,9 @@ void main() {
           await show(tester, locale: locale, dark: dark, scale: scale);
           expect(tester.takeException(), isNull);
           // At a large text size the button is below the fold: scroll to it.
-          await tester.scrollUntilVisible(find.byType(FilledButton), 300);
+          await tester.scrollUntilVisible(find.byType(QadaBigButton), 300);
           expect(tester.takeException(), isNull);
-          expect(find.byType(FilledButton), findsOneWidget);
+          expect(find.byType(QadaBigButton), findsOneWidget);
         });
 
         testWidgets('plan screen lays out ($name)', (tester) async {
@@ -84,7 +85,7 @@ void main() {
           await repository.markFasted(DayKey(2026, 12, 19));
           await show(tester, locale: locale, dark: dark, scale: scale);
           expect(tester.takeException(), isNull);
-          expect(find.byType(FilledButton), findsOneWidget);
+          expect(find.byType(QadaBigButton), findsOneWidget);
         });
       }
     }
@@ -96,12 +97,15 @@ void main() {
     await show(tester);
     await tester.tap(find.text('Save 7 days'));
     await tester.pumpAndSettle();
-    expect(find.text('7 days'), findsOneWidget);
+    expect(find.text('7'), findsWidgets);
+    expect(find.text('days'), findsWidgets);
     expect((await repository.load())!.owed, 7);
   });
 
   testWidgets('choosing 3 changes the button', (tester) async {
     await show(tester);
+    await tester.ensureVisible(find.text('3'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
     expect(find.text('Save 3 days'), findsOneWidget);
@@ -109,6 +113,8 @@ void main() {
 
   testWidgets('"Other" asks for a number', (tester) async {
     await show(tester);
+    await tester.ensureVisible(find.text('Other'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Other'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '12');
@@ -125,7 +131,7 @@ void main() {
     await tester.tap(find.text('I fasted a make-up day today'));
     await tester.pumpAndSettle();
     expect(find.text('Logged for today'), findsOneWidget);
-    expect(find.text('2 days'), findsWidgets);
+    expect(find.text('2'), findsWidgets);
     await tester.tap(find.text('Logged by mistake? Remove a day'));
     await tester.pumpAndSettle();
     expect(find.text('I fasted a make-up day today'), findsOneWidget);

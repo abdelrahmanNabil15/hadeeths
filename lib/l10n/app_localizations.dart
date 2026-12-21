@@ -3181,6 +3181,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.'**
   String get qadaReminderProblem;
+
+  /// No description provided for @qadaDayUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{{count} يوم} =2{{count} يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String qadaDayUnit(int count);
 }
 
 class _AppLocalizationsDelegate

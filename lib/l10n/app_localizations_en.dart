@@ -1880,4 +1880,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qadaReminderProblem =>
       'The reminder couldn\'t be switched on. Check that notifications are allowed for the app.';
+
+  @override
+  String qadaDayUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
 }

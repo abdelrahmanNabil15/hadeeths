@@ -1894,4 +1894,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get qadaReminderProblem =>
       'تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.';
+
+  @override
+  String qadaDayUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: '$count يومين',
+      one: '$count يوم',
+    );
+    return '$_temp0';
+  }
 }

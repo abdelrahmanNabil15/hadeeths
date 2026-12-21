@@ -672,5 +672,7 @@
   "qadaReminderBody": "Open the app to update your counter.",
   "qadaReminderSwitch": "Remind me (optional)",
   "qadaReminderHint": "One quiet reminder a week, on Friday at 5 pm. It never mentions what the counter is for.",
-  "qadaReminderProblem": "The reminder couldn't be switched on. Check that notifications are allowed for the app."
+  "qadaReminderProblem": "The reminder couldn't be switched on. Check that notifications are allowed for the app.",
+  "qadaDayUnit": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@qadaDayUnit": {"placeholders": {"count": {"type": "int"}}}
 }

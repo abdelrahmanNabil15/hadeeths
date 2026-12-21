@@ -1042,5 +1042,7 @@
   "qadaReminderBody": "افتح التطبيق لتحديث عدّادك.",
   "qadaReminderSwitch": "ذكّرني (اختياري)",
   "qadaReminderHint": "تذكير هادئ مرة في الأسبوع، يوم الجمعة الساعة 5 مساءً. لا يذكر سبب العدّاد.",
-  "qadaReminderProblem": "تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق."
+  "qadaReminderProblem": "تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.",
+  "qadaDayUnit": "{count, plural, =1{{count} يوم} =2{{count} يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@qadaDayUnit": {"placeholders": {"count": {"type": "int"}}}
 }
