@@ -5,10 +5,10 @@ import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
+import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
-import 'package:mynewapp/features/qada/presentation/widgets/qada_surfaces.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
@@ -75,9 +75,9 @@ void main() {
           await show(tester, locale: locale, dark: dark, scale: scale);
           expect(tester.takeException(), isNull);
           // At a large text size the button is below the fold: scroll to it.
-          await tester.scrollUntilVisible(find.byType(QadaBigButton), 300);
+          await tester.scrollUntilVisible(find.byType(PremiumBigButton), 300);
           expect(tester.takeException(), isNull);
-          expect(find.byType(QadaBigButton), findsOneWidget);
+          expect(find.byType(PremiumBigButton), findsOneWidget);
         });
 
         testWidgets('plan screen lays out ($name)', (tester) async {
@@ -85,7 +85,7 @@ void main() {
           await repository.markFasted(DayKey(2026, 12, 19));
           await show(tester, locale: locale, dark: dark, scale: scale);
           expect(tester.takeException(), isNull);
-          expect(find.byType(QadaBigButton), findsOneWidget);
+          expect(find.byType(PremiumBigButton), findsOneWidget);
         });
       }
     }

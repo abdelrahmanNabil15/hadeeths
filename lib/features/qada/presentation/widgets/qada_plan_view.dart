@@ -9,13 +9,13 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
+import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 import 'package:mynewapp/features/prayer_times/presentation/date_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/notification_explain.dart';
 import 'package:mynewapp/features/qada/domain/qada.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
-import 'package:mynewapp/features/qada/presentation/widgets/qada_surfaces.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -33,7 +33,7 @@ class QadaPlanView extends StatelessWidget {
     final colors = AppColors.of(context);
     final cubit = context.read<QadaCubit>();
     final days = state.daysToRamadan;
-    return QadaCanvas(
+    return PremiumCanvas(
       child: ContentWidth(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -46,13 +46,13 @@ class QadaPlanView extends StatelessWidget {
             _Hero(snapshot: snapshot),
             const SizedBox(height: AppSpacing.lg + 4),
             if (snapshot.finished)
-              QadaNote(
+              PremiumNote(
                 icon: Icons.check_circle_outline,
                 message: l10n.qadaFinished,
                 tint: colors.success,
               )
             else if (state.doneToday)
-              QadaBigButton(
+              PremiumBigButton(
                 label: l10n.qadaMarkedToday,
                 icon: Icons.check_rounded,
                 colors: [
@@ -63,10 +63,10 @@ class QadaPlanView extends StatelessWidget {
                 glow: scheme.shadow,
               )
             else
-              QadaBigButton(
+              PremiumBigButton(
                 label: l10n.qadaMarkToday,
                 icon: Icons.check_rounded,
-                colors: qadaGoldFace(colors),
+                colors: premiumGoldFace(colors),
                 foreground: colors.hero,
                 glow: colors.heroAccent,
                 onTap: cubit.markToday,
@@ -88,9 +88,12 @@ class QadaPlanView extends StatelessWidget {
               ),
             if (days != null && snapshot.owed > 0) ...[
               const SizedBox(height: AppSpacing.sm),
-              QadaNote(
+              PremiumNote(
                 icon: Icons.spa_outlined,
-                message: qadaLocalized(context.digits, l10n.qadaAdvice(days)),
+                message: premiumLocalized(
+                  context.digits,
+                  l10n.qadaAdvice(days),
+                ),
                 tint: colors.gold,
               ),
             ],
@@ -121,12 +124,15 @@ class _Hero extends StatelessWidget {
     final digits = context.digits;
     final colors = AppColors.of(context);
     final progress = snapshot.total == 0 ? 0.0 : snapshot.done / snapshot.total;
-    final owedText = qadaLocalized(digits, l10n.qadaDaysCount(snapshot.owed));
-    final progressText = qadaLocalized(
+    final owedText = premiumLocalized(
+      digits,
+      l10n.qadaDaysCount(snapshot.owed),
+    );
+    final progressText = premiumLocalized(
       digits,
       l10n.qadaProgress(snapshot.done, snapshot.total),
     );
-    final unit = qadaUnit(l10n, snapshot.owed);
+    final unit = premiumUnit(l10n, snapshot.owed);
     final radius = BorderRadius.circular(30);
     return Semantics(
       container: true,
@@ -198,7 +204,7 @@ class _Hero extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        qadaNumber(digits, snapshot.owed),
+                                        premiumNumber(digits, snapshot.owed),
                                         style: TextStyle(
                                           fontFamily: AppFonts.editorial,
                                           fontSize: 36,
@@ -297,7 +303,7 @@ class _Headline extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  qadaNumber(digits, snapshot.owed),
+                  premiumNumber(digits, snapshot.owed),
                   style: TextStyle(
                     fontFamily: AppFonts.editorial,
                     fontSize: 76,
@@ -455,7 +461,7 @@ class _SettingsCard extends StatelessWidget {
     final cubit = context.read<QadaCubit>();
     final total = snapshot.total;
     final floor = snapshot.done;
-    return QadaSurface(
+    return PremiumSurface(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg + 2,
         vertical: AppSpacing.lg,
@@ -481,7 +487,7 @@ class _SettingsCard extends StatelessWidget {
               SizedBox(
                 width: 46,
                 child: Text(
-                  qadaNumber(digits, total),
+                  premiumNumber(digits, total),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: AppFonts.editorial,
@@ -603,7 +609,7 @@ class _ReminderRow extends StatelessWidget {
               Expanded(
                 child: _TitleAndHint(
                   title: l10n.qadaReminderSwitch,
-                  hint: qadaLocalized(context.digits, l10n.qadaReminderHint),
+                  hint: premiumLocalized(context.digits, l10n.qadaReminderHint),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -649,7 +655,7 @@ class _RecentCard extends StatelessWidget {
     final l10n = context.l10n;
     final digits = context.digits;
     final scheme = Theme.of(context).colorScheme;
-    return QadaSurface(
+    return PremiumSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

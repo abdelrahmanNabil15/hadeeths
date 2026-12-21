@@ -6,9 +6,9 @@ import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
+import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/features/qada/domain/qada.dart';
 import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
-import 'package:mynewapp/features/qada/presentation/widgets/qada_surfaces.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// First screen: how many days are owed.
@@ -41,7 +41,7 @@ class _QadaSetupViewState extends State<QadaSetupView> {
     final colors = AppColors.of(context);
     final cubit = context.read<QadaCubit>();
     final isOther = !_presets.contains(_total);
-    return QadaCanvas(
+    return PremiumCanvas(
       child: ContentWidth(
         child: Column(
           children: [
@@ -92,7 +92,7 @@ class _QadaSetupViewState extends State<QadaSetupView> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  QadaSurface(
+                  PremiumSurface(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -109,14 +109,14 @@ class _QadaSetupViewState extends State<QadaSetupView> {
                           runSpacing: AppSpacing.md,
                           children: [
                             for (final n in _presets)
-                              QadaPill(
-                                label: qadaNumber(digits, n),
+                              PremiumPill(
+                                label: premiumNumber(digits, n),
                                 selected: _total == n,
                                 onTap: () => setState(() => _total = n),
                               ),
-                            QadaPill(
+                            PremiumPill(
                               label: isOther
-                                  ? qadaNumber(digits, _total)
+                                  ? premiumNumber(digits, _total)
                                   : l10n.qadaOther,
                               icon: Icons.edit_outlined,
                               selected: isOther,
@@ -150,8 +150,8 @@ class _QadaSetupViewState extends State<QadaSetupView> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  QadaBigButton(
-                    label: qadaLocalized(digits, l10n.qadaSaveDays(_total)),
+                  PremiumBigButton(
+                    label: premiumLocalized(digits, l10n.qadaSaveDays(_total)),
                     colors: [
                       Color.lerp(scheme.primary, Colors.white, 0.22)!,
                       scheme.primary,

@@ -7,28 +7,30 @@ import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// Zero is written with a Western digit: the Arabic-Indic zero looks like a dot in Cairo.
-String qadaNumber(Digits digits, int n) => n == 0 ? '0' : digits.format(n);
+String premiumNumber(Digits digits, int n) => n == 0 ? '0' : digits.format(n);
 
-/// [digits] applied to every number in [text] except a lone zero (see [qadaNumber]).
-String qadaLocalized(Digits digits, String text) => text.replaceAllMapped(
+/// [digits] applied to every number in [text] except a lone zero (see [premiumNumber]).
+String premiumLocalized(Digits digits, String text) => text.replaceAllMapped(
   RegExp(r'\d+'),
   (m) => m[0] == '0' ? '0' : digits.localize(m[0]!),
 );
 
 /// "day" / "days" in the right form for [n], without the number (shown big beside it).
-String qadaUnit(AppLocalizations l10n, int n) =>
+String premiumUnit(AppLocalizations l10n, int n) =>
     l10n.qadaDayUnit(n).replaceAll(RegExp(r'[0-9٠-٩]+\s*'), '').trim();
 
 /// The gold gradient used on the emerald card's main action, top to bottom.
-List<Color> qadaGoldFace(AppColors colors) => [
+List<Color> premiumGoldFace(AppColors colors) => [
   Color.lerp(colors.heroAccent, Colors.white, 0.28)!,
   colors.heroAccent,
   Color.lerp(colors.heroAccent, Colors.black, 0.12)!,
 ];
 
+/// Shared pieces of the Ramadan preparation screens (make-up fasts, Ramadan bag).
+
 /// The faint star lattice behind the whole screen.
-class QadaCanvas extends StatelessWidget {
-  const QadaCanvas({super.key, required this.child});
+class PremiumCanvas extends StatelessWidget {
+  const PremiumCanvas({super.key, required this.child});
 
   final Widget child;
 
@@ -50,8 +52,8 @@ class QadaCanvas extends StatelessWidget {
 }
 
 /// A soft raised surface: light card, hairline edge, one wide shadow.
-class QadaSurface extends StatelessWidget {
-  const QadaSurface({super.key, required this.child, this.padding});
+class PremiumSurface extends StatelessWidget {
+  const PremiumSurface({super.key, required this.child, this.padding});
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -74,8 +76,8 @@ class QadaSurface extends StatelessWidget {
 
 /// A large rounded button with a gradient face and a coloured glow, pressed like the other big
 /// cards. [colors] run from the top of the button to the bottom.
-class QadaBigButton extends StatelessWidget {
-  const QadaBigButton({
+class PremiumBigButton extends StatelessWidget {
+  const PremiumBigButton({
     super.key,
     required this.label,
     required this.colors,
@@ -164,8 +166,8 @@ class QadaBigButton extends StatelessWidget {
 }
 
 /// A rounded choice: filled when chosen, a hairline outline when not.
-class QadaPill extends StatelessWidget {
-  const QadaPill({
+class PremiumPill extends StatelessWidget {
+  const PremiumPill({
     super.key,
     required this.label,
     required this.selected,
@@ -232,8 +234,8 @@ class QadaPill extends StatelessWidget {
 }
 
 /// A short, soft note on a warm tint with a small icon.
-class QadaNote extends StatelessWidget {
-  const QadaNote({
+class PremiumNote extends StatelessWidget {
+  const PremiumNote({
     super.key,
     required this.icon,
     required this.message,
