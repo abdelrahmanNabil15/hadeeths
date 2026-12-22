@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
-import 'package:mynewapp/core/widgets/geometric_pattern.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/features/ramadan/domain/imsakiya.dart';
 import 'package:mynewapp/features/ramadan/presentation/widgets/imsakiya_labels.dart';
 import 'package:mynewapp/features/ramadan/presentation/widgets/imsakiya_table.dart';
@@ -10,14 +11,18 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// The shared picture: 360 x 450, rendered at a pixel ratio of 3 for 1080 x 1350.
 const imsakiyaShareSize = Size(360, 450);
 
-const _goldLight = Color(0xFFFFE9A6);
-const _goldDeep = Color(0xFFD9A441);
+/// Where the tent ends and the paper with the tables begins.
+const _hem = 84.0;
 
-/// The month in two columns on a night-to-emerald card. It always uses the light palette and
-/// ignores the text size setting, so the picture looks the same for everyone.
+/// The cloth along the foot, with the app's name.
+const _foot = 32.0;
+
+/// The month in two columns on paper hung under a khayameya tent with its lanterns. It always
+/// uses the light palette and ignores the text size setting, so the picture looks the same for
+/// everyone.
 ///
 /// Hierarchy, top to bottom: the title, the year, the place and months, the two tables, the
-/// disclaimer and the signature.
+/// signature and the disclaimer.
 class ImsakiyaShareCard extends StatelessWidget {
   const ImsakiyaShareCard({
     super.key,
@@ -31,7 +36,8 @@ class ImsakiyaShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const colors = AppColors.light;
+    const cloth = ClothColors.light;
+    const scheme = AppPalette.light;
     final half = (table.rows.length / 2).ceil();
     final first = table.rows.sublist(0, half);
     final second = table.rows.sublist(half);
@@ -42,128 +48,96 @@ class ImsakiyaShareCard extends StatelessWidget {
         data: ThemeData(
           brightness: Brightness.light,
           fontFamily: AppFonts.ui,
-          colorScheme: ColorScheme.fromSeed(seedColor: colors.hero),
-          extensions: const [AppColors.light],
+          colorScheme: scheme,
         ),
-        child: SizedBox.fromSize(
-          size: imsakiyaShareSize,
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF0F1A40),
-                  Color(0xFF0D3350),
-                  Color(0xFF0B4A3E),
-                  Color(0xFF06241F),
-                ],
-                stops: [0, 0.34, 0.7, 1],
-              ),
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: GeometricPattern(
-                    color: colors.onHero.withValues(alpha: 0.035),
-                    tileSize: 56,
-                  ),
-                ),
-                const Positioned.fill(
-                  child: CustomPaint(painter: _SkyPainter()),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.nightlight_round,
-                        size: 14,
-                        color: _goldLight,
-                      ),
-                      ShaderMask(
-                        shaderCallback: (rect) => const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [_goldLight, _goldDeep],
-                        ).createShader(rect),
-                        blendMode: BlendMode.srcIn,
-                        child: Text(
+        // Its own text defaults: the card is drawn outside the screen's scaffold.
+        child: Material(
+          type: MaterialType.transparency,
+          child: SizedBox.fromSize(
+            size: imsakiyaShareSize,
+            child: CustomPaint(
+              painter: _CardPainter(paper: scheme.surface),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: _hem - 9,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
                           l10n.imsakiyaTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: AppFonts.editorial,
-                            fontSize: 34,
-                            height: 1.05,
+                            fontSize: 32,
+                            height: 1.1,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: cloth.cream,
                           ),
                         ),
-                      ),
-                      const _Ornament(),
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.imsakiyaHeading('${table.season.hijriYear}'),
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          height: 1.25,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                        Text(
+                          l10n.imsakiyaHeading('${table.season.hijriYear}'),
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.3,
+                            fontWeight: FontWeight.w800,
+                            color: cloth.ochre,
+                          ),
                         ),
-                      ),
-                      Text(
-                        where,
-                        style: TextStyle(
-                          fontSize: 11,
-                          height: 1.3,
-                          fontWeight: FontWeight.w600,
-                          color: colors.onHeroMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.topCenter,
-                          child: SizedBox(
-                            width: imsakiyaShareSize.width - 28,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: ImsakiyaTable(
-                                    rows: first,
-                                    compact: true,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: ImsakiyaTable(
-                                    rows: second,
-                                    compact: true,
-                                    padRows: first.length - second.length,
-                                  ),
-                                ),
-                              ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 33),
+                  Text(
+                    where,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        // Laid out wider than the card: the height scales it down to fit.
+                        width: imsakiyaShareSize.width + 8,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: ImsakiyaTable(rows: first, compact: true),
                             ),
-                          ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ImsakiyaTable(
+                                rows: second,
+                                compact: true,
+                                padRows: first.length - second.length,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Row(
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: _foot,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+                      child: Row(
                         children: [
-                          const Icon(
-                            Icons.nightlight_round,
-                            size: 12,
-                            color: _goldDeep,
-                          ),
-                          const SizedBox(width: 4),
                           Text(
                             l10n.appName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: AppFonts.editorial,
                               fontSize: 17,
+                              height: 1.2,
                               fontWeight: FontWeight.w700,
-                              color: _goldDeep,
+                              color: cloth.ochre,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -177,17 +151,17 @@ class ImsakiyaShareCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w600,
-                                  color: colors.onHeroMuted,
+                                  color: cloth.cream,
                                 ),
                               ),
                             ),
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -196,171 +170,54 @@ class ImsakiyaShareCard extends StatelessWidget {
   }
 }
 
-/// A thin gold rule with a small diamond in the middle, under the title.
-class _Ornament extends StatelessWidget {
-  const _Ornament();
+/// The tent with its lanterns above, the paper, and the cloth foot. Deterministic, no images.
+class _CardPainter extends CustomPainter {
+  const _CardPainter({required this.paper});
 
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-    width: 120,
-    height: 8,
-    child: CustomPaint(painter: _OrnamentPainter()),
-  );
-}
+  final Color paper;
 
-class _OrnamentPainter extends CustomPainter {
-  const _OrnamentPainter();
+  static const _cloth = ClothColors.light;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final y = size.height / 2;
-    final c = size.width / 2;
-    final line = Paint()
-      ..strokeWidth = 0.8
-      ..shader = const LinearGradient(
-        colors: [Color(0x00D9A441), _goldDeep, Color(0x00D9A441)],
-      ).createShader(Offset.zero & size);
-    canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
-    final diamond = Path()
-      ..moveTo(c, y - 3.5)
-      ..lineTo(c + 3.5, y)
-      ..lineTo(c, y + 3.5)
-      ..lineTo(c - 3.5, y)
-      ..close();
-    canvas.drawPath(diamond, Paint()..color = _goldLight);
-  }
-
-  @override
-  bool shouldRepaint(_OrnamentPainter old) => false;
-}
-
-/// The night behind the card: a soft warm glow under the title, a few stars and two pairs of
-/// lanterns hanging from the top corners. Drawn, deterministic, no images.
-class _SkyPainter extends CustomPainter {
-  const _SkyPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final glowCentre = Offset(size.width / 2, 40);
-    canvas.drawCircle(
-      glowCentre,
-      130,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            _goldDeep.withValues(alpha: 0.2),
-            _goldDeep.withValues(alpha: 0),
-          ],
-        ).createShader(Rect.fromCircle(center: glowCentre, radius: 130)),
-    );
-    // A few stars in the top band, clear of the title.
-    var seed = 11;
-    double next() {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      return seed / 0x7fffffff;
+    canvas
+      ..drawRect(Offset.zero & size, Paint()..color = paper)
+      ..save()
+      ..clipRect(Rect.fromLTWH(0, 0, size.width, _hem));
+    TentPainter.plain(canvas, _cloth, Size(size.width, _hem));
+    canvas.restore();
+    paintValance(canvas, _cloth, size.width, _hem, size: 0.62);
+    // A tall lantern and a short one at each side, over the cloth.
+    for (final (x, cord, field) in [
+      (26.0, 6.0, 62.0),
+      (62.0, 0.0, 40.0),
+      (size.width - 62, 0.0, 40.0),
+      (size.width - 26, 6.0, 62.0),
+    ]) {
+      paintLantern(canvas, _cloth, Offset(x, 0), cord: cord, field: field);
     }
-
-    final star = Paint();
-    for (var i = 0; i < 26; i++) {
-      final x = next() * size.width;
-      final y = next() * 105;
-      final r = 0.5 + next() * 0.9;
-      if (x > 90 && x < size.width - 90 && y > 30) continue;
-      star.color = Colors.white.withValues(alpha: 0.2 + next() * 0.45);
-      canvas.drawCircle(Offset(x, y), r, star);
+    final foot = Rect.fromLTWH(0, size.height - _foot, size.width, _foot);
+    canvas.drawRect(foot, Paint()..color = _cloth.ground);
+    final teeth = (size.width / 12).round();
+    final w = size.width / teeth;
+    final saw = Path()..moveTo(0, foot.top - 1);
+    for (var i = 0; i < teeth; i++) {
+      saw
+        ..lineTo(i * w, foot.top + 3)
+        ..lineTo((i + 0.5) * w, foot.top + 8)
+        ..lineTo((i + 1) * w, foot.top + 3);
     }
-    // Mirrored pairs: a tall lantern and a short one on each side.
-    _lantern(canvas, const Offset(28, 0), 40, 11);
-    _lantern(canvas, const Offset(58, 0), 18, 7);
-    _lantern(canvas, Offset(size.width - 28, 0), 40, 11);
-    _lantern(canvas, Offset(size.width - 58, 0), 18, 7);
-  }
-
-  /// A lantern on a string [drop] long from [top], [half] wide at its widest on each side.
-  void _lantern(Canvas canvas, Offset top, double drop, double half) {
-    final cx = top.dx;
-    final y0 = top.dy + drop;
-    final h = half * 2.7;
-    canvas.drawLine(
-      top,
-      Offset(cx, y0 - 5),
-      Paint()
-        ..color = _goldDeep.withValues(alpha: 0.75)
-        ..strokeWidth = 0.9,
-    );
-    final centre = Offset(cx, y0 + h / 2);
-    canvas.drawCircle(
-      centre,
-      half * 2.4,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            _goldLight.withValues(alpha: 0.3),
-            _goldLight.withValues(alpha: 0),
-          ],
-        ).createShader(Rect.fromCircle(center: centre, radius: half * 2.4)),
-    );
-    // Finial ring, cap, ogee body and a small base.
-    canvas.drawCircle(
-      Offset(cx, y0 - 4),
-      1.6,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = _goldDeep,
-    );
-    final cap = Path()
-      ..moveTo(cx - half * 0.45, y0)
-      ..lineTo(cx, y0 - 3.5)
-      ..lineTo(cx + half * 0.45, y0)
+    saw
+      ..lineTo(size.width, foot.top - 1)
       ..close();
-    final cap2 = Paint()..color = const Color(0xFFB9791B);
-    canvas.drawPath(cap, cap2);
-    final body = Path()
-      ..moveTo(cx - half * 0.45, y0)
-      ..lineTo(cx + half * 0.45, y0)
-      ..cubicTo(
-        cx + half * 1.15,
-        y0 + h * 0.25,
-        cx + half * 1.1,
-        y0 + h * 0.6,
-        cx + half * 0.45,
-        y0 + h * 0.9,
-      )
-      ..lineTo(cx - half * 0.45, y0 + h * 0.9)
-      ..cubicTo(
-        cx - half * 1.1,
-        y0 + h * 0.6,
-        cx - half * 1.15,
-        y0 + h * 0.25,
-        cx - half * 0.45,
-        y0,
-      )
-      ..close();
-    canvas.drawPath(
-      body,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_goldLight, _goldDeep],
-        ).createShader(Rect.fromLTWH(cx - half, y0, half * 2, h)),
-    );
-    final rib = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7
-      ..color = const Color(0xFF7A4A08).withValues(alpha: 0.55);
-    canvas.drawPath(body, rib);
-    canvas.drawLine(Offset(cx, y0), Offset(cx, y0 + h * 0.9), rib);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(cx - half * 0.5, y0 + h * 0.9, half, 3),
-        const Radius.circular(1),
-      ),
-      cap2,
-    );
+    canvas
+      ..patch(saw, _cloth.madder, edge: _cloth.cream, edgeWidth: 0.9)
+      ..drawRect(
+        Rect.fromLTWH(0, foot.top - 1.5, size.width, 2),
+        Paint()..color = _cloth.ochre,
+      );
   }
 
   @override
-  bool shouldRepaint(_SkyPainter old) => false;
+  bool shouldRepaint(_CardPainter old) => old.paper != paper;
 }

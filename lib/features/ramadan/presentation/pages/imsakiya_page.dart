@@ -4,14 +4,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
-import 'package:mynewapp/core/widgets/geometric_pattern.dart';
-import 'package:mynewapp/core/widgets/pressable_scale.dart';
+import 'package:mynewapp/core/widgets/premium_surfaces.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences_repository.dart';
@@ -51,51 +51,46 @@ class ImsakiyaPage extends StatelessWidget {
         clock: clock,
         hijri: hijri,
       )..load(),
-      child: Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text(
-            context.l10n.imsakiyaTitle,
-            style: const TextStyle(
-              fontSize: AppTextSize.heading,
-              fontWeight: FontWeight.w800,
-            ),
+      child: BlocBuilder<ImsakiyaCubit, ImsakiyaState>(
+        builder: (context, state) => switch (state.status) {
+          ImsakiyaStatus.loading => TentScaffold(
+            title: context.l10n.imsakiyaTitle,
+            tent: _tent,
+            children: const [SizedBox(height: 240, child: LoadingView())],
           ),
-        ),
-        body: BlocBuilder<ImsakiyaCubit, ImsakiyaState>(
-          builder: (context, state) => switch (state.status) {
-            ImsakiyaStatus.loading => const LoadingView(),
-            ImsakiyaStatus.needsPlace => _Message(
-              text: context.l10n.imsakiyaNeedsPlace,
-            ),
-            ImsakiyaStatus.unavailable => _Message(
-              text: context.l10n.imsakiyaUnavailable,
-            ),
-            ImsakiyaStatus.ready => _Ready(state: state, sharer: sharer),
-          },
-        ),
+          ImsakiyaStatus.needsPlace => _message(
+            context,
+            context.l10n.imsakiyaNeedsPlace,
+          ),
+          ImsakiyaStatus.unavailable => _message(
+            context,
+            context.l10n.imsakiyaUnavailable,
+          ),
+          ImsakiyaStatus.ready => _Ready(state: state, sharer: sharer),
+        },
       ),
     );
   }
-}
 
-class _Message extends StatelessWidget {
-  const _Message({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: AppTextSize.body, height: 1.7),
+  static Widget _message(BuildContext context, String text) => TentScaffold(
+    title: context.l10n.imsakiyaTitle,
+    tent: _tent,
+    children: [
+      TentPage(child: TentTitle(context.l10n.imsakiyaTitle)),
+      TentPage(
+        top: AppSpacing.sm,
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: AppTextSize.body, height: 1.7),
+        ),
       ),
-    ),
+    ],
   );
 }
+
+/// The rosette stands on the tent's edge like the sun at the horizon: the table's two times.
+const _tent = RamadanTent(ornament: TentOrnament.sun, centre: 150, below: 42);
 
 class _Ready extends StatefulWidget {
   const _Ready({required this.state, required this.sharer});
@@ -137,7 +132,7 @@ class _ReadyState extends State<_Ready> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
+    final cloth = ClothColors.of(context);
     final table = widget.state.imsakiya!;
     final today = widget.state.today;
     final highlight = today == null ? null : table.rowFor(today);
@@ -160,176 +155,83 @@ class _ReadyState extends State<_Ready> {
               ),
             ),
           ),
-        Positioned.fill(
-          child: GeometricPattern(
-            color: scheme.onSurface.withValues(alpha: 0.045),
-            tileSize: 72,
-          ),
-        ),
-        ContentWidth(
-          child: Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
+        TentScaffold(
+          title: l10n.imsakiyaTitle,
+          tent: _tent,
+          bottom: widget.sharer == null
+              ? null
+              : ContentWidth(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      AppSpacing.sm,
+                      AppSpacing.xl,
+                      AppSpacing.sm,
+                    ).withBottomInset(context),
+                    child: PremiumBigButton(
+                      label: l10n.imsakiyaShare,
+                      icon: Icons.share_outlined,
+                      onTap: _busy ? null : _share,
+                    ),
                   ),
-                  children: [
-                    Text(
-                      l10n.imsakiyaHeading('${table.season.hijriYear}'),
-                      style: TextStyle(
-                        fontFamily: AppFonts.editorial,
-                        fontSize: 36,
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '${imsakiyaMonths(l10n, table)} · ${l10n.imsakiyaApprox}',
-                      style: TextStyle(
-                        fontSize: AppTextSize.meta + 1,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerLowest,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: scheme.outlineVariant),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.place_outlined,
-                              size: 20,
-                              color: colors.gold,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Text(
-                              place,
-                              style: const TextStyle(
-                                fontSize: AppTextSize.body,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    ImsakiyaTable(rows: table.rows, highlight: highlight),
-                  ],
                 ),
-              ),
-              if (widget.sharer != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                  ).withBottomInset(context),
-                  child: _ShareButton(busy: _busy, onTap: _share),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ShareButton extends StatelessWidget {
-  const _ShareButton({required this.busy, required this.onTap});
-
-  final bool busy;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
-    final label = context.l10n.imsakiyaShare;
-    final radius = BorderRadius.circular(22);
-    return Semantics(
-      button: true,
-      enabled: !busy,
-      label: label,
-      excludeSemantics: true,
-      onTap: busy ? null : onTap,
-      child: PressableScale(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.lerp(scheme.primary, Colors.white, 0.22)!,
-                scheme.primary,
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: scheme.primary.withValues(alpha: 0.32),
-                blurRadius: 22,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: radius,
-              onTap: busy ? null : onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 60),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                    vertical: AppSpacing.sm,
+          children: [
+            LanternTitle(l10n.imsakiyaTitle),
+            TentPage(
+              child: Column(
+                children: [
+                  Text(
+                    l10n.imsakiyaHeading('${table.season.hijriYear}'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: AppTextSize.heading,
+                      height: 1.6,
+                      fontWeight: FontWeight.w800,
+                      color: scheme.onSurface,
+                    ),
                   ),
-                  child: Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      Icon(
+                        Icons.place_outlined,
+                        size: AppSizes.iconSmall,
+                        color: cloth.thread,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
                       Flexible(
                         child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: AppTextSize.heading,
+                          place,
+                          style: const TextStyle(
+                            fontSize: AppTextSize.body,
                             fontWeight: FontWeight.w800,
-                            color: scheme.onPrimary,
                           ),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Icon(
-                        Icons.share_outlined,
-                        color: colors.heroAccent,
-                        size: 24,
-                      ),
                     ],
                   ),
-                ),
+                  Text(
+                    '${imsakiyaMonths(l10n, table)} · ${l10n.imsakiyaApprox}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: AppTextSize.meta,
+                      height: 1.6,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
+            const SizedBox(height: AppSpacing.lg),
+            ContentWidth(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: ImsakiyaTable(rows: table.rows, highlight: highlight),
+              ),
+            ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }
