@@ -79,7 +79,7 @@ class _QadaSetupViewState extends State<QadaSetupView> {
                 onPressed: () async {
                   final navigator = Navigator.of(context);
                   await cubit.setTotal(0);
-                  if (!cubit.state.saveFailed) navigator.maybePop();
+                  if (!cubit.state.saveFailed) await navigator.maybePop();
                 },
                 child: Text(
                   l10n.qadaNothingOwed,
