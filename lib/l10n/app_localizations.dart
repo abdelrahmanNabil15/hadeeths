@@ -3920,18 +3920,6 @@ abstract class AppLocalizations {
   /// **'أظهر الأزرار'**
   String get khatmaShowBar;
 
-  /// No description provided for @khatmaStoppedAt.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصلت إلى ص {page}'**
-  String khatmaStoppedAt(int page);
-
-  /// No description provided for @khatmaKeepReading.
-  ///
-  /// In ar, this message translates to:
-  /// **'واصل القراءة'**
-  String get khatmaKeepReading;
-
   /// No description provided for @khatmaOk.
   ///
   /// In ar, this message translates to:

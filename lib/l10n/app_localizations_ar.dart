@@ -2437,14 +2437,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get khatmaShowBar => 'أظهر الأزرار';
 
   @override
-  String khatmaStoppedAt(int page) {
-    return 'وصلت إلى ص $page';
-  }
-
-  @override
-  String get khatmaKeepReading => 'واصل القراءة';
-
-  @override
   String get khatmaOk => 'تم';
 
   @override

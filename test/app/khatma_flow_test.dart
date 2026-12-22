@@ -93,8 +93,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
-    expect(find.textContaining('You reached p. 2'), findsOneWidget);
-    await tester.tap(find.text('Done'));
+    // The bar says so; the page stays in front until the reader leaves it.
+    expect(find.text("Today's wird is done"), findsOneWidget);
+    expect(find.byType(SuraReaderPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(SuraReaderPage), findsNothing);
     expect(barThere(tester), isTrue);

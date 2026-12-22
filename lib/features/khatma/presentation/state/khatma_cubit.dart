@@ -15,6 +15,9 @@ typedef LastReadPage = Future<int?> Function();
 /// How long a page stays in front of the reader before it counts as read.
 const khatmaPageDwell = Duration(seconds: 8);
 
+/// A page that was open this long counts as soon as the reader turns to the next one.
+const khatmaPageGlance = Duration(seconds: 2);
+
 enum KhatmaStatus { loading, ready, unavailable }
 
 /// Something to tell the user once.

@@ -2396,14 +2396,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get khatmaShowBar => 'Show the buttons';
 
   @override
-  String khatmaStoppedAt(int page) {
-    return 'You reached p. $page';
-  }
-
-  @override
-  String get khatmaKeepReading => 'Keep reading';
-
-  @override
   String get khatmaOk => 'Done';
 
   @override

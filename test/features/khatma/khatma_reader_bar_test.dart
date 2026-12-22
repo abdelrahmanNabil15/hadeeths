@@ -132,6 +132,66 @@ void main() {
     expect(await pagesRead(), 3);
   });
 
+  testWidgets('turning a page counts it at once', (tester) async {
+    await start();
+    await show(tester);
+    for (var next = 2; next <= 6; next++) {
+      await stay(tester, const Duration(seconds: 3));
+      page.value = next;
+      await stay(tester, Duration.zero);
+      expect(await pagesRead(), next - 1);
+    }
+  });
+
+  testWidgets('counting never gets stuck, however fast the pages turn', (
+    tester,
+  ) async {
+    await start();
+    await show(tester);
+    for (var next = 2; next <= 9; next++) {
+      page.value = next;
+      await stay(tester, const Duration(milliseconds: 500));
+    }
+    expect(await pagesRead(), 0);
+    expect(find.textContaining('Your wird is at'), findsNothing);
+    await stay(tester, _dwell);
+    expect(await pagesRead(), 9);
+  });
+
+  testWidgets('leafing far ahead, or jumping there, marks nothing', (
+    tester,
+  ) async {
+    await start();
+    await show(tester);
+    page.value = 9;
+    await stay(tester, _dwell);
+    page.value = 10;
+    await stay(tester, _dwell);
+    expect(await pagesRead(), 0);
+    page.value = 1;
+    await stay(tester, Duration.zero);
+    for (var next = 2; next <= 40; next++) {
+      page.value = next;
+      await stay(tester, const Duration(milliseconds: 100));
+    }
+    await stay(tester, _dwell);
+    expect(await pagesRead(), 0);
+  });
+
+  testWidgets('the wird is finished without anything to press', (tester) async {
+    await start(days: 302);
+    await show(tester);
+    await stay(tester, const Duration(seconds: 3));
+    page.value = 2;
+    await stay(tester, _dwell);
+    expect(await pagesRead(), 2);
+    expect(find.text("Today's wird is done"), findsOneWidget);
+    expect(find.byType(ModalBarrier), findsOneWidget);
+    page.value = 3;
+    await stay(tester, _dwell);
+    expect(await pagesRead(), 3);
+  });
+
   testWidgets('reading elsewhere leaves the khatma alone', (tester) async {
     await start(read: 50);
     page.value = 293;
@@ -169,14 +229,12 @@ void main() {
     await tester.tap(find.text('Yes, add them'));
     await tester.pumpAndSettle();
     expect(await pagesRead(), 30);
-    // More than the wird of one page: it is done, and said once.
-    expect(find.text("Today's wird is done"), findsWidgets);
-    await tester.tap(find.text('Keep reading'));
-    await tester.pumpAndSettle();
+    // More than the wird of one page: the bar says it is done, and nothing covers the page.
+    expect(find.text("Today's wird is done"), findsOneWidget);
+    expect(find.byType(ModalBarrier), findsOneWidget);
     page.value = 31;
     await stay(tester, _dwell);
     expect(await pagesRead(), 31);
-    expect(find.text('Keep reading'), findsNothing);
   });
 
   testWidgets('ending the khatma in one jump says it cannot be undone', (

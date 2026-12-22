@@ -19,8 +19,9 @@ import 'package:mynewapp/l10n/l10n.dart';
 
 /// The active khatma under the mushaf page: today's wird, counted as the pages are read.
 ///
-/// A page counts once it has stayed in front of the reader for [khatmaPageDwell], and only when
-/// it follows on from the khatma's own place: opening another sura does not disturb the wird.
+/// Nothing has to be pressed. Reading on from the khatma's own place, a page counts when it is
+/// turned, or once it has stayed in front of the reader for [khatmaPageDwell]; pages turned too
+/// quickly count with the one after them. Opening another sura does not disturb the wird.
 class KhatmaReaderBar extends StatefulWidget {
   const KhatmaReaderBar({
     super.key,
@@ -33,9 +34,11 @@ class KhatmaReaderBar extends StatefulWidget {
   final ReaderPlace place;
   final Clock clock;
 
-  /// Pages that may have been turned too quickly to count on their own; they are counted with
-  /// the page after them.
+  /// How far past the khatma's place the mushaf may be opened and still be taken as reading on.
   static const reach = 2;
+
+  /// The most pages that count at once. Beyond it the reader was only looking through the mushaf.
+  static const most = 20;
 
   @override
   State<KhatmaReaderBar> createState() => _KhatmaReaderBarState();
@@ -50,6 +53,13 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
     clock: widget.clock,
   );
   Timer? _dwell;
+  Timer? _glance;
+
+  /// The page in front has been open for [khatmaPageGlance].
+  bool _seen = false;
+
+  /// The pages have been turned one by one from the khatma's place to the one in front.
+  bool _onward = false;
   bool _inFront = false;
   bool _awake = true;
 
@@ -67,25 +77,30 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
         (ModalRoute.of(context)?.isCurrent ?? true);
     if (inFront && !_inFront) _reload();
     _inFront = inFront;
-    if (!inFront) _dwell?.cancel();
+    if (!inFront) _stop();
   }
 
   @override
   void didUpdateWidget(KhatmaReaderBar old) {
     super.didUpdateWidget(old);
-    if (old.place.page != widget.place.page) _restart();
+    final from = old.place.page;
+    final to = widget.place.page;
+    if (from == to) return;
+    if (to == from + 1 && _seen && _onward) _count(from);
+    if ((to - from).abs() != 1) _onward = false;
+    _restart();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _awake = state == AppLifecycleState.resumed;
-    _awake ? _reload() : _dwell?.cancel();
+    _awake ? _reload() : _stop();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _dwell?.cancel();
+    _stop();
     _cubit.close();
     super.dispose();
   }
@@ -107,10 +122,19 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
     return progress.startsIn > 0 ? null : (khatma, progress);
   }
 
-  void _restart() {
+  void _stop() {
     _dwell?.cancel();
-    if (!_inFront || !_awake || _current == null) return;
-    _dwell = Timer(khatmaPageDwell, _count);
+    _glance?.cancel();
+    _seen = false;
+  }
+
+  void _restart() {
+    _stop();
+    final current = _current;
+    if (!_inFront || !_awake || current == null) return;
+    if (_follows(current.$2)) _onward = true;
+    _glance = Timer(khatmaPageGlance, () => _seen = true);
+    _dwell = Timer(khatmaPageDwell, () => _count(widget.place.page));
   }
 
   bool _follows(KhatmaProgress progress) {
@@ -119,39 +143,36 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
     return next != null && page >= next && page <= next + KhatmaReaderBar.reach;
   }
 
-  Future<void> _count() async {
-    final current = _current;
-    if (!mounted || current == null || !_follows(current.$2)) return;
-    final (khatma, before) = current;
-    await _cubit.readPages(khatma.id, before.nextPage!, widget.place.page);
-    if (mounted) await _celebrate(khatma.id, before);
+  bool _willCount(KhatmaProgress progress, int page) {
+    final next = progress.nextPage;
+    return _onward &&
+        next != null &&
+        page >= next &&
+        page - next < KhatmaReaderBar.most;
   }
 
-  /// Says so once, when the wird (or the whole khatma) has just been finished.
-  Future<void> _celebrate(String id, KhatmaProgress before) async {
+  /// Counts everything from the khatma's place up to [page].
+  Future<void> _count(int page) async {
+    final current = _current;
+    if (!mounted || current == null) return;
+    final (khatma, progress) = current;
+    if (!_willCount(progress, page)) return;
+    await _cubit.readPages(khatma.id, progress.nextPage!, page);
+    if (mounted) await _celebrate(khatma.id);
+  }
+
+  /// Opens the finished flower when the whole khatma has just been read. A finished wird is only
+  /// said on the bar: nothing comes between the reader and the page.
+  Future<void> _celebrate(String id) async {
     final khatma = _cubit.state.byId(id);
-    final today = _cubit.state.today;
-    if (khatma == null || today == null) return;
+    if (khatma == null) return;
     widget.place.setShown(_current != null);
-    if (khatma.isComplete) {
-      widget.place.setFocused(false);
-      await pushKhatmaPage<void>(
-        context,
-        KhatmaPage(cubit: _cubit, id: id, fromReader: true),
-      );
-      return;
-    }
-    final after = KhatmaProgress.of(khatma, today);
-    if (before.wirdDone || !after.wirdDone) return;
-    final leave = await showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      builder: (_) => _WirdDone(after),
+    if (!khatma.isComplete) return;
+    widget.place.setFocused(false);
+    await pushKhatmaPage<void>(
+      context,
+      KhatmaPage(cubit: _cubit, id: id, fromReader: true),
     );
-    if (leave == true && mounted) await Navigator.of(context).maybePop();
   }
 
   Future<void> _options(Khatma khatma, KhatmaProgress progress) async {
@@ -180,7 +201,7 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
     switch (option) {
       case _ReaderOption.reached:
         final done = await markKhatmaReached(context, _cubit, khatma, page);
-        if (done && mounted) await _celebrate(khatma.id, progress);
+        if (done && mounted) await _celebrate(khatma.id);
       case _ReaderOption.goTo:
         widget.place.goTo(next!);
       case null:
@@ -209,7 +230,10 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
       }
       final (khatma, p) = current;
       final scheme = Theme.of(context).colorScheme;
-      final here = _follows(p) || khatma.pages.containsKey(place.page);
+      final here =
+          _follows(p) ||
+          _willCount(p, place.page) ||
+          khatma.pages.containsKey(place.page);
       final String line;
       if (!here) {
         line = l10n.khatmaYourPlace(p.nextPage!);
@@ -233,7 +257,13 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
             padding: const EdgeInsets.symmetric(horizontal: 7),
             child: Row(
               children: [
-                KhatmaRose(size: 48, juz: p.juz),
+                KhatmaRose(
+                  size: 48,
+                  juz: p.juz,
+                  child: p.wirdDone
+                      ? AppIcon(Icons.check_rounded, color: scheme.primary)
+                      : null,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: MergeSemantics(
@@ -256,14 +286,18 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
                               color: scheme.onSurface,
                             ),
                           ),
-                          Text(
-                            line,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              height: 1.35,
-                              color: scheme.onSurfaceVariant,
+                          Semantics(
+                            // Read aloud when the wird is finished.
+                            liveRegion: p.wirdDone,
+                            child: Text(
+                              line,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                height: 1.35,
+                                color: scheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ],
@@ -288,61 +322,4 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
       );
     },
   );
-}
-
-/// Today's wird is finished: said quietly, once.
-class _WirdDone extends StatelessWidget {
-  const _WirdDone(this.progress);
-
-  final KhatmaProgress progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return SingleChildScrollView(
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: AppSpacing.lg),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              KhatmaRose(
-                size: 160,
-                juz: progress.juz,
-                child: AppIcon(
-                  Icons.check_rounded,
-                  size: 56,
-                  color: scheme.primary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              KhatmaLargeTitle(l10n.khatmaWirdDone, size: 28),
-              Text(
-                '${l10n.khatmaPages(progress.readToday)} · '
-                '${l10n.khatmaStoppedAt((progress.nextPage ?? 605) - 1)}',
-                textAlign: TextAlign.center,
-                style: TextStyle(height: 1.6, color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              KhatmaButton(
-                label: l10n.khatmaOk,
-                onTap: () => Navigator.of(context).pop(true),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.khatmaKeepReading),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
