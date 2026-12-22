@@ -698,6 +698,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is the direction on the map (true north), not a compass reading. A phone compass points to magnetic north, which can differ by several degrees or more depending on where you are.';
 
   @override
+  String get qiblaDetails => 'About the direction and the compass';
+
+  @override
   String get qiblaNeedsPlace => 'Set your location first to find the Qibla.';
 
   @override
@@ -743,7 +746,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compassInterference =>
-      'Something nearby is disturbing the compass (metal, a magnet or a phone case). Move away from it.';
+      'Move the phone slowly in a figure 8 to calibrate the compass. If that does not help, move away from metal or magnets, or take off the phone case.';
 
   @override
   String get compassCalibrate =>
@@ -776,7 +779,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The compass uses the phone\'s motion sensors only while it is on. Nothing is stored or sent.';
 
   @override
-  String get compassUnreliable => 'The compass is not reliable here right now';
+  String get compassUnreliable => 'The compass needs calibrating';
 
   @override
   String reminderNow(String prayer) {

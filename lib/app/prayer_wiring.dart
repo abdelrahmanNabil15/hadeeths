@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:dio/dio.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:mynewapp/app/composite_permission_gateway.dart';
 import 'package:mynewapp/app/full_adhan_coordinator.dart';
@@ -22,6 +23,7 @@ import 'package:mynewapp/features/adhan_sounds/data/just_audio_adhan_player.dart
 import 'package:mynewapp/features/prayer_times/data/adhan_prayer_times_calculator.dart';
 import 'package:mynewapp/features/prayer_times/data/geolocator_location_service.dart';
 import 'package:mynewapp/features/prayer_times/data/hijri_core_converter.dart';
+import 'package:mynewapp/features/prayer_times/data/ios_compass_source.dart';
 import 'package:mynewapp/features/prayer_times/data/prayer_preferences_repository_impl.dart';
 import 'package:mynewapp/features/prayer_times/data/sensors_plus_compass_source.dart';
 import 'package:mynewapp/features/prayer_times/domain/city.dart';
@@ -124,7 +126,9 @@ PrayerServices buildPrayerServices({
     loadCountries: () => countries ??= asset(
       'assets/data/countries_110m.json',
     ).then(CountryLookup.fromJson),
-    compass: const SensorsPlusCompassSource(),
+    compass: defaultTargetPlatform == TargetPlatform.iOS
+        ? const IosCompassSource()
+        : const SensorsPlusCompassSource(),
     loadMagneticModel: () => magnetic ??= rootBundle
         .loadString('assets/data/wmm2025.cof')
         .then(WorldMagneticModel.parse),

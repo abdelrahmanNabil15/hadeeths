@@ -1,3 +1,4 @@
+import CoreMotion
 import UIKit
 import Flutter
 import UserNotifications
@@ -30,6 +31,8 @@ import UserNotifications
             result(nil)
           }
         }
+      FlutterEventChannel(name: "hadeeths/compass", binaryMessenger: controller.binaryMessenger)
+        .setStreamHandler(CompassStreamHandler())
       AdhanNotificationSounds.register(with: controller.binaryMessenger)
       fullAdhanChannel = FlutterMethodChannel(
         name: "hadeeths/full_adhan", binaryMessenger: controller.binaryMessenger)
@@ -96,5 +99,51 @@ private struct PrayerNotificationInfo {
     }
     adhanId = json["adhan"] as? String
     fullAdhan = json["full"] as? Bool ?? false
+  }
+}
+
+/// The compass readings for the Qibla screen: gravity, and the magnetic field with the phone's own
+/// magnetism already removed by iOS. The raw magnetometer (what `sensors_plus` reads) includes that
+/// magnetism, which on an iPhone is many times stronger than the Earth's field.
+///
+/// Each event is `[ax, ay, az, mx, my, mz]` in m/s² and microtesla. The field is all zeros until
+/// iOS has calibrated it. Runs only while Dart listens; needs no permission.
+private final class CompassStreamHandler: NSObject, FlutterStreamHandler {
+  private let motion = CMMotionManager()
+
+  func onListen(
+    withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink
+  ) -> FlutterError? {
+    let frame = CMAttitudeReferenceFrame.xMagneticNorthZVertical
+    guard motion.isDeviceMotionAvailable,
+      CMMotionManager.availableAttitudeReferenceFrames().contains(frame)
+    else {
+      return FlutterError(code: "NO_SENSOR", message: "No compass on this device", details: nil)
+    }
+    motion.deviceMotionUpdateInterval = 1.0 / 30.0
+    // Lets iOS show its own calibration screen when it needs the phone moved.
+    motion.showsDeviceMovementDisplay = true
+    motion.startDeviceMotionUpdates(using: frame, to: .main) { data, error in
+      if let error = error {
+        events(
+          FlutterError(code: "UNAVAILABLE", message: error.localizedDescription, details: nil))
+        return
+      }
+      guard let data = data else { return }
+      let up = data.gravity
+      let field = data.magneticField
+      let known = field.accuracy != .uncalibrated
+      // iOS gives gravity pointing down; Dart expects "up", as an accelerometer at rest reports.
+      events([
+        -up.x * 9.81, -up.y * 9.81, -up.z * 9.81,
+        known ? field.field.x : 0.0, known ? field.field.y : 0.0, known ? field.field.z : 0.0,
+      ])
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    motion.stopDeviceMotionUpdates()
+    return nil
   }
 }

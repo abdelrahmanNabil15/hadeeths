@@ -692,6 +692,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا هو الاتجاه على الخريطة (الشمال الحقيقي) وليس قراءة بوصلة. بوصلة الهاتف تشير إلى الشمال المغناطيسي، وقد يختلف عنه بعدة درجات أو أكثر بحسب مكانك.';
 
   @override
+  String get qiblaDetails => 'تفاصيل الاتجاه والبوصلة';
+
+  @override
   String get qiblaNeedsPlace => 'حدّد موقعك أولًا لمعرفة اتجاه القبلة.';
 
   @override
@@ -737,7 +740,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get compassInterference =>
-      'شيء قريب يؤثر في البوصلة (معدن أو مغناطيس أو غطاء للهاتف). ابتعد عنه.';
+      'حرّك الهاتف ببطء على شكل الرقم ٨ لضبط البوصلة. إن لم تنضبط فابتعد عن أي معدن أو مغناطيس أو انزع غطاء الهاتف.';
 
   @override
   String get compassCalibrate =>
@@ -770,7 +773,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تستخدم البوصلة حسّاسات الحركة في الهاتف ما دامت قيد التشغيل فقط. لا يُخزَّن شيء ولا يُرسَل.';
 
   @override
-  String get compassUnreliable => 'البوصلة غير موثوقة هنا الآن';
+  String get compassUnreliable => 'البوصلة تحتاج إلى ضبط';
 
   @override
   String reminderNow(String prayer) {

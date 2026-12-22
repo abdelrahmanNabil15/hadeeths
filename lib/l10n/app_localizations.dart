@@ -1358,6 +1358,12 @@ abstract class AppLocalizations {
   /// **'هذا هو الاتجاه على الخريطة (الشمال الحقيقي) وليس قراءة بوصلة. بوصلة الهاتف تشير إلى الشمال المغناطيسي، وقد يختلف عنه بعدة درجات أو أكثر بحسب مكانك.'**
   String get qiblaNote;
 
+  /// No description provided for @qiblaDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الاتجاه والبوصلة'**
+  String get qiblaDetails;
+
   /// No description provided for @qiblaNeedsPlace.
   ///
   /// In ar, this message translates to:
@@ -1445,7 +1451,7 @@ abstract class AppLocalizations {
   /// No description provided for @compassInterference.
   ///
   /// In ar, this message translates to:
-  /// **'شيء قريب يؤثر في البوصلة (معدن أو مغناطيس أو غطاء للهاتف). ابتعد عنه.'**
+  /// **'حرّك الهاتف ببطء على شكل الرقم ٨ لضبط البوصلة. إن لم تنضبط فابتعد عن أي معدن أو مغناطيس أو انزع غطاء الهاتف.'**
   String get compassInterference;
 
   /// No description provided for @compassCalibrate.
@@ -1493,7 +1499,7 @@ abstract class AppLocalizations {
   /// No description provided for @compassUnreliable.
   ///
   /// In ar, this message translates to:
-  /// **'البوصلة غير موثوقة هنا الآن'**
+  /// **'البوصلة تحتاج إلى ضبط'**
   String get compassUnreliable;
 
   /// No description provided for @reminderNow.
