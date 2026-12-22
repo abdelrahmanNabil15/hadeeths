@@ -5,7 +5,8 @@ import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
 
 /// The khatma as a flower of thirty petals, one for each juz, clockwise from the top. A petal
-/// fills with coloured cloth from its foot as the juz is read. [child] sits in the middle.
+/// takes its colour with the first page of its juz, pale at first, and fills with it from the foot
+/// as the juz is read. [child] sits in the middle.
 class KhatmaRose extends StatelessWidget {
   const KhatmaRose({
     super.key,
@@ -25,6 +26,14 @@ class KhatmaRose extends StatelessWidget {
   final Widget? child;
 
   static const petals = 30;
+
+  /// How far up a petal the cloth stands: never so low that a first page cannot be seen, and full
+  /// only when the juz is.
+  static double fill(double share) => share <= 0
+      ? 0
+      : share >= 1
+      ? 1
+      : 0.3 + 0.6 * share;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -87,15 +96,19 @@ class _RosePainter extends CustomPainter {
             );
         } else {
           canvas
+            ..drawPath(
+              petal,
+              Paint()..color = colors[i % colors.length].withValues(alpha: 0.3),
+            )
             ..save()
             ..clipPath(petal)
-            ..drawCircle(c, foot + (tip - foot) * share, color)
+            ..drawCircle(c, foot + (tip - foot) * KhatmaRose.fill(share), color)
             ..restore();
         }
       }
       canvas.drawPath(
         petal,
-        edge..color = share == 1 ? cloth.ochre : cloth.threadEmpty,
+        edge..color = share > 0 ? cloth.ochre : cloth.threadEmpty,
       );
     }
     canvas
