@@ -2470,4 +2470,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmaJumpYes => 'نعم، أضفها';
+
+  @override
+  String get khatmaGo => 'تابع';
 }

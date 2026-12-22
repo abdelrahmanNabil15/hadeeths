@@ -1205,5 +1205,6 @@
   "khatmaJumpBody": "تُضاف {pages} إلى ما قرأته اليوم.",
   "@khatmaJumpBody": {"placeholders": {"pages": {"type": "String"}}},
   "khatmaJumpEnds": "وبها تكتمل الختمة، ولا يمكن التراجع عن ذلك.",
-  "khatmaJumpYes": "نعم، أضفها"
+  "khatmaJumpYes": "نعم، أضفها",
+  "khatmaGo": "تابع"
 }

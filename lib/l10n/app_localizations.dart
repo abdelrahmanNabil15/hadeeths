@@ -3973,6 +3973,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نعم، أضفها'**
   String get khatmaJumpYes;
+
+  /// No description provided for @khatmaGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع'**
+  String get khatmaGo;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
@@ -79,7 +80,7 @@ void main() {
     await start();
     await open(tester);
     expect(find.text("Today's wird · 0 of 2"), findsOneWidget);
-    await tester.tap(find.text('Continue reading'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.byType(SuraReaderPage), findsOneWidget);
     // The khatma takes the navigation bar's place.
@@ -139,12 +140,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the clock is light over the sky and dark once it is gone', (
+    tester,
+  ) async {
+    await start();
+    await open(tester);
+    Brightness? clock() => SystemChrome.latestStyle?.statusBarIconBrightness;
+    expect(clock(), Brightness.light);
+    // Short enough for the sky to scroll away.
+    tester.view.physicalSize = const Size(800, 500);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    expect(clock(), Brightness.dark);
+    await tester.tap(section('Quran'));
+    await tester.pumpAndSettle();
+    expect(clock(), Brightness.dark);
+  });
+
+  testWidgets('the keyboard stays down on return from a searched sura', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(section('Quran'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '1');
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.textContaining('Al-Fatihah').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(SuraReaderPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SuraReaderPage), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('focus hides the title bar too, and turning pages still works', (
     tester,
   ) async {
     await start();
     await open(tester);
-    await tester.tap(find.text('Continue reading'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Read without buttons'));
     await tester.pumpAndSettle();
@@ -162,7 +199,7 @@ void main() {
   ) async {
     await start();
     await open(tester);
-    await tester.tap(find.text('Continue reading'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(barThere(tester), isFalse);
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -184,7 +221,7 @@ void main() {
   ) async {
     await start();
     await open(tester);
-    await tester.tap(find.text('Continue reading'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     tester.view.physicalSize = const Size(1700, 800);
     await tester.pumpAndSettle();
@@ -203,7 +240,7 @@ void main() {
   ) async {
     await start();
     await open(tester);
-    await tester.tap(find.text('Continue reading'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Verse by verse'));
     await tester.pumpAndSettle();

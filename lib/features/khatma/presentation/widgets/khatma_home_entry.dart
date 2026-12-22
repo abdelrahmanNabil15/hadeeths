@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/time/clock.dart';
-import 'package:mynewapp/core/widgets/app_card.dart';
 import 'package:mynewapp/features/khatma/domain/khatma.dart';
 import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/khatma/presentation/pages/khatma_list_page.dart';
@@ -92,24 +91,18 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
       if (state.status != KhatmaStatus.ready) return const SizedBox.shrink();
       final khatma = state.active;
       return khatma == null
-          ? _card(
-              rose: const KhatmaRose.empty(size: 88),
+          ? KhatmaCard(
+              rose: const KhatmaRose.empty(size: KhatmaCard.mark),
               title: context.l10n.khatmaStart,
               line: context.l10n.khatmaStartHint,
               onTap: _start,
               // The finished ones stay within reach when none is being read.
-              button: state.khatmas.isEmpty
-                  ? null
-                  : TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                      ),
-                      onPressed: () => pushKhatmaPage<void>(
-                        context,
-                        KhatmaListPage(cubit: _cubit, onRead: widget.onRead),
-                      ),
-                      child: Text(context.l10n.khatmaList),
-                    ),
+              action: state.khatmas.isEmpty ? null : context.l10n.khatmaList,
+              quiet: true,
+              onAction: () => pushKhatmaPage<void>(
+                context,
+                KhatmaListPage(cubit: _cubit, onRead: widget.onRead),
+              ),
             )
           : _wird(khatma, KhatmaProgress.of(khatma, state.today!));
     },
@@ -119,97 +112,192 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
     final l10n = context.l10n;
     final next = p.nextPage;
     final read = widget.onRead;
-    return _card(
-      rose: KhatmaRose(size: 88, juz: p.juz),
+    final waiting = p.startsIn > 0;
+    return KhatmaCard(
+      rose: KhatmaRose(size: KhatmaCard.mark - 16, juz: p.juz),
+      share: waiting ? 0 : p.wirdShare,
       title: khatmaName(context, khatma),
-      line: p.startsIn > 0
+      line: waiting
           ? l10n.khatmaStartsWhen(l10n.khatmaInDays(p.startsIn))
           : p.wirdDone
           ? l10n.khatmaWirdDone
           : '${l10n.khatmaToday} · ${l10n.khatmaReadOf(p.readToday, p.wird)}',
-      share: p.startsIn > 0 ? null : p.wirdShare,
       onTap: () => _open(khatma.id),
-      button: read == null || next == null || p.startsIn > 0
-          ? null
-          : KhatmaButton(
-              label: l10n.khatmaContinueShort,
-              onTap: () => read(next),
-            ),
+      action: read == null || next == null || waiting ? null : l10n.khatmaGo,
+      actionLabel: l10n.khatmaContinueShort,
+      quiet: p.wirdDone,
+      onAction: () => read!(next!),
     );
   }
+}
 
-  Widget _card({
-    required Widget rose,
-    required String title,
-    required String line,
-    required VoidCallback onTap,
-    double? share,
-    Widget? button,
-  }) {
+/// One low row, as a widget on an iOS home screen: today's wird as a ring around the khatma's
+/// flower, its name and count, and a small capsule to go on reading. The row itself opens the
+/// khatma.
+class KhatmaCard extends StatelessWidget {
+  const KhatmaCard({
+    super.key,
+    required this.rose,
+    required this.title,
+    required this.line,
+    required this.onTap,
+    this.share,
+    this.action,
+    this.actionLabel,
+    this.onAction,
+    this.quiet = false,
+  });
+
+  final Widget rose;
+
+  /// How much of today's wird is read, 0 to 1; without it there is no ring.
+  final double? share;
+  final String title;
+  final String line;
+  final VoidCallback onTap;
+
+  /// The capsule's word, and what a screen reader says for it.
+  final String? action;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  /// A tinted capsule instead of a filled one, when it is not the thing to do next.
+  final bool quiet;
+
+  /// The size of the ring, and so nearly of the row.
+  static const mark = 60.0;
+
+  @override
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: InkWell(
-                onTap: onTap,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Row(
-                    children: [
-                      rose,
-                      const SizedBox(width: AppSpacing.lg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: AppFonts.editorial,
-                                fontSize: 24,
-                                height: 1.4,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                            Text(
-                              line,
-                              style: TextStyle(
-                                fontSize: AppTextSize.meta,
-                                height: 1.5,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            if (share != null) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              KhatmaBar(share),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    final dark = scheme.brightness == Brightness.dark;
+    final stacked = khatmaStacks(context);
+    final shape = RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.circular(26),
+      side: dark
+          ? BorderSide(color: scheme.outlineVariant, width: AppBorders.hairline)
+          : BorderSide.none,
+    );
+    final capsule = action == null
+        ? null
+        : Semantics(
+            label: actionLabel ?? action,
+            button: true,
+            excludeSemantics: true,
+            onTap: onAction,
+            child: TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(72, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                tapTargetSize: MaterialTapTargetSize.padded,
+                shape: const StadiumBorder(),
+                backgroundColor: quiet
+                    ? scheme.primaryContainer
+                    : scheme.primary,
+                foregroundColor: quiet
+                    ? scheme.onPrimaryContainer
+                    : scheme.onPrimary,
+                textStyle: const TextStyle(
+                  fontFamily: AppFonts.ui,
+                  fontSize: 15,
+                  height: 1.4,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+              child: Text(action!),
             ),
+          );
+    final row = Row(
+      children: [
+        SizedBox.square(
+          dimension: mark,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (share != null)
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.all(2.5),
+                      child: CircularProgressIndicator(
+                        value: share,
+                        strokeWidth: 5,
+                        strokeCap: StrokeCap.round,
+                        color: scheme.primary,
+                        backgroundColor: scheme.surfaceContainerHighest,
+                      ),
+                    ),
+                  ),
+                ),
+              rose,
+            ],
           ),
-          if (button != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                0,
-                AppSpacing.lg,
-                AppSpacing.lg,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: stacked ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 17,
+                  height: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurface,
+                ),
               ),
-              child: button,
-            ),
-        ],
+              Text(
+                line,
+                style: TextStyle(
+                  fontSize: AppTextSize.meta,
+                  height: 1.45,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: shape,
+        shadows: dark ? null : AppShadows.soft(scheme),
+      ),
+      child: Material(
+        color: scheme.surfaceContainerLowest,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      row,
+                      if (capsule != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        capsule,
+                      ],
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: row),
+                      if (capsule != null) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        capsule,
+                      ],
+                    ],
+                  ),
+          ),
+        ),
       ),
     );
   }
