@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
@@ -11,6 +13,7 @@ import 'package:mynewapp/features/khatma/presentation/pages/khatma_list_page.dar
 import 'package:mynewapp/features/khatma/presentation/state/khatma_cubit.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_actions.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_controls.dart';
+import 'package:mynewapp/features/khatma/presentation/widgets/khatma_refresh.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_rose.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_text.dart';
 import 'package:mynewapp/l10n/l10n.dart';
@@ -38,39 +41,42 @@ class KhatmaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider.value(
     value: cubit,
-    child: BlocConsumer<KhatmaCubit, KhatmaState>(
-      listenWhen: (previous, current) => current.notice != null,
-      listener: (context, state) {
-        if (ModalRoute.of(context)?.isCurrent ?? true) {
-          showKhatmaNotice(context, state.notice!);
-        }
-      },
-      builder: (context, state) {
-        final khatma = state.byId(id);
-        final today = state.today;
-        if (khatma == null || today == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: state.status == KhatmaStatus.loading
-                ? const LoadingView()
-                : const SizedBox.shrink(),
-          );
-        }
-        final progress = KhatmaProgress.of(khatma, today);
-        return khatma.isComplete
-            ? _Completed(
-                khatma: khatma,
-                progress: progress,
-                fromReader: fromReader,
-              )
-            : _Ongoing(
-                khatma: khatma,
-                progress: progress,
-                catchUp: KhatmaCatchUp.of(khatma, progress, today),
-                others: state.khatmas.length - 1,
-                onRead: onRead,
-              );
-      },
+    child: KhatmaRefresh(
+      cubit: cubit,
+      child: BlocConsumer<KhatmaCubit, KhatmaState>(
+        listenWhen: (previous, current) => current.notice != null,
+        listener: (context, state) {
+          if (ModalRoute.of(context)?.isCurrent ?? true) {
+            showKhatmaNotice(context, state.notice!);
+          }
+        },
+        builder: (context, state) {
+          final khatma = state.byId(id);
+          final today = state.today;
+          if (khatma == null || today == null) {
+            return Scaffold(
+              appBar: AppBar(),
+              body: state.status == KhatmaStatus.loading
+                  ? const LoadingView()
+                  : const SizedBox.shrink(),
+            );
+          }
+          final progress = KhatmaProgress.of(khatma, today);
+          return khatma.isComplete
+              ? _Completed(
+                  khatma: khatma,
+                  progress: progress,
+                  fromReader: fromReader,
+                )
+              : _Ongoing(
+                  khatma: khatma,
+                  progress: progress,
+                  catchUp: KhatmaCatchUp.of(khatma, progress, today),
+                  others: state.khatmas.length - 1,
+                  onRead: onRead,
+                );
+        },
+      ),
     ),
   );
 }
@@ -398,7 +404,7 @@ class _DayRing extends StatelessWidget {
             value: share,
             strokeWidth: 3.5,
             strokeCap: StrokeCap.round,
-            color: done ? scheme.primary : ClothColors.of(context).ochre,
+            color: done ? scheme.primary : AppColors.of(context).gold,
             backgroundColor: scheme.surfaceContainerHighest,
           ),
           if (done)
@@ -436,88 +442,92 @@ class _Completed extends StatelessWidget {
     final days = daysBetween(khatma.startDay, khatma.completedDay!) + 1;
     return Scaffold(
       backgroundColor: cloth.ground,
-      body: ContentWidth(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            MediaQuery.paddingOf(context).top + AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ).withBottomInset(context),
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: KhatmaRoundButton(
-                icon: Icons.close_rounded,
-                label: MaterialLocalizations.of(context).closeButtonLabel,
-                onTap: () => Navigator.of(context).maybePop(),
+      // The ground is dark in both themes, so the clock above it is light.
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: ContentWidth(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              MediaQuery.paddingOf(context).top + AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ).withBottomInset(context),
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: KhatmaRoundButton(
+                  icon: Icons.close_rounded,
+                  label: MaterialLocalizations.of(context).closeButtonLabel,
+                  onTap: () => Navigator.of(context).maybePop(),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Center(
-              child: KhatmaRose(
-                size: 300,
-                juz: progress.juz,
+              const SizedBox(height: AppSpacing.lg),
+              Center(
+                child: KhatmaRose(
+                  size: 300,
+                  juz: progress.juz,
+                  child: Text(
+                    '604',
+                    style: TextStyle(
+                      fontFamily: AppFonts.editorial,
+                      fontSize: 60,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: cloth.cream,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Semantics(
+                header: true,
                 child: Text(
-                  '604',
+                  l10n.khatmaDone,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: AppFonts.editorial,
-                    fontSize: 60,
-                    height: 1.2,
+                    fontSize: 40,
+                    height: 1.4,
                     fontWeight: FontWeight.w700,
                     color: cloth.cream,
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.khatmaDone,
+              Text(
+                '${khatmaName(context, khatma)}\n'
+                '${l10n.khatmaTook(l10n.khatmaDays(days < 1 ? 1 : days))}',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: AppFonts.editorial,
-                  fontSize: 40,
-                  height: 1.4,
-                  fontWeight: FontWeight.w700,
+                  fontSize: AppTextSize.heading,
+                  height: 1.7,
+                  fontWeight: FontWeight.w600,
                   color: cloth.cream,
                 ),
               ),
-            ),
-            Text(
-              '${khatmaName(context, khatma)}\n'
-              '${l10n.khatmaTook(l10n.khatmaDays(days < 1 ? 1 : days))}',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: AppTextSize.heading,
-                height: 1.7,
-                fontWeight: FontWeight.w600,
-                color: cloth.cream,
+              const SizedBox(height: AppSpacing.xxl),
+              KhatmaButton(
+                label: l10n.khatmaNew,
+                color: cloth.ochre,
+                ink: cloth.onOchre,
+                onTap: () async {
+                  final navigator = Navigator.of(context);
+                  if (await startKhatma(context, cubit)) navigator.pop();
+                },
               ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            KhatmaButton(
-              label: l10n.khatmaNew,
-              color: cloth.ochre,
-              ink: cloth.onOchre,
-              onTap: () async {
-                final navigator = Navigator.of(context);
-                if (await startKhatma(context, cubit)) navigator.pop();
-              },
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: cloth.cream,
-                minimumSize: const Size.fromHeight(48),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: cloth.cream,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                onPressed: () => fromReader
+                    ? Navigator.of(context).pop()
+                    : Navigator.of(context).popUntil((route) => route.isFirst),
+                child: Text(fromReader ? l10n.khatmaOk : l10n.khatmaBackHome),
               ),
-              onPressed: () => fromReader
-                  ? Navigator.of(context).pop()
-                  : Navigator.of(context).popUntil((route) => route.isFirst),
-              child: Text(fromReader ? l10n.khatmaOk : l10n.khatmaBackHome),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

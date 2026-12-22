@@ -14,18 +14,15 @@ class BarVisibilityNotification extends Notification {
 /// page keeps the bar where it is. Only vertical scrolling counts, so turning pages sideways
 /// never moves it.
 class HidesBarOnScroll extends StatelessWidget {
-  const HidesBarOnScroll({super.key, required this.child, this.enabled = true});
+  const HidesBarOnScroll({super.key, required this.child});
 
   final Widget child;
-
-  /// False while something else decides about the bar.
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) =>
       NotificationListener<ScrollNotification>(
         onNotification: (notification) {
-          final visible = enabled ? _decide(notification) : null;
+          final visible = _decide(notification);
           if (visible != null) {
             BarVisibilityNotification(visible: visible).dispatch(context);
           }

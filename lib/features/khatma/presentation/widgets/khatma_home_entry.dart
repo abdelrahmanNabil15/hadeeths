@@ -5,6 +5,7 @@ import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
 import 'package:mynewapp/features/khatma/domain/khatma.dart';
 import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
+import 'package:mynewapp/features/khatma/presentation/pages/khatma_list_page.dart';
 import 'package:mynewapp/features/khatma/presentation/pages/khatma_page.dart';
 import 'package:mynewapp/features/khatma/presentation/state/khatma_cubit.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_actions.dart';
@@ -96,6 +97,19 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
               title: context.l10n.khatmaStart,
               line: context.l10n.khatmaStartHint,
               onTap: _start,
+              // The finished ones stay within reach when none is being read.
+              button: state.khatmas.isEmpty
+                  ? null
+                  : TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      onPressed: () => pushKhatmaPage<void>(
+                        context,
+                        KhatmaListPage(cubit: _cubit, onRead: widget.onRead),
+                      ),
+                      child: Text(context.l10n.khatmaList),
+                    ),
             )
           : _wird(khatma, KhatmaProgress.of(khatma, state.today!));
     },

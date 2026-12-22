@@ -161,7 +161,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         final place = await deps.quranUserData?.lastRead();
         return place == null ? null : structure.pageOf(place);
       },
-      onRead: open == null ? null : (page) => open(structure.pageStart(page)),
+      onRead: open == null
+          ? null
+          : (page) {
+              // A khatma is counted in pages, so it is read in the paged mushaf.
+              _settings.setQuranReadingMode(QuranReadingMode.mushaf);
+              open(structure.pageStart(page));
+            },
     );
   }
 

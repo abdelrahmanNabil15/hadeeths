@@ -102,6 +102,43 @@ void main() {
     expect(find.text("Today's wird is done"), findsOneWidget);
   });
 
+  testWidgets("the khatma's own page is up to date after reading from it", (
+    tester,
+  ) async {
+    await start();
+    await open(tester);
+    await tester.tap(find.text('Mine'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue · p. 1'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(section('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue · p. 2'), findsOneWidget);
+    expect(find.text('1 of 2'), findsOneWidget);
+  });
+
+  testWidgets('a finished khatma can still be found from Home', (tester) async {
+    final today = DayKey.fromWallClock(DateTime.now());
+    await start();
+    await repository.reached((await repository.load()).single.id, 604, today);
+    await open(tester);
+    expect(find.text('Mine'), findsNothing);
+    // Clear of the navigation bar.
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Khatmas')),
+      alignment: 0.4,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Khatmas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mine'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('focus hides the title bar too, and turning pages still works', (
     tester,
   ) async {
@@ -118,6 +155,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppBar), findsOneWidget);
     expect(barThere(tester), isFalse);
+  });
+
+  testWidgets('a screen reader turned on while reading brings the bar back', (
+    tester,
+  ) async {
+    await start();
+    await open(tester);
+    await tester.tap(find.text('Continue reading'));
+    await tester.pumpAndSettle();
+    expect(barThere(tester), isFalse);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpAndSettle();
+    expect(barThere(tester), isTrue);
+    // The khatma stands above it, not under it.
+    expect(
+      tester.getBottomLeft(find.byType(KhatmaReaderBar)).dy,
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.byType(GlassNavigationBar)).dy + 1,
+      ),
+    );
+  });
+
+  testWidgets('a page longer than the screen slides the khatma away', (
+    tester,
+  ) async {
+    await start();
+    await open(tester);
+    await tester.tap(find.text('Continue reading'));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(1700, 800);
+    await tester.pumpAndSettle();
+    double top() => tester.getTopLeft(find.byType(KhatmaReaderBar)).dy;
+    final before = top();
+    await tester.drag(find.byType(PageView), const Offset(0, -150));
+    await tester.pumpAndSettle();
+    expect(top(), greaterThan(before + 60));
+    await tester.drag(find.byType(PageView), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(top(), before);
   });
 
   testWidgets('verse by verse has the navigation bar, not the khatma', (

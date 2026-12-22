@@ -279,7 +279,10 @@ class _AppShellState extends State<AppShell> {
         ),
         // Slid away, not removed: the pages keep the same bottom padding, so nothing jumps.
         bottomNavigationBar: AnimatedSlide(
-          offset: _barHidden ? const Offset(0, 1.3) : Offset.zero,
+          // A screen reader turned on while it was away brings it back.
+          offset: _barHidden && !MediaQuery.accessibleNavigationOf(context)
+              ? const Offset(0, 1.3)
+              : Offset.zero,
           duration: context.motion(AppMotion.medium),
           curve: AppMotion.standard,
           child: Semantics(

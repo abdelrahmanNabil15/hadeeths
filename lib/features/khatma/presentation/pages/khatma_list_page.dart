@@ -25,7 +25,10 @@ class KhatmaListPage extends StatefulWidget {
 }
 
 class _KhatmaListPageState extends State<KhatmaListPage> {
-  bool _completed = false;
+  /// Opens on the finished ones when there is nothing else to show.
+  late bool _completed =
+      widget.cubit.state.open.isEmpty &&
+      widget.cubit.state.completed.isNotEmpty;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<KhatmaCubit, KhatmaState>(

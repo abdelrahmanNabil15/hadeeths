@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
@@ -184,7 +185,10 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
   }
 
   void _onPageChanged(int index) {
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _companionAway = false;
+    });
     final first = _verses(_pages[index]).first;
     context.read<QuranCubit>().setLastRead(VerseRef(first.sura, first.number));
   }
@@ -277,6 +281,9 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
   /// Whether the companion (the khatma) is showing under the page, in the navigation bar's place.
   bool _companionShown = false;
 
+  /// Slid away while a page longer than the screen is scrolled down, like the navigation bar.
+  bool _companionAway = false;
+
   /// The page alone: no title bar, and only a button to come back.
   bool _focused = false;
 
@@ -343,7 +350,14 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
               constraints: const BoxConstraints(
                 maxWidth: AppSizes.contentMaxWidth,
               ),
-              child: bar,
+              child: AnimatedSlide(
+                offset: _companionAway && !media.accessibleNavigation
+                    ? const Offset(0, 2)
+                    : Offset.zero,
+                duration: context.motion(AppMotion.medium),
+                curve: AppMotion.standard,
+                child: bar,
+              ),
             ),
           ),
         ),
@@ -397,9 +411,16 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
       body = BlocProvider.value(value: contentCubit, child: body);
     }
     // Reading the mushaf, the bar steps aside while the text scrolls down.
-    return HidesBarOnScroll(
-      enabled: !_companionShown || mode == QuranReadingMode.verseByVerse,
-      child: body,
+    return NotificationListener<BarVisibilityNotification>(
+      onNotification: (notification) {
+        if (!_companionShown) return false;
+        // The companion is in the bar's place, so it is what steps aside.
+        if (_companionAway == notification.visible) {
+          setState(() => _companionAway = !notification.visible);
+        }
+        return true;
+      },
+      child: HidesBarOnScroll(child: body),
     );
   }
 
