@@ -808,5 +808,9 @@
   "khatmaKeepReading": "Keep reading",
   "khatmaOk": "Done",
   "khatmaAnas": "Thabit said: When Anas completed the Quran, he would gather his children and his household and supplicate for them.",
-  "khatmaAnasSource": "Al-Darimi (3517), a report of what Anas ibn Malik, may Allah be pleased with him, did. Graded authentic by Ibn Hajar."
+  "khatmaAnasSource": "Al-Darimi (3517), a report of what Anas ibn Malik, may Allah be pleased with him, did. Graded authentic by Ibn Hajar.",
+  "khatmaJumpTitle": "Reached p. {page}?",
+  "khatmaJumpBody": "This adds {pages} to what you read today.",
+  "khatmaJumpEnds": "It completes the khatma, which cannot be undone.",
+  "khatmaJumpYes": "Yes, add them"
 }

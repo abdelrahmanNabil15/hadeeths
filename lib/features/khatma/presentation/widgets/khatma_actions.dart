@@ -50,7 +50,58 @@ Future<void> reachedKhatmaPage(
     ),
   );
   final page = int.tryParse(text ?? '');
-  if (page != null) await cubit.reached(khatma.id, page);
+  if (page != null && context.mounted) {
+    // The number was typed, so it is asked about only when it ends the khatma.
+    page == KhatmaProgress.total
+        ? await markKhatmaReached(context, cubit, khatma, page)
+        : await cubit.reached(khatma.id, page);
+  }
+}
+
+/// More pages than this at once (about a juz) are asked about before they are marked.
+const _jump = 20;
+
+/// Marks everything up to [page] as read, asking first when that is a lot. A wrong place can be
+/// put right from the khatma's menu, but not once the khatma is complete, so that is said.
+/// Returns whether it was done.
+Future<bool> markKhatmaReached(
+  BuildContext context,
+  KhatmaCubit cubit,
+  Khatma khatma,
+  int page,
+) async {
+  var added = 0;
+  for (var p = 1; p <= page; p++) {
+    if (!khatma.pages.containsKey(p)) added++;
+  }
+  if (added > _jump) {
+    final l10n = context.l10n;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.khatmaJumpTitle(page)),
+        content: Text(
+          [
+            l10n.khatmaJumpBody(l10n.khatmaPages(added)),
+            if (page == KhatmaProgress.total) l10n.khatmaJumpEnds,
+          ].join(' '),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l10n.khatmaJumpYes),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return false;
+  }
+  return cubit.reached(khatma.id, page);
 }
 
 Future<void> changeKhatmaEnd(

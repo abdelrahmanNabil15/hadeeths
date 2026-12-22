@@ -179,8 +179,8 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
     if (!mounted) return;
     switch (option) {
       case _ReaderOption.reached:
-        await _cubit.reached(khatma.id, page);
-        if (mounted) await _celebrate(khatma.id, progress);
+        final done = await markKhatmaReached(context, _cubit, khatma, page);
+        if (done && mounted) await _celebrate(khatma.id, progress);
       case _ReaderOption.goTo:
         widget.place.goTo(next!);
       case null:

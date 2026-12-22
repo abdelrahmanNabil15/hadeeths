@@ -2413,4 +2413,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get khatmaAnasSource =>
       'Al-Darimi (3517), a report of what Anas ibn Malik, may Allah be pleased with him, did. Graded authentic by Ibn Hajar.';
+
+  @override
+  String khatmaJumpTitle(int page) {
+    return 'Reached p. $page?';
+  }
+
+  @override
+  String khatmaJumpBody(String pages) {
+    return 'This adds $pages to what you read today.';
+  }
+
+  @override
+  String get khatmaJumpEnds =>
+      'It completes the khatma, which cannot be undone.';
+
+  @override
+  String get khatmaJumpYes => 'Yes, add them';
 }

@@ -156,6 +156,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('I have read up to here'));
     await tester.pumpAndSettle();
+    // Thirty pages at once is asked about, and "Cancel" marks nothing.
+    expect(find.text('Reached p. 30?'), findsOneWidget);
+    expect(find.textContaining('30 pages'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await pagesRead(), 0);
+    await tester.tap(find.byTooltip('Khatma options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I have read up to here'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes, add them'));
+    await tester.pumpAndSettle();
     expect(await pagesRead(), 30);
     // More than the wird of one page: it is done, and said once.
     expect(find.text("Today's wird is done"), findsWidgets);
@@ -165,6 +177,34 @@ void main() {
     await stay(tester, _dwell);
     expect(await pagesRead(), 31);
     expect(find.text('Keep reading'), findsNothing);
+  });
+
+  testWidgets('ending the khatma in one jump says it cannot be undone', (
+    tester,
+  ) async {
+    await start();
+    page.value = 604;
+    await show(tester);
+    await tester.tap(find.byTooltip('Khatma options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I have read up to here'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('cannot be undone'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await pagesRead(), 0);
+  });
+
+  testWidgets('a short way ahead is marked without asking', (tester) async {
+    await start();
+    page.value = 20;
+    await show(tester);
+    await tester.tap(find.byTooltip('Khatma options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I have read up to here'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reached p. 20?'), findsNothing);
+    expect(await pagesRead(), 20);
   });
 
   testWidgets('nothing counts while the app is in the background', (

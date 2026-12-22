@@ -3949,6 +3949,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر.'**
   String get khatmaAnasSource;
+
+  /// No description provided for @khatmaJumpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى ص {page}؟'**
+  String khatmaJumpTitle(int page);
+
+  /// No description provided for @khatmaJumpBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُضاف {pages} إلى ما قرأته اليوم.'**
+  String khatmaJumpBody(String pages);
+
+  /// No description provided for @khatmaJumpEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'وبها تكتمل الختمة، ولا يمكن التراجع عن ذلك.'**
+  String get khatmaJumpEnds;
+
+  /// No description provided for @khatmaJumpYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أضفها'**
+  String get khatmaJumpYes;
 }
 
 class _AppLocalizationsDelegate

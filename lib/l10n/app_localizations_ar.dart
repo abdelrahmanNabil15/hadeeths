@@ -2454,4 +2454,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get khatmaAnasSource =>
       'رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر.';
+
+  @override
+  String khatmaJumpTitle(int page) {
+    return 'وصلت إلى ص $page؟';
+  }
+
+  @override
+  String khatmaJumpBody(String pages) {
+    return 'تُضاف $pages إلى ما قرأته اليوم.';
+  }
+
+  @override
+  String get khatmaJumpEnds => 'وبها تكتمل الختمة، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get khatmaJumpYes => 'نعم، أضفها';
 }

@@ -1199,5 +1199,11 @@
   "khatmaKeepReading": "واصل القراءة",
   "khatmaOk": "تم",
   "khatmaAnas": "عن ثابت قال: كَانَ أَنَسٌ إِذَا خَتَمَ الْقُرْآنَ جَمَعَ وَلَدَهُ وَأَهْلَ بَيْتِهِ فَدَعَا لَهُمْ",
-  "khatmaAnasSource": "رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر."
+  "khatmaAnasSource": "رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر.",
+  "khatmaJumpTitle": "وصلت إلى ص {page}؟",
+  "@khatmaJumpTitle": {"placeholders": {"page": {"type": "int"}}},
+  "khatmaJumpBody": "تُضاف {pages} إلى ما قرأته اليوم.",
+  "@khatmaJumpBody": {"placeholders": {"pages": {"type": "String"}}},
+  "khatmaJumpEnds": "وبها تكتمل الختمة، ولا يمكن التراجع عن ذلك.",
+  "khatmaJumpYes": "نعم، أضفها"
 }
