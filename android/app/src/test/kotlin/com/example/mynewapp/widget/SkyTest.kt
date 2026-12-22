@@ -104,4 +104,10 @@ class SkyTest {
         val eid = sky.periodAt(1500 * m)!!
         assertEquals("its footer names the next prayer", Redraw(1505 * m, true), SkySchedule.next(eid, 1505 * m, 1500 * m, true))
     }
+
+    @Test
+    fun writesTheNextPrayerInLatinDigits() {
+        assertEquals("3:13 م", latinDigits("٣:١٣ م"))
+        assertEquals("5:46 PM", latinDigits("5:46 PM"))
+    }
 }

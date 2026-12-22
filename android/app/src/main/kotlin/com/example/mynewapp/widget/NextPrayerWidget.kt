@@ -124,7 +124,7 @@ class NextPrayerWidget : AppWidgetProvider() {
             h: Float,
         ): RemoteViews {
             val next = (content as? WidgetContent.Next)?.next
-            val footer = period.footer.ifEmpty { next?.let { "${it.name} ${it.time}" }.orEmpty() }
+            val footer = period.footer.ifEmpty { next?.let { "${it.name} ${latinDigits(it.time)}" }.orEmpty() }
             val counting = SkySchedule.showsCountdown(period, now, exact)
             val words = when {
                 counting -> SkyWords(period.heading, null, footer, period.caption)

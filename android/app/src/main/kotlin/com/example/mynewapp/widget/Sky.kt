@@ -174,3 +174,7 @@ object SkySchedule {
         return candidates.minBy { it.atMillis }
     }
 }
+
+/** The sky is written in Latin digits; the ordinary times follow the language of the app. */
+fun latinDigits(text: String): String =
+    text.map { if (it in '٠'..'٩') '0' + (it - '٠') else it }.joinToString("")

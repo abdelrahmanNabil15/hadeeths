@@ -201,6 +201,17 @@ struct Sky {
   private static func sky(_ hex: UInt32...) -> [RGB] { hex.map { RGB($0) } }
 }
 
+/// The sky is written in Latin digits; the ordinary times follow the language of the app.
+func latinDigits(_ text: String) -> String {
+  String(
+    text.map { character in
+      guard ("٠"..."٩").contains(character), let digit = character.wholeNumberValue else {
+        return character
+      }
+      return Character(String(digit))
+    })
+}
+
 /// The khatma on one day.
 struct KhatmaDay {
   let from: Date

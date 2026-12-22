@@ -11,7 +11,7 @@ struct SkyView: View {
 
   private var footer: String {
     if !period.footer.isEmpty { return period.footer }
-    return nextPrayer.map { "\($0.name) \($0.time)" } ?? ""
+    return nextPrayer.map { "\($0.name) \(latinDigits($0.time))" } ?? ""
   }
 
   var body: some View {
