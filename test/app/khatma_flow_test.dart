@@ -79,7 +79,7 @@ void main() {
   testWidgets('Home to the mushaf: pages count and Home knows', (tester) async {
     await start();
     await open(tester);
-    expect(find.text("Today's wird · 0 of 2"), findsOneWidget);
+    expect(find.text('2 pages left today'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.byType(SuraReaderPage), findsOneWidget);

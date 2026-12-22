@@ -235,7 +235,8 @@ void main() {
     ) async {
       await add('Mine', read: 8);
       await show(tester);
-      expect(find.text("Today's wird · 8 of 29"), findsOneWidget);
+      expect(find.text('21 pages left today'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('8 of 29')), findsOneWidget);
       await tester.tap(find.text('Continue'));
       expect(opened, [9]);
     });
@@ -383,7 +384,7 @@ void main() {
             today.addDays(-5),
           );
           await show(tester, locale: locale, dark: dark, scale: scale);
-          await tester.tap(find.byType(KhatmaRose));
+          await tester.tap(find.byType(KhatmaCard));
           await tester.pumpAndSettle();
           expect(find.byType(KhatmaPage), findsOneWidget);
           await through(find.byType(ListView).last);

@@ -3979,6 +3979,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تابع'**
   String get khatmaGo;
+
+  /// No description provided for @khatmaLeftToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} اليوم'**
+  String khatmaLeftToday(String pages);
 }
 
 class _AppLocalizationsDelegate

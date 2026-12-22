@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/features/khatma/domain/khatma.dart';
 import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/khatma/presentation/pages/khatma_list_page.dart';
@@ -92,7 +93,7 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
       final khatma = state.active;
       return khatma == null
           ? KhatmaCard(
-              rose: const KhatmaRose.empty(size: KhatmaCard.mark),
+              middle: const KhatmaRose.empty(size: KhatmaCard.mark),
               title: context.l10n.khatmaStart,
               line: context.l10n.khatmaStartHint,
               onTap: _start,
@@ -114,14 +115,22 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
     final read = widget.onRead;
     final waiting = p.startsIn > 0;
     return KhatmaCard(
-      rose: KhatmaRose(size: KhatmaCard.mark - 16, juz: p.juz),
-      share: waiting ? 0 : p.wirdShare,
+      middle: waiting
+          ? KhatmaRose(size: KhatmaCard.mark, juz: p.juz)
+          : p.wirdDone
+          ? AppIcon(
+              Icons.check_rounded,
+              size: 30,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          : KhatmaRingCount(p.readToday, p.wird),
+      share: waiting ? null : p.wirdShare,
       title: khatmaName(context, khatma),
       line: waiting
           ? l10n.khatmaStartsWhen(l10n.khatmaInDays(p.startsIn))
           : p.wirdDone
           ? l10n.khatmaWirdDone
-          : '${l10n.khatmaToday} · ${l10n.khatmaReadOf(p.readToday, p.wird)}',
+          : l10n.khatmaLeftToday(l10n.khatmaLeft(p.leftToday)),
       onTap: () => _open(khatma.id),
       action: read == null || next == null || waiting ? null : l10n.khatmaGo,
       actionLabel: l10n.khatmaContinueShort,
@@ -131,13 +140,44 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
   }
 }
 
-/// One low row, as a widget on an iOS home screen: today's wird as a ring around the khatma's
-/// flower, its name and count, and a small capsule to go on reading. The row itself opens the
-/// khatma.
+/// The pages read today, large in the middle of the ring; read aloud as "3 of 21".
+class KhatmaRingCount extends StatelessWidget {
+  const KhatmaRingCount(this.read, this.wird, {super.key});
+
+  final int read;
+  final int wird;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: context.l10n.khatmaReadOf(read, wird),
+    excludeSemantics: true,
+    // The ring keeps its size, so the number fits it whatever the text size.
+    child: SizedBox.square(
+      dimension: KhatmaCard.mark * 0.6,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '$read',
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontSize: 24,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// One low row, as a widget on an iOS home screen: today's wird as a ring with the pages read in
+/// it, the khatma's name and what is left, and a small capsule to go on reading. The row itself
+/// opens the khatma.
 class KhatmaCard extends StatelessWidget {
   const KhatmaCard({
     super.key,
-    required this.rose,
+    required this.middle,
     required this.title,
     required this.line,
     required this.onTap,
@@ -148,7 +188,8 @@ class KhatmaCard extends StatelessWidget {
     this.quiet = false,
   });
 
-  final Widget rose;
+  /// In the ring, or the flower in its place.
+  final Widget middle;
 
   /// How much of today's wird is read, 0 to 1; without it there is no ring.
   final double? share;
@@ -230,7 +271,7 @@ class KhatmaCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              rose,
+              middle,
             ],
           ),
         ),

@@ -1206,5 +1206,7 @@
   "@khatmaJumpBody": {"placeholders": {"pages": {"type": "String"}}},
   "khatmaJumpEnds": "وبها تكتمل الختمة، ولا يمكن التراجع عن ذلك.",
   "khatmaJumpYes": "نعم، أضفها",
-  "khatmaGo": "تابع"
+  "khatmaGo": "تابع",
+  "khatmaLeftToday": "{pages} اليوم",
+  "@khatmaLeftToday": {"placeholders": {"pages": {"type": "String"}}}
 }

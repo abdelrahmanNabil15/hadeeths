@@ -813,5 +813,6 @@
   "khatmaJumpBody": "This adds {pages} to what you read today.",
   "khatmaJumpEnds": "It completes the khatma, which cannot be undone.",
   "khatmaJumpYes": "Yes, add them",
-  "khatmaGo": "Continue"
+  "khatmaGo": "Continue",
+  "khatmaLeftToday": "{pages} today"
 }

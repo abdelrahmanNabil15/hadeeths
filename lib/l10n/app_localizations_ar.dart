@@ -2473,4 +2473,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmaGo => 'تابع';
+
+  @override
+  String khatmaLeftToday(String pages) {
+    return '$pages اليوم';
+  }
 }

@@ -57,6 +57,9 @@ void main() {
       'start',
       'create',
       'home',
+      'home_done',
+      'home_waiting',
+      'home_after',
       'page',
       'late',
       'adjust',
@@ -100,7 +103,12 @@ void main() {
         );
         addTearDown(cubit.close);
         var id = '';
-        if (screen != 'start' && screen != 'create') {
+        if (screen == 'home_waiting') {
+          await add(ar ? 'ختمة العائلة' : 'Family', 12, 0, 1);
+        } else if (screen == 'home_after') {
+          final only = await add(ar ? 'ختمتي' : 'Mine', -9, 9, 9);
+          await repository.reached(only, 604, today);
+        } else if (screen != 'start' && screen != 'create') {
           await add(ar ? 'ختمة العائلة' : 'Family', 12, 0, 1);
           await add(ar ? 'ختمتي' : 'Mine', -3, 90, 3);
           id = screen == 'late' || screen == 'adjust'
@@ -110,6 +118,7 @@ void main() {
             await repository.reached(id, 160, today.addDays(-4));
           }
           if (screen == 'done') await repository.reached(id, 604, today);
+          if (screen == 'home_done') await repository.reached(id, 260, today);
         }
         await cubit.load();
         final key = GlobalKey();
@@ -134,7 +143,12 @@ void main() {
                 child: child!,
               ),
               home: switch (screen) {
-                'start' || 'create' || 'home' => Scaffold(
+                'start' ||
+                'create' ||
+                'home' ||
+                'home_done' ||
+                'home_waiting' ||
+                'home_after' => Scaffold(
                   body: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
                     children: [
