@@ -183,16 +183,26 @@ class _Index extends StatefulWidget {
 
 class _IndexState extends State<_Index> {
   final _filter = TextEditingController();
+  final _filterFocus = FocusNode();
 
   @override
   void dispose() {
     _filter.dispose();
+    _filterFocus.dispose();
     super.dispose();
   }
 
   QuranState get state => widget.state;
 
+  /// Leaves the search field before a page opens over it: a field still in focus would bring the
+  /// keyboard back up on return.
+  void _openSura(BuildContext context, int sura, {int verse = 1}) {
+    _filterFocus.unfocus();
+    openSura(context, sura, verse: verse);
+  }
+
   void _push(BuildContext context, Widget page) {
+    _filterFocus.unfocus();
     final cubit = context.read<QuranCubit>();
     Navigator.of(context).push(
       appRoute<void>(
@@ -221,7 +231,7 @@ class _IndexState extends State<_Index> {
                 suraName(context, last.sura),
                 digits.format(last.verse),
               ),
-              onTap: () => openSura(context, last.sura, verse: last.verse),
+              onTap: () => _openSura(context, last.sura, verse: last.verse),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -241,13 +251,17 @@ class _IndexState extends State<_Index> {
           AppTile(
             pressFeedback: true,
             title: l10n.quranJump,
-            onTap: () => showGoToVerse(context),
+            onTap: () {
+              _filterFocus.unfocus();
+              showGoToVerse(context);
+            },
           ),
           const SizedBox(height: AppSpacing.xl),
           SectionHeading(l10n.quranSurasHeading),
           const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _filter,
+            focusNode: _filterFocus,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: l10n.quranFilterHint,
@@ -284,7 +298,7 @@ class _IndexState extends State<_Index> {
                     RegExp(r'\d+'),
                     (m) => digits.format(int.parse(m[0]!)),
                   ),
-              onTap: () => openSura(context, s),
+              onTap: () => _openSura(context, s),
             ),
             const SizedBox(height: AppSpacing.sm),
           ],

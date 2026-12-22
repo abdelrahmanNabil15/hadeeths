@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mynewapp/app/app_dependencies.dart';
@@ -336,6 +337,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           DigitStyle.western => false,
                         };
                         final updateGate = deps.updateGate;
+                        // The clock's colour for every page; one with something dark at its
+                        // top (the sky on Home) says so itself.
+                        child = AnnotatedRegion<SystemUiOverlayStyle>(
+                          value: Theme.of(
+                            context,
+                          ).appBarTheme.systemOverlayStyle!,
+                          child: child!,
+                        );
                         Widget app = DigitScope(
                           digits: Digits(arabicIndic: arabicIndic),
                           child: ReviewScope(
@@ -346,7 +355,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                 context.read<CategoriesRepository>(),
                                 language: language,
                               )..load(),
-                              child: child!,
+                              child: child,
                             ),
                           ),
                         );

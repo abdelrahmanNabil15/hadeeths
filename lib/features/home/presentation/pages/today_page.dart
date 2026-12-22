@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
@@ -454,10 +455,15 @@ class _Hero extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: card == null ? 0 : -_overlap,
-              child: HomeSky(
-                moment: sky,
-                moon: moon,
-                ground: Theme.of(context).scaffoldBackgroundColor,
+              // Every sky is deep at its top, so the clock over it is light; once it has scrolled
+              // away the clock goes back to the page's own colour.
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle.light,
+                child: HomeSky(
+                  moment: sky,
+                  moon: moon,
+                  ground: Theme.of(context).scaffoldBackgroundColor,
+                ),
               ),
             ),
             ConstrainedBox(
