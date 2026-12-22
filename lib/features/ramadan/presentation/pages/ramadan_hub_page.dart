@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
+import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.dart';
-import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_night_hero.dart';
+import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_tent.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// "تجهيزات رمضان": the preparation items in one place, each with where it stands. Everything
@@ -64,135 +67,130 @@ class _RamadanHubPageState extends State<RamadanHubPage> {
     if (mounted) await _cubit.load();
   }
 
+  /// Stitches in a progress line, at most; longer plans are drawn to scale.
+  static const _maxStitches = 30;
+
+  static ({int done, int total}) _stitches(double progress, int steps) {
+    final total = steps.clamp(1, _maxStitches);
+    return (done: (progress * total).ceil().clamp(0, total), total: total);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final digits = context.digits;
     final scheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
+    final cloth = ClothColors.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: Colors.white,
-        iconTheme: const IconThemeData(color: Colors.white),
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        leading: ModalRoute.of(context)?.canPop ?? false
+            ? _TentBackButton(cloth: cloth)
+            : null,
       ),
       body: BlocBuilder<RamadanHubCubit, RamadanHubSnapshot?>(
         bloc: _cubit,
         builder: (context, snapshot) {
-          final days = snapshot?.daysToRamadan;
-          final cards = <Widget>[
-            if (widget.bagPage != null)
-              _HubCard(
-                featured: true,
-                icon: Icons.backpack_outlined,
-                title: l10n.ramadanBagTitle,
-                subtitle: snapshot?.bag?.hasPlan == true
-                    ? premiumLocalized(
+          final bag = snapshot?.bag;
+          final bagActive = bag != null && bag.hasPlan;
+          final qada = snapshot?.qada;
+          final planned = qada != null && qada.hasPlan;
+          final bagItem = widget.bagPage == null
+              ? null
+              : _HubItem(
+                  featured: true,
+                  emblem: RamadanEmblem.bag,
+                  title: l10n.ramadanBagTitle,
+                  subtitle: bagActive
+                      ? premiumLocalized(
+                          digits,
+                          l10n.bagFilled((bag.progress * 100).floor()),
+                        )
+                      : l10n.hubBagIdle,
+                  status: bagActive ? l10n.hubChipActive : l10n.hubChipStart,
+                  invites: !bagActive,
+                  stitches: bagActive
+                      ? _stitches(bag.progress, BagSnapshot.daysToFill)
+                      : null,
+                  onTap: () => _open(widget.bagPage!),
+                );
+          final items = <Widget>[
+            if (widget.qadaPage != null)
+              _HubItem(
+                emblem: RamadanEmblem.qada,
+                title: l10n.qadaTitle,
+                subtitle: !planned
+                    ? l10n.hubQadaIdle
+                    : qada.finished
+                    ? l10n.qadaFinished
+                    : premiumLocalized(
                         digits,
-                        l10n.bagFilled((snapshot!.bag!.progress * 100).floor()),
-                      )
-                    : l10n.hubBagIdle,
-                chip: snapshot?.bag?.hasPlan == true
-                    ? l10n.hubChipActive
-                    : l10n.hubChipStart,
-                progress: snapshot?.bag?.hasPlan == true
-                    ? snapshot!.bag!.progress
+                        l10n.qadaProgress(qada.done, qada.total),
+                      ),
+                status: !planned
+                    ? l10n.hubChipStart
+                    : qada.finished
+                    ? l10n.hubChipDone
+                    : l10n.hubChipActive,
+                invites: !planned,
+                stitches: planned
+                    ? _stitches(qada.done / qada.total, qada.total)
                     : null,
-                colors: colors,
-                onTap: () => _open(widget.bagPage!),
+                onTap: () => _open(widget.qadaPage!),
               ),
-            if (widget.qadaPage != null) _qada(context, snapshot, colors),
             if (widget.imsakiyaPage != null)
-              _HubCard(
-                icon: Icons.calendar_month_outlined,
+              _HubItem(
+                emblem: RamadanEmblem.imsakiya,
                 title: l10n.imsakiyaTitle,
                 subtitle: l10n.imsakiyaApprox,
-                chip: l10n.hubChipReady,
-                colors: colors,
+                status: l10n.hubChipReady,
                 onTap: () => _open(widget.imsakiyaPage!),
               ),
           ];
           return ListView(
             padding: EdgeInsets.zero.withBottomInset(context),
             children: [
-              Stack(
-                children: [
-                  const Positioned.fill(child: RamadanNightHero()),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 400),
-                    child: Align(
-                      alignment: AlignmentDirectional.bottomStart,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          MediaQuery.paddingOf(context).top + kToolbarHeight,
-                          AppSpacing.lg,
-                          AppSpacing.xl,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (days != null && days > 0)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md,
-                                  vertical: AppSpacing.xs,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(99),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.35),
-                                  ),
-                                  color: Colors.white.withValues(alpha: 0.1),
-                                ),
-                                child: Text(
-                                  // Countdowns use Latin digits.
-                                  l10n.hubDaysIn(days),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: AppTextSize.meta,
-                                  ),
-                                ),
-                              ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              l10n.ramadanPrepTitle,
-                              style: const TextStyle(
-                                fontFamily: AppFonts.editorial,
-                                fontSize: 46,
-                                height: 1.2,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              l10n.hubSubtitle,
-                              style: TextStyle(
-                                fontSize: AppTextSize.body,
-                                height: 1.5,
-                                color: Colors.white.withValues(alpha: 0.85),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+              RamadanTent(child: _Countdown(days: snapshot?.daysToRamadan)),
+              const _Title(),
+              ContentWidth(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    0,
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                  ),
+                  child: Text(
+                    l10n.hubSubtitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: AppTextSize.meta,
+                      height: 1.5,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
-                ],
+                ),
               ),
-              ColoredBox(
-                color: scheme.surface,
-                child: ContentWidth(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: _Grid(cards: cards),
-                  ),
+              if (bagItem != null)
+                ClothBand(child: ContentWidth(child: bagItem)),
+              ContentWidth(
+                child: Column(
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0)
+                        Divider(
+                          height: AppBorders.hairline,
+                          indent: AppSpacing.xl,
+                          endIndent: AppSpacing.xl,
+                          color: scheme.outlineVariant,
+                        ),
+                      item,
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -201,231 +199,268 @@ class _RamadanHubPageState extends State<RamadanHubPage> {
       ),
     );
   }
+}
 
-  Widget _qada(BuildContext context, RamadanHubSnapshot? s, AppColors colors) {
-    final l10n = context.l10n;
-    final digits = context.digits;
-    final q = s?.qada;
-    final planned = q != null && q.hasPlan;
-    return _HubCard(
-      icon: Icons.event_available_outlined,
-      title: l10n.qadaTitle,
-      subtitle: !planned
-          ? l10n.hubQadaIdle
-          : q.finished
-          ? l10n.qadaFinished
-          : premiumLocalized(digits, l10n.qadaProgress(q.done, q.total)),
-      chip: !planned
-          ? l10n.hubChipStart
-          : q.finished
-          ? l10n.hubChipDone
-          : l10n.hubChipActive,
-      progress: planned ? q.done / q.total : null,
-      colors: colors,
-      onTap: () => _open(widget.qadaPage!),
+/// The screen's name, between the tent's lanterns.
+class _Title extends StatelessWidget {
+  const _Title();
+
+  @override
+  Widget build(BuildContext context) {
+    final title = context.l10n.ramadanPrepTitle;
+    final style = TextStyle(
+      fontFamily: AppFonts.editorial,
+      fontSize: 38,
+      height: 1.25,
+      fontWeight: FontWeight.w700,
+      color: Theme.of(context).colorScheme.onSurface,
+    );
+    final painter = TextPainter(
+      text: TextSpan(text: title, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final longestWord = painter.minIntrinsicWidth;
+    painter.dispose();
+    return TentLanterns(
+      longestWord: longestWord,
+      child: Semantics(
+        header: true,
+        child: Text(title, textAlign: TextAlign.center, style: style),
+      ),
     );
   }
 }
 
-/// The featured item (first) takes the whole width; the rest sit two to a row.
-class _Grid extends StatelessWidget {
-  const _Grid({required this.cards});
+/// Back, on a small round of the tent's own cloth so it stays clear of the pattern under it.
+class _TentBackButton extends StatelessWidget {
+  const _TentBackButton({required this.cloth});
 
-  final List<Widget> cards;
+  final ClothColors cloth;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: cloth.ground,
+        border: Border.all(color: cloth.ochre, width: AppBorders.emphasis),
+      ),
+      child: BackButton(color: cloth.cream),
+    ),
+  );
+}
+
+/// The days left, in the middle of the rosette: the number as large as it goes, its words around
+/// it. One and two days have no number in Arabic and are written out; with no date to count to,
+/// a star takes the place.
+class _Countdown extends StatelessWidget {
+  const _Countdown({required this.days});
+
+  final int? days;
 
   @override
   Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    var i = 0;
-    while (i < cards.length) {
-      final card = cards[i] as _HubCard;
-      if (card.featured) {
-        rows.add(card);
-        i++;
-      } else {
-        rows.add(
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: card),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: i + 1 < cards.length ? cards[i + 1] : const SizedBox(),
-                ),
-              ],
-            ),
-          ),
-        );
-        i += 2;
-      }
-      rows.add(const SizedBox(height: AppSpacing.md));
+    final cloth = ClothColors.of(context);
+    final days = this.days;
+    if (days == null || days <= 0) {
+      return ExcludeSemantics(child: CustomPaint(painter: _CentreStar(cloth)));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: rows,
+    // Countdowns use Latin digits.
+    final phrase = context.l10n.hubDaysIn(days);
+    final number = RegExp(r'\d+').firstMatch(phrase);
+    final words = TextStyle(
+      fontSize: AppTextSize.meta,
+      height: 1.35,
+      fontWeight: FontWeight.w700,
+      color: cloth.ink,
     );
-  }
-}
-
-class _HubCard extends StatelessWidget {
-  const _HubCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.chip,
-    required this.colors,
-    required this.onTap,
-    this.progress,
-    this.featured = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final String chip;
-  final double? progress;
-  final bool featured;
-  final AppColors colors;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final fg = featured ? Colors.white : scheme.onSurface;
-    final muted = featured
-        ? Colors.white.withValues(alpha: 0.78)
-        : scheme.onSurfaceVariant;
-    final radius = BorderRadius.circular(26);
     return Semantics(
-      button: true,
-      label: '$title. $subtitle. $chip',
+      label: phrase,
       excludeSemantics: true,
-      onTap: onTap,
-      child: PressableScale(
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: featured
-                ? const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF14664C), Color(0xFF0A3B2F)],
-                  )
-                : null,
-            color: featured ? null : scheme.surfaceContainerLowest,
-            border: Border.all(
-              color: featured ? colors.heroAccent : scheme.outlineVariant,
-              width: featured ? 1.5 : 1,
-            ),
-            boxShadow: AppShadows.soft(scheme),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              canRequestFocus: false,
-              borderRadius: radius,
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: number == null
+              ? SizedBox(
+                  width: 96,
+                  child: Text(
+                    phrase,
+                    textAlign: TextAlign.center,
+                    // Large to begin with; scaled further its words would break in the round.
+                    textScaler: TextScaler.noScaling,
+                    style: words.copyWith(fontSize: AppTextSize.title),
+                  ),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: featured
-                                ? Colors.white.withValues(alpha: 0.14)
-                                : scheme.primaryContainer,
-                          ),
-                          child: Icon(
-                            icon,
-                            size: 26,
-                            color: featured
-                                ? colors.heroAccent
-                                : scheme.primary,
-                          ),
-                        ),
-                        Flexible(
-                          child: _Chip(label: chip, featured: featured),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: featured ? AppSpacing.lg : AppSpacing.xl),
                     Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: AppTextSize.heading,
-                        fontWeight: FontWeight.w800,
-                        color: fg,
-                      ),
+                      phrase.substring(0, number.start).trim(),
+                      style: words,
                     ),
-                    const SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      number[0]!,
+                      // Already the largest thing on the screen.
+                      textScaler: TextScaler.noScaling,
                       style: TextStyle(
-                        fontSize: AppTextSize.meta,
-                        color: muted,
+                        fontFamily: AppFonts.editorial,
+                        fontSize: 62,
+                        height: 0.86,
+                        leadingDistribution: TextLeadingDistribution.even,
+                        fontWeight: FontWeight.w700,
+                        color: cloth.ink,
                       ),
                     ),
-                    if (progress != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: progress!.clamp(0.0, 1.0),
-                          minHeight: 8,
-                          backgroundColor: featured
-                              ? Colors.white.withValues(alpha: 0.18)
-                              : scheme.surfaceContainerHighest,
-                          color: featured ? colors.gold : scheme.primary,
-                        ),
-                      ),
-                    ],
+                    Text(phrase.substring(number.end).trim(), style: words),
                   ],
                 ),
-              ),
-            ),
-          ),
         ),
       ),
     );
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.featured});
+class _CentreStar extends CustomPainter {
+  const _CentreStar(this.cloth);
 
-  final String label;
+  final ClothColors cloth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas
+      ..patch(ClothCut.star(c, 8, r * 0.72, r * 0.5), cloth.madder)
+      ..patch(ClothCut.star(c, 8, r * 0.42, r * 0.29), cloth.ochre);
+  }
+
+  @override
+  bool shouldRepaint(_CentreStar old) => old.cloth != cloth;
+}
+
+/// One preparation item: its cloth picture, its name, where it stands, and the stitches sewn so
+/// far. No box around it; the featured one is larger
+/// and lies on a [ClothBand].
+class _HubItem extends StatelessWidget {
+  const _HubItem({
+    required this.emblem,
+    required this.title,
+    required this.subtitle,
+    required this.status,
+    required this.onTap,
+    this.stitches,
+    this.invites = false,
+    this.featured = false,
+  });
+
+  final RamadanEmblem emblem;
+  final String title;
+  final String subtitle;
+
+  /// Read out with the item; on screen only an item not started yet shows it.
+  final String status;
+  final bool invites;
   final bool featured;
+  final ({int done, int total})? stitches;
+  final VoidCallback onTap;
+
+  static const _pictures = 76.0;
+  static const _featuredPicture = 132.0;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(99),
-        color: featured
-            ? Colors.white.withValues(alpha: 0.9)
-            : scheme.primaryContainer,
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: AppTextSize.meta - 1,
-          fontWeight: FontWeight.w800,
-          color: featured ? const Color(0xFF0A3B2F) : scheme.primary,
+    final cloth = ClothColors.of(context);
+    final stitches = this.stitches;
+    return Semantics(
+      button: true,
+      label: '$title. $subtitle. $status',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: PressableScale(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            canRequestFocus: false,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.lg,
+              ),
+              child: Row(
+                children: [
+                  // One column for the pictures, so every name starts on the same line.
+                  SizedBox(
+                    width: featured ? _featuredPicture : _pictures,
+                    child: Center(
+                      child: ClothEmblem(
+                        emblem,
+                        size: featured ? _featuredPicture : _pictures,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontFamily: AppFonts.editorial,
+                            fontSize: featured ? 32 : 25,
+                            height: 1.3,
+                            fontWeight: FontWeight.w700,
+                            color: featured ? cloth.cream : scheme.onSurface,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: AppTextSize.meta,
+                            height: 1.5,
+                            color: featured
+                                ? cloth.cream.withValues(alpha: 0.82)
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        if (stitches != null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          StitchProgress(
+                            done: stitches.done,
+                            total: stitches.total,
+                            onCloth: featured,
+                          ),
+                        ],
+                        if (invites)
+                          Text(
+                            status,
+                            style: TextStyle(
+                              fontSize: AppTextSize.body,
+                              height: 1.8,
+                              fontWeight: FontWeight.w800,
+                              color: featured ? cloth.ochre : cloth.thread,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_left
+                        : Icons.chevron_right,
+                    size: AppSizes.iconSmall,
+                    color: featured ? cloth.ochre : scheme.outline,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

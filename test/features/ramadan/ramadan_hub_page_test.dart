@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/features/bag/data/bag_repository_impl.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/ramadan_hub_page.dart';
 import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_home_entry.dart';
+import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_tent.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../../support/time_support.dart';
@@ -35,8 +37,9 @@ void main() {
     String locale = 'en',
     bool dark = false,
     double scale = 1,
+    double height = 800,
   }) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = Size(800, height * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -62,11 +65,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  RamadanHubPage hub() => RamadanHubPage(
+  RamadanHubPage hub({int? days = 19}) => RamadanHubPage(
     clock: clock,
     bag: bag,
     qada: qada,
-    facts: (_) async => (daysToRamadan: 19, inShaban: true),
+    facts: (_) async => (daysToRamadan: days, inShaban: true),
     bagPage: (_) => stub('BAG PAGE'),
     qadaPage: (_) => stub('QADA PAGE'),
     imsakiyaPage: (_) => stub('IMSAKIYA PAGE'),
@@ -107,20 +110,79 @@ void main() {
   }
 
   testWidgets('hub lists the items with the days to Ramadan', (tester) async {
-    await show(tester, hub);
-    expect(find.text('Ramadan in 19 days'), findsOneWidget);
+    // Tall enough for every item: the list builds only what is on screen.
+    await show(tester, hub, height: 1400);
+    // The number stands alone in the rosette; the phrase is read out whole.
+    expect(find.bySemanticsLabel('Ramadan in 19 days'), findsOneWidget);
+    expect(find.text('19'), findsOneWidget);
     expect(find.text('Ramadan bag'), findsOneWidget);
     expect(find.text('Make-up fasts'), findsOneWidget);
     expect(find.text('Imsakiya'), findsOneWidget);
     expect(find.text('Pick a few small habits'), findsOneWidget);
   });
 
+  testWidgets('one and two days are written out in Arabic', (tester) async {
+    for (final (days, phrase) in [
+      (1, 'رمضان بعد يوم واحد'),
+      (2, 'رمضان بعد يومين'),
+    ]) {
+      await show(
+        tester,
+        () => KeyedSubtree(
+          key: ValueKey(days),
+          child: hub(days: days),
+        ),
+        locale: 'ar',
+      );
+      expect(find.text(phrase), findsOneWidget);
+    }
+  });
+
+  testWidgets('with no date to count to, the hub shows no countdown', (
+    tester,
+  ) async {
+    for (final days in [null, 0]) {
+      await show(
+        tester,
+        () => KeyedSubtree(
+          key: ValueKey(days),
+          child: hub(days: days),
+        ),
+      );
+      expect(find.bySemanticsLabel(RegExp('^Ramadan in')), findsNothing);
+      expect(find.text('Ramadan bag'), findsOneWidget);
+    }
+  });
+
   testWidgets('hub shows the status each item has', (tester) async {
     await bag.setHabits({BagHabit.wird});
     await qada.setTotal(9);
-    await show(tester, hub);
-    expect(find.text('Active'), findsNWidgets(2));
+    // Tall enough for every item: the list builds only what is on screen.
+    await show(tester, hub, height: 1400);
+    expect(find.bySemanticsLabel(RegExp(r'\. Active$')), findsNWidgets(2));
+    expect(find.byType(StitchProgress), findsNWidgets(2));
     expect(find.text('0 of 9 made up'), findsOneWidget);
+  });
+
+  testWidgets('a tap lights a lantern and another puts it out', (tester) async {
+    await show(tester, hub);
+    final lanterns = find.descendant(
+      of: find.byType(TentLanterns),
+      matching: find.byType(TweenAnimationBuilder<double>),
+    );
+    List<double?> light() => [
+      for (final w in tester.widgetList<TweenAnimationBuilder<double>>(
+        lanterns,
+      ))
+        w.tween.end,
+    ];
+    expect(light(), [1, 0, 0, 1]);
+    await tester.tap(lanterns.at(1));
+    await tester.pumpAndSettle();
+    expect(light(), [1, 1, 0, 1]);
+    await tester.tap(lanterns.at(1));
+    await tester.pumpAndSettle();
+    expect(light(), [1, 0, 0, 1]);
   });
 
   testWidgets('an item that is not offered is not listed', (tester) async {
@@ -136,14 +198,14 @@ void main() {
   testWidgets('a tap opens the item and coming back refreshes the status', (
     tester,
   ) async {
-    await show(tester, hub);
+    await show(tester, hub, height: 1400);
     await tester.tap(find.text('Ramadan bag'));
     await tester.pumpAndSettle();
     expect(find.text('BAG PAGE'), findsOneWidget);
     await bag.setHabits({BagHabit.wird});
     Navigator.of(tester.element(find.text('BAG PAGE'))).pop();
     await tester.pumpAndSettle();
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'\. Active$')), findsOneWidget);
   });
 
   testWidgets('Home shows the big card in Shaban until the bag is started', (
