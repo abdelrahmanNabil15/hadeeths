@@ -203,7 +203,7 @@ void main() {
     await stay(tester, _dwell);
     expect(find.text('Khatma complete'), findsOneWidget);
     expect(shown.last, isFalse);
-    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();

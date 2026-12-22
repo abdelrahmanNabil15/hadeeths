@@ -2405,4 +2405,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get khatmaOk => 'Done';
+
+  @override
+  String get khatmaAnas =>
+      'Thabit said: When Anas completed the Quran, he would gather his children and his household and supplicate for them.';
+
+  @override
+  String get khatmaAnasSource =>
+      'Al-Darimi (3517), a report of what Anas ibn Malik, may Allah be pleased with him, did. Graded authentic by Ibn Hajar.';
 }

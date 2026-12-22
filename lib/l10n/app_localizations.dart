@@ -3937,6 +3937,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم'**
   String get khatmaOk;
+
+  /// No description provided for @khatmaAnas.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن ثابت قال: كَانَ أَنَسٌ إِذَا خَتَمَ الْقُرْآنَ جَمَعَ وَلَدَهُ وَأَهْلَ بَيْتِهِ فَدَعَا لَهُمْ'**
+  String get khatmaAnas;
+
+  /// No description provided for @khatmaAnasSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر.'**
+  String get khatmaAnasSource;
 }
 
 class _AppLocalizationsDelegate

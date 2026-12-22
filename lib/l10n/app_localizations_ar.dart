@@ -2446,4 +2446,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmaOk => 'تم';
+
+  @override
+  String get khatmaAnas =>
+      'عن ثابت قال: كَانَ أَنَسٌ إِذَا خَتَمَ الْقُرْآنَ جَمَعَ وَلَدَهُ وَأَهْلَ بَيْتِهِ فَدَعَا لَهُمْ';
+
+  @override
+  String get khatmaAnasSource =>
+      'رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر.';
 }

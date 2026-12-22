@@ -15,6 +15,18 @@ import 'package:mynewapp/l10n/app_localizations.dart';
 import '../../support/time_support.dart';
 
 void main() {
+  test('the report of Anas is worded as in Sunan al-Darimi 3517', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(
+      l10n.khatmaAnas,
+      endsWith(
+        'كَانَ أَنَسٌ إِذَا خَتَمَ الْقُرْآنَ جَمَعَ وَلَدَهُ وَأَهْلَ بَيْتِهِ فَدَعَا لَهُمْ',
+      ),
+    );
+    // Named as the Companion's own act, not as the Prophet's words.
+    expect(l10n.khatmaAnasSource, contains('موقوفًا على أنس'));
+  });
+
   late UserDatabase database;
   late SqliteKhatmaRepository repository;
   late FakeClock clock;
@@ -311,7 +323,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Khatma complete'), findsOneWidget);
       expect(find.textContaining('In 10 days'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+      expect(find.textContaining('When Anas completed'), findsOneWidget);
+      expect(find.textContaining('Al-Darimi (3517)'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -700));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Back to Home'));
       await tester.pumpAndSettle();

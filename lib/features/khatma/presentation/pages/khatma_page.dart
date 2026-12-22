@@ -465,13 +465,13 @@ class _Completed extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               Center(
                 child: KhatmaRose(
-                  size: 300,
+                  size: 240,
                   juz: progress.juz,
                   child: Text(
                     '604',
                     style: TextStyle(
                       fontFamily: AppFonts.editorial,
-                      fontSize: 60,
+                      fontSize: 50,
                       height: 1.2,
                       fontWeight: FontWeight.w700,
                       color: cloth.cream,
@@ -503,6 +503,35 @@ class _Completed extends StatelessWidget {
                   height: 1.7,
                   fontWeight: FontWeight.w600,
                   color: cloth.cream,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              // What a Companion did on completing the Quran. It gives no words for the dua, and
+              // none are offered here: no wording for it is established from the Prophet.
+              MergeSemantics(
+                child: Column(
+                  children: [
+                    Text(
+                      l10n.khatmaAnas,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: AppFonts.editorial,
+                        fontSize: 22,
+                        height: 1.8,
+                        color: cloth.cream,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.khatmaAnasSource,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: AppTextSize.meta,
+                        height: 1.6,
+                        color: cloth.cream,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
