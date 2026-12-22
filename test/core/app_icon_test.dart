@@ -80,6 +80,26 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('it keeps its size inside a text field', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const Material(
+          child: TextField(
+            decoration: InputDecoration(prefixIcon: AppIcon(Icons.search)),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is LineGlyphPainter,
+        ),
+      ),
+      const Size.square(24),
+    );
+  });
+
   testWidgets('an icon without a drawing falls back to the Material one', (
     tester,
   ) async {

@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/shell/coming_soon_page.dart';
-import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
 import 'package:mynewapp/app/shell/more_page.dart';
+import 'package:mynewapp/app/shell/tent_navigation_bar.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
@@ -280,15 +280,12 @@ class _AppShellState extends State<AppShell> {
           child: Semantics(
             container: true,
             label: l10n.navigationLabel,
-            child: GlassNavigationBar(
+            child: TentNavigationBar(
               selectedIndex: _index,
               onDestinationSelected: _select,
               destinations: [
                 for (final tab in _tabs)
-                  GlassDestination(
-                    glyph: _glyph(tab),
-                    label: _label(l10n, tab),
-                  ),
+                  TentDestination(glyph: _glyph(tab), label: _label(l10n, tab)),
               ],
             ),
           ),

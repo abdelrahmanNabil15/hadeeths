@@ -107,18 +107,15 @@ With every section flag off the app is unchanged: `HomePage` is the home and the
 `Navigator` per section, so pages opened inside a section keep the bar visible and a section keeps its place when you leave it.
 System back closes the open page, then returns to Home, then leaves the app (`PopScope.canPop` is true only at the very first
 page, so Android's back-to-home animation still works). Settings and "Sources and rights" move to More while the bar is showing.
-The bar (`GlassNavigationBar`) is a liquid-glass capsule floating over the sections: the shell's `Scaffold` has `extendBody`, so
+The bar (`TentNavigationBar`) is a strip of khayameya floating over the sections: the shell's `Scaffold` has `extendBody`, so
 pages run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
 `EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
-the bar. The glass comes from `liquid_glass_easy` (pinned to 5.2.0, approved by the owner for this bar only): the capsule is a
-`LiquidGlassLens` and the selection is a `LiquidGlassMotionPill` that lifts and stretches while it travels on a spring, then
-settles into a tinted rest highlight as soon as it reaches the section. The pill runs under the icons and labels, so the
-section being chosen is never hidden behind the lens. The bar can also be dragged: the pill follows the finger and the section under it is chosen
-on release (start-to-end, so it mirrors in Arabic). On Impeller the glass refracts what is behind it; where the shaders are not
-available (Skia) the package's lite glass is used, so it still reads as frosted. `main.dart` loads the shaders before `runApp`
-and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
-the glass layers are decorative and excluded from semantics. With "increase contrast" it is a solid capsule with no glass, and
-with "remove animations" the selection jumps and never lifts.
+the bar. The chosen section stands on a rosette that rises out of the strip and rolls to the next one on a spring; the strip's
+outline swells to follow it. The rosette can also be dragged, and the section under it is chosen on release (start-to-end, so it
+mirrors in Arabic). The bar is still a Material `NavigationBar` inside, so semantics and RTL are the system's; the drawing is
+decorative and excluded from semantics. With "remove animations" the rosette jumps. `liquid_glass_easy` now serves only the
+switches and sliders (`core/widgets/glass_controls.dart`); `main.dart` loads its shaders before `runApp` and never fails start-up
+on them.
 In the mushaf (both reading modes) the bar slides out of the way: the reader is wrapped in `HidesBarOnScroll`
 (`core/widgets/hides_bar_on_scroll.dart`), which turns vertical drags into a `BarVisibilityNotification` for the shell. It hides
 when the text is dragged down and comes back when it is dragged up, reaches the top, or another page opens or closes. Every

@@ -33,14 +33,20 @@ class AppIcon extends Icon {
     return Semantics(
       label: semanticLabel,
       child: ExcludeSemantics(
-        child: CustomPaint(
-          size: Size.square(size),
-          painter: LineGlyphPainter(
-            glyph,
-            color: color,
-            accent: accentFor(context, color),
-            mirrored: mirrored,
-            shadows: shadows ?? theme.shadows ?? const [],
+        // Like [Icon]: keeps its size, centred, where the space given is larger (a text field).
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: CustomPaint(
+              size: Size.square(size),
+              painter: LineGlyphPainter(
+                glyph,
+                color: color,
+                accent: accentFor(context, color),
+                mirrored: mirrored,
+                shadows: shadows ?? theme.shadows ?? const [],
+              ),
+            ),
           ),
         ),
       ),
