@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import com.example.mynewapp.widget.KhatmaWidget
 import com.example.mynewapp.widget.NextPrayerWidget
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -66,8 +67,14 @@ class MainActivity : FlutterActivity() {
                         NextPrayerWidget.save(this@MainActivity, null)
                         result.success(null)
                     }
+                    "updateKhatma" -> {
+                        val snapshot = call.arguments as? String
+                        setWidgetEnabled(KhatmaWidget::class.java, snapshot != null)
+                        KhatmaWidget.save(this@MainActivity, snapshot)
+                        result.success(null)
+                    }
                     "setEnabled" -> {
-                        setWidgetEnabled(call.arguments == true)
+                        setWidgetEnabled(NextPrayerWidget::class.java, call.arguments == true)
                         result.success(null)
                     }
                     "takeLaunchRoute" -> {
@@ -95,10 +102,10 @@ class MainActivity : FlutterActivity() {
         null
     }
 
-    /** The widget is listed in the launcher only while the prayer section is on. */
-    private fun setWidgetEnabled(enabled: Boolean) {
+    /** A widget is listed in the launcher only while its section is on. */
+    private fun setWidgetEnabled(widget: Class<*>, enabled: Boolean) {
         packageManager.setComponentEnabledSetting(
-            ComponentName(this, NextPrayerWidget::class.java),
+            ComponentName(this, widget),
             if (enabled) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             } else {
@@ -114,5 +121,6 @@ class MainActivity : FlutterActivity() {
         const val APP_INFO_CHANNEL = "hadeeths/app_info"
         const val EXTRA_ROUTE = "hadeeths.route"
         const val ROUTE_PRAYER = "prayer"
+        const val ROUTE_KHATMA = "khatma"
     }
 }

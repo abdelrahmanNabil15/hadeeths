@@ -11,10 +11,14 @@ abstract interface class HomeWidgetBridge {
   /// Forgets everything; the widget then asks the user to open the app.
   Future<void> clear();
 
+  /// Replaces what the khatma widget shows (see `lib/app/khatma_widget_snapshot.dart`) and offers
+  /// it in the launcher's widget list; null forgets it and withdraws the widget.
+  Future<void> updateKhatma(String? snapshot);
+
   /// Offers the widget in the launcher's widget list, or withdraws it.
   Future<void> setEnabled(bool enabled);
 
-  /// The page the app was opened for from the widget (`prayer`), once; null otherwise.
+  /// The page the app was opened for from a widget (`prayer` or `khatma`), once; null otherwise.
   Future<String?> takeLaunchRoute();
 
   /// Pages asked for by taps on the widget while the app is already running.
@@ -42,6 +46,10 @@ class MethodChannelHomeWidgetBridge implements HomeWidgetBridge {
 
   @override
   Future<void> clear() => _channel.invokeMethod<void>('clear');
+
+  @override
+  Future<void> updateKhatma(String? snapshot) =>
+      _channel.invokeMethod<void>('updateKhatma', snapshot);
 
   @override
   Future<void> setEnabled(bool enabled) =>

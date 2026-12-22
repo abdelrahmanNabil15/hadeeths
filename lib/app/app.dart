@@ -6,7 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mynewapp/app/app_dependencies.dart';
 import 'package:mynewapp/app/first_run_gate.dart';
+import 'package:mynewapp/app/khatma_widget_snapshot.dart';
 import 'package:mynewapp/app/ramadan_wiring.dart';
+import 'package:mynewapp/app/reminder_coordinator.dart';
 import 'package:mynewapp/app/review_wiring.dart';
 import 'package:mynewapp/app/shell/app_shell.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
@@ -40,6 +42,7 @@ import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_home_entr
 import 'package:mynewapp/features/search/domain/search_repository.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
+import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 class MyApp extends StatefulWidget {
@@ -217,7 +220,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       };
 
   static Stream<ShellTab> _tabsFrom(HomeWidgetBridge bridge) async* {
-    ShellTab? tab(String? route) => route == 'prayer' ? ShellTab.prayer : null;
+    ShellTab? tab(String? route) => switch (route) {
+      'prayer' => ShellTab.prayer,
+      // Today's wird, with the way to go on reading, is on Home.
+      'khatma' => ShellTab.home,
+      _ => null,
+    };
     final first = tab(
       await bridge.takeLaunchRoute().catchError((Object _) => null),
     );
@@ -231,6 +239,33 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _reconcileReminders();
+    // The home screen is about to be seen: pages may have been read.
+    if (state == AppLifecycleState.hidden) unawaited(_updateKhatmaWidget());
+  }
+
+  /// A convenience like the prayer widget: when it fails, the widget keeps what it had.
+  Future<void> _updateKhatmaWidget() async {
+    final deps = widget.dependencies;
+    final bridge = deps.homeWidget;
+    if (bridge == null) return;
+    try {
+      final repository = deps.khatmaIfEnabled;
+      if (repository == null) return await bridge.updateKhatma(null);
+      final khatmas = await repository.load();
+      final language = ReminderCoordinator.languageFor(
+        await deps.settings.load(),
+        ReminderEnvironment.current(),
+      );
+      await bridge.updateKhatma(
+        buildKhatmaWidgetSnapshot(
+          khatma: khatmas.where((k) => k.isActive).firstOrNull,
+          l10n: lookupAppLocalizations(Locale(language)),
+          today: DayKey.fromWallClock(DateTime.now()),
+        ),
+      );
+    } on Object {
+      // Written again the next time the app is left.
+    }
   }
 
   @override
@@ -245,6 +280,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _reconcileReminders();
+    unawaited(_updateKhatmaWidget());
     // The saved choice is applied before anything is fetched.
     widget.dependencies.cache.enabled = widget.initialSettings.offlineCopies;
   }
