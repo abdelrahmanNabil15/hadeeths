@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
@@ -57,7 +58,7 @@ class _CityPickerPageState extends State<CityPickerPage> {
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       hintText: l10n.citySearchHint,
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: const AppIcon(Icons.search),
                       filled: true,
                       fillColor: scheme.surfaceContainerLowest,
                       border: OutlineInputBorder(

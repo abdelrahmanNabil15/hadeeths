@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/cloth_emblem.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/petal_medallion.dart';
@@ -296,7 +297,7 @@ class _HubRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(
+                    AppIcon(
                       Directionality.of(context) == TextDirection.rtl
                           ? Icons.chevron_left
                           : Icons.chevron_right,

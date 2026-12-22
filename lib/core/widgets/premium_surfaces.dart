@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/l10n/l10n.dart';
@@ -111,7 +112,7 @@ class PremiumBigButton extends StatelessWidget {
                         ),
                         if (icon != null) ...[
                           const SizedBox(width: AppSpacing.md),
-                          Icon(icon, color: ink, size: 22),
+                          AppIcon(icon, color: ink, size: 22),
                         ],
                       ],
                     ),
@@ -176,7 +177,7 @@ class PremiumPill extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 18, color: foreground),
+                      AppIcon(icon, size: 18, color: foreground),
                       const SizedBox(width: AppSpacing.sm),
                     ],
                     Flexible(

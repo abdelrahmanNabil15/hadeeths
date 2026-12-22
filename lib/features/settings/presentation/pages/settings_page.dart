@@ -6,6 +6,7 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
@@ -339,7 +340,7 @@ class _ThemeOption extends StatelessWidget {
                             padding: const EdgeInsetsDirectional.only(
                               end: AppSpacing.xs,
                             ),
-                            child: Icon(
+                            child: AppIcon(
                               Icons.radio_button_checked,
                               size: 18,
                               color: scheme.primary,
@@ -350,7 +351,7 @@ class _ThemeOption extends StatelessWidget {
                             padding: const EdgeInsetsDirectional.only(
                               end: AppSpacing.xs,
                             ),
-                            child: Icon(
+                            child: AppIcon(
                               Icons.radio_button_unchecked,
                               size: 18,
                               color: scheme.outline,

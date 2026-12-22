@@ -8,6 +8,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_sheet.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
@@ -330,13 +331,13 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
           if (_contentCubit != null && features.quranTafsir)
             IconButton(
               tooltip: context.l10n.quranTafsir,
-              icon: const Icon(Icons.menu_book_outlined),
+              icon: const AppIcon(Icons.menu_book_outlined),
               onPressed: () => _openTafsirPicker(context),
             ),
           if (_audioCubit != null && features.quranAudio)
             IconButton(
               tooltip: context.l10n.quranRecitation,
-              icon: const Icon(Icons.headphones),
+              icon: const AppIcon(Icons.headphones),
               onPressed: () => _openReciterPicker(context),
             ),
           const _ReadingModeToggle(mode: QuranReadingMode.mushaf),
@@ -401,13 +402,13 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
           if (_contentCubit != null && features.quranTafsir)
             IconButton(
               tooltip: context.l10n.quranTafsir,
-              icon: const Icon(Icons.menu_book_outlined),
+              icon: const AppIcon(Icons.menu_book_outlined),
               onPressed: () => _openTafsirPicker(context),
             ),
           if (translationsOn)
             IconButton(
               tooltip: context.l10n.quranTranslation,
-              icon: Icon(
+              icon: AppIcon(
                 translationEditionId == null
                     ? Icons.translate_outlined
                     : Icons.translate,
@@ -417,7 +418,7 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
           if (_audioCubit != null && features.quranAudio)
             IconButton(
               tooltip: context.l10n.quranRecitation,
-              icon: const Icon(Icons.headphones),
+              icon: const AppIcon(Icons.headphones),
               onPressed: () => _openReciterPicker(context),
             ),
           const _ReadingModeToggle(mode: QuranReadingMode.verseByVerse),
@@ -465,12 +466,12 @@ class _ReadingModeToggle extends StatelessWidget {
         segments: [
           ButtonSegment(
             value: QuranReadingMode.mushaf,
-            icon: const Icon(Icons.menu_book_outlined),
+            icon: const AppIcon(Icons.menu_book_outlined),
             tooltip: l10n.quranReadingModeMushaf,
           ),
           ButtonSegment(
             value: QuranReadingMode.verseByVerse,
-            icon: const Icon(Icons.view_agenda_outlined),
+            icon: const AppIcon(Icons.view_agenda_outlined),
             tooltip: l10n.quranReadingModeVerseByVerse,
           ),
         ],

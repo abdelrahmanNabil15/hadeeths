@@ -7,6 +7,7 @@ import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
@@ -250,12 +251,12 @@ class _IndexState extends State<_Index> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: l10n.quranFilterHint,
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const AppIcon(Icons.search),
               suffixIcon: _filter.text.isEmpty
                   ? null
                   : IconButton(
                       tooltip: l10n.searchClear,
-                      icon: const Icon(Icons.close),
+                      icon: const AppIcon(Icons.close),
                       onPressed: () => setState(_filter.clear),
                     ),
             ),

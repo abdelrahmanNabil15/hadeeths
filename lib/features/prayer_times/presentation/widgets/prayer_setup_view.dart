@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -97,13 +98,13 @@ class PrayerSetupView extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: () =>
                       cubit.useMyLocation(explain: () => _explain(context)),
-                  icon: const Icon(Icons.my_location),
+                  icon: const AppIcon(Icons.my_location),
                   label: Text(l10n.useMyLocation),
                 ),
               const SizedBox(height: AppSpacing.md),
               OutlinedButton.icon(
                 onPressed: state.locating ? null : () => _pickCity(context),
-                icon: const Icon(Icons.location_city),
+                icon: const AppIcon(Icons.location_city),
                 label: Text(l10n.chooseCity),
               ),
             ],

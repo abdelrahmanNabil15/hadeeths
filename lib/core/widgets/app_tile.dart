@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 
@@ -66,7 +67,11 @@ class AppTile extends StatelessWidget {
             child: Row(
               children: [
                 if (leadingIcon != null) ...[
-                  Icon(leadingIcon, size: AppSizes.icon, color: scheme.primary),
+                  AppIcon(
+                    leadingIcon,
+                    size: AppSizes.icon,
+                    color: scheme.primary,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                 ],
                 Expanded(
@@ -93,7 +98,11 @@ class AppTile extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(width: AppSpacing.sm),
-                Icon(AppIcons.chevron, size: AppSizes.iconSmall, color: muted),
+                AppIcon(
+                  AppIcons.chevron,
+                  size: AppSizes.iconSmall,
+                  color: muted,
+                ),
               ],
             ),
           ),

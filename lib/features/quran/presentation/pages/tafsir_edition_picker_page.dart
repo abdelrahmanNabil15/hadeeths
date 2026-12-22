@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/state/load_status.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
@@ -90,7 +91,7 @@ class _TafsirEditionPickerPageState extends State<TafsirEditionPickerPage> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: l10n.quranTafsirSearchHint,
-                  prefixIcon: Icon(
+                  prefixIcon: AppIcon(
                     Icons.search,
                     color: Theme.of(context).colorScheme.primary,
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -78,7 +79,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
             switchInCurve: AppMotion.enter,
             transitionBuilder: (child, animation) =>
                 ScaleTransition(scale: animation, child: child),
-            child: Icon(
+            child: AppIcon(
               on ? Icons.bookmark : Icons.bookmark_border,
               key: ValueKey(on),
               color: on ? scheme.primary : null,

@@ -9,6 +9,7 @@ import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/core/widgets/ramadan_tent.dart';
@@ -193,7 +194,7 @@ class _ReadyState extends State<_Ready> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                      AppIcon(
                         Icons.place_outlined,
                         size: AppSizes.iconSmall,
                         color: cloth.thread,

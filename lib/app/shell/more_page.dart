@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
@@ -264,13 +267,11 @@ class _ToolTile extends StatelessWidget {
                     height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: colors.heroAccent.withValues(alpha: 0.16),
-                      border: Border.all(
-                        color: colors.heroAccent.withValues(alpha: 0.5),
-                      ),
+                      color: ClothColors.of(context).cream,
+                      border: Border.all(color: ClothColors.of(context).ochre),
                     ),
                     alignment: Alignment.center,
-                    child: ToolGlyphIcon(tool.glyph, color: colors.heroAccent),
+                    child: ArtIcon(tool.glyph.art, size: 34),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.lg),
@@ -285,7 +286,7 @@ class _ToolTile extends StatelessWidget {
                   ),
                 ),
                 ExcludeSemantics(
-                  child: Icon(AppIcons.chevron, color: colors.onHeroMuted),
+                  child: AppIcon(AppIcons.chevron, color: colors.onHeroMuted),
                 ),
               ],
             ),

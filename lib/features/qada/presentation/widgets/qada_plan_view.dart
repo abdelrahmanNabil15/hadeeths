@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/petal_medallion.dart';
@@ -83,7 +84,7 @@ class QadaPlanView extends StatelessWidget {
                       minimumSize: const Size.square(AppSizes.minTouchTarget),
                     ),
                     onPressed: cubit.undo,
-                    icon: const Icon(Icons.undo_rounded, size: 18),
+                    icon: const AppIcon(Icons.undo_rounded, size: 18),
                     label: Text(
                       l10n.qadaUndo,
                       style: const TextStyle(fontWeight: FontWeight.w700),
@@ -291,7 +292,7 @@ class _Round extends StatelessWidget {
                 inset: 2,
                 radius: AppSizes.minTouchTarget / 2,
               ),
-              child: Icon(
+              child: AppIcon(
                 icon,
                 size: AppSizes.icon,
                 color: onTap == null

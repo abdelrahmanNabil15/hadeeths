@@ -8,6 +8,7 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/core/state/load_status.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/app_sheet.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
@@ -68,7 +69,7 @@ class HadithDetailsPage extends StatelessWidget {
                   final sharer = context.read<ImageSharer?>();
                   return IconButton(
                     tooltip: l10n.shareHadith,
-                    icon: const Icon(Icons.share),
+                    icon: const AppIcon(Icons.share),
                     // The released app shares text straight away; with image sharing on, the user
                     // chooses text or image first.
                     onPressed: sharer == null

@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
@@ -81,12 +82,12 @@ class _SearchViewState extends State<_SearchView> {
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.md,
                 ),
-                prefixIcon: Icon(AppIcons.search, color: scheme.primary),
+                prefixIcon: AppIcon(AppIcons.search, color: scheme.primary),
                 suffixIcon: _controller.text.isEmpty
                     ? null
                     : IconButton(
                         tooltip: l10n.searchClear,
-                        icon: const Icon(Icons.close),
+                        icon: const AppIcon(Icons.close),
                         onPressed: () {
                           _controller.clear();
                           cubit.onQueryChanged('');

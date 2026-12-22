@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
@@ -71,7 +72,7 @@ class _TransportRow extends StatelessWidget {
       children: [
         IconButton(
           tooltip: l10n.quranAudioPrevious,
-          icon: const Icon(Icons.skip_previous),
+          icon: const AppIcon(Icons.skip_previous),
           onPressed: cubit.hasPrevious ? cubit.previous : null,
         ),
         IconButton(
@@ -84,7 +85,7 @@ class _TransportRow extends StatelessWidget {
                   height: 24,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Icon(
+              : AppIcon(
                   state.status == AudioPlaybackStatus.playing
                       ? Icons.pause_circle_filled
                       : Icons.play_circle_filled,
@@ -98,7 +99,7 @@ class _TransportRow extends StatelessWidget {
         ),
         IconButton(
           tooltip: l10n.quranAudioNext,
-          icon: const Icon(Icons.skip_next),
+          icon: const AppIcon(Icons.skip_next),
           onPressed: cubit.hasNext ? cubit.next : null,
         ),
         Expanded(
@@ -123,7 +124,7 @@ class _TransportRow extends StatelessWidget {
         ),
         IconButton(
           tooltip: l10n.quranAudioStop,
-          icon: const Icon(Icons.close),
+          icon: const AppIcon(Icons.close),
           onPressed: cubit.stop,
         ),
       ],
@@ -158,12 +159,12 @@ class _FailureRow extends StatelessWidget {
         ),
         IconButton(
           tooltip: l10n.retry,
-          icon: const Icon(Icons.refresh),
+          icon: const AppIcon(Icons.refresh),
           onPressed: onRetry,
         ),
         IconButton(
           tooltip: l10n.quranAudioStop,
-          icon: const Icon(Icons.close),
+          icon: const AppIcon(Icons.close),
           onPressed: onClose,
         ),
       ],

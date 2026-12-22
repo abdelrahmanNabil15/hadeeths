@@ -3,20 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
 
 /// One section button in [GlassNavigationBar].
 class GlassDestination {
-  const GlassDestination({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-  });
+  const GlassDestination({required this.glyph, required this.label});
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final ArtGlyph glyph;
   final String label;
 }
 
@@ -54,22 +52,22 @@ class GlassNavigationBar extends StatefulWidget {
   final Haptics haptics;
 
   /// The capsule's own height, without the space around it.
-  static const height = 56.0;
+  static const height = 64.0;
 
   /// The gap between the highlight and the capsule's edge.
-  static const inset = 3.0;
+  static const inset = 5.0;
 
   /// The most the labels grow with the system text size.
   static const labelMaxScale = 1.1;
 
   /// The highlight's corner radius: a rounded rectangle, not a full pill, so a wide label stays
   /// inside its lower corners instead of poking out past the narrowing curve.
-  static const highlightRadius = 28.0;
+  static const highlightRadius = 24.0;
 
   /// The gap between the highlight and its section's sides. The highlight is centred on the
-  /// section (icon and label) wherever it is, the first and the last included, and as wide as the
-  /// section allows so a long label sits inside it.
-  static const sideGap = 0.0;
+  /// section (icon and label) wherever it is, the first and the last included. As wide as the
+  /// section allows, so a long label sits inside it.
+  static const sideGap = 3.0;
 
   /// The resting highlight, for tests.
   @visibleForTesting
@@ -243,6 +241,18 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             ? _SolidCapsule(scheme: scheme)
                             : LiquidGlassLens(style: glass),
                       ),
+                      // The hem: a gold edge with a running stitch inside it.
+                      Positioned.fill(
+                        child: ExcludeSemantics(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _HemPainter(
+                                ClothColors.of(context).ochre,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       // The highlight at rest, under the icons; it gives way to the glass while
                       // the selection travels.
                       Positioned.fill(
@@ -252,7 +262,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             builder: (context, _) => _RestHighlight(
                               fraction: _position.value,
                               count: _count,
-                              color: scheme.onSurface.withValues(alpha: 0.12),
+                              cloth: ClothColors.of(context),
                               visible: !_lifted || solid,
                             ),
                           ),
@@ -281,7 +291,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                         // The icon and label sit a little low in a Material tab; lifted so they
                         // are centred in the highlight.
                         child: Transform.translate(
-                          offset: const Offset(0, -2),
+                          offset: const Offset(0, -1),
                           child: _buttons(scheme),
                         ),
                       ),
@@ -306,28 +316,31 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       height: _height,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      labelPadding: const EdgeInsets.only(top: 1),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontSize: AppTextSize.meta - 2,
           height: 1.2,
-          fontWeight: FontWeight.w600,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w600,
           color: states.contains(WidgetState.selected)
               ? scheme.primary
-              : scheme.onSurface,
+              : scheme.onSurfaceVariant,
         ),
       ),
       destinations: [
         for (final destination in widget.destinations)
           NavigationDestination(
-            icon: Icon(
-              destination.icon,
-              size: 24,
-              color: scheme.onSurface.withValues(alpha: 0.6),
+            // The chosen section in its colours and a little raised, the others cut from one cloth.
+            icon: ArtIcon(
+              destination.glyph,
+              size: 26,
+              mono: scheme.onSurfaceVariant.withValues(alpha: 0.85),
             ),
-            selectedIcon: Icon(
-              destination.selectedIcon,
-              size: 24,
-              color: scheme.primary,
+            selectedIcon: Transform.translate(
+              offset: const Offset(0, -1),
+              child: ArtIcon(destination.glyph, size: 30),
             ),
             label: destination.label,
           ),
@@ -383,10 +396,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       cornerRadius: 100,
     ),
     specular: const LiquidGlassLight.specular(),
-    // Clear glass: a soft, strong blur of the page behind and a light tint, without boosting the
-    // colours under the lens (a boosted, barely blurred backdrop read as muddy on Android).
+    // Frosted rather than clear: the page only glows through, so its words never run into the
+    // labels (a clearer, boosted backdrop read as muddy on Android).
     color: scheme.surfaceContainerLowest.withValues(
-      alpha: android ? (light ? 0.6 : 0.45) : (light ? 0.62 : 0.55),
+      alpha: android ? (light ? 0.86 : 0.8) : (light ? 0.7 : 0.62),
     ),
     saturation: android ? 1.15 : (light ? 1.8 : 1.2),
     blur: android ? 9 : 2.5,
@@ -404,13 +417,13 @@ class _RestHighlight extends StatelessWidget {
   const _RestHighlight({
     required this.fraction,
     required this.count,
-    required this.color,
+    required this.cloth,
     required this.visible,
   });
 
   final double fraction;
   final int count;
-  final Color color;
+  final ClothColors cloth;
   final bool visible;
 
   @override
@@ -437,7 +450,12 @@ class _RestHighlight extends StatelessWidget {
                 child: DecoratedBox(
                   key: GlassNavigationBar.highlightKey,
                   decoration: BoxDecoration(
-                    color: color,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? cloth.groundLight
+                        : cloth.cream,
+                    border: Border.all(
+                      color: cloth.ochre.withValues(alpha: 0.75),
+                    ),
                     borderRadius: BorderRadius.circular(
                       GlassNavigationBar.highlightRadius,
                     ),
@@ -450,6 +468,36 @@ class _RestHighlight extends StatelessWidget {
       );
     },
   );
+}
+
+/// The capsule's edge, sewn: a fine gold line and a running stitch just inside it.
+class _HemPainter extends CustomPainter {
+  const _HemPainter(this.gold);
+
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final edge = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.height / 2),
+    );
+    canvas
+      ..drawRRect(
+        edge.deflate(0.5),
+        Paint()
+          ..color = gold.withValues(alpha: 0.55)
+          ..style = PaintingStyle.stroke,
+      )
+      ..stitches(
+        Path()..addRRect(edge.deflate(3)),
+        gold.withValues(alpha: 0.5),
+        width: 0.9,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_HemPainter old) => old.gold != gold;
 }
 
 /// The capsule with "increase contrast" on: opaque, with a clear edge.

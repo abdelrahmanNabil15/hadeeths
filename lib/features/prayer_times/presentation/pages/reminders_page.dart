@@ -12,6 +12,7 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/core/time/zone.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
@@ -544,7 +545,7 @@ class _RemindersHero extends StatelessWidget {
                           color: colors.heroAccent.withValues(alpha: 0.5),
                         ),
                       ),
-                      child: Icon(
+                      child: AppIcon(
                         enabled
                             ? Icons.notifications_active_outlined
                             : Icons.notifications_off_outlined,
@@ -699,13 +700,13 @@ class _PrayerToggle extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(
+                      AppIcon(
                         _icon(prayer),
                         size: AppSizes.iconSmall + 2,
                         color: on ? scheme.primary : scheme.onSurfaceVariant,
                       ),
                       const Spacer(),
-                      Icon(
+                      AppIcon(
                         on
                             ? Icons.check_circle_rounded
                             : Icons.radio_button_unchecked,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 
 /// One choice in an options sheet.
 class SheetOption<T> {
@@ -59,7 +60,7 @@ Future<T?> showOptionsSheet<T>(
             for (final option in options)
               ListTile(
                 minTileHeight: AppSizes.minTileHeight,
-                leading: Icon(option.icon, color: scheme.primary),
+                leading: AppIcon(option.icon, color: scheme.primary),
                 title: Text(
                   option.label,
                   style: AppTypography.of(

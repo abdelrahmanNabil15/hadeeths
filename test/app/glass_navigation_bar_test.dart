@@ -4,23 +4,12 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
 
 const _destinations = [
-  GlassDestination(
-    icon: Icons.menu_book_outlined,
-    selectedIcon: Icons.menu_book,
-    label: 'Hadiths',
-  ),
-  GlassDestination(
-    icon: Icons.mosque_outlined,
-    selectedIcon: Icons.mosque,
-    label: 'Prayer',
-  ),
-  GlassDestination(
-    icon: Icons.grid_view_outlined,
-    selectedIcon: Icons.grid_view_rounded,
-    label: 'More',
-  ),
+  GlassDestination(glyph: ArtGlyph.hadith, label: 'Hadiths'),
+  GlassDestination(glyph: ArtGlyph.prayer, label: 'Prayer'),
+  GlassDestination(glyph: ArtGlyph.more, label: 'More'),
 ];
 
 class _CountingHaptics implements Haptics {
@@ -105,7 +94,12 @@ void main() {
     for (final d in _destinations) {
       expect(find.text(d.label), findsOneWidget);
     }
-    expect(find.byIcon(Icons.menu_book), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is ArtIcon && w.glyph == ArtGlyph.hadith && w.mono == null,
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Prayer'));
     await tester.pumpAndSettle();
     expect(host.picks, [1]);

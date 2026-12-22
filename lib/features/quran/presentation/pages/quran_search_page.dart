@@ -7,6 +7,7 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/state/load_status.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_search.dart';
@@ -228,7 +229,7 @@ class _QuranTab extends StatelessWidget {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: l10n.quranSearchHint,
-            prefixIcon: Icon(
+            prefixIcon: AppIcon(
               Icons.search,
               color: Theme.of(context).colorScheme.primary,
             ),
@@ -327,7 +328,7 @@ class _TranslationTab extends StatelessWidget {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: l10n.quranSearchHint,
-                  prefixIcon: Icon(
+                  prefixIcon: AppIcon(
                     Icons.search,
                     color: Theme.of(context).colorScheme.primary,
                   ),

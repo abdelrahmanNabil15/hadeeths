@@ -8,6 +8,7 @@ import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/expandable_section.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
@@ -404,7 +405,7 @@ class _Headline extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (sign != null) ...[
-          Icon(
+          AppIcon(
             sign,
             size: 34,
             color: aligned ? scheme.primary : ClothColors.of(context).thread,
@@ -526,12 +527,12 @@ class _CompassSwitch extends StatelessWidget {
           child: running
               ? OutlinedButton.icon(
                   onPressed: compass.stop,
-                  icon: const Icon(Icons.explore_off_outlined),
+                  icon: const AppIcon(Icons.explore_off_outlined),
                   label: Text(l10n.compassStop),
                 )
               : FilledButton.icon(
                   onPressed: compass.start,
-                  icon: const Icon(Icons.explore_outlined),
+                  icon: const AppIcon(Icons.explore_outlined),
                   label: Text(l10n.compassUse),
                 ),
         ),

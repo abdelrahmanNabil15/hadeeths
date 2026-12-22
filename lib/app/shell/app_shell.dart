@@ -9,6 +9,7 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
 import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
@@ -285,8 +286,7 @@ class _AppShellState extends State<AppShell> {
               destinations: [
                 for (final tab in _tabs)
                   GlassDestination(
-                    icon: _icon(tab, selected: false),
-                    selectedIcon: _icon(tab, selected: true),
+                    glyph: _glyph(tab),
                     label: _label(l10n, tab),
                   ),
               ],
@@ -361,17 +361,13 @@ class _AppShellState extends State<AppShell> {
     ShellTab.more => l10n.navMore,
   };
 
-  static IconData _icon(ShellTab tab, {required bool selected}) =>
-      switch (tab) {
-        ShellTab.home => selected ? Icons.home_rounded : Icons.home_outlined,
-        ShellTab.hadiths =>
-          selected ? Icons.menu_book : Icons.menu_book_outlined,
-        ShellTab.quran =>
-          selected ? Icons.auto_stories : Icons.auto_stories_outlined,
-        ShellTab.prayer => selected ? Icons.mosque : Icons.mosque_outlined,
-        ShellTab.more =>
-          selected ? Icons.grid_view_rounded : Icons.grid_view_outlined,
-      };
+  static ArtGlyph _glyph(ShellTab tab) => switch (tab) {
+    ShellTab.home => ArtGlyph.home,
+    ShellTab.hadiths => ArtGlyph.hadith,
+    ShellTab.quran => ArtGlyph.mushaf,
+    ShellTab.prayer => ArtGlyph.prayer,
+    ShellTab.more => ArtGlyph.more,
+  };
 }
 
 /// Tells the shell when a section's stack changes, so back handling stays correct.

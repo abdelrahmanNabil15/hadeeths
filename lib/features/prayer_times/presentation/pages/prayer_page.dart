@@ -10,6 +10,7 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
@@ -95,7 +96,7 @@ class _TimesView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.place_outlined, color: scheme.onSurfaceVariant),
+                  AppIcon(Icons.place_outlined, color: scheme.onSurfaceVariant),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(

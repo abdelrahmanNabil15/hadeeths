@@ -13,6 +13,8 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/zone.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -586,7 +588,7 @@ class _Headline extends StatelessWidget {
                 minimumSize: const Size(0, AppSizes.minTouchTarget),
               ),
               onPressed: onChoosePlace,
-              icon: const Icon(Icons.place_outlined),
+              icon: const AppIcon(Icons.place_outlined),
               label: Text(l10n.homeChoosePlaceAction),
             ),
           ],
@@ -603,7 +605,7 @@ class _Headline extends StatelessWidget {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Row(
               children: [
-                Icon(
+                AppIcon(
                   Icons.place_outlined,
                   size: 16,
                   color: soft,
@@ -804,7 +806,7 @@ class _PrayerMark extends StatelessWidget {
         ),
       ),
       child: done
-          ? Icon(Icons.check_rounded, size: 18, color: scheme.onPrimary)
+          ? AppIcon(Icons.check_rounded, size: 18, color: scheme.onPrimary)
           : null,
     );
     final nameText = Text(
@@ -968,7 +970,7 @@ class _AdhkarNow extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Icon(style.icon, color: colors.onHero),
+                            AppIcon(style.icon, color: colors.onHero),
                           ],
                         ),
                       ),
@@ -999,7 +1001,7 @@ class _AdhkarNow extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(
+                      AppIcon(
                         // Points forward: mirrored in Arabic by the icon itself.
                         Icons.chevron_right_rounded,
                         color: colors.onHeroMuted,
@@ -1076,7 +1078,7 @@ class _ContinueQuran extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
+                AppIcon(
                   // Points forward: mirrored in Arabic by the icon itself.
                   Icons.chevron_right_rounded,
                   color: scheme.onSurfaceVariant,
@@ -1232,11 +1234,7 @@ class _ToolButton extends StatelessWidget {
                         ],
                 ),
                 alignment: Alignment.center,
-                child: ToolGlyphIcon(
-                  tool.glyph,
-                  color: scheme.primary,
-                  size: 26,
-                ),
+                child: ArtIcon(tool.glyph.art, size: 38),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(

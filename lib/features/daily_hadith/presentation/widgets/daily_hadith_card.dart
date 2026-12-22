@@ -6,6 +6,7 @@ import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/ornament_divider.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
@@ -110,7 +111,7 @@ class _HadithCard extends StatelessWidget {
                     style: type.meta.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-                Icon(
+                AppIcon(
                   AppIcons.chevron,
                   size: AppSizes.iconSmall,
                   color: scheme.onSurfaceVariant,

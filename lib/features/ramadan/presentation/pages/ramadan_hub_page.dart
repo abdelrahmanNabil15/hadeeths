@@ -5,6 +5,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/cloth_emblem.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
@@ -385,7 +386,7 @@ class _HubItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Icon(
+                  AppIcon(
                     Directionality.of(context) == TextDirection.rtl
                         ? Icons.chevron_left
                         : Icons.chevron_right,

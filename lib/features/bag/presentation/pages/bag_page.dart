@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
@@ -102,7 +103,7 @@ class _BagScaffoldState extends State<_BagScaffold> {
                           tooltip: l10n.bagEdit,
                           style: TentAction.style,
                           color: ClothColors.of(context).cream,
-                          icon: const Icon(Icons.edit_outlined),
+                          icon: const AppIcon(Icons.edit_outlined),
                           onPressed: () => setState(() => _editing = true),
                         ),
                       ),

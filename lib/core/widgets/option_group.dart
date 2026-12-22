@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 
 /// A mutually exclusive list of choices on one [AppCard]; the chosen one shows a check mark and a
@@ -99,7 +100,7 @@ class OptionGroup<T> extends StatelessWidget {
                     ),
                   ),
                   if (isSelected)
-                    Icon(AppIcons.selected, color: scheme.primary),
+                    AppIcon(AppIcons.selected, color: scheme.primary),
                 ],
               ),
             ),
