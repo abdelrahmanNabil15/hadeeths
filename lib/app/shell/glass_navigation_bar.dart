@@ -140,6 +140,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   /// Where the finger is, as a fraction like [_position]; the lens trails it by a hair.
   double _finger = 0;
+  bool _following = false;
   double _width = 0;
   final double _height = GlassNavigationBar.height;
 
@@ -152,12 +153,6 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     mass: 1,
     stiffness: 320,
     ratio: 0.78,
-  );
-
-  /// Keeps the lens under a sliding finger, close behind it.
-  static final _followSpring = SpringDescription.withDampingRatio(
-    mass: 1,
-    stiffness: 1400,
   );
 
   @override
@@ -188,6 +183,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   }
 
   void _glideTo(double target) {
+    _following = false;
     if (context.reduceMotion) {
       _position.value = target;
       _setLifted(false);
@@ -273,6 +269,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     if (!_held) return;
     _dragging = true;
     _target = null;
+    _following = false;
     _setLifted(true);
     _follow(details.localPosition);
   }
@@ -283,15 +280,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   void _follow(Offset local) {
     _finger = _fractionAt(local);
-    _position.animateWith(
-      SpringSimulation(
-        _followSpring,
-        _position.value,
-        _finger,
-        _position.velocity,
-        snapToEnd: true,
-      ),
-    );
+    // One run for the whole slide: starting a new one on every move would never let it get past
+    // its first, still, frame.
+    if (_following) return;
+    _following = true;
+    _position.animateWith(_Follow(_position.value, () => _finger));
   }
 
   void _dragEnd([DragEndDetails? _]) {
@@ -510,6 +503,38 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       shadow: LiquidGlassShadow(blur: 24, opacity: light ? 0.16 : 0.3),
     );
   }
+}
+
+/// Runs after a target that keeps moving, closing most of the gap within two or three frames.
+class _Follow extends Simulation {
+  _Follow(this._x, this._target);
+
+  final double Function() _target;
+  double _x;
+  double _velocity = 0;
+  double _time = 0;
+
+  static const _rate = 45.0;
+
+  @override
+  double x(double time) {
+    final dt = time - _time;
+    if (dt > 0) {
+      final target = _target();
+      final next = target + (_x - target) * math.exp(-_rate * dt);
+      _velocity = (next - _x) / dt;
+      _x = next;
+      _time = time;
+    }
+    return _x;
+  }
+
+  @override
+  double dx(double time) => _velocity;
+
+  /// Lasts as long as the finger is down.
+  @override
+  bool isDone(double time) => false;
 }
 
 /// A flat tint at rest that clears into a bright-rimmed drop of glass as it lifts.

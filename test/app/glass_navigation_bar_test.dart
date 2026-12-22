@@ -239,6 +239,26 @@ void main() {
     expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
   });
 
+  testWidgets('the glass stays under a finger that never stops moving', (
+    tester,
+  ) async {
+    await pump(tester);
+    final from = centerOf(tester, 'Hadiths'), to = centerOf(tester, 'More');
+    final gesture = await tester.startGesture(from);
+    await frames(tester, 4);
+    // A real finger reports a new place on every frame.
+    for (var i = 1; i <= 30; i++) {
+      final finger = Offset.lerp(from, to, i / 30)!;
+      await gesture.moveTo(finger);
+      await frames(tester, 1);
+      if (i > 10) {
+        expect(highlight(tester).center.dx, closeTo(finger.dx, 20));
+      }
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a slide that ends where it began changes nothing', (
     tester,
   ) async {
