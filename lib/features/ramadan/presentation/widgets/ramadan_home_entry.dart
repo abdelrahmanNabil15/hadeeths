@@ -11,6 +11,7 @@ import 'package:mynewapp/core/widgets/petal_medallion.dart';
 import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/ramadan_tent.dart';
+import 'package:mynewapp/core/widgets/still_paint.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
@@ -102,7 +103,7 @@ class _BigCard extends StatelessWidget {
       child: PressableScale(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.sheet),
-          child: CustomPaint(
+          child: StillPaint(
             painter: _PanelPainter(cloth),
             child: Material(
               type: MaterialType.transparency,
@@ -239,7 +240,7 @@ class _HubRow extends StatelessWidget {
           child: InkWell(
             canRequestFocus: false,
             onTap: onTap,
-            child: CustomPaint(
+            child: StillPaint(
               painter: _EdgePainter(cloth),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
