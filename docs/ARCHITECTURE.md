@@ -111,11 +111,13 @@ The bar (`GlassNavigationBar`) is a liquid-glass capsule floating over the secti
 pages run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
 `EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
 the bar. Its sizes follow iOS 26's own tab bar (62 high, 21 from the sides and bottom, a full capsule highlight), and so does its
-behaviour: touching it lifts the highlight into a `LiquidGlassMotionPill` that runs to the section under the finger and follows
+behaviour: touching it lifts the highlight into a drop of glass that runs to the section under the finger and follows
 it; the icon under the lens grows and takes the accent colour, and letting go chooses the section (start-to-end, so it mirrors in
-Arabic). The spring values are tuned by eye; Apple does not publish its own. The pill runs under the icons and labels, so the
-section being chosen is never hidden. The glass comes from `liquid_glass_easy` (pinned to 5.2.0); without its shaders it falls back
-to frosted "lite" glass, and `main.dart` loads them before `runApp` and never fails start-up on them. The bar is still a Material
+Arabic). The spring values are tuned by eye; Apple does not publish its own. It runs under the icons and labels, so the section
+being chosen is never hidden. For smooth slides the drop is painted rather than a second lens, only the sections it is over are
+rebuilt, and on Android the capsule is one backdrop blur; iOS keeps the `liquid_glass_easy` lens (pinned to 5.2.0; `main.dart`
+loads its shaders before `runApp` and never fails start-up on them). Everything visible is drawn again on each frame of a slide,
+so costly still pictures (the Home sky, the Ramadan entry's cloth) go through `StillPaint`, which keeps them as an image. The bar is still a Material
 `NavigationBar` inside, so semantics and RTL are the system's. With "increase contrast" it is a solid capsule with no glass, and
 with "remove animations" the selection jumps and never lifts.
 In the mushaf (both reading modes) the bar slides out of the way: the reader is wrapped in `HidesBarOnScroll`

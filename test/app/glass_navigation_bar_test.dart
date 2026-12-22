@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
@@ -80,9 +81,16 @@ void main() {
   Rect highlight(WidgetTester tester) =>
       tester.getRect(find.byKey(GlassNavigationBar.highlightKey));
 
-  bool lifted(WidgetTester tester) => tester
-      .widget<LiquidGlassMotionPill>(find.byType(LiquidGlassMotionPill))
-      .active;
+  // Lifted, the highlight stands clearly taller than it does at rest.
+  bool lifted(WidgetTester tester) =>
+      highlight(tester).height >
+      GlassNavigationBar.height - 2 * GlassNavigationBar.inset + 4;
+
+  Future<void> frames(WidgetTester tester, int count) async {
+    for (var i = 0; i < count; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
 
   Offset centerOf(WidgetTester tester, String label) =>
       tester.getCenter(find.text(label));
@@ -116,8 +124,7 @@ void main() {
     expect(lifted(tester), isFalse);
     final start = highlight(tester).center.dx;
     await tester.tap(find.text('More'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
+    await frames(tester, 7);
     // On its way: lifted, and the resting highlight has moved part of the way.
     expect(lifted(tester), isTrue);
     final moving = highlight(tester).center.dx;
@@ -133,10 +140,9 @@ void main() {
   ) async {
     await pump(tester);
     await tester.tap(find.text('More'));
-    await tester.pump();
     // It used to stay lifted until the spring was fully at rest (over half a second), which
     // read as the bar lagging behind the tap.
-    await tester.pump(const Duration(milliseconds: 250));
+    await frames(tester, 28);
     expect(lifted(tester), isFalse);
     await tester.pumpAndSettle();
     expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
@@ -149,17 +155,17 @@ void main() {
     final stack = tester.widget<Stack>(
       find
           .ancestor(
-            of: find.byType(LiquidGlassMotionPill),
+            of: find.byKey(GlassNavigationBar.highlightKey),
             matching: find.byType(Stack),
           )
-          .first,
+          .at(1),
     );
     bool holds(Widget child, Finder finder) => find
         .descendant(of: find.byWidget(child), matching: finder)
         .evaluate()
         .isNotEmpty;
     final pillLayer = stack.children.indexWhere(
-      (child) => holds(child, find.byType(LiquidGlassMotionPill)),
+      (child) => holds(child, find.byKey(GlassNavigationBar.highlightKey)),
     );
     final buttonsLayer = stack.children.indexWhere(
       (child) => holds(child, find.byType(NavigationBar)),
@@ -173,7 +179,7 @@ void main() {
   ) async {
     final host = await pump(tester);
     final gesture = await tester.startGesture(centerOf(tester, 'More'));
-    await tester.pump();
+    await frames(tester, 8);
     expect(lifted(tester), isTrue);
     await tester.pump(const Duration(seconds: 1));
     // It waits under the finger, still lifted, with nothing chosen yet.
@@ -221,7 +227,7 @@ void main() {
     final host = await pump(tester);
     final gesture = await tester.startGesture(centerOf(tester, 'Hadiths'));
     await gesture.moveBy(const Offset(40, 0));
-    await tester.pump();
+    await frames(tester, 8);
     expect(lifted(tester), isTrue);
     await gesture.moveTo(centerOf(tester, 'More'));
     await tester.pump();
@@ -262,21 +268,43 @@ void main() {
     },
   );
 
-  testWidgets(
-    'glass by default; solid, with no lens, with increased contrast',
-    (tester) async {
-      await pump(tester);
-      expect(find.byType(LiquidGlassLens), findsWidgets);
-      expect(find.byType(LiquidGlassMotionPill), findsOneWidget);
-      await pump(
-        tester,
-        media: const MediaQueryData(size: Size(400, 800), highContrast: true),
-      );
-      expect(find.byType(LiquidGlassLens), findsNothing);
-      expect(find.byType(LiquidGlassMotionPill), findsNothing);
-      expect(find.byKey(GlassNavigationBar.highlightKey), findsOneWidget);
-    },
-  );
+  testWidgets('a slide redraws only the sections the glass is over', (
+    tester,
+  ) async {
+    await pump(tester);
+    ArtIcon icon(ArtGlyph glyph) => tester.widget(
+      find.byWidgetPredicate((w) => w is ArtIcon && w.glyph == glyph),
+    );
+    final far = _destinations.last.glyph;
+    final gesture = await tester.startGesture(centerOf(tester, 'Hadiths'));
+    await gesture.moveBy(const Offset(25, 0));
+    await frames(tester, 60);
+    final farIcon = icon(far), nearIcon = icon(ArtGlyph.hadith);
+    await gesture.moveBy(const Offset(15, 0));
+    await frames(tester, 3);
+    expect(icon(far), same(farIcon));
+    expect(icon(ArtGlyph.hadith), isNot(same(nearIcon)));
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('one blur on Android, the full lens on iOS, none with increased '
+      'contrast', (tester) async {
+    await pump(tester);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.byType(LiquidGlassLens), findsNothing);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await pump(tester);
+    expect(find.byType(LiquidGlassLens), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+    await pump(
+      tester,
+      media: const MediaQueryData(size: Size(400, 800), highContrast: true),
+    );
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(LiquidGlassLens), findsNothing);
+    expect(find.byKey(GlassNavigationBar.highlightKey), findsOneWidget);
+  });
 
   testWidgets('sits above the system inset and gives the page its height', (
     tester,
