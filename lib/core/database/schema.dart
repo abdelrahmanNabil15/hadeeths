@@ -88,4 +88,34 @@ CREATE TABLE bag_log (
   PRIMARY KEY (day, habit)
 ) WITHOUT ROWID''');
   }),
+  Migration(8, 'khatma', (db) {
+    // The user's khatmas (a name they typed, first and last day) and one row per page read, with
+    // the calendar day (yyyy-MM-dd) it was read on; no day for pages read before the khatma
+    // started. Page numbers only, never Quran text.
+    db.execute('''
+CREATE TABLE khatma (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT,
+  template TEXT NOT NULL,
+  start_day TEXT NOT NULL,
+  end_day TEXT NOT NULL CHECK (end_day >= start_day),
+  by_prayer INTEGER NOT NULL CHECK (by_prayer IN (0, 1)),
+  is_active INTEGER NOT NULL CHECK (is_active IN (0, 1)),
+  completed_day TEXT,
+  adjusted_day TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+    db.execute(
+      'CREATE UNIQUE INDEX khatma_one_active ON khatma (is_active) '
+      'WHERE is_active = 1',
+    );
+    db.execute('''
+CREATE TABLE khatma_page (
+  khatma_id TEXT NOT NULL REFERENCES khatma (id) ON DELETE CASCADE,
+  page INTEGER NOT NULL CHECK (page BETWEEN 1 AND 604),
+  read_day TEXT,
+  PRIMARY KEY (khatma_id, page)
+) WITHOUT ROWID''');
+  }),
 ];

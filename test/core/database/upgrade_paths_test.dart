@@ -20,6 +20,10 @@ const _samples = {
   'bag_habit':
       "INSERT INTO bag_habit (habit, enabled, updated_at) VALUES ('wird', 1, 1)",
   'bag_log': "INSERT INTO bag_log (day, habit) VALUES ('2026-10-09', 'wird')",
+  'khatma':
+      "INSERT INTO khatma (id, name, template, start_day, end_day, by_prayer, is_active, created_at, updated_at) VALUES ('k', 'x', 'days', '2026-10-09', '2026-11-09', 0, 1, 1, 1)",
+  'khatma_page':
+      "INSERT INTO khatma_page (khatma_id, page, read_day) VALUES ('k', 1, '2026-10-09')",
 };
 
 Set<String> _tables(Database db) => db

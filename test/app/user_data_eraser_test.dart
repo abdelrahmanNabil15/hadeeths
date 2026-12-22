@@ -57,6 +57,12 @@ void _fill(UserDatabase database) {
     "INSERT INTO bag_habit (habit, enabled, updated_at) VALUES ('wird', 1, 1)",
   );
   db.execute("INSERT INTO bag_log (day, habit) VALUES ('2026-10-09', 'wird')");
+  db.execute(
+    "INSERT INTO khatma (id, name, template, start_day, end_day, by_prayer, is_active, created_at, updated_at) VALUES ('k', 'x', 'days', '2026-10-09', '2026-11-09', 0, 1, 1, 1)",
+  );
+  db.execute(
+    "INSERT INTO khatma_page (khatma_id, page, read_day) VALUES ('k', 1, '2026-10-09')",
+  );
 }
 
 int _rows(UserDatabase database, String table) =>
@@ -76,6 +82,8 @@ void main() {
         'qada_log',
         'bag_habit',
         'bag_log',
+        'khatma',
+        'khatma_page',
       ]) {
         expect(_rows(database, table), 0, reason: table);
       }
@@ -107,6 +115,8 @@ void main() {
         'qada_log',
         'bag_habit',
         'bag_log',
+        'khatma',
+        'khatma_page',
       });
       database.close();
     });
