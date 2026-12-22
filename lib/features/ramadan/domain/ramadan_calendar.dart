@@ -105,6 +105,11 @@ class RamadanCalendar {
     return converter.convert(date, settings)?.month == _shaban;
   }
 
+  /// The day of the Hijri month on [today], or null when the calendar does not cover it.
+  int? dayOfMonth(DateTime today) => converter
+      .convert(DateTime.utc(today.year, today.month, today.day), settings)
+      ?.day;
+
   /// The Ramadan to show on [today]: the current or next one, and the one after once the decor
   /// of the last one has ended. Null when the calendar does not cover it.
   RamadanSeason? seasonFor(DateTime today) {

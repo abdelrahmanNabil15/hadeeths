@@ -54,8 +54,10 @@ struct PrayerWidgetView: View {
   var body: some View {
     let next = entry.snapshot?.next(after: entry.date)
     Group {
-      if let sky = entry.snapshot?.sky, let period = sky.period(at: entry.date) {
-        SkyView(sky: sky, period: period, nextPrayer: next?.next, now: entry.date)
+      if let snapshot = entry.snapshot, let sky = snapshot.sky,
+        let period = sky.period(at: entry.date)
+      {
+        SkyView(sky: sky, period: period, snapshot: snapshot, now: entry.date)
       } else {
         plain(next)
       }
@@ -64,7 +66,7 @@ struct PrayerWidgetView: View {
     .widgetURL(URL(string: "sakina-widget://prayer"))
   }
 
-  /// The ordinary widget: the next prayer and the one after it, as on Android.
+  /// What is left when the snapshot has no period for now: the next prayer and the one after it, as on Android.
   @ViewBuilder
   private func plain(_ next: (next: PrayerTime, then: PrayerTime?)?) -> some View {
     VStack(alignment: .leading, spacing: 4) {

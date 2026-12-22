@@ -743,6 +743,11 @@
   "@dailyHadithRememberHint": {
     "description": "Phase 3 step 3; wording for owner review."
   },
+  "widgetPrayerIn": "{prayer} بعد",
+  "@widgetPrayerIn": {
+    "description": "Home-screen widget, over a countdown to the next prayer; wording for owner review.",
+    "placeholders": { "prayer": { "type": "String" } }
+  },
   "widgetIftarIn": "الإفطار بعد",
   "@widgetIftarIn": {
     "description": "Ramadan home-screen widget; wording for owner review."

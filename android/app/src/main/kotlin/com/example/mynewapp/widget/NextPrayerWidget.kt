@@ -22,8 +22,8 @@ import com.example.mynewapp.R
  * the user allowed exact alarms for reminders, otherwise when the system lets it), after a restart
  * and after a change of clock or time zone. Tapping it opens the app's Prayer section.
  *
- * When the snapshot has a period for now (Ramadan and the days around it), the widget is the sky
- * instead: see [Sky] and [SkyPainter].
+ * It is drawn as the sky of the hour, see [Sky] and [SkyPainter]; the plain card is what is left when
+ * the snapshot has no period for now.
  */
 class NextPrayerWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -102,12 +102,15 @@ class NextPrayerWidget : AppWidgetProvider() {
                 manager.updateAppWidget(
                     id,
                     skyViews(
-                        context, painter, sky, period, content, now, exact,
+                        context, painter, sky, period, snapshot, content, now, exact,
                         (if (w > 0) w else 340).toFloat(), (if (h > 0) h else 170).toFloat(),
                     ),
                 )
             }
-            val redraw = SkySchedule.next(period, nextPrayer, now, exact)
+            var redraw = SkySchedule.next(period, nextPrayer, now, exact)
+            // Ramadan and Eid can begin between two prayers.
+            val start = if (period.kind == SkyKind.PRAYER) sky.nextStart(now) else null
+            if (start != null && start < redraw.atMillis) redraw = Redraw(start, true)
             schedule(context, redraw.atMillis, onTheDot = redraw.onTheDot)
         }
 
@@ -117,6 +120,7 @@ class NextPrayerWidget : AppWidgetProvider() {
             painter: SkyPainter,
             sky: Sky,
             period: SkyPeriod,
+            snapshot: WidgetSnapshot,
             content: WidgetContent,
             now: Long,
             exact: Boolean,
@@ -124,20 +128,29 @@ class NextPrayerWidget : AppWidgetProvider() {
             h: Float,
         ): RemoteViews {
             val next = (content as? WidgetContent.Next)?.next
+            val then = (content as? WidgetContent.Next)?.then
+                ?.let { "${snapshot.thenLabel} ${it.name} ${latinDigits(it.time)}" }.orEmpty()
+            val ordinary = period.kind == SkyKind.PRAYER
             val footer = period.footer.ifEmpty { next?.let { "${it.name} ${latinDigits(it.time)}" }.orEmpty() }
             val counting = SkySchedule.showsCountdown(period, now, exact)
             val words = when {
+                // One row high there is no footer, so the name comes with its time.
+                ordinary && counting ->
+                    SkyWords(if (h < 110) period.caption else period.heading, null, footer, then)
+                ordinary -> SkyWords("", period.caption, "", then)
                 counting -> SkyWords(period.heading, null, footer, period.caption)
                 period.countsDown -> SkyWords("", footer, "", period.caption)
                 else -> SkyWords(period.heading, period.main, footer, period.caption)
             }
+            val prayers = if (ordinary) prayersOf(snapshot, sky, period.toMillis) else emptyList()
             val views = RemoteViews(context.packageName, R.layout.widget_next_prayer)
             views.setViewVisibility(R.id.widget_plain, View.GONE)
             views.setViewVisibility(R.id.widget_sky, View.VISIBLE)
-            views.setImageViewBitmap(R.id.widget_sky, painter.paint(sky, period, words, now, w, h))
+            views.setImageViewBitmap(R.id.widget_sky, painter.paint(sky, period, words, prayers, now, w, h))
             views.setContentDescription(
                 R.id.widget_sky,
-                listOf(words.caption, words.heading, words.main.orEmpty(), words.footer)
+                (if (ordinary) listOf(period.caption, then)
+                else listOf(words.caption, words.heading, words.main.orEmpty(), words.footer))
                     .filter { it.isNotEmpty() }
                     .joinToString("\n"),
             )
@@ -157,6 +170,14 @@ class NextPrayerWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, openPrayer(context))
             return views
         }
+
+        /** The five prayers under the ordinary sky, with [nextMillis] as the coming one. */
+        private fun prayersOf(snapshot: WidgetSnapshot, sky: Sky, nextMillis: Long): List<SkyPrayer> =
+            sky.prayersOfDay(nextMillis).mapNotNull { at ->
+                snapshot.times.firstOrNull { it.atMillis == at }?.let {
+                    SkyPrayer(it.name, clockOnly(latinDigits(it.time)), at < nextMillis, at == nextMillis)
+                }
+            }
 
         /** Offers the widget at the size of the sky, or at its ordinary one. */
         private fun offer(context: Context, sky: Boolean) {

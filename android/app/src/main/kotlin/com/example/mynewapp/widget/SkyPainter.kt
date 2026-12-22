@@ -21,9 +21,12 @@ import kotlin.math.sqrt
 /** The words painted on the sky. [main] is null when a live countdown lies over the middle. */
 data class SkyWords(val heading: String, val main: String?, val footer: String, val caption: String)
 
+/** One of the five under the ordinary sky. */
+data class SkyPrayer(val name: String, val time: String, val past: Boolean, val next: Boolean)
+
 /**
- * Paints the Ramadan sky: the sun on its arc from Fajr to Maghrib (the moon until Fajr), lanterns
- * that light at Maghrib, the skyline, and a bead for each fast. Sizes are in dp; the middle of the
+ * Paints the sky: the sun on its arc from Fajr to Maghrib (the moon until Fajr), the skyline and
+ * the five prayers; in Ramadan lanterns that light at Maghrib and a bead for each fast. Sizes are in dp; the middle of the
  * picture is kept for the countdown, which is a live view over it.
  */
 class SkyPainter(context: Context) {
@@ -34,7 +37,9 @@ class SkyPainter(context: Context) {
     private val amiri = fonts.amiri
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    fun paint(sky: Sky, period: SkyPeriod, words: SkyWords, now: Long, w: Float, h: Float): Bitmap {
+    fun paint(
+        sky: Sky, period: SkyPeriod, words: SkyWords, prayers: List<SkyPrayer>, now: Long, w: Float, h: Float,
+    ): Bitmap {
         // Never more than the system's limit for a widget's pictures.
         val scale = min(density, sqrt(MAX_PIXELS / (w * h)))
         val bitmap = Bitmap.createBitmap(
@@ -45,7 +50,7 @@ class SkyPainter(context: Context) {
         val canvas = Canvas(bitmap)
         canvas.scale(scale, scale)
         canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, 26f, 26f, Path.Direction.CW) })
-        Scene(canvas, sky, period, words, now, w, h).draw()
+        Scene(canvas, sky, period, words, prayers, now, w, h).draw()
         return bitmap
     }
 
@@ -54,6 +59,7 @@ class SkyPainter(context: Context) {
         val sky: Sky,
         val period: SkyPeriod,
         val words: SkyWords,
+        val prayers: List<SkyPrayer>,
         val now: Long,
         val w: Float,
         val h: Float,
@@ -64,7 +70,11 @@ class SkyPainter(context: Context) {
         val dark = sky.night(now)
         val lit = if (sky.lanternsLit(now)) 1f else 0f
         val mid = h / 2
-        val ground = if (compact) h - 9 else h - 24 * u
+        val ordinary = period.kind == SkyKind.PRAYER
+
+        /** On a lower widget their names would be too small to read: the one after next is named instead. */
+        val five = ordinary && wide && h >= 140
+        val ground = if (compact) h - 9 else h - (if (five) 36 else 24) * u
 
         fun draw() {
             background()
@@ -76,6 +86,7 @@ class SkyPainter(context: Context) {
             when (period.kind) {
                 SkyKind.EID -> bunting()
                 SkyKind.BEFORE -> countdownLanterns()
+                SkyKind.PRAYER -> Unit
                 else -> cornerLanterns()
             }
             if (!compact) foot()
@@ -158,8 +169,9 @@ class SkyPainter(context: Context) {
             val base = ground - (if (wide) 16 else 34) * u
             val ry = base - (if (wide) 24 else 26) * u
             val box = RectF(w / 2 - rx, base - ry, w / 2 + rx, base + ry)
-            val done = if (period.kind == SkyKind.IFTAR) 1f else period.progress(now)
-            val sun = period.kind != SkyKind.NIGHT
+            val today = if (ordinary) sky.arc(now) else null
+            val done = today?.progress ?: if (period.kind == SkyKind.IFTAR) 1f else period.progress(now)
+            val sun = today?.sun ?: (period.kind != SkyKind.NIGHT)
             // From the right horizon to the left one: angles run backwards from 0.
             paint.style = Paint.Style.STROKE
             paint.strokeCap = Paint.Cap.ROUND
@@ -297,14 +309,15 @@ class SkyPainter(context: Context) {
             }
         }
 
-        /** Under the skyline: a bead for each fast, or a line of text. */
+        /** Under the skyline: the five prayers, a bead for each fast, or a line of text. */
         private fun foot() {
             val y = (ground + h) / 2 + 1
             if (period.kind == SkyKind.BEFORE || period.kind == SkyKind.EID) {
                 write(words.footer, y, 12 * min(u, 1.2f), Color.WHITE, cairo, 600)
                 return
             }
-            if (!wide) {
+            if (five) return fivePrayers()
+            if (!wide || ordinary) {
                 write(words.caption, y, 11.5f * u, 0xFFFFE3A0.toInt(), cairo, 700)
                 return
             }
@@ -335,6 +348,22 @@ class SkyPainter(context: Context) {
             }
         }
 
+        /** From the right in Arabic, from the left otherwise; the coming one in gold. */
+        private fun fivePrayers() {
+            val rtl = prayers.any { p -> p.name.any { it in '\u0600'..'\u06FF' } }
+            val column = (w - 24) / 5
+            prayers.forEachIndexed { i, p ->
+                val x = 12 + column * ((if (rtl) 4 - i else i) + 0.5f)
+                val color = if (p.next) 0xFFFFE3A0.toInt() else Color.WHITE
+                val alpha = if (p.past) 0.65f else 1f
+                val size = 10.5f * min(u, 1.3f) * fontScale
+                val gap = 7f * min(u, 1.3f) * fontScale
+                val y = (ground + h) / 2 - 1
+                write(p.name, y - gap, size, color, cairo, if (p.next) 700 else 600, column - 4, x, alpha)
+                write(p.time, y + gap, size, color, cairo, if (p.next) 700 else 600, column - 4, x, alpha)
+            }
+        }
+
         private fun text() {
             val main = words.main
             if (compact) {
@@ -362,6 +391,7 @@ class SkyPainter(context: Context) {
         /** [text] centred on [y], smaller when it would not fit. */
         private fun write(
             text: String, y: Float, size: Float, color: Int, face: Typeface, weight: Int, room: Float = w - 60,
+            x: Float = w / 2, alpha: Float = 1f,
         ) {
             if (text.isEmpty()) return
             val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
@@ -371,9 +401,10 @@ class SkyPainter(context: Context) {
             if (width > room) p.textSize = size * room / width
             p.textAlign = Paint.Align.CENTER
             p.color = color
+            p.alpha = (255 * alpha).toInt()
             p.setShadowLayer(3f, 0f, 1f, 0x66000000)
             val metrics = p.fontMetrics
-            c.drawText(text, w / 2, y - (metrics.ascent + metrics.descent) / 2, p)
+            c.drawText(text, x, y - (metrics.ascent + metrics.descent) / 2, p)
         }
 
         private fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: Int, width: Float, alpha: Float) {

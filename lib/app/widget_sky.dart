@@ -10,7 +10,7 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// How long the widget says it is time for iftar before it starts counting to the end of suhoor.
 const widgetIftarMinutes = 25;
 
-/// The extra lines that turn the home-screen widget into the Ramadan sky. The widget has no Hijri
+/// The extra lines that turn the home-screen widget into a living sky. The widget has no Hijri
 /// and no language logic: it finds the line for the moment it draws and shows what the line says.
 ///
 /// ```text
@@ -18,10 +18,14 @@ const widgetIftarMinutes = 25;
 /// sky\t<from>\t<to>\t<arc start>\t<kind>\t<day>\t<of>\t<heading>\t<main>\t<footer>\t<caption>
 /// ```
 ///
-/// Kinds: `before` (the last ten days before Ramadan; day = days left, of = ten), `fast` (Fajr to
+/// Every day has a `prayer` line from each prayer to the next: it counts down to `to`, its day is that
+/// of the Hijri month (the shape of the moon), its footer the time and its caption name and time.
+/// With [ramadan] other lines lie over those, and the widget prefers them.
+///
+/// Their kinds: `before` (the last ten days before Ramadan; day = days left, of = ten), `fast` (Fajr to
 /// Maghrib; counts down to `to`), `iftar` (just after Maghrib), `night` (counts down to Fajr; its
 /// day is the coming fast) and `eid`. An empty main text means "count down to `to`"; an empty
-/// footer means "the next prayer". A time covered by no line shows the ordinary widget.
+/// footer means "the next prayer". A time covered by no line shows the plain widget.
 ///
 /// Countdown and fasting times use Latin digits, as the imsakiya does.
 List<String> widgetSkyLines({
@@ -31,23 +35,23 @@ List<String> widgetSkyLines({
   required bool use24Hour,
   required DateTime today,
   required int days,
+  required bool ramadan,
 
   /// The times of a local date, or null when they cannot be worked out.
   required PrayerDay? Function(DateTime date) dayOf,
 }) {
   const oneDay = Duration(days: 1);
-  final season = calendar.seasonFor(today);
+  final season = ramadan ? calendar.seasonFor(today) : null;
   final arabic = l10n.localeName.startsWith('ar');
   String clean(String s) => s.replaceAll(RegExp(r'[\t\r\n]'), ' ');
-  String at(PrayerDay day, Prayer prayer) {
-    final time = formatClock(
-      zone.wallClockAt(day[prayer]),
-      arabic: arabic,
-      use24Hour: use24Hour,
-      digits: const Digits(arabicIndic: false),
-    );
-    return '${prayerName(l10n, prayer)} $time';
-  }
+  String clock(DateTime at) => formatClock(
+    zone.wallClockAt(at),
+    arabic: arabic,
+    use24Hour: use24Hour,
+    digits: const Digits(arabicIndic: false),
+  );
+  String at(PrayerDay day, Prayer prayer) =>
+      '${prayerName(l10n, prayer)} ${clock(day[prayer])}';
 
   final lines = <String>[];
   void sky(
@@ -77,6 +81,7 @@ List<String> widgetSkyLines({
     );
   }
 
+  DateTime? previous;
   // From yesterday, whose night may still be running.
   for (var i = -1; i < days; i++) {
     final date = today.add(oneDay * i);
@@ -88,6 +93,21 @@ List<String> widgetSkyLines({
         for (final p in Prayer.values) day[p].millisecondsSinceEpoch,
       ].join('\t'),
     );
+    for (final prayer in Prayer.values) {
+      if (previous != null) {
+        sky(
+          previous,
+          day[prayer],
+          'prayer',
+          day: calendar.dayOfMonth(date) ?? 0,
+          of: 0,
+          heading: l10n.widgetPrayerIn(prayerName(l10n, prayer)),
+          footer: clock(day[prayer]),
+          caption: at(day, prayer),
+        );
+      }
+      previous = day[prayer];
+    }
     if (season == null) continue;
     final midnight = zone.utcFromWallClock(date);
     final nextMidnight = zone.utcFromWallClock(date.add(oneDay));

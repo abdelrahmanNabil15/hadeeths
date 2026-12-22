@@ -1560,6 +1560,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Otherwise it is chosen from all the main categories. This list stays on your phone.';
 
   @override
+  String widgetPrayerIn(String prayer) {
+    return '$prayer in';
+  }
+
+  @override
   String get widgetIftarIn => 'Iftar in';
 
   @override

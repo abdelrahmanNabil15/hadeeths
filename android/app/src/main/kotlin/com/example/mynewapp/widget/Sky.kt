@@ -5,7 +5,10 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** What a stretch of time shows; the names are those lib/app/widget_sky.dart writes. */
-enum class SkyKind { BEFORE, FAST, IFTAR, NIGHT, EID }
+enum class SkyKind { PRAYER, BEFORE, FAST, IFTAR, NIGHT, EID }
+
+/** The sun or the moon, and how far along its arc it is. */
+data class SkyArc(val sun: Boolean, val progress: Float)
 
 /** One `sky` line: what the widget says between two moments. */
 data class SkyPeriod(
@@ -30,12 +33,30 @@ data class SkyPeriod(
 }
 
 /**
- * The Ramadan part of a snapshot: the prayer times that colour the sky and the periods. No Android
+ * The sky part of a snapshot: the prayer times that colour it and the periods. No Android
  * class here, so it is unit-tested on the JVM.
  */
 class Sky(private val days: List<LongArray>, private val periods: List<SkyPeriod>) {
-    fun periodAt(nowMillis: Long): SkyPeriod? =
-        periods.firstOrNull { nowMillis >= it.fromMillis && nowMillis < it.toMillis }
+    /** What to show now: Ramadan and Eid before the ordinary prayer they lie over. */
+    fun periodAt(nowMillis: Long): SkyPeriod? {
+        val current = periods.filter { nowMillis >= it.fromMillis && nowMillis < it.toMillis }
+        return current.firstOrNull { it.kind != SkyKind.PRAYER } ?: current.firstOrNull()
+    }
+
+    /** Where the sun is from Fajr to Maghrib, or the moon from Maghrib to Fajr, 0 to 1. */
+    fun arc(nowMillis: Long): SkyArc {
+        val today = days.lastOrNull { nowMillis >= it[FAJR] } ?: return SkyArc(false, 0.5f)
+        val sun = nowMillis < today[MAGHRIB]
+        val from = if (sun) today[FAJR] else today[MAGHRIB]
+        val to = if (sun) today[MAGHRIB] else today[FAJR] + 24 * 60 * MINUTE
+        return SkyArc(sun, ((nowMillis - from).toFloat() / (to - from)).coerceIn(0f, 1f))
+    }
+
+    /** The five prayers, without sunrise, of the day [prayerMillis] belongs to. */
+    fun prayersOfDay(prayerMillis: Long): List<Long> {
+        val day = days.firstOrNull { prayerMillis in it } ?: return emptyList()
+        return day.filterIndexed { i, _ -> i != SUNRISE }
+    }
 
     /** When the next period starts, for a widget that shows the ordinary view until then. */
     fun nextStart(nowMillis: Long): Long? =
@@ -178,3 +199,6 @@ object SkySchedule {
 /** The sky is written in Latin digits; the ordinary times follow the language of the app. */
 fun latinDigits(text: String): String =
     text.map { if (it in '٠'..'٩') '0' + (it - '٠') else it }.joinToString("")
+
+/** "5:23" of "5:23 PM": under the names of the prayers there is no room for more. */
+fun clockOnly(time: String): String = time.filter { it in '0'..'9' || it == ':' }

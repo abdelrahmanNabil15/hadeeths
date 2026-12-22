@@ -114,12 +114,11 @@ PrayerServices buildPrayerServices({
                 digits: ReminderCoordinator.digitsFor(app, language),
                 use24Hour: env.use24Hour,
                 now: const SystemClock().now(),
-                ramadan: ramadanWidget
-                    ? RamadanCalendar(
-                        converter: const HijriCoreConverter(),
-                        settings: saved.hijri,
-                      )
-                    : null,
+                calendar: RamadanCalendar(
+                  converter: const HijriCoreConverter(),
+                  settings: saved.hijri,
+                ),
+                ramadan: ramadanWidget,
               );
             },
           ),

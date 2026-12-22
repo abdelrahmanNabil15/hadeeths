@@ -1,13 +1,47 @@
 import SwiftUI
 import WidgetKit
 
-/// The Ramadan sky, as SkyPainter.kt paints it on Android: the sun on its arc from Fajr to Maghrib
-/// (the moon until Fajr), lanterns that light at Maghrib, the skyline, and a bead for each fast.
+/// One of the five under the ordinary sky.
+struct SkyPrayer {
+  let name: String
+  let time: String
+  let past: Bool
+  let next: Bool
+}
+
+/// The sky, as SkyPainter.kt paints it on Android: the sun on its arc from Fajr to Maghrib (the moon
+/// until Fajr), the skyline and the five prayers; in Ramadan lanterns that light at Maghrib and a bead
+/// for each fast.
 struct SkyView: View {
   let sky: Sky
   let period: SkyPeriod
-  let nextPrayer: PrayerTime?
+  let snapshot: WidgetSnapshot
   let now: Date
+
+  private var ordinary: Bool { period.kind == .prayer }
+  private var nextPrayer: PrayerTime? { snapshot.next(after: now)?.next }
+
+  /// "Then Dhuhr 12:02 PM".
+  private var following: String {
+    snapshot.next(after: now)?.then
+      .map { "\(snapshot.thenLabel) \($0.name) \(latinDigits($0.time))" } ?? ""
+  }
+
+  private var prayers: [SkyPrayer] {
+    guard ordinary else { return [] }
+    return sky.prayersOfDay(period.to).compactMap { at in
+      snapshot.times.first { $0.at == at }.map {
+        SkyPrayer(
+          name: $0.name, time: clockOnly(latinDigits($0.time)), past: at < period.to,
+          next: at == period.to)
+      }
+    }
+  }
+
+  private var spoken: [String] {
+    ordinary
+      ? [period.caption, following] : [period.caption, period.heading, period.main, footer]
+  }
 
   private var footer: String {
     if !period.footer.isEmpty { return period.footer }
@@ -16,7 +50,8 @@ struct SkyView: View {
 
   var body: some View {
     GeometryReader { proxy in
-      let scene = SkyScene(size: proxy.size, sky: sky, period: period, footer: footer, now: now)
+      let scene = SkyScene(size: proxy.size, sky: sky, period: period, footer: footer,
+        caption: ordinary ? following : period.caption, prayers: prayers, now: now)
       ZStack {
         Canvas { context, _ in scene.draw(in: context) }
           .accessibilityHidden(true)
@@ -38,8 +73,7 @@ struct SkyView: View {
     .environment(\.locale, Locale(identifier: "en_US"))
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
-      [period.caption, period.heading, period.main, footer]
-        .filter { !$0.isEmpty }.joined(separator: "\n"))
+      spoken.filter { !$0.isEmpty }.joined(separator: "\n"))
   }
 
   private var countdown: Text {
@@ -57,25 +91,35 @@ struct SkyScene {
   let sky: Sky
   let period: SkyPeriod
   let footer: String
+  let caption: String
+  let prayers: [SkyPrayer]
   let now: Date
   private let wide: Bool
   private let u: CGFloat
   private let dark: Double
   private let lit: Double
+  /// On a lower widget their names would be too small to read: the one after next is named instead.
+  private let five: Bool
   private let ground: CGFloat
 
-  init(size: CGSize, sky: Sky, period: SkyPeriod, footer: String, now: Date) {
+  init(
+    size: CGSize, sky: Sky, period: SkyPeriod, footer: String, caption: String,
+    prayers: [SkyPrayer], now: Date
+  ) {
     w = max(1, size.width)
     h = max(1, size.height)
     self.sky = sky
     self.period = period
     self.footer = footer
+    self.caption = caption
+    self.prayers = prayers
     self.now = now
     wide = w >= 250
     u = min(1.6, max(0.6, min(h / 170, w / (wide ? 340 : 170))))
     dark = sky.night(at: now)
     lit = sky.lanternsLit(at: now) ? 1 : 0
-    ground = h - 24 * u
+    five = period.kind == .prayer && wide && h >= 140
+    ground = h - (five ? 36 : 24) * u
   }
 
   /// The size of the countdown laid over the middle.
@@ -96,6 +140,7 @@ struct SkyScene {
     switch period.kind {
     case .eid: bunting(c)
     case .before: countdownLanterns(c)
+    case .prayer: break
     default: cornerLanterns(c)
     }
     foot(c)
@@ -192,8 +237,9 @@ struct SkyScene {
     func point(_ t: Double) -> CGPoint {
       CGPoint(x: w / 2 + rx * CGFloat(cos(.pi * t)), y: base - ry * CGFloat(sin(.pi * t)))
     }
-    let done = period.kind == .iftar ? 1 : period.progress(at: now)
-    let sun = period.kind != .night
+    let ordinary = period.kind == .prayer ? sky.arc(at: now) : nil
+    let done = ordinary?.progress ?? (period.kind == .iftar ? 1 : period.progress(at: now))
+    let sun = ordinary?.sun ?? (period.kind != .night)
     var dot = done + 0.02
     while dot < 1 {
       let p = point(dot)
@@ -320,15 +366,19 @@ struct SkyScene {
 
   // MARK: Words
 
-  /// Under the skyline: a bead for each fast, or a line of text.
+  /// Under the skyline: the five prayers, a bead for each fast, or a line of text.
   private func foot(_ c: GraphicsContext) {
     let y = (ground + h) / 2 + 1
     if period.kind == .before || period.kind == .eid {
       write(c, footer, y, WidgetFont.cairo(12 * min(u, 1.2), 600), .white)
       return
     }
+    if five {
+      fivePrayers(c)
+      return
+    }
     guard wide, period.of > 1 else {
-      write(c, period.caption, y, WidgetFont.cairo(11.5 * u, 700), Color(hex: 0xFFE3A0))
+      write(c, caption, y, WidgetFont.cairo(11.5 * u, 700), Color(hex: 0xFFE3A0))
       return
     }
     let pad: CGFloat = 20
@@ -345,6 +395,24 @@ struct SkyScene {
       } else {
         c.stroke(bead, with: .color(.white.opacity(0.5)), lineWidth: 0.9)
       }
+    }
+  }
+
+  /// From the right in Arabic, from the left otherwise; the coming one in gold.
+  private func fivePrayers(_ c: GraphicsContext) {
+    let rightToLeft = prayers.contains { prayer in
+      prayer.name.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }
+    }
+    let column = (w - 24) / 5
+    let size = 10.5 * min(u, 1.3)
+    let gap = 7 * min(u, 1.3)
+    let y = (ground + h) / 2 - 1
+    for (i, prayer) in prayers.enumerated() {
+      let x = 12 + column * (CGFloat(rightToLeft ? 4 - i : i) + 0.5)
+      let color = prayer.next ? Color(hex: 0xFFE3A0) : Color.white.opacity(prayer.past ? 0.65 : 1)
+      let font = WidgetFont.cairo(size, prayer.next ? 700 : 600)
+      write(c, prayer.name, y - gap, font, color, room: column - 4, x: x)
+      write(c, prayer.time, y + gap, font, color, room: column - 4, x: x)
     }
   }
 
@@ -367,7 +435,7 @@ struct SkyScene {
   /// `text` centred on `y`, smaller when it would not fit.
   private func write(
     _ c: GraphicsContext, _ text: String, _ y: CGFloat, _ font: Font, _ color: Color,
-    room: CGFloat? = nil
+    room: CGFloat? = nil, x: CGFloat? = nil
   ) {
     guard !text.isEmpty else { return }
     var c = c
@@ -375,7 +443,7 @@ struct SkyScene {
     let size = words.measure(in: CGSize(width: 2000, height: 400))
     let fit = min(1, (room ?? w - 60) / max(1, size.width))
     c.addFilter(.shadow(color: .black.opacity(0.4), radius: 1.5, y: 1))
-    c.translateBy(x: w / 2, y: y)
+    c.translateBy(x: x ?? w / 2, y: y)
     c.scaleBy(x: fit, y: fit)
     c.draw(words, at: .zero, anchor: .center)
   }

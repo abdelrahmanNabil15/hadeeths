@@ -110,4 +110,27 @@ class SkyTest {
         assertEquals("3:13 م", latinDigits("٣:١٣ م"))
         assertEquals("5:46 PM", latinDigits("5:46 PM"))
     }
+
+    @Test
+    fun anOrdinaryPrayerGivesWayToRamadanAndEid() {
+        val isha = "sky\t${1132 * m}\t${1755 * m}\t${1132 * m}\tprayer\t3\t0\tFajr in\t\t5:15 AM\tFajr 5:15 AM"
+        val s = snapshot(day(0), day(1), isha, eid).sky!!
+        assertEquals(SkyKind.PRAYER, s.periodAt(1439 * m)!!.kind)
+        assertEquals("Eid begins before the prayer", SkyKind.EID, s.periodAt(1440 * m)!!.kind)
+        assertEquals(1440 * m, s.nextStart(1300 * m))
+    }
+
+    @Test
+    fun theSunThenTheMoonCrossAnOrdinaryDay() {
+        assertEquals(SkyArc(true, 0.5f), sky.arc(685 * m))
+        assertEquals(SkyArc(false, 0f), sky.arc(1055 * m))
+        assertEquals("after midnight the same night goes on", 0.55f, sky.arc(1440 * m).progress, 0.001f)
+    }
+
+    @Test
+    fun namesTheFivePrayersOfTheDay() {
+        assertEquals(listOf(315, 729, 912, 1055, 1132).map { it * m }, sky.prayersOfDay(400 * m))
+        assertEquals("after Isha those of tomorrow", 1755 * m, sky.prayersOfDay(1755 * m).first())
+        assertEquals("5:23", clockOnly("5:23 ص"))
+    }
 }

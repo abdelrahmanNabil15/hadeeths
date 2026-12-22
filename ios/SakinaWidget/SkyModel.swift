@@ -61,7 +61,7 @@ struct WidgetSnapshot {
 }
 
 enum SkyKind: String {
-  case before, fast, iftar, night, eid
+  case prayer, before, fast, iftar, night, eid
 }
 
 /// What the widget says between two moments.
@@ -147,8 +147,25 @@ struct Sky {
     periods = lines.compactMap(SkyPeriod.init).sorted { $0.from < $1.from }
   }
 
+  /// What to show now: Ramadan and Eid before the ordinary prayer they lie over.
   func period(at now: Date) -> SkyPeriod? {
-    periods.first { now >= $0.from && now < $0.to }
+    let current = periods.filter { now >= $0.from && now < $0.to }
+    return current.first { $0.kind != .prayer } ?? current.first
+  }
+
+  /// Where the sun is from Fajr to Maghrib, or the moon from Maghrib to Fajr, 0 to 1.
+  func arc(at now: Date) -> (sun: Bool, progress: Double) {
+    guard let today = days.last(where: { now >= $0[0] }) else { return (false, 0.5) }
+    let sun = now < today[4]
+    let from = sun ? today[0] : today[4]
+    let to = sun ? today[4] : today[0].addingTimeInterval(24 * 60 * Self.minute)
+    return (sun, min(1, max(0, now.timeIntervalSince(from) / to.timeIntervalSince(from))))
+  }
+
+  /// The five prayers, without sunrise, of the day `prayer` belongs to.
+  func prayersOfDay(_ prayer: Date) -> [Date] {
+    guard let day = days.first(where: { $0.contains(prayer) }) else { return [] }
+    return [day[0]] + day[2...]
   }
 
   /// The four colours of the sky, from its top to the horizon.
@@ -210,6 +227,11 @@ func latinDigits(_ text: String) -> String {
       }
       return Character(String(digit))
     })
+}
+
+/// "5:23" of "5:23 PM": under the names of the prayers there is no room for more.
+func clockOnly(_ time: String) -> String {
+  time.filter { ("0"..."9").contains($0) || $0 == ":" }
 }
 
 /// The khatma on one day.

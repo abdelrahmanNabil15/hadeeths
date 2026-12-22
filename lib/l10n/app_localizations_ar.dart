@@ -1570,6 +1570,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'وإلا فيُختار من التصنيفات الرئيسية كلها. تبقى هذه القائمة على هاتفك فقط.';
 
   @override
+  String widgetPrayerIn(String prayer) {
+    return '$prayer بعد';
+  }
+
+  @override
   String get widgetIftarIn => 'الإفطار بعد';
 
   @override

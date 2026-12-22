@@ -29,7 +29,8 @@ List<String> _lines(DateTime date, {String language = 'ar', bool on = true}) {
     digits: const Digits(arabicIndic: true),
     use24Hour: false,
     now: date.add(const Duration(hours: 10)),
-    ramadan: on ? _calendar : null,
+    calendar: _calendar,
+    ramadan: on,
   )!.split('\n');
 }
 
@@ -46,8 +47,14 @@ typedef _Sky = ({
   String caption,
 });
 
+/// The lines of Ramadan and Eid.
 List<_Sky> _sky(DateTime date, {String language = 'ar'}) => [
-  for (final l in _lines(date, language: language))
+  for (final s in _all(date, language: language))
+    if (s.kind != 'prayer') s,
+];
+
+List<_Sky> _all(DateTime date, {String language = 'ar', bool on = true}) => [
+  for (final l in _lines(date, language: language, on: on))
     if (l.split('\t') case [
       'sky',
       final from,
@@ -78,17 +85,34 @@ List<_Sky> _sky(DateTime date, {String language = 'ar'}) => [
 void main() {
   DateTime day(int n) => _season.start.add(Duration(days: n - 1));
 
-  test('without Ramadan mode nothing is added', () {
-    final lines = _lines(day(3), on: false);
-    expect(lines, hasLength(3 + widgetSnapshotDays * 6));
-    expect(lines.any((l) => l.startsWith('sky') || l.startsWith('day')), false);
+  test('without Ramadan mode every line is an ordinary prayer', () {
+    final sky = _all(day(3), on: false);
+    expect(sky, isNotEmpty);
+    expect(sky.every((s) => s.kind == 'prayer'), isTrue);
   });
 
-  test('far from Ramadan only the times that colour the sky are added', () {
+  test('every moment counts down to the next prayer, with no gap', () {
+    final sky = _all(DateTime.utc(2026, 10, 9), on: false);
+    expect(sky, hasLength((widgetSnapshotDays + 1) * 6 - 1));
+    for (var i = 1; i < sky.length; i++) {
+      expect(sky[i].from, sky[i - 1].to);
+    }
+    final now = DateTime.utc(2026, 10, 9, 10).millisecondsSinceEpoch;
+    final next = sky.firstWhere((s) => s.from <= now && s.to > now);
+    expect(next.heading, 'العصر بعد');
+    expect(next.main, isEmpty);
+    expect(next.footer, matches(RegExp(r'^\d+:\d\d م$')));
+    expect(next.caption, 'العصر ${next.footer}');
+    expect(next.day, _calendar.dayOfMonth(DateTime.utc(2026, 10, 9)));
+    final english = _all(DateTime.utc(2026, 10, 9), language: 'en').first;
+    expect(english.heading, 'Sunrise in');
+  });
+
+  test('far from Ramadan nothing lies over the prayers', () {
     final lines = _lines(DateTime.utc(2026, 10, 9));
-    expect(lines.where((l) => l.startsWith('sky')), isEmpty);
+    expect(_sky(DateTime.utc(2026, 10, 9)), isEmpty);
     final days = lines.where((l) => l.startsWith('day')).toList();
-    expect(days, hasLength(widgetSkyDays + 1), reason: 'yesterday too');
+    expect(days, hasLength(widgetSnapshotDays + 1), reason: 'yesterday too');
     expect(days.every((l) => l.split('\t').length == 7), isTrue);
   });
 

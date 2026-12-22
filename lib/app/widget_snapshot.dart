@@ -16,12 +16,9 @@ import 'package:mynewapp/l10n/l10n.dart';
 const widgetSnapshotHeader = 'hadeeths-widget 1';
 
 /// How many days of times the widget gets: it stays right this long without the app being opened.
-const widgetSnapshotDays = 7;
+const widgetSnapshotDays = 14;
 
-/// The same with the Ramadan sky, whose reader may not open the app for a while.
-const widgetSkyDays = 14;
-
-/// What the Android widget shows, as plain lines (the Kotlin side has no locale logic and no JSON):
+/// What the home-screen widget shows, as plain lines (the native side has no locale logic and no JSON):
 ///
 /// ```text
 /// hadeeths-widget 1
@@ -33,7 +30,7 @@ const widgetSkyDays = 14;
 /// Names and times are in the app's language, digits and clock style. No place name and no
 /// coordinates: a home screen can be seen by others. Null when no place is set.
 ///
-/// With [ramadan], the lines of [widgetSkyLines] follow; a widget that does not know them skips them.
+/// The lines of [widgetSkyLines] follow, with those of Ramadan and Eid when [ramadan] is on.
 String? buildWidgetSnapshot({
   required PrayerPreferences preferences,
   required PrayerTimesCalculator calculator,
@@ -41,7 +38,8 @@ String? buildWidgetSnapshot({
   required Digits digits,
   required bool use24Hour,
   required DateTime now,
-  RamadanCalendar? ramadan,
+  required RamadanCalendar calendar,
+  bool ramadan = false,
 }) {
   final place = preferences.location;
   if (place == null) return null;
@@ -63,8 +61,7 @@ String? buildWidgetSnapshot({
     return result is Success<PrayerDay> ? result.value : null;
   }
 
-  final days = ramadan == null ? widgetSnapshotDays : widgetSkyDays;
-  for (var i = 0; i < days; i++) {
+  for (var i = 0; i < widgetSnapshotDays; i++) {
     final day = dayOf(today.add(Duration(days: i)));
     if (day == null) continue;
     for (final prayer in Prayer.values) {
@@ -80,18 +77,17 @@ String? buildWidgetSnapshot({
       );
     }
   }
-  if (ramadan != null) {
-    lines.addAll(
-      widgetSkyLines(
-        calendar: ramadan,
-        zone: zone,
-        l10n: l10n,
-        use24Hour: use24Hour,
-        today: today,
-        days: days,
-        dayOf: dayOf,
-      ),
-    );
-  }
+  lines.addAll(
+    widgetSkyLines(
+      calendar: calendar,
+      zone: zone,
+      l10n: l10n,
+      use24Hour: use24Hour,
+      today: today,
+      days: widgetSnapshotDays,
+      ramadan: ramadan,
+      dayOf: dayOf,
+    ),
+  );
   return lines.join('\n');
 }

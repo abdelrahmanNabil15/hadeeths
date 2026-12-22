@@ -6,7 +6,7 @@ package com.example.mynewapp.widget
  *
  * Format: a header line, the heading ("Next prayer"), the label before the following one ("Then"),
  * then one line per time: UTC milliseconds, name and time as shown in the app, separated by tabs.
- * With Ramadan mode, `day` and `sky` lines follow (see lib/app/widget_sky.dart and [Sky]).
+ * `day` and `sky` lines follow (see lib/app/widget_sky.dart and [Sky]).
  */
 data class PrayerTime(val atMillis: Long, val name: String, val time: String)
 

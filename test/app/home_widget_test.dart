@@ -12,9 +12,12 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/features/khatma/data/khatma_repository_impl.dart';
 import 'package:mynewapp/features/prayer_times/data/adhan_prayer_times_calculator.dart';
+import 'package:mynewapp/features/prayer_times/data/hijri_core_converter.dart';
+import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_service.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/prayer_page.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../support/fake_backend.dart';
@@ -99,22 +102,28 @@ String? _snapshot({
   digits: Digits(arabicIndic: arabicDigits),
   use24Hour: false,
   now: _now,
+  calendar: RamadanCalendar(
+    converter: const HijriCoreConverter(),
+    settings: HijriSettings(),
+  ),
 );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('what the widget is sent', () {
-    test('a header, two labels and seven days of times, in order', () {
+    test('a header, two labels and two weeks of times, in order', () {
       final lines = _snapshot()!.split('\n');
       expect(lines[0], widgetSnapshotHeader);
       expect(lines[1], 'الصلاة التالية');
       expect(lines[2], 'ثم');
-      final times = lines.skip(3).toList();
+      final times = [
+        for (final l in lines.skip(3))
+          if (l.split('\t').length == 3) l,
+      ];
       expect(times, hasLength(widgetSnapshotDays * 6));
       final instants = [for (final l in times) int.parse(l.split('\t')[0])];
       expect(instants, [...instants]..sort());
-      expect(times.every((l) => l.split('\t').length == 3), isTrue);
     });
 
     test('names and times follow the language and digits', () {

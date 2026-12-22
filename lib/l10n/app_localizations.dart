@@ -2690,6 +2690,12 @@ abstract class AppLocalizations {
   /// **'وإلا فيُختار من التصنيفات الرئيسية كلها. تبقى هذه القائمة على هاتفك فقط.'**
   String get dailyHadithRememberHint;
 
+  /// Home-screen widget, over a countdown to the next prayer; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'{prayer} بعد'**
+  String widgetPrayerIn(String prayer);
+
   /// Ramadan home-screen widget; wording for owner review.
   ///
   /// In ar, this message translates to:
