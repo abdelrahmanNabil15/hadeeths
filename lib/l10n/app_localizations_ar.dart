@@ -2080,7 +2080,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hubChipActive => 'قيد الاستخدام';
+  String get hubChipActive => 'نشطة';
 
   @override
   String get hubChipStart => 'ابدأ';

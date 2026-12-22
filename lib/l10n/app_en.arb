@@ -721,7 +721,7 @@
   "hubSubtitle": "Everything here is optional. Take what suits you.",
   "hubDaysIn": "{count, plural, =1{Ramadan in 1 day} other{Ramadan in {count} days}}",
   "@hubDaysIn": {"placeholders":{"count":{"type":"int"}}},
-  "hubChipActive": "In use",
+  "hubChipActive": "Active",
   "hubChipStart": "Start",
   "hubChipReady": "Ready",
   "hubChipDone": "Done",

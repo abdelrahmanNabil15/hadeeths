@@ -119,7 +119,7 @@ void main() {
     await bag.setHabits({BagHabit.wird});
     await qada.setTotal(9);
     await show(tester, hub);
-    expect(find.text('In use'), findsNWidgets(2));
+    expect(find.text('Active'), findsNWidgets(2));
     expect(find.text('0 of 9 made up'), findsOneWidget);
   });
 
@@ -143,7 +143,7 @@ void main() {
     await bag.setHabits({BagHabit.wird});
     Navigator.of(tester.element(find.text('BAG PAGE'))).pop();
     await tester.pumpAndSettle();
-    expect(find.text('In use'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
   });
 
   testWidgets('Home shows the big card in Shaban until the bag is started', (

@@ -3425,7 +3425,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubChipActive.
   ///
   /// In ar, this message translates to:
-  /// **'قيد الاستخدام'**
+  /// **'نشطة'**
   String get hubChipActive;
 
   /// No description provided for @hubChipStart.

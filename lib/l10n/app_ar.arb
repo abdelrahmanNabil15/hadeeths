@@ -1091,7 +1091,7 @@
   "hubSubtitle": "كل ما هنا اختياري، خذ ما يناسبك.",
   "hubDaysIn": "{count, plural, =1{رمضان بعد يوم واحد} =2{رمضان بعد يومين} few{رمضان بعد {count} أيام} many{رمضان بعد {count} يومًا} other{رمضان بعد {count} يوم}}",
   "@hubDaysIn": {"placeholders":{"count":{"type":"int"}}},
-  "hubChipActive": "قيد الاستخدام",
+  "hubChipActive": "نشطة",
   "hubChipStart": "ابدأ",
   "hubChipReady": "جاهزة",
   "hubChipDone": "أُنجز",

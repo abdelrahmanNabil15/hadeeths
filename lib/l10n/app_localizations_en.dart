@@ -2053,7 +2053,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hubChipActive => 'In use';
+  String get hubChipActive => 'Active';
 
   @override
   String get hubChipStart => 'Start';

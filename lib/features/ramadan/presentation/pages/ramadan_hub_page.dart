@@ -77,6 +77,7 @@ class _RamadanHubPageState extends State<RamadanHubPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: BlocBuilder<RamadanHubCubit, RamadanHubSnapshot?>(
         bloc: _cubit,
