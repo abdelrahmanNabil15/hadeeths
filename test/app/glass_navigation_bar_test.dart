@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mynewapp/app/shell/tent_navigation_bar.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
+import 'package:mynewapp/app/shell/glass_navigation_bar.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/widgets/art_icon.dart';
 
 const _destinations = [
-  TentDestination(glyph: ArtGlyph.hadith, label: 'Hadiths'),
-  TentDestination(glyph: ArtGlyph.prayer, label: 'Prayer'),
-  TentDestination(glyph: ArtGlyph.more, label: 'More'),
+  GlassDestination(glyph: ArtGlyph.hadith, label: 'Hadiths'),
+  GlassDestination(glyph: ArtGlyph.prayer, label: 'Prayer'),
+  GlassDestination(glyph: ArtGlyph.more, label: 'More'),
 ];
 
 class _CountingHaptics implements Haptics {
@@ -40,7 +41,7 @@ class _HostState extends State<_Host> {
   Widget build(BuildContext context) => Scaffold(
     extendBody: true,
     body: const SizedBox.expand(),
-    bottomNavigationBar: TentNavigationBar(
+    bottomNavigationBar: GlassNavigationBar(
       destinations: _destinations,
       selectedIndex: selected,
       haptics: widget.haptics,
@@ -76,8 +77,12 @@ void main() {
     return tester.state<_HostState>(find.byType(_Host));
   }
 
-  double rosette(WidgetTester tester) =>
-      tester.getCenter(find.byKey(TentNavigationBar.rosetteKey)).dx;
+  Rect highlight(WidgetTester tester) =>
+      tester.getRect(find.byKey(GlassNavigationBar.highlightKey));
+
+  bool lifted(WidgetTester tester) => tester
+      .widget<LiquidGlassMotionPill>(find.byType(LiquidGlassMotionPill))
+      .active;
 
   Offset centerOf(WidgetTester tester, String label) =>
       tester.getCenter(find.text(label));
@@ -91,44 +96,107 @@ void main() {
     }
     expect(
       find.byWidgetPredicate(
-        (w) => w is ArtIcon && w.glyph == ArtGlyph.hadith && w.mono == null,
+        (w) =>
+            w is ArtIcon &&
+            w.glyph == ArtGlyph.hadith &&
+            w.mono == AppTheme.light().colorScheme.primary,
       ),
       findsOneWidget,
     );
     await tester.tap(find.text('Prayer'));
     await tester.pumpAndSettle();
     expect(host.picks, [1]);
-    expect(rosette(tester), closeTo(centerOf(tester, 'Prayer').dx, 0.5));
+    expect(highlight(tester).contains(centerOf(tester, 'Prayer')), isTrue);
   });
 
-  testWidgets('the rosette rolls to the section, showing the icons it passes', (
+  testWidgets('the selection lifts into glass while it travels, then lands', (
     tester,
   ) async {
     await pump(tester);
-    final start = rosette(tester);
+    expect(lifted(tester), isFalse);
+    final start = highlight(tester).center.dx;
     await tester.tap(find.text('More'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(rosette(tester), greaterThan(start));
-    expect(rosette(tester), lessThan(centerOf(tester, 'More').dx));
+    // On its way: lifted, and the resting highlight has moved part of the way.
+    expect(lifted(tester), isTrue);
+    final moving = highlight(tester).center.dx;
+    expect(moving, greaterThan(start));
+    expect(moving, lessThan(centerOf(tester, 'More').dx));
     await tester.pumpAndSettle();
-    expect(rosette(tester), closeTo(centerOf(tester, 'More').dx, 0.5));
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is ArtIcon && w.glyph == ArtGlyph.more && w.mono == null,
-      ),
-      findsOneWidget,
-    );
+    expect(lifted(tester), isFalse);
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
   });
 
-  testWidgets('a tap on the rosette is a tap on its section', (tester) async {
-    final host = await pump(tester, selected: 1);
-    await tester.tapAt(
-      tester.getTopLeft(find.byKey(TentNavigationBar.rosetteKey)) +
-          const Offset(26, 4),
-    );
+  testWidgets('the glass sets down as soon as it reaches the section', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('More'));
+    await tester.pump();
+    // It used to stay lifted until the spring was fully at rest (over half a second), which
+    // read as the bar lagging behind the tap.
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(lifted(tester), isFalse);
     await tester.pumpAndSettle();
-    expect(host.picks, [1]);
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
+  });
+
+  testWidgets('icons and labels are drawn above the glass, never behind it', (
+    tester,
+  ) async {
+    await pump(tester);
+    final stack = tester.widget<Stack>(
+      find
+          .ancestor(
+            of: find.byType(LiquidGlassMotionPill),
+            matching: find.byType(Stack),
+          )
+          .first,
+    );
+    bool holds(Widget child, Finder finder) => find
+        .descendant(of: find.byWidget(child), matching: finder)
+        .evaluate()
+        .isNotEmpty;
+    final pillLayer = stack.children.indexWhere(
+      (child) => holds(child, find.byType(LiquidGlassMotionPill)),
+    );
+    final buttonsLayer = stack.children.indexWhere(
+      (child) => holds(child, find.byType(NavigationBar)),
+    );
+    expect(pillLayer, isNonNegative);
+    expect(buttonsLayer, greaterThan(pillLayer));
+  });
+
+  testWidgets('a finger lifts the glass at once and chooses on letting go', (
+    tester,
+  ) async {
+    final host = await pump(tester);
+    final gesture = await tester.startGesture(centerOf(tester, 'More'));
+    await tester.pump();
+    expect(lifted(tester), isTrue);
+    await tester.pump(const Duration(seconds: 1));
+    // It waits under the finger, still lifted, with nothing chosen yet.
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
+    expect(lifted(tester), isTrue);
+    expect(host.picks, isEmpty);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(host.picks, [2]);
+    expect(lifted(tester), isFalse);
+  });
+
+  testWidgets('a touch the system takes away sends the highlight back', (
+    tester,
+  ) async {
+    final host = await pump(tester);
+    final gesture = await tester.startGesture(centerOf(tester, 'More'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(host.picks, isEmpty);
+    expect(highlight(tester).contains(centerOf(tester, 'Hadiths')), isTrue);
+    expect(lifted(tester), isFalse);
   });
 
   testWidgets('with animations off it moves at once and never lifts', (
@@ -143,7 +211,8 @@ void main() {
     );
     await tester.tap(find.text('More'));
     await tester.pump();
-    expect(rosette(tester), closeTo(centerOf(tester, 'More').dx, 0.5));
+    expect(lifted(tester), isFalse);
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
   });
 
   testWidgets('sliding a finger along the bar picks the section it ends on', (
@@ -153,13 +222,15 @@ void main() {
     final gesture = await tester.startGesture(centerOf(tester, 'Hadiths'));
     await gesture.moveBy(const Offset(40, 0));
     await tester.pump();
+    expect(lifted(tester), isTrue);
     await gesture.moveTo(centerOf(tester, 'More'));
     await tester.pump();
     await gesture.up();
     await tester.pumpAndSettle();
     expect(host.picks, [2]);
     expect(haptics.selections, 1);
-    expect(rosette(tester), closeTo(centerOf(tester, 'More').dx, 0.5));
+    expect(lifted(tester), isFalse);
+    expect(highlight(tester).contains(centerOf(tester, 'More')), isTrue);
   });
 
   testWidgets('a slide that ends where it began changes nothing', (
@@ -181,13 +252,29 @@ void main() {
       final host = await pump(tester, direction: TextDirection.rtl);
       final first = centerOf(tester, 'Hadiths');
       expect(first.dx, greaterThan(200));
-      expect(rosette(tester), closeTo(first.dx, 0.5));
+      expect(highlight(tester).contains(first), isTrue);
       final gesture = await tester.startGesture(first);
       await gesture.moveTo(centerOf(tester, 'Prayer'));
       await gesture.up();
       await tester.pumpAndSettle();
       expect(host.picks, [1]);
-      expect(rosette(tester), closeTo(centerOf(tester, 'Prayer').dx, 0.5));
+      expect(highlight(tester).contains(centerOf(tester, 'Prayer')), isTrue);
+    },
+  );
+
+  testWidgets(
+    'glass by default; solid, with no lens, with increased contrast',
+    (tester) async {
+      await pump(tester);
+      expect(find.byType(LiquidGlassLens), findsWidgets);
+      expect(find.byType(LiquidGlassMotionPill), findsOneWidget);
+      await pump(
+        tester,
+        media: const MediaQueryData(size: Size(400, 800), highContrast: true),
+      );
+      expect(find.byType(LiquidGlassLens), findsNothing);
+      expect(find.byType(LiquidGlassMotionPill), findsNothing);
+      expect(find.byKey(GlassNavigationBar.highlightKey), findsOneWidget);
     },
   );
 
@@ -213,7 +300,7 @@ void main() {
               return const SizedBox.expand();
             },
           ),
-          bottomNavigationBar: TentNavigationBar(
+          bottomNavigationBar: GlassNavigationBar(
             destinations: _destinations,
             selectedIndex: 0,
             onDestinationSelected: (_) {},
@@ -224,7 +311,7 @@ void main() {
     final screen = tester.getSize(find.byType(Scaffold)).height;
     final bar = tester.getRect(find.byType(NavigationBar));
     expect(bar.bottom, lessThanOrEqualTo(screen - 34));
-    expect(bar.height, TentNavigationBar.height);
+    expect(bar.height, GlassNavigationBar.height);
     // The page learns how much of it the bar covers.
     expect(bodyPadding.bottom, greaterThanOrEqualTo(screen - bar.top));
   });

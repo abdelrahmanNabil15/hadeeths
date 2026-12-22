@@ -107,15 +107,17 @@ With every section flag off the app is unchanged: `HomePage` is the home and the
 `Navigator` per section, so pages opened inside a section keep the bar visible and a section keeps its place when you leave it.
 System back closes the open page, then returns to Home, then leaves the app (`PopScope.canPop` is true only at the very first
 page, so Android's back-to-home animation still works). Settings and "Sources and rights" move to More while the bar is showing.
-The bar (`TentNavigationBar`) is a strip of khayameya floating over the sections: the shell's `Scaffold` has `extendBody`, so
+The bar (`GlassNavigationBar`) is a liquid-glass capsule floating over the sections: the shell's `Scaffold` has `extendBody`, so
 pages run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
 `EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
-the bar. The chosen section stands on a rosette that rises out of the strip and rolls to the next one on a spring; the strip's
-outline swells to follow it. The rosette can also be dragged, and the section under it is chosen on release (start-to-end, so it
-mirrors in Arabic). The bar is still a Material `NavigationBar` inside, so semantics and RTL are the system's; the drawing is
-decorative and excluded from semantics. With "remove animations" the rosette jumps. `liquid_glass_easy` now serves only the
-switches and sliders (`core/widgets/glass_controls.dart`); `main.dart` loads its shaders before `runApp` and never fails start-up
-on them.
+the bar. Its sizes follow iOS 26's own tab bar (62 high, 21 from the sides and bottom, a full capsule highlight), and so does its
+behaviour: touching it lifts the highlight into a `LiquidGlassMotionPill` that runs to the section under the finger and follows
+it; the icon under the lens grows and takes the accent colour, and letting go chooses the section (start-to-end, so it mirrors in
+Arabic). The spring values are tuned by eye; Apple does not publish its own. The pill runs under the icons and labels, so the
+section being chosen is never hidden. The glass comes from `liquid_glass_easy` (pinned to 5.2.0); without its shaders it falls back
+to frosted "lite" glass, and `main.dart` loads them before `runApp` and never fails start-up on them. The bar is still a Material
+`NavigationBar` inside, so semantics and RTL are the system's. With "increase contrast" it is a solid capsule with no glass, and
+with "remove animations" the selection jumps and never lifts.
 In the mushaf (both reading modes) the bar slides out of the way: the reader is wrapped in `HidesBarOnScroll`
 (`core/widgets/hides_bar_on_scroll.dart`), which turns vertical drags into a `BarVisibilityNotification` for the shell. It hides
 when the text is dragged down and comes back when it is dragged up, reaches the top, or another page opens or closes. Every
