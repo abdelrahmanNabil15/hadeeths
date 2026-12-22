@@ -31,7 +31,7 @@ class SmoothAngle extends StatefulWidget {
 
 class _SmoothAngleState extends State<SmoothAngle>
     with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker(_tick);
+  late final Ticker _ticker;
   Duration _last = Duration.zero;
   double? _shown;
   double? _target;
@@ -42,6 +42,9 @@ class _SmoothAngleState extends State<SmoothAngle>
   @override
   void initState() {
     super.initState();
+    // Here, not on first use: with an angle that never changed, that would be in dispose, where a
+    // ticker can no longer be made.
+    _ticker = createTicker(_tick);
     _shown = _target = widget.angle;
   }
 
