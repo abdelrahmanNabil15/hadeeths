@@ -2433,9 +2433,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get khatmaGo => 'Continue';
-
-  @override
-  String khatmaLeftToday(String pages) {
-    return '$pages today';
-  }
 }

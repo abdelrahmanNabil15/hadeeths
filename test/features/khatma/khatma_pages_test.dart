@@ -235,8 +235,7 @@ void main() {
     ) async {
       await add('Mine', read: 8);
       await show(tester);
-      expect(find.text('21 pages left today'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('8 of 29')), findsOneWidget);
+      expect(find.text("Today's wird · 8 of 29"), findsOneWidget);
       await tester.tap(find.text('Continue'));
       expect(opened, [9]);
     });

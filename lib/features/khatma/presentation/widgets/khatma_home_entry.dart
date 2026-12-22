@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/time/clock.dart';
-import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/features/khatma/domain/khatma.dart';
 import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/khatma/presentation/pages/khatma_list_page.dart';
@@ -115,22 +114,17 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
     final read = widget.onRead;
     final waiting = p.startsIn > 0;
     return KhatmaCard(
-      middle: waiting
-          ? KhatmaRose(size: KhatmaCard.mark, juz: p.juz)
-          : p.wirdDone
-          ? AppIcon(
-              Icons.check_rounded,
-              size: 30,
-              color: Theme.of(context).colorScheme.primary,
-            )
-          : KhatmaRingCount(p.readToday, p.wird),
+      middle: KhatmaRose(
+        size: waiting ? KhatmaCard.mark : KhatmaCard.inRing,
+        juz: p.juz,
+      ),
       share: waiting ? null : p.wirdShare,
       title: khatmaName(context, khatma),
       line: waiting
           ? l10n.khatmaStartsWhen(l10n.khatmaInDays(p.startsIn))
           : p.wirdDone
           ? l10n.khatmaWirdDone
-          : l10n.khatmaLeftToday(l10n.khatmaLeft(p.leftToday)),
+          : '${l10n.khatmaToday} · ${l10n.khatmaReadOf(p.readToday, p.wird)}',
       onTap: () => _open(khatma.id),
       action: read == null || next == null || waiting ? null : l10n.khatmaGo,
       actionLabel: l10n.khatmaContinueShort,
@@ -140,40 +134,9 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
   }
 }
 
-/// The pages read today, large in the middle of the ring; read aloud as "3 of 21".
-class KhatmaRingCount extends StatelessWidget {
-  const KhatmaRingCount(this.read, this.wird, {super.key});
-
-  final int read;
-  final int wird;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: context.l10n.khatmaReadOf(read, wird),
-    excludeSemantics: true,
-    // The ring keeps its size, so the number fits it whatever the text size.
-    child: SizedBox.square(
-      dimension: KhatmaCard.mark * 0.6,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          '$read',
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            fontSize: 24,
-            height: 1.2,
-            fontWeight: FontWeight.w700,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// One low row, as a widget on an iOS home screen: today's wird as a ring with the pages read in
-/// it, the khatma's name and what is left, and a small capsule to go on reading. The row itself
-/// opens the khatma.
+/// One low row, as a widget on an iOS home screen: today's wird as a ring around the khatma's
+/// flower, its name and count, and a small capsule to go on reading. The row itself opens the
+/// khatma.
 class KhatmaCard extends StatelessWidget {
   const KhatmaCard({
     super.key,
@@ -206,7 +169,10 @@ class KhatmaCard extends StatelessWidget {
   final bool quiet;
 
   /// The size of the ring, and so nearly of the row.
-  static const mark = 60.0;
+  static const mark = 64.0;
+
+  /// The flower inside the ring: as large as it goes with a little air around it.
+  static const inRing = 50.0;
 
   @override
   Widget build(BuildContext context) {
@@ -260,10 +226,10 @@ class KhatmaCard extends StatelessWidget {
                 Positioned.fill(
                   child: ExcludeSemantics(
                     child: Padding(
-                      padding: const EdgeInsets.all(2.5),
+                      padding: const EdgeInsets.all(2),
                       child: CircularProgressIndicator(
                         value: share,
-                        strokeWidth: 5,
+                        strokeWidth: 4,
                         strokeCap: StrokeCap.round,
                         color: scheme.primary,
                         backgroundColor: scheme.surfaceContainerHighest,
