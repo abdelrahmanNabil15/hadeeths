@@ -26,7 +26,28 @@
 		E0D611A187DEA0C99A152FB8 /* near_fajr.caf in Resources */ = {isa = PBXBuildFile; fileRef = C0B7E80E9BA1BAF6C2D71ABD /* near_fajr.caf */; };
 		F3288D64E5606A05AFCCFBE3 /* AdhanNotificationSounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CDEF3BDAA57D7AD2A5F9C6F /* AdhanNotificationSounds.swift */; };
 		F8009D9AEB59F8C634214A98 /* salawat_2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4E3DB3576196B69C099A6DEB /* salawat_2.caf */; };
+		5A4B1D000000000000000010 /* SkyModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000030 /* SkyModel.swift */; };
+		5A4B1D000000000000000011 /* WidgetStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000031 /* WidgetStyle.swift */; };
+		5A4B1D000000000000000012 /* SkyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000032 /* SkyView.swift */; };
+		5A4B1D000000000000000013 /* PrayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000033 /* PrayerWidget.swift */; };
+		5A4B1D000000000000000014 /* KhatmaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000034 /* KhatmaWidget.swift */; };
+		5A4B1D000000000000000015 /* SakinaWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000035 /* SakinaWidgetBundle.swift */; };
+		5A4B1D000000000000000020 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000040 /* PrivacyInfo.xcprivacy */; };
+		5A4B1D000000000000000021 /* Cairo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000041 /* Cairo.ttf */; };
+		5A4B1D000000000000000022 /* Amiri-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000042 /* Amiri-Bold.ttf */; };
+		5A4B1D000000000000000023 /* HomeWidgetChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000043 /* HomeWidgetChannel.swift */; };
+		5A4B1D000000000000000024 /* SakinaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000044 /* SakinaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5A4B1D000000000000000050 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A4B1D000000000000000001;
+			remoteInfo = SakinaWidget;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
@@ -37,6 +58,17 @@
 			files = (
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A4B1D000000000000000051 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A4B1D000000000000000024 /* SakinaWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -72,6 +104,20 @@
 		EB431F1CCAABD39F6F768AE5 /* near_asr.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = near_asr.caf; sourceTree = "<group>"; };
 		EE45E957BCA89E43536C0DC0 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		F769F02D79738808DEB5E4D3 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A4B1D000000000000000030 /* SkyModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyModel.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000031 /* WidgetStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetStyle.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000032 /* SkyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyView.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000033 /* PrayerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerWidget.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000034 /* KhatmaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KhatmaWidget.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000035 /* SakinaWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SakinaWidgetBundle.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000040 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5A4B1D000000000000000041 /* Cairo.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Cairo.ttf; path = ../assets/fonts/Cairo.ttf; sourceTree = SOURCE_ROOT; };
+		5A4B1D000000000000000042 /* Amiri-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Amiri-Bold.ttf"; path = "../assets/fonts/Amiri-Bold.ttf"; sourceTree = SOURCE_ROOT; };
+		5A4B1D000000000000000043 /* HomeWidgetChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeWidgetChannel.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000044 /* SakinaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SakinaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A4B1D000000000000000045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A4B1D000000000000000046 /* SakinaWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SakinaWidget.entitlements; sourceTree = "<group>"; };
+		5A4B1D000000000000000047 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,6 +127,13 @@
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
 				9006CA1E9FDE7E82FA9F0528 /* Pods_Runner.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A4B1D000000000000000054 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -144,6 +197,7 @@
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
+				5A4B1D000000000000000002 /* SakinaWidget */,
 				97C146EF1CF9000F007C117D /* Products */,
 				5A9885EE2B9977692FACE4A3 /* Pods */,
 				3B18F8BDB989B49D08DA6108 /* Frameworks */,
@@ -154,6 +208,7 @@
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
+				5A4B1D000000000000000044 /* SakinaWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -174,8 +229,28 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				3963F5B01D6D9BAE35A87E1F /* Resources */,
 				1CDEF3BDAA57D7AD2A5F9C6F /* AdhanNotificationSounds.swift */,
+				5A4B1D000000000000000043 /* HomeWidgetChannel.swift */,
+				5A4B1D000000000000000047 /* Runner.entitlements */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		5A4B1D000000000000000002 /* SakinaWidget */ = {
+			isa = PBXGroup;
+			children = (
+				5A4B1D000000000000000030 /* SkyModel.swift */,
+				5A4B1D000000000000000031 /* WidgetStyle.swift */,
+				5A4B1D000000000000000032 /* SkyView.swift */,
+				5A4B1D000000000000000033 /* PrayerWidget.swift */,
+				5A4B1D000000000000000034 /* KhatmaWidget.swift */,
+				5A4B1D000000000000000035 /* SakinaWidgetBundle.swift */,
+				5A4B1D000000000000000041 /* Cairo.ttf */,
+				5A4B1D000000000000000042 /* Amiri-Bold.ttf */,
+				5A4B1D000000000000000045 /* Info.plist */,
+				5A4B1D000000000000000040 /* PrivacyInfo.xcprivacy */,
+				5A4B1D000000000000000046 /* SakinaWidget.entitlements */,
+			);
+			path = SakinaWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -186,6 +261,7 @@
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
 				5788575057D8EC31AE6531B8 /* [CP] Check Pods Manifest.lock */,
+				5A4B1D000000000000000051 /* Embed Foundation Extensions */,
 				9740EEB61CF901F6004384FC /* Run Script */,
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
@@ -196,6 +272,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				5A4B1D000000000000000052 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -204,6 +281,23 @@
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		5A4B1D000000000000000001 /* SakinaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A4B1D000000000000000063 /* Build configuration list for PBXNativeTarget "SakinaWidget" */;
+			buildPhases = (
+				5A4B1D000000000000000053 /* Sources */,
+				5A4B1D000000000000000054 /* Frameworks */,
+				5A4B1D000000000000000055 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SakinaWidget;
+			productName = SakinaWidget;
+			productReference = 5A4B1D000000000000000044 /* SakinaWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -214,6 +308,9 @@
 				LastUpgradeCheck = 1510;
 				ORGANIZATIONNAME = "";
 				TargetAttributes = {
+					5A4B1D000000000000000001 = {
+						CreatedOnToolsVersion = 15.1;
+					};
 					97C146ED1CF9000F007C117D = {
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
@@ -238,6 +335,7 @@
 			projectRoot = "";
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
+				5A4B1D000000000000000001 /* SakinaWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -261,6 +359,16 @@
 				3527E46046EF3EC344D750E6 /* near_maghrib.caf in Resources */,
 				307DA55D11B26F4E5BBE701E /* salawat_1.caf in Resources */,
 				F8009D9AEB59F8C634214A98 /* salawat_2.caf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A4B1D000000000000000055 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A4B1D000000000000000020 /* PrivacyInfo.xcprivacy in Resources */,
+				5A4B1D000000000000000021 /* Cairo.ttf in Resources */,
+				5A4B1D000000000000000022 /* Amiri-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -330,10 +438,32 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				F3288D64E5606A05AFCCFBE3 /* AdhanNotificationSounds.swift in Sources */,
+				5A4B1D000000000000000023 /* HomeWidgetChannel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A4B1D000000000000000053 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A4B1D000000000000000010 /* SkyModel.swift in Sources */,
+				5A4B1D000000000000000011 /* WidgetStyle.swift in Sources */,
+				5A4B1D000000000000000012 /* SkyView.swift in Sources */,
+				5A4B1D000000000000000013 /* PrayerWidget.swift in Sources */,
+				5A4B1D000000000000000014 /* KhatmaWidget.swift in Sources */,
+				5A4B1D000000000000000015 /* SakinaWidgetBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5A4B1D000000000000000052 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A4B1D000000000000000001 /* SakinaWidget */;
+			targetProxy = 5A4B1D000000000000000050 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		4D2A9C1E6B3F5A7D8E9C0B16 /* InfoPlist.strings */ = {
@@ -420,6 +550,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 3AGYF7ULA8;
 				ENABLE_BITCODE = NO;
@@ -548,6 +679,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 3AGYF7ULA8;
 				ENABLE_BITCODE = NO;
@@ -571,6 +703,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 3AGYF7ULA8;
 				ENABLE_BITCODE = NO;
@@ -586,6 +719,78 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
+		};
+		5A4B1D000000000000000060 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SakinaWidget/SakinaWidget.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 3AGYF7ULA8;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SakinaWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.hadeeths.eg.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG KHATMA_WIDGET";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		5A4B1D000000000000000061 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SakinaWidget/SakinaWidget.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 3AGYF7ULA8;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SakinaWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.hadeeths.eg.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5A4B1D000000000000000062 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SakinaWidget/SakinaWidget.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 3AGYF7ULA8;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SakinaWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.hadeeths.eg.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = KHATMA_WIDGET;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Profile;
 		};
 /* End XCBuildConfiguration section */
 
@@ -606,6 +811,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A4B1D000000000000000063 /* Build configuration list for PBXNativeTarget "SakinaWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A4B1D000000000000000060 /* Debug */,
+				5A4B1D000000000000000061 /* Release */,
+				5A4B1D000000000000000062 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

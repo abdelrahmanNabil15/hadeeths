@@ -51,6 +51,20 @@ its proxy route answered 502 in production on 2026-12-09. Debug builds keep sect
 `--dart-define=HADEETHS_PREVIEW_SECTIONS=true` is given. (Android release builds were changed to match iOS on 2026-12-14
 at the owner's request.)
 
+### iOS home-screen widgets (once, before the first signed build that has them)
+
+The widgets are a second target, `SakinaWidget` (`com.hadeeths.eg.widget`), which reads what the app writes through the app
+group `group.com.hadeeths.eg`. Both need that group, so a signed build fails until it exists:
+
+1. Open `ios/Runner.xcworkspace` in Xcode, signed in to team `3AGYF7ULA8`.
+2. For the `Runner` target and then for `SakinaWidget`: Signing & Capabilities, App Groups, tick `group.com.hadeeths.eg`
+   (press + to create it the first time). Xcode registers the new bundle ID and updates both profiles.
+3. Run on an iPhone, set a place in the app, and add the widget from the home screen.
+
+iOS lists every widget in the bundle whatever `FeatureFlags` say. The prayer widget is therefore in every release. The khatma
+widget is compiled into Debug and Profile only; when `khatma` goes on in `FeatureFlags.store()`, add
+`SWIFT_ACTIVE_COMPILATION_CONDITIONS = KHATMA_WIDGET` to the Release configuration of `SakinaWidget`.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every pull request and branch push:

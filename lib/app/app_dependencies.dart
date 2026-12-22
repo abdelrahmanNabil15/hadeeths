@@ -232,7 +232,7 @@ class AppDependencies {
   /// not use it.
   final DailyHadithStore? dailyHadith;
 
-  /// The Android home-screen widget; `null` elsewhere and while the prayer section is off.
+  /// The home-screen widgets (Android and iOS); `null` elsewhere and while the prayer section is off.
   final HomeWidgetBridge? homeWidget;
 
   /// Rating: the rules and memory behind the system's rating sheet; `null` in tests that do not use it.

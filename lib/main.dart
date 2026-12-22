@@ -84,8 +84,8 @@ Future<void> main() async {
 
   final preferences = await SharedPreferences.getInstance();
   final features = FeatureFlags.fromEnvironment();
-  // The Android home-screen widget shows the next prayer; it is offered only with the prayer section.
-  final homeWidget = Platform.isAndroid
+  // The home-screen widget shows the next prayer; it is offered only with the prayer section.
+  final homeWidget = Platform.isAndroid || Platform.isIOS
       ? MethodChannelHomeWidgetBridge()
       : null;
   if (homeWidget != null) {

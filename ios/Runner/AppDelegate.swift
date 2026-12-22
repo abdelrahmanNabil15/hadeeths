@@ -8,6 +8,7 @@ import UserNotifications
   /// Tells Dart to play the full adhan in the app (see `FullAdhanCoordinator` and
   /// `docs/ADHAN_SOUNDS.md`).
   private var fullAdhanChannel: FlutterMethodChannel?
+  private var homeWidget: HomeWidgetChannel?
 
   override func application(
     _ application: UIApplication,
@@ -34,6 +35,7 @@ import UserNotifications
       FlutterEventChannel(name: "hadeeths/compass", binaryMessenger: controller.binaryMessenger)
         .setStreamHandler(CompassStreamHandler())
       AdhanNotificationSounds.register(with: controller.binaryMessenger)
+      homeWidget = HomeWidgetChannel(messenger: controller.binaryMessenger)
       fullAdhanChannel = FlutterMethodChannel(
         name: "hadeeths/full_adhan", binaryMessenger: controller.binaryMessenger)
     }
@@ -41,6 +43,14 @@ import UserNotifications
     // reminder's sound (see userNotificationCenter below).
     UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// A tap on a home-screen widget; any other address goes on to the plugins.
+  override func application(
+    _ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    if homeWidget?.open(url) == true { return true }
+    return super.application(app, open: url, options: options)
   }
 
   // MARK: - UNUserNotificationCenterDelegate
