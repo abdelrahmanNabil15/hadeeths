@@ -2108,4 +2108,342 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeCta => 'جهّز شنطتك';
+
+  @override
+  String get khatmaTitle => 'الختمة';
+
+  @override
+  String get khatmaStart => 'ابدأ ختمة';
+
+  @override
+  String get khatmaStartHint => 'حدّد المدة، ونقسّم لك الورد على الأيام';
+
+  @override
+  String get khatmaNew => 'ختمة جديدة';
+
+  @override
+  String get khatmaList => 'الختمات';
+
+  @override
+  String get khatmaName => 'الاسم';
+
+  @override
+  String get khatmaNameHint => 'اكتب اسمًا للختمة';
+
+  @override
+  String get khatmaNameRamadan => 'ختمة رمضان';
+
+  @override
+  String get khatmaNameMine => 'ختمتي';
+
+  @override
+  String get khatmaNameFamily => 'ختمة العائلة';
+
+  @override
+  String get khatmaDailyWird => 'وردك كل يوم';
+
+  @override
+  String khatmaPageUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صفحة',
+      few: 'صفحات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة',
+      few: '$count صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaAboutJuz(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count أجزاء',
+      two: 'نحو جزأين',
+      one: 'نحو جزء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmaPlanRamadan => 'رمضان';
+
+  @override
+  String get khatmaPlanTwice => 'مرتان في رمضان';
+
+  @override
+  String get khatmaPlanOther => 'مدة أخرى';
+
+  @override
+  String get khatmaWhen => 'الموعد';
+
+  @override
+  String get khatmaStarts => 'تبدأ';
+
+  @override
+  String get khatmaEnds => 'تنتهي';
+
+  @override
+  String khatmaDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بعد $count يوم',
+      many: 'بعد $count يومًا',
+      few: 'بعد $count أيام',
+      two: 'بعد يومين',
+      one: 'بعد يوم',
+      zero: 'آخر يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmaFrom => 'البداية';
+
+  @override
+  String get khatmaFromStart => 'من الفاتحة';
+
+  @override
+  String get khatmaFromLast => 'من آخر قراءة';
+
+  @override
+  String khatmaPageAt(int page) {
+    return 'ص $page';
+  }
+
+  @override
+  String get khatmaByPrayer => 'قسّم الورد على الصلوات';
+
+  @override
+  String khatmaAfterPrayer(String pages) {
+    return '$pages بعد كل صلاة';
+  }
+
+  @override
+  String get khatmaToday => 'ورد اليوم';
+
+  @override
+  String khatmaReadOf(int read, int total) {
+    return '$read من $total';
+  }
+
+  @override
+  String khatmaJuzOf(int count) {
+    return '$count من 30 جزءًا';
+  }
+
+  @override
+  String khatmaContinue(int page) {
+    return 'تابع القراءة · ص $page';
+  }
+
+  @override
+  String get khatmaContinueShort => 'تابع القراءة';
+
+  @override
+  String khatmaStartsWhen(String when) {
+    return 'تبدأ $when';
+  }
+
+  @override
+  String get khatmaWirdDone => 'أتممت ورد اليوم';
+
+  @override
+  String get khatmaOthers => 'ختمات أخرى';
+
+  @override
+  String get khatmaOngoing => 'جارية';
+
+  @override
+  String get khatmaCompleted => 'مكتملة';
+
+  @override
+  String get khatmaActive => 'النشطة';
+
+  @override
+  String get khatmaListFooter =>
+      'النشطة هي التي تظهر في الرئيسية. يمكنك متابعة 5 ختمات في وقت واحد.';
+
+  @override
+  String get khatmaNoneCompleted => 'لم تكتمل ختمة بعد';
+
+  @override
+  String get khatmaMakeActive => 'اجعلها النشطة';
+
+  @override
+  String get khatmaOptions => 'خيارات الختمة';
+
+  @override
+  String get khatmaRename => 'غيّر الاسم';
+
+  @override
+  String get khatmaChangeEnd => 'غيّر الموعد';
+
+  @override
+  String get khatmaReached => 'وصلت إلى صفحة…';
+
+  @override
+  String get khatmaReachedHint => 'كل الصفحات حتى هذه الصفحة تُحسب مقروءة';
+
+  @override
+  String get khatmaPageRange => 'اكتب رقمًا من 1 إلى 604';
+
+  @override
+  String get khatmaDelete => 'احذف الختمة';
+
+  @override
+  String khatmaDeleteTitle(String name) {
+    return 'حذف «$name»؟';
+  }
+
+  @override
+  String get khatmaDeleteBody => 'يُحذف تقدّمك فيها، ولا يمكن التراجع عنه.';
+
+  @override
+  String get khatmaSave => 'احفظ';
+
+  @override
+  String khatmaMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاتك $count يوم',
+      many: 'فاتك $count يومًا',
+      few: 'فاتك $count أيام',
+      two: 'فاتك يومان',
+      one: 'فاتك يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmaOverdue => 'انتهى الموعد وما زالت هناك صفحات';
+
+  @override
+  String get khatmaAdjustTitle => 'هل نضبط الورد؟';
+
+  @override
+  String get khatmaAdjustBody => 'لا بأس، اختر ما يناسبك.';
+
+  @override
+  String get khatmaSpread => 'وزّع الباقي على الأيام';
+
+  @override
+  String khatmaSpreadHint(String pages) {
+    return '$pages في اليوم · الموعد نفسه';
+  }
+
+  @override
+  String khatmaExtend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مدّ الموعد $count يوم',
+      many: 'مدّ الموعد $count يومًا',
+      few: 'مدّ الموعد $count أيام',
+      two: 'مدّ الموعد يومين',
+      one: 'مدّ الموعد يومًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaExtendHint(String pages) {
+    return '$pages في اليوم';
+  }
+
+  @override
+  String get khatmaDone => 'تمّت الختمة';
+
+  @override
+  String khatmaTook(String days) {
+    return 'في $days';
+  }
+
+  @override
+  String get khatmaBackHome => 'ارجع إلى الرئيسية';
+
+  @override
+  String get khatmaLimit =>
+      'يمكنك متابعة 5 ختمات في وقت واحد. أكمل واحدة أو احذفها أولًا.';
+
+  @override
+  String get khatmaSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get khatmaUnavailable => 'تعذّر فتح ختماتك الآن.';
+
+  @override
+  String get khatmaWeekLetters => 'س,ح,ن,ث,ر,خ,ج';
+
+  @override
+  String khatmaLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count صفحة',
+      few: 'بقيت $count صفحات',
+      two: 'بقيت صفحتان',
+      one: 'بقيت صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaYourPlace(int page) {
+    return 'وردك عند ص $page';
+  }
+
+  @override
+  String get khatmaReachedHere => 'وصلت إلى هنا في ختمتي';
+
+  @override
+  String khatmaGoToPlace(int page) {
+    return 'اذهب إلى ص $page';
+  }
+
+  @override
+  String get khatmaFocus => 'قراءة بلا أزرار';
+
+  @override
+  String get khatmaShowBar => 'أظهر الأزرار';
+
+  @override
+  String khatmaStoppedAt(int page) {
+    return 'وصلت إلى ص $page';
+  }
+
+  @override
+  String get khatmaKeepReading => 'واصل القراءة';
+
+  @override
+  String get khatmaOk => 'تم';
 }

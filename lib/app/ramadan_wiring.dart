@@ -1,9 +1,11 @@
+import 'package:mynewapp/features/khatma/presentation/state/khatma_cubit.dart';
 import 'package:mynewapp/features/prayer_times/data/hijri_core_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
+import 'package:mynewapp/features/tracker/domain/day_key.dart';
 
 /// The Ramadan calendar for the user's Hijri choices (reference and manual correction); the
 /// defaults when the prayer section is not available.
@@ -25,6 +27,22 @@ Future<RamadanCalendar> ramadanCalendar(PrayerServices? prayer) async {
 /// Days until the next Ramadan, read from the saved Hijri choices each time it is asked.
 NextRamadanDays nextRamadanDaysFor(PrayerServices? prayer) =>
     (today) async => (await ramadanCalendar(prayer)).daysUntilNext(today);
+
+/// The days of Ramadan a khatma can still use: from today when it has started, or the whole of the
+/// next one.
+KhatmaSeasonOf khatmaSeasonFor(PrayerServices? prayer) => (today) async {
+  final calendar = await ramadanCalendar(prayer);
+  var season = calendar.seasonFor(today.date);
+  if (season != null && !today.date.isBefore(season.eid)) {
+    season = calendar.seasonOf(season.hijriYear + 1);
+  }
+  if (season == null) return null;
+  final first = DayKey.fromWallClock(season.start);
+  return (
+    start: first.isBefore(today) ? today : first,
+    end: DayKey.fromWallClock(season.eid).addDays(-1),
+  );
+};
 
 /// What the preparation screens need to know about the date: days to the next Ramadan and
 /// whether it is Shaban now.

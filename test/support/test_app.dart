@@ -11,6 +11,7 @@ import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
@@ -53,6 +54,7 @@ AppDependencies testDependencies(
   UserDatabase? userData,
   QuranSource? quran,
   QuranUserData? quranUserData,
+  KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
   ImageSharer? imageSharer,
@@ -75,6 +77,7 @@ AppDependencies testDependencies(
   userData: userData,
   quran: quran,
   quranUserData: quranUserData,
+  khatma: khatma,
   quranContent: quranContent,
   quranAudioPlayerFactory: quranAudioPlayerFactory,
   imageSharer: imageSharer ?? const SystemImageSharer(),
@@ -105,6 +108,7 @@ Future<void> pumpApp(
   UserDatabase? userData,
   QuranSource? quran,
   QuranUserData? quranUserData,
+  KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
   ImageSharer? imageSharer,
@@ -130,6 +134,7 @@ Future<void> pumpApp(
         userData: userData,
         quran: quran,
         quranUserData: quranUserData,
+        khatma: khatma,
         quranContent: quranContent,
         quranAudioPlayerFactory: quranAudioPlayerFactory,
         imageSharer: imageSharer,

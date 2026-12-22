@@ -26,6 +26,8 @@ import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_remote_data_source.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_repository_impl.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
+import 'package:mynewapp/features/khatma/data/khatma_repository_impl.dart';
+import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/qada/data/prefs_qada_reminder_store.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
@@ -68,6 +70,7 @@ class AppDependencies {
     this.tasbeeh,
     this.qada,
     this.bag,
+    this.khatma,
     this.qadaReminderStore,
     this.qadaReminders,
     this.adhkar,
@@ -127,6 +130,7 @@ class AppDependencies {
       tasbeeh: userData == null ? null : SqliteTasbeehRepository(userData.db),
       qada: userData == null ? null : SqliteQadaRepository(userData.db),
       bag: userData == null ? null : SqliteBagRepository(userData.db),
+      khatma: userData == null ? null : SqliteKhatmaRepository(userData.db),
       qadaReminderStore: PrefsQadaReminderStore(preferences),
       qadaReminders: prayer == null || !features.ramadanPrep
           ? null
@@ -182,6 +186,9 @@ class AppDependencies {
   /// The make-up fasts counter's storage; `null` when the user database could not be opened.
   final QadaRepository? qada;
   final BagRepository? bag;
+
+  /// The khatmas' storage; `null` when the user database could not be opened.
+  final KhatmaRepository? khatma;
 
   /// The weekly make-up fasts reminder choice; cleared by "Delete all my data".
   final QadaReminderStore? qadaReminderStore;
@@ -300,6 +307,8 @@ class AppDependencies {
   QadaRepository? get qadaIfEnabled => features.ramadanPrep ? qada : null;
 
   BagRepository? get bagIfEnabled => features.ramadanPrep ? bag : null;
+
+  KhatmaRepository? get khatmaIfEnabled => features.khatma ? khatma : null;
 
   FavoritesRepository? get favoritesIfEnabled =>
       features.favorites && features.usesShell ? favorites : null;

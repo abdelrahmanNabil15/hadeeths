@@ -69,6 +69,7 @@ class TodayPage extends StatefulWidget {
     this.onContinueQuran,
     this.onChoosePlace,
     this.ramadanEntry,
+    this.khatmaEntry,
     this.haptics = const SystemHaptics(),
   });
 
@@ -77,6 +78,9 @@ class TodayPage extends StatefulWidget {
 
   /// The Ramadan preparation entry (card and row); null when it is not offered.
   final Widget? ramadanEntry;
+
+  /// The khatma's card; null when it is not offered.
+  final Widget? khatmaEntry;
 
   /// The adhkar progress the whole app shares, so a dhikr said here counts in the adhkar page.
   final AdhkarCubit? adhkar;
@@ -252,6 +256,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final last = _lastRead;
 
     final below = <Widget>[
+      if (widget.khatmaEntry != null) widget.khatmaEntry!,
       if (widget.ramadanEntry != null) widget.ramadanEntry!,
       if (adhkar != null)
         BlocBuilder<AdhkarCubit, AdhkarState>(

@@ -303,3 +303,60 @@ class KhatmaProgress extends Equatable {
     week,
   ];
 }
+
+/// The choice offered when the user fell behind: read a little more each day, or finish later at
+/// the planned pace.
+class KhatmaCatchUp extends Equatable {
+  const KhatmaCatchUp._({
+    required this.missedDays,
+    required this.spreadWird,
+    required this.extendedEnd,
+    required this.extraDays,
+    required this.extendedWird,
+  });
+
+  /// Null when there is nothing to settle: no day was missed and the last one has not passed, or
+  /// the plan still ends on time at its own pace.
+  static KhatmaCatchUp? of(
+    Khatma khatma,
+    KhatmaProgress progress,
+    DayKey today,
+  ) {
+    if (khatma.isComplete || progress.startsIn > 0) return null;
+    if (progress.missedDays == 0 && progress.daysLeft > 0) return null;
+    final before = khatma.pages.values.where((day) => day == null).length;
+    final planned = wirdFor(
+      pages: KhatmaProgress.total - before,
+      days: daysBetween(khatma.startDay, khatma.endDay) + 1,
+    );
+    final end = today.addDays((progress.left / planned).ceil() - 1);
+    final extra = daysBetween(khatma.endDay, end);
+    if (extra <= 0) return null;
+    return KhatmaCatchUp._(
+      missedDays: progress.missedDays,
+      spreadWird: progress.wird,
+      extendedEnd: end,
+      extraDays: extra,
+      extendedWird: planned,
+    );
+  }
+
+  final int missedDays;
+
+  /// Pages a day when the last day stays.
+  final int spreadWird;
+  final DayKey extendedEnd;
+  final int extraDays;
+
+  /// Pages a day when it moves to [extendedEnd].
+  final int extendedWird;
+
+  @override
+  List<Object?> get props => [
+    missedDays,
+    spreadWird,
+    extendedEnd,
+    extraDays,
+    extendedWird,
+  ];
+}

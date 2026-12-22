@@ -23,6 +23,7 @@ import 'package:mynewapp/features/quran/presentation/pages/reciter_picker_page.d
 import 'package:mynewapp/features/quran/presentation/pages/tafsir_edition_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/translation_edition_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
+import 'package:mynewapp/features/quran/presentation/reader_companion.dart';
 import 'package:mynewapp/features/quran/presentation/state/qiraat_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
@@ -273,6 +274,83 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
     }
   }
 
+  /// Whether the companion (the khatma) is showing under the page, in the navigation bar's place.
+  bool _companionShown = false;
+
+  /// The page alone: no title bar, and only a button to come back.
+  bool _focused = false;
+
+  void _setCompanionShown(bool shown) {
+    if (!mounted) return;
+    if (_companionShown != shown) {
+      setState(() {
+        _companionShown = shown;
+        if (!shown) _focused = false;
+      });
+    }
+    // After the frame: the shell brings its bar back whenever a page opens or closes.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !TickerMode.valuesOf(context).enabled) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      BarVisibilityNotification(visible: !_companionShown).dispatch(context);
+    });
+  }
+
+  void _goToPage(int page) {
+    final index = _pages.indexOf(page);
+    if (index >= 0) _controller.jumpToPage(index);
+  }
+
+  /// [page] with the companion under it. It lies in the room every page leaves for the
+  /// navigation bar, so the mushaf keeps its size; where there is no such room, or the bar stays
+  /// for a screen reader, it gets room of its own.
+  Widget _withCompanion(BuildContext context, Widget page) {
+    final companion = ReaderCompanionScope.maybeOf(context);
+    if (companion == null) return page;
+    final bar = companion(
+      ReaderPlace(
+        page: _pages[_index],
+        focused: _focused,
+        setFocused: (on) => setState(() => _focused = on),
+        setShown: _setCompanionShown,
+        goTo: _goToPage,
+      ),
+    );
+    const height = ReaderCompanionScope.height;
+    final media = MediaQuery.of(context);
+    final room = media.padding.bottom;
+    final inPlace = room >= height && !media.accessibleNavigation;
+    const gap = AppSpacing.sm;
+    return Stack(
+      children: [
+        MediaQuery(
+          data: inPlace || !_companionShown
+              ? media
+              : media.copyWith(
+                  padding: media.padding.copyWith(
+                    bottom: room + height + 2 * gap,
+                  ),
+                ),
+          child: page,
+        ),
+        Positioned(
+          left: 21,
+          right: 21,
+          bottom: inPlace ? room - height : room + gap,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppSizes.contentMaxWidth,
+              ),
+              child: bar,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   /// The mode last built, so switching mode can resync the other layout's position once (not on
   /// every rebuild).
   QuranReadingMode? _lastBuiltMode;
@@ -282,6 +360,12 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
     final mode = context.watch<SettingsCubit>().state.quranReadingMode;
     final previous = _lastBuiltMode;
     _lastBuiltMode = mode;
+    if (mode == QuranReadingMode.verseByVerse && _companionShown) {
+      // The companion goes along with pages only; the navigation bar is back without it.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _setCompanionShown(false),
+      );
+    }
     if (mode == QuranReadingMode.mushaf &&
         previous == QuranReadingMode.verseByVerse) {
       // Coming back from verse-by-verse: jump the mushaf page to wherever reading got to there,
@@ -299,7 +383,7 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
     }
     var body = mode == QuranReadingMode.verseByVerse
         ? _buildVerseByVerse(context)
-        : _buildMushaf(context);
+        : _withCompanion(context, Builder(builder: _buildMushaf));
     final audioCubit = _audioCubit;
     if (audioCubit != null) {
       body = BlocProvider.value(value: audioCubit, child: body);
@@ -313,7 +397,10 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
       body = BlocProvider.value(value: contentCubit, child: body);
     }
     // Reading the mushaf, the bar steps aside while the text scrolls down.
-    return HidesBarOnScroll(child: body);
+    return HidesBarOnScroll(
+      enabled: !_companionShown || mode == QuranReadingMode.verseByVerse,
+      child: body,
+    );
   }
 
   Widget _buildMushaf(BuildContext context) {
@@ -322,59 +409,72 @@ class _SuraReaderPageState extends State<SuraReaderPage> {
     final first = _verses(_pages[_index]).first;
     final juz = _structure.juzOf(VerseRef(first.sura, first.number));
     final features = context.watch<QuranCubit>().features;
+    final playing =
+        _audioCubit != null &&
+        context.select(
+          (QuranAudioCubit c) => c.state.status != AudioPlaybackStatus.idle,
+        );
     return Scaffold(
       backgroundColor: colors.readingSurface,
-      appBar: AppBar(
-        backgroundColor: colors.readingSurface,
-        title: Text(suraName(context, first.sura)),
-        actions: [
-          if (_contentCubit != null && features.quranTafsir)
-            IconButton(
-              tooltip: context.l10n.quranTafsir,
-              icon: const AppIcon(Icons.menu_book_outlined),
-              onPressed: () => _openTafsirPicker(context),
+      appBar: _focused
+          ? null
+          : AppBar(
+              backgroundColor: colors.readingSurface,
+              title: Text(suraName(context, first.sura)),
+              actions: [
+                if (_contentCubit != null && features.quranTafsir)
+                  IconButton(
+                    tooltip: context.l10n.quranTafsir,
+                    icon: const AppIcon(Icons.menu_book_outlined),
+                    onPressed: () => _openTafsirPicker(context),
+                  ),
+                if (_audioCubit != null && features.quranAudio)
+                  IconButton(
+                    tooltip: context.l10n.quranRecitation,
+                    icon: const AppIcon(Icons.headphones),
+                    onPressed: () => _openReciterPicker(context),
+                  ),
+                const _ReadingModeToggle(mode: QuranReadingMode.mushaf),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg),
+                  child: Center(
+                    child: Text(
+                      context.l10n.quranJuz(context.digits.format(juz)),
+                      style: AppTypography.of(context).meta,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          if (_audioCubit != null && features.quranAudio)
-            IconButton(
-              tooltip: context.l10n.quranRecitation,
-              icon: const AppIcon(Icons.headphones),
-              onPressed: () => _openReciterPicker(context),
-            ),
-          const _ReadingModeToggle(mode: QuranReadingMode.mushaf),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg),
-            child: Center(
-              child: Text(
-                context.l10n.quranJuz(context.digits.format(juz)),
-                style: AppTypography.of(context).meta,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: ContentWidth(
-        // Pages turn the way the mushaf does: the next page is to the left.
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: _pages.length,
-            onPageChanged: _onPageChanged,
-            itemBuilder: (context, index) => Directionality(
-              textDirection: appDirection,
-              child: _MushafPageView(
-                page: _pages[index],
-                verses: _verses(_pages[index]),
-                lines: _lines?.page(_pages[index]),
-                glyphs: _lines?.glyphs,
-                text: _text,
-                onVerseActions: _verseActions,
+      body: SafeArea(
+        left: false,
+        right: false,
+        bottom: false,
+        child: ContentWidth(
+          // Pages turn the way the mushaf does: the next page is to the left.
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: _pages.length,
+              onPageChanged: _onPageChanged,
+              itemBuilder: (context, index) => Directionality(
+                textDirection: appDirection,
+                child: _MushafPageView(
+                  page: _pages[index],
+                  verses: _verses(_pages[index]),
+                  lines: _lines?.page(_pages[index]),
+                  glyphs: _lines?.glyphs,
+                  text: _text,
+                  onVerseActions: _verseActions,
+                ),
               ),
             ),
           ),
         ),
       ),
-      bottomNavigationBar: _audioCubit == null ? null : const AudioMiniPlayer(),
+      // Only while it plays: a bar, even an empty one, takes away the room the page leaves below.
+      bottomNavigationBar: playing ? const AudioMiniPlayer() : null,
     );
   }
 

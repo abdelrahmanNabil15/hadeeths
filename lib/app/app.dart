@@ -26,7 +26,12 @@ import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart'
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
+import 'package:mynewapp/features/khatma/presentation/widgets/khatma_home_entry.dart';
+import 'package:mynewapp/features/khatma/presentation/widgets/khatma_reader_bar.dart';
 import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
+import 'package:mynewapp/features/quran/domain/quran_structure.dart';
+import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/presentation/reader_companion.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/imsakiya_page.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/ramadan_hub_page.dart';
@@ -142,6 +147,32 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 
+  /// The khatma's card on Home; the shell gives it the way to open the mushaf.
+  Widget Function(ValueChanged<VerseRef>? open)? _khatmaEntry(
+    AppDependencies deps,
+  ) {
+    final repository = deps.khatmaIfEnabled;
+    if (repository == null) return null;
+    final structure = QuranStructure.madinah;
+    return (open) => KhatmaHomeEntry(
+      repository: repository,
+      seasonOf: khatmaSeasonFor(deps.prayer),
+      lastReadPage: () async {
+        final place = await deps.quranUserData?.lastRead();
+        return place == null ? null : structure.pageOf(place);
+      },
+      onRead: open == null ? null : (page) => open(structure.pageStart(page)),
+    );
+  }
+
+  /// The khatma under the mushaf page, counting the pages read.
+  ReaderCompanion? _readerCompanion(AppDependencies deps) {
+    final repository = deps.khatmaIfEnabled;
+    return repository == null
+        ? null
+        : (place) => KhatmaReaderBar(repository: repository, place: place);
+  }
+
   Future<bool> _eraseAll() async {
     final ok = await widget.dependencies.eraser.eraseAll();
     if (!ok || !mounted) return ok;
@@ -238,118 +269,124 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       ],
       child: MushafFontsScope(
         fonts: deps.quranFonts,
-        child: BlocProvider.value(
-          value: _settings,
-          child: BlocListener<SettingsCubit, AppSettings>(
-            listenWhen: (previous, current) =>
-                previous.offlineCopies != current.offlineCopies,
-            listener: (context, settings) {
-              deps.cache.enabled = settings.offlineCopies;
-              // Turning saved copies off also removes what is already on the device.
-              if (!settings.offlineCopies) deps.cache.clear();
-            },
+        child: ReaderCompanionScope(
+          companion: _readerCompanion(deps),
+          child: BlocProvider.value(
+            value: _settings,
             child: BlocListener<SettingsCubit, AppSettings>(
-              // The words and numerals of a reminder follow the language and numeral settings. The
-              // settings are saved a moment after they change, so wait for that before rebuilding.
               listenWhen: (previous, current) =>
-                  previous.language != current.language ||
-                  previous.digits != current.digits,
-              listener: (context, settings) => Future<void>.delayed(
-                const Duration(milliseconds: 400),
-                _reconcileReminders,
-              ),
-              child: BlocBuilder<SettingsCubit, AppSettings>(
-                builder: (context, settings) {
-                  final languageCode = settings.language.code;
-                  return MaterialApp(
-                    key: ValueKey(_generation),
-                    scaffoldMessengerKey: _messenger,
-                    navigatorKey: _navigator,
-                    navigatorObservers: deps.features.usesShell
-                        ? const []
-                        : [_homeReturn],
-                    onGenerateTitle: (context) => context.l10n.appName,
-                    theme: _lightTheme,
-                    darkTheme: _darkTheme,
-                    themeMode: switch (settings.theme) {
-                      ThemePreference.system => ThemeMode.system,
-                      ThemePreference.light => ThemeMode.light,
-                      ThemePreference.dark => ThemeMode.dark,
-                    },
-                    locale: languageCode == null ? null : Locale(languageCode),
-                    localizationsDelegates: const [
-                      AppLocalizations.delegate,
-                      GlobalMaterialLocalizations.delegate,
-                      GlobalWidgetsLocalizations.delegate,
-                      GlobalCupertinoLocalizations.delegate,
-                    ],
-                    // Arabic is listed first and is the fallback for any other device language.
-                    supportedLocales: AppLocalizations.supportedLocales,
-                    // One category tree for the whole app, above the navigator so it survives
-                    // navigation. It is keyed by language: a language change reloads the tree.
-                    builder: (context, child) {
-                      final language = context.apiLanguage;
-                      final arabicIndic = switch (settings.digits) {
-                        DigitStyle.automatic => language == 'ar',
-                        DigitStyle.arabicIndic => true,
-                        DigitStyle.western => false,
-                      };
-                      final updateGate = deps.updateGate;
-                      Widget app = DigitScope(
-                        digits: Digits(arabicIndic: arabicIndic),
-                        child: ReviewScope(
-                          actions: deps.reviewIfEnabled,
-                          child: BlocProvider(
-                            key: ValueKey(language),
-                            create: (context) => CategoriesCubit(
-                              context.read<CategoriesRepository>(),
-                              language: language,
-                            )..load(),
-                            child: child!,
+                  previous.offlineCopies != current.offlineCopies,
+              listener: (context, settings) {
+                deps.cache.enabled = settings.offlineCopies;
+                // Turning saved copies off also removes what is already on the device.
+                if (!settings.offlineCopies) deps.cache.clear();
+              },
+              child: BlocListener<SettingsCubit, AppSettings>(
+                // The words and numerals of a reminder follow the language and numeral settings. The
+                // settings are saved a moment after they change, so wait for that before rebuilding.
+                listenWhen: (previous, current) =>
+                    previous.language != current.language ||
+                    previous.digits != current.digits,
+                listener: (context, settings) => Future<void>.delayed(
+                  const Duration(milliseconds: 400),
+                  _reconcileReminders,
+                ),
+                child: BlocBuilder<SettingsCubit, AppSettings>(
+                  builder: (context, settings) {
+                    final languageCode = settings.language.code;
+                    return MaterialApp(
+                      key: ValueKey(_generation),
+                      scaffoldMessengerKey: _messenger,
+                      navigatorKey: _navigator,
+                      navigatorObservers: deps.features.usesShell
+                          ? const []
+                          : [_homeReturn],
+                      onGenerateTitle: (context) => context.l10n.appName,
+                      theme: _lightTheme,
+                      darkTheme: _darkTheme,
+                      themeMode: switch (settings.theme) {
+                        ThemePreference.system => ThemeMode.system,
+                        ThemePreference.light => ThemeMode.light,
+                        ThemePreference.dark => ThemeMode.dark,
+                      },
+                      locale: languageCode == null
+                          ? null
+                          : Locale(languageCode),
+                      localizationsDelegates: const [
+                        AppLocalizations.delegate,
+                        GlobalMaterialLocalizations.delegate,
+                        GlobalWidgetsLocalizations.delegate,
+                        GlobalCupertinoLocalizations.delegate,
+                      ],
+                      // Arabic is listed first and is the fallback for any other device language.
+                      supportedLocales: AppLocalizations.supportedLocales,
+                      // One category tree for the whole app, above the navigator so it survives
+                      // navigation. It is keyed by language: a language change reloads the tree.
+                      builder: (context, child) {
+                        final language = context.apiLanguage;
+                        final arabicIndic = switch (settings.digits) {
+                          DigitStyle.automatic => language == 'ar',
+                          DigitStyle.arabicIndic => true,
+                          DigitStyle.western => false,
+                        };
+                        final updateGate = deps.updateGate;
+                        Widget app = DigitScope(
+                          digits: Digits(arabicIndic: arabicIndic),
+                          child: ReviewScope(
+                            actions: deps.reviewIfEnabled,
+                            child: BlocProvider(
+                              key: ValueKey(language),
+                              create: (context) => CategoriesCubit(
+                                context.read<CategoriesRepository>(),
+                                language: language,
+                              )..load(),
+                              child: child!,
+                            ),
                           ),
-                        ),
-                      );
-                      // A build the owner no longer supports is replaced by an "update" page.
-                      if (updateGate != null) {
-                        app = ForceUpdateGate(
-                          gateway: updateGate,
-                          store: _updateStore,
-                          child: app,
                         );
-                      }
-                      return app;
-                    },
-                    // The first page is an app route too, so the page under a pushed one is not
-                    // moved by a different transition.
-                    onGenerateRoute: (settings) => appRoute<void>(
-                      settings: settings,
-                      builder: (_) => deps.features.usesShell
-                          ? FirstRunGate(
-                              services: deps.firstRunServices,
-                              child: AppShell(
-                                features: deps.features,
-                                prayer: deps.prayer,
-                                prayerLog: deps.prayerLog,
-                                tasbeeh: deps.tasbeeh,
-                                adhkar: deps.adhkar,
-                                favorites: deps.favoritesIfEnabled,
-                                onDeleteAll: _eraseAll,
-                                ramadanHubPage: _ramadanHub(deps),
-                                ramadanEntry: _ramadanEntry(deps),
-                                tabRequests: _widgetTabs,
-                                onHomeReturn: _backOnHome,
-                                quran: deps.quran,
-                                quranLines: deps.quranLines,
-                                quranUserData: deps.quranUserData,
-                                quranContent: deps.quranContentIfEnabled,
-                                quranAudioPlayerFactory:
-                                    deps.quranAudioPlayerFactoryIfEnabled,
-                              ),
-                            )
-                          : const HomePage(),
-                    ),
-                  );
-                },
+                        // A build the owner no longer supports is replaced by an "update" page.
+                        if (updateGate != null) {
+                          app = ForceUpdateGate(
+                            gateway: updateGate,
+                            store: _updateStore,
+                            child: app,
+                          );
+                        }
+                        return app;
+                      },
+                      // The first page is an app route too, so the page under a pushed one is not
+                      // moved by a different transition.
+                      onGenerateRoute: (settings) => appRoute<void>(
+                        settings: settings,
+                        builder: (_) => deps.features.usesShell
+                            ? FirstRunGate(
+                                services: deps.firstRunServices,
+                                child: AppShell(
+                                  features: deps.features,
+                                  prayer: deps.prayer,
+                                  prayerLog: deps.prayerLog,
+                                  tasbeeh: deps.tasbeeh,
+                                  adhkar: deps.adhkar,
+                                  favorites: deps.favoritesIfEnabled,
+                                  onDeleteAll: _eraseAll,
+                                  ramadanHubPage: _ramadanHub(deps),
+                                  ramadanEntry: _ramadanEntry(deps),
+                                  khatmaEntry: _khatmaEntry(deps),
+                                  tabRequests: _widgetTabs,
+                                  onHomeReturn: _backOnHome,
+                                  quran: deps.quran,
+                                  quranLines: deps.quranLines,
+                                  quranUserData: deps.quranUserData,
+                                  quranContent: deps.quranContentIfEnabled,
+                                  quranAudioPlayerFactory:
+                                      deps.quranAudioPlayerFactoryIfEnabled,
+                                ),
+                              )
+                            : const HomePage(),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

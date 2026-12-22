@@ -3481,6 +3481,462 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جهّز شنطتك'**
   String get homeCta;
+
+  /// No description provided for @khatmaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة'**
+  String get khatmaTitle;
+
+  /// No description provided for @khatmaStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ ختمة'**
+  String get khatmaStart;
+
+  /// No description provided for @khatmaStartHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد المدة، ونقسّم لك الورد على الأيام'**
+  String get khatmaStartHint;
+
+  /// No description provided for @khatmaNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة جديدة'**
+  String get khatmaNew;
+
+  /// No description provided for @khatmaList.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمات'**
+  String get khatmaList;
+
+  /// No description provided for @khatmaName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get khatmaName;
+
+  /// No description provided for @khatmaNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمًا للختمة'**
+  String get khatmaNameHint;
+
+  /// No description provided for @khatmaNameRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة رمضان'**
+  String get khatmaNameRamadan;
+
+  /// No description provided for @khatmaNameMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتي'**
+  String get khatmaNameMine;
+
+  /// No description provided for @khatmaNameFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة العائلة'**
+  String get khatmaNameFamily;
+
+  /// No description provided for @khatmaDailyWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك كل يوم'**
+  String get khatmaDailyWird;
+
+  /// No description provided for @khatmaPageUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, few{صفحات} other{صفحة}}'**
+  String khatmaPageUnit(int count);
+
+  /// No description provided for @khatmaPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} other{{count} صفحة}}'**
+  String khatmaPages(int count);
+
+  /// No description provided for @khatmaAboutJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{نحو جزء} =2{نحو جزأين} other{نحو {count} أجزاء}}'**
+  String khatmaAboutJuz(int count);
+
+  /// No description provided for @khatmaPlanRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get khatmaPlanRamadan;
+
+  /// No description provided for @khatmaPlanTwice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتان في رمضان'**
+  String get khatmaPlanTwice;
+
+  /// No description provided for @khatmaPlanOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة أخرى'**
+  String get khatmaPlanOther;
+
+  /// No description provided for @khatmaWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد'**
+  String get khatmaWhen;
+
+  /// No description provided for @khatmaStarts.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ'**
+  String get khatmaStarts;
+
+  /// No description provided for @khatmaEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي'**
+  String get khatmaEnds;
+
+  /// No description provided for @khatmaDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String khatmaDays(int count);
+
+  /// No description provided for @khatmaInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{آخر يوم} =1{بعد يوم} =2{بعد يومين} few{بعد {count} أيام} many{بعد {count} يومًا} other{بعد {count} يوم}}'**
+  String khatmaInDays(int count);
+
+  /// No description provided for @khatmaFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get khatmaFrom;
+
+  /// No description provided for @khatmaFromStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الفاتحة'**
+  String get khatmaFromStart;
+
+  /// No description provided for @khatmaFromLast.
+  ///
+  /// In ar, this message translates to:
+  /// **'من آخر قراءة'**
+  String get khatmaFromLast;
+
+  /// No description provided for @khatmaPageAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص {page}'**
+  String khatmaPageAt(int page);
+
+  /// No description provided for @khatmaByPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم الورد على الصلوات'**
+  String get khatmaByPrayer;
+
+  /// No description provided for @khatmaAfterPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} بعد كل صلاة'**
+  String khatmaAfterPrayer(String pages);
+
+  /// No description provided for @khatmaToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get khatmaToday;
+
+  /// No description provided for @khatmaReadOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{read} من {total}'**
+  String khatmaReadOf(int read, int total);
+
+  /// No description provided for @khatmaJuzOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من 30 جزءًا'**
+  String khatmaJuzOf(int count);
+
+  /// No description provided for @khatmaContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع القراءة · ص {page}'**
+  String khatmaContinue(int page);
+
+  /// No description provided for @khatmaContinueShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع القراءة'**
+  String get khatmaContinueShort;
+
+  /// No description provided for @khatmaStartsWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ {when}'**
+  String khatmaStartsWhen(String when);
+
+  /// No description provided for @khatmaWirdDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت ورد اليوم'**
+  String get khatmaWirdDone;
+
+  /// No description provided for @khatmaOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمات أخرى'**
+  String get khatmaOthers;
+
+  /// No description provided for @khatmaOngoing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارية'**
+  String get khatmaOngoing;
+
+  /// No description provided for @khatmaCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get khatmaCompleted;
+
+  /// No description provided for @khatmaActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشطة'**
+  String get khatmaActive;
+
+  /// No description provided for @khatmaListFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشطة هي التي تظهر في الرئيسية. يمكنك متابعة 5 ختمات في وقت واحد.'**
+  String get khatmaListFooter;
+
+  /// No description provided for @khatmaNoneCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تكتمل ختمة بعد'**
+  String get khatmaNoneCompleted;
+
+  /// No description provided for @khatmaMakeActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعلها النشطة'**
+  String get khatmaMakeActive;
+
+  /// No description provided for @khatmaOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الختمة'**
+  String get khatmaOptions;
+
+  /// No description provided for @khatmaRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الاسم'**
+  String get khatmaRename;
+
+  /// No description provided for @khatmaChangeEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الموعد'**
+  String get khatmaChangeEnd;
+
+  /// No description provided for @khatmaReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى صفحة…'**
+  String get khatmaReached;
+
+  /// No description provided for @khatmaReachedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الصفحات حتى هذه الصفحة تُحسب مقروءة'**
+  String get khatmaReachedHint;
+
+  /// No description provided for @khatmaPageRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقمًا من 1 إلى 604'**
+  String get khatmaPageRange;
+
+  /// No description provided for @khatmaDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الختمة'**
+  String get khatmaDelete;
+
+  /// No description provided for @khatmaDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف «{name}»؟'**
+  String khatmaDeleteTitle(String name);
+
+  /// No description provided for @khatmaDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف تقدّمك فيها، ولا يمكن التراجع عنه.'**
+  String get khatmaDeleteBody;
+
+  /// No description provided for @khatmaSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get khatmaSave;
+
+  /// No description provided for @khatmaMissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فاتك يوم واحد} =2{فاتك يومان} few{فاتك {count} أيام} many{فاتك {count} يومًا} other{فاتك {count} يوم}}'**
+  String khatmaMissed(int count);
+
+  /// No description provided for @khatmaOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى الموعد وما زالت هناك صفحات'**
+  String get khatmaOverdue;
+
+  /// No description provided for @khatmaAdjustTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل نضبط الورد؟'**
+  String get khatmaAdjustTitle;
+
+  /// No description provided for @khatmaAdjustBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا بأس، اختر ما يناسبك.'**
+  String get khatmaAdjustBody;
+
+  /// No description provided for @khatmaSpread.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّع الباقي على الأيام'**
+  String get khatmaSpread;
+
+  /// No description provided for @khatmaSpreadHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} في اليوم · الموعد نفسه'**
+  String khatmaSpreadHint(String pages);
+
+  /// No description provided for @khatmaExtend.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مدّ الموعد يومًا} =2{مدّ الموعد يومين} few{مدّ الموعد {count} أيام} many{مدّ الموعد {count} يومًا} other{مدّ الموعد {count} يوم}}'**
+  String khatmaExtend(int count);
+
+  /// No description provided for @khatmaExtendHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} في اليوم'**
+  String khatmaExtendHint(String pages);
+
+  /// No description provided for @khatmaDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت الختمة'**
+  String get khatmaDone;
+
+  /// No description provided for @khatmaTook.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {days}'**
+  String khatmaTook(String days);
+
+  /// No description provided for @khatmaBackHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع إلى الرئيسية'**
+  String get khatmaBackHome;
+
+  /// No description provided for @khatmaLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك متابعة 5 ختمات في وقت واحد. أكمل واحدة أو احذفها أولًا.'**
+  String get khatmaLimit;
+
+  /// No description provided for @khatmaSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. حاول مرة أخرى.'**
+  String get khatmaSaveFailed;
+
+  /// No description provided for @khatmaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح ختماتك الآن.'**
+  String get khatmaUnavailable;
+
+  /// No description provided for @khatmaWeekLetters.
+  ///
+  /// In ar, this message translates to:
+  /// **'س,ح,ن,ث,ر,خ,ج'**
+  String get khatmaWeekLetters;
+
+  /// No description provided for @khatmaLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بقيت صفحة واحدة} =2{بقيت صفحتان} few{بقيت {count} صفحات} other{بقيت {count} صفحة}}'**
+  String khatmaLeft(int count);
+
+  /// No description provided for @khatmaYourPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك عند ص {page}'**
+  String khatmaYourPlace(int page);
+
+  /// No description provided for @khatmaReachedHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى هنا في ختمتي'**
+  String get khatmaReachedHere;
+
+  /// No description provided for @khatmaGoToPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذهب إلى ص {page}'**
+  String khatmaGoToPlace(int page);
+
+  /// No description provided for @khatmaFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة بلا أزرار'**
+  String get khatmaFocus;
+
+  /// No description provided for @khatmaShowBar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر الأزرار'**
+  String get khatmaShowBar;
+
+  /// No description provided for @khatmaStoppedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى ص {page}'**
+  String khatmaStoppedAt(int page);
+
+  /// No description provided for @khatmaKeepReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'واصل القراءة'**
+  String get khatmaKeepReading;
+
+  /// No description provided for @khatmaOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get khatmaOk;
 }
 
 class _AppLocalizationsDelegate

@@ -50,6 +50,7 @@ class AppShell extends StatefulWidget {
     this.onDeleteAll,
     this.ramadanHubPage,
     this.ramadanEntry,
+    this.khatmaEntry,
     this.tabRequests,
     this.quran,
     this.quranLines,
@@ -85,6 +86,10 @@ class AppShell extends StatefulWidget {
 
   /// The preparation entry on Home (card and row), when the preparation set is on.
   final Widget? ramadanEntry;
+
+  /// Builds the khatma's card for Home, given how to open the mushaf at a verse (null while the
+  /// Quran section is off); null when khatmas are off.
+  final Widget Function(ValueChanged<VerseRef>? open)? khatmaEntry;
 
   /// Sections to switch to from outside the app (a tap on the home-screen widget).
   final Stream<ShellTab>? tabRequests;
@@ -313,6 +318,11 @@ class _AppShellState extends State<AppShell> {
       quranUserData: widget.quran == null ? null : widget.quranUserData,
       onContinueQuran: _tabs.contains(ShellTab.quran) ? _continueQuran : null,
       ramadanEntry: widget.ramadanEntry,
+      khatmaEntry: widget.khatmaEntry?.call(
+        _tabs.contains(ShellTab.quran) && widget.quran != null
+            ? _continueQuran
+            : null,
+      ),
       onChoosePlace: _tabs.contains(ShellTab.prayer)
           ? () => _show(ShellTab.prayer)
           : null,
