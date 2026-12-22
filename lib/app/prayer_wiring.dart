@@ -30,6 +30,7 @@ import 'package:mynewapp/features/prayer_times/domain/city.dart';
 import 'package:mynewapp/features/prayer_times/domain/country_lookup.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/prayer_times/domain/world_magnetic_model.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
@@ -42,6 +43,7 @@ PrayerServices buildPrayerServices({
   required Future<AppSettings> Function() loadAppSettings,
   HomeWidgetBridge? homeWidget,
   bool adhanSounds = false,
+  bool ramadanWidget = false,
   Future<bool> Function()? qadaReminderWanted,
 }) {
   Future<Map<String, dynamic>> asset(String path) async =>
@@ -104,13 +106,20 @@ PrayerServices buildPrayerServices({
               final app = await loadAppSettings();
               final env = ReminderEnvironment.current();
               final language = ReminderCoordinator.languageFor(app, env);
+              final saved = await prayerPreferences.load();
               return buildWidgetSnapshot(
-                preferences: await prayerPreferences.load(),
+                preferences: saved,
                 calculator: calculator,
                 l10n: lookupAppLocalizations(Locale(language)),
                 digits: ReminderCoordinator.digitsFor(app, language),
                 use24Hour: env.use24Hour,
                 now: const SystemClock().now(),
+                ramadan: ramadanWidget
+                    ? RamadanCalendar(
+                        converter: const HijriCoreConverter(),
+                        settings: saved.hijri,
+                      )
+                    : null,
               );
             },
           ),

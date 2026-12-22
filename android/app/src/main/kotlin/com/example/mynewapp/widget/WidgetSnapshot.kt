@@ -6,6 +6,7 @@ package com.example.mynewapp.widget
  *
  * Format: a header line, the heading ("Next prayer"), the label before the following one ("Then"),
  * then one line per time: UTC milliseconds, name and time as shown in the app, separated by tabs.
+ * With Ramadan mode, `day` and `sky` lines follow (see lib/app/widget_sky.dart and [Sky]).
  */
 data class PrayerTime(val atMillis: Long, val name: String, val time: String)
 
@@ -13,6 +14,7 @@ class WidgetSnapshot(
     val heading: String,
     val thenLabel: String,
     val times: List<PrayerTime>,
+    val sky: Sky? = null,
 ) {
     companion object {
         const val HEADER = "hadeeths-widget 1"
@@ -27,7 +29,7 @@ class WidgetSnapshot(
                 val at = parts.getOrNull(0)?.toLongOrNull()
                 if (parts.size != 3 || at == null) null else PrayerTime(at, parts[1], parts[2])
             }.sortedBy { it.atMillis }
-            return WidgetSnapshot(lines[1], lines[2], times)
+            return WidgetSnapshot(lines[1], lines[2], times, Sky.parse(lines.drop(3)))
         }
     }
 }

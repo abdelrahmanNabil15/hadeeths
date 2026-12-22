@@ -8,6 +8,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.example.mynewapp.MainActivity
@@ -18,6 +21,9 @@ import com.example.mynewapp.R
  * It never runs Dart and needs no permission. It redraws itself at each prayer time (exactly when
  * the user allowed exact alarms for reminders, otherwise when the system lets it), after a restart
  * and after a change of clock or time zone. Tapping it opens the app's Prayer section.
+ *
+ * When the snapshot has a period for now (Ramadan and the days around it), the widget is the sky
+ * instead: see [Sky] and [SkyPainter].
  */
 class NextPrayerWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -36,6 +42,15 @@ class NextPrayerWidget : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        id: Int,
+        options: Bundle,
+    ) {
+        render(context)
+    }
+
     override fun onDisabled(context: Context) {
         schedule(context, null)
     }
@@ -44,34 +59,122 @@ class NextPrayerWidget : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.hadeeths.widget.REFRESH"
         private const val PREFS = "hadeeths_widget"
         private const val KEY = "snapshot"
+        private const val KEY_SKY = "offers_sky"
+        private const val SKY_INFO = "com.hadeeths.widget.SKY_INFO"
 
         /** Stores what the app sent (null forgets it) and redraws every widget. */
         fun save(context: Context, snapshot: String?) {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             if (snapshot == null) prefs.remove(KEY) else prefs.putString(KEY, snapshot)
             prefs.apply()
+            offer(context, WidgetSnapshot.parse(snapshot)?.sky != null)
             render(context, snapshot)
         }
 
         fun render(context: Context, snapshotText: String? = null) {
             val text = snapshotText
                 ?: context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
-            val content = NextPrayerSelector.select(
-                WidgetSnapshot.parse(text),
-                System.currentTimeMillis(),
-            )
+            val snapshot = WidgetSnapshot.parse(text)
+            val now = System.currentTimeMillis()
+            val content = NextPrayerSelector.select(snapshot, now)
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, NextPrayerWidget::class.java))
             if (ids.isEmpty()) {
                 schedule(context, null)
                 return
             }
-            manager.updateAppWidget(ids, views(context, content))
-            schedule(context, (content as? WidgetContent.Next)?.refreshAtMillis)
+            val nextPrayer = (content as? WidgetContent.Next)?.refreshAtMillis
+            val sky = snapshot?.sky
+            val period = sky?.periodAt(now)
+            if (sky == null || period == null) {
+                manager.updateAppWidget(ids, views(context, content))
+                val at = listOfNotNull(nextPrayer, sky?.nextStart(now)).minOrNull()
+                schedule(context, at)
+                return
+            }
+            val exact = canBeExact(context)
+            val painter = SkyPainter(context)
+            for (id in ids) {
+                val options = manager.getAppWidgetOptions(id)
+                // Upright: the narrower width with the taller height.
+                val w = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+                val h = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+                manager.updateAppWidget(
+                    id,
+                    skyViews(
+                        context, painter, sky, period, content, now, exact,
+                        (if (w > 0) w else 340).toFloat(), (if (h > 0) h else 170).toFloat(),
+                    ),
+                )
+            }
+            val redraw = SkySchedule.next(period, nextPrayer, now, exact)
+            schedule(context, redraw.atMillis, onTheDot = redraw.onTheDot)
+        }
+
+        /** The sky with its words, and the countdown running over it. Sizes in dp. */
+        internal fun skyViews(
+            context: Context,
+            painter: SkyPainter,
+            sky: Sky,
+            period: SkyPeriod,
+            content: WidgetContent,
+            now: Long,
+            exact: Boolean,
+            w: Float,
+            h: Float,
+        ): RemoteViews {
+            val next = (content as? WidgetContent.Next)?.next
+            val footer = period.footer.ifEmpty { next?.let { "${it.name} ${it.time}" }.orEmpty() }
+            val counting = SkySchedule.showsCountdown(period, now, exact)
+            val words = when {
+                counting -> SkyWords(period.heading, null, footer, period.caption)
+                period.countsDown -> SkyWords("", footer, "", period.caption)
+                else -> SkyWords(period.heading, period.main, footer, period.caption)
+            }
+            val views = RemoteViews(context.packageName, R.layout.widget_next_prayer)
+            views.setViewVisibility(R.id.widget_plain, View.GONE)
+            views.setViewVisibility(R.id.widget_sky, View.VISIBLE)
+            views.setImageViewBitmap(R.id.widget_sky, painter.paint(sky, period, words, now, w, h))
+            views.setContentDescription(
+                R.id.widget_sky,
+                listOf(words.caption, words.heading, words.main.orEmpty(), words.footer)
+                    .filter { it.isNotEmpty() }
+                    .joinToString("\n"),
+            )
+            views.setViewVisibility(R.id.widget_count, if (counting) View.VISIBLE else View.GONE)
+            if (counting) {
+                views.setTextViewTextSize(
+                    R.id.widget_count, TypedValue.COMPLEX_UNIT_DIP, SkyPainter.countSize(w, h),
+                )
+                views.setChronometerCountDown(R.id.widget_count, true)
+                views.setChronometer(
+                    R.id.widget_count,
+                    SystemClock.elapsedRealtime() + period.toMillis - now,
+                    null,
+                    true,
+                )
+            }
+            views.setOnClickPendingIntent(R.id.widget_root, openPrayer(context))
+            return views
+        }
+
+        /** Offers the widget at the size of the sky, or at its ordinary one. */
+        private fun offer(context: Context, sky: Boolean) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (prefs.getBoolean(KEY_SKY, false) == sky) return
+            AppWidgetManager.getInstance(context).updateAppWidgetProviderInfo(
+                ComponentName(context, NextPrayerWidget::class.java),
+                if (sky) SKY_INFO else null,
+            )
+            prefs.edit().putBoolean(KEY_SKY, sky).apply()
         }
 
         private fun views(context: Context, content: WidgetContent): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_next_prayer)
+            views.setViewVisibility(R.id.widget_plain, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_sky, View.GONE)
+            views.setViewVisibility(R.id.widget_count, View.GONE)
             when (content) {
                 is WidgetContent.Next -> {
                     views.setViewVisibility(R.id.widget_message, View.GONE)
@@ -117,8 +220,12 @@ class NextPrayerWidget : AppWidgetProvider() {
             )
         }
 
-        /** Redraw just after [atMillis]; null cancels. */
-        private fun schedule(context: Context, atMillis: Long?) {
+        private fun canBeExact(context: Context) =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
+
+        /** Redraw just after [atMillis]; null cancels. Exactly then only if it must be [onTheDot]. */
+        private fun schedule(context: Context, atMillis: Long?, onTheDot: Boolean = true) {
             val alarms = context.getSystemService(AlarmManager::class.java) ?: return
             val refresh = PendingIntent.getBroadcast(
                 context,
@@ -129,7 +236,7 @@ class NextPrayerWidget : AppWidgetProvider() {
             alarms.cancel(refresh)
             if (atMillis == null) return
             val at = atMillis + 1_000
-            val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
+            val exact = onTheDot && canBeExact(context)
             try {
                 if (exact) {
                     alarms.setExactAndAllowWhileIdle(AlarmManager.RTC, at, refresh)

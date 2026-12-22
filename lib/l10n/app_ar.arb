@@ -743,6 +743,36 @@
   "@dailyHadithRememberHint": {
     "description": "Phase 3 step 3; wording for owner review."
   },
+  "widgetIftarIn": "الإفطار بعد",
+  "@widgetIftarIn": {
+    "description": "Ramadan home-screen widget; wording for owner review."
+  },
+  "widgetSuhoorEndsIn": "ينتهي السحور بعد",
+  "@widgetSuhoorEndsIn": {
+    "description": "Ramadan home-screen widget; wording for owner review."
+  },
+  "widgetIftarNow": "حان الإفطار",
+  "@widgetIftarNow": {
+    "description": "Ramadan home-screen widget; wording for owner review."
+  },
+  "widgetRamadanIn": "رمضان بعد",
+  "@widgetRamadanIn": {
+    "description": "Ramadan home-screen widget; wording for owner review."
+  },
+  "widgetDaysLeft": "{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يومًا}}",
+  "@widgetDaysLeft": {
+    "description": "Ramadan home-screen widget; wording for owner review.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "widgetEid": "عيد مبارك",
+  "@widgetEid": {
+    "description": "Ramadan home-screen widget; wording for owner review."
+  },
+  "widgetRamadanDay": "{day} رمضان",
+  "@widgetRamadanDay": {
+    "description": "Ramadan home-screen widget; wording for owner review.",
+    "placeholders": {"day": {"type": "int"}}
+  },
   "widgetThen": "ثم",
   "@widgetThen": {
     "description": "Home-screen widget: before the prayer after the next one. Phase 3 step 4; wording for owner review."

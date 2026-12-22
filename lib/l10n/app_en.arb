@@ -464,6 +464,13 @@
   "dailyHadithUnavailable": "Today's hadith cannot be shown right now.",
   "dailyHadithRemember": "Choose from the categories I open",
   "dailyHadithRememberHint": "Otherwise it is chosen from all the main categories. This list stays on your phone.",
+  "widgetIftarIn": "Iftar in",
+  "widgetSuhoorEndsIn": "Suhoor ends in",
+  "widgetIftarNow": "Time for iftar",
+  "widgetRamadanIn": "Ramadan in",
+  "widgetDaysLeft": "{count, plural, =1{1 day} other{{count} days}}",
+  "widgetEid": "Eid Mubarak",
+  "widgetRamadanDay": "{day} Ramadan",
   "widgetThen": "Then",
   "remindersSoundAdhan": "Adhan",
   "@remindersSoundAdhan": {

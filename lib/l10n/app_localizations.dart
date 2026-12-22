@@ -2690,6 +2690,48 @@ abstract class AppLocalizations {
   /// **'وإلا فيُختار من التصنيفات الرئيسية كلها. تبقى هذه القائمة على هاتفك فقط.'**
   String get dailyHadithRememberHint;
 
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإفطار بعد'**
+  String get widgetIftarIn;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي السحور بعد'**
+  String get widgetSuhoorEndsIn;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان الإفطار'**
+  String get widgetIftarNow;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان بعد'**
+  String get widgetRamadanIn;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يومًا}}'**
+  String widgetDaysLeft(int count);
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد مبارك'**
+  String get widgetEid;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} رمضان'**
+  String widgetRamadanDay(int day);
+
   /// Home-screen widget: before the prayer after the next one. Phase 3 step 4; wording for owner review.
   ///
   /// In ar, this message translates to:

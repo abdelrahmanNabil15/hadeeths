@@ -98,6 +98,7 @@ Future<void> main() async {
     preferences: preferences,
     loadAppSettings: () => dependencies.settings.load(),
     homeWidget: features.prayer ? homeWidget : null,
+    ramadanWidget: features.ramadanMode,
     // Android can use a downloaded recording as the reminder's sound; iOS cannot, but can still
     // download one and play it in the app (see docs/ADHAN_SOUNDS.md).
     adhanSounds: features.adhanSounds && (Platform.isAndroid || Platform.isIOS),

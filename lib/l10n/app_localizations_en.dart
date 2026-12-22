@@ -1560,6 +1560,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Otherwise it is chosen from all the main categories. This list stays on your phone.';
 
   @override
+  String get widgetIftarIn => 'Iftar in';
+
+  @override
+  String get widgetSuhoorEndsIn => 'Suhoor ends in';
+
+  @override
+  String get widgetIftarNow => 'Time for iftar';
+
+  @override
+  String get widgetRamadanIn => 'Ramadan in';
+
+  @override
+  String widgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetEid => 'Eid Mubarak';
+
+  @override
+  String widgetRamadanDay(int day) {
+    return '$day Ramadan';
+  }
+
+  @override
   String get widgetThen => 'Then';
 
   @override

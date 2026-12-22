@@ -1570,6 +1570,39 @@ class AppLocalizationsAr extends AppLocalizations {
       'وإلا فيُختار من التصنيفات الرئيسية كلها. تبقى هذه القائمة على هاتفك فقط.';
 
   @override
+  String get widgetIftarIn => 'الإفطار بعد';
+
+  @override
+  String get widgetSuhoorEndsIn => 'ينتهي السحور بعد';
+
+  @override
+  String get widgetIftarNow => 'حان الإفطار';
+
+  @override
+  String get widgetRamadanIn => 'رمضان بعد';
+
+  @override
+  String widgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetEid => 'عيد مبارك';
+
+  @override
+  String widgetRamadanDay(int day) {
+    return '$day رمضان';
+  }
+
+  @override
   String get widgetThen => 'ثم';
 
   @override
