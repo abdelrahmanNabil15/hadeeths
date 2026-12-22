@@ -6,6 +6,7 @@ import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/features/khatma/data/khatma_repository_impl.dart';
 import 'package:mynewapp/features/khatma/domain/khatma.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_reader_bar.dart';
+import 'package:mynewapp/features/khatma/presentation/widgets/khatma_rose.dart';
 import 'package:mynewapp/features/quran/presentation/reader_companion.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
@@ -318,9 +319,26 @@ void main() {
     await tester.tap(find.byTooltip('Read without buttons'));
     await tester.pumpAndSettle();
     expect(find.text('Mine'), findsNothing);
+    // A small circle is left: the flower, and today's wird as a ring round it.
+    expect(find.byType(KhatmaRose), findsOneWidget);
+    expect(
+      tester
+          .widget<CircularProgressIndicator>(
+            find.byType(CircularProgressIndicator),
+          )
+          .value,
+      0,
+    );
+    expect(
+      tester.getSize(find.byTooltip('Show the buttons')).width,
+      inInclusiveRange(44, 48),
+    );
+    await stay(tester, _dwell);
+    expect(await pagesRead(), 1);
     await tester.tap(find.byTooltip('Show the buttons'));
     await tester.pumpAndSettle();
     expect(find.text('Mine'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('no khatma, or one that has not started, shows nothing', (

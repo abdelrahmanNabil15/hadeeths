@@ -67,6 +67,9 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setPageFrameStyle(PageFrameStyle style) =>
       _update(state.copyWith(pageFrameStyle: style));
 
+  Future<void> setQuranFullPage({required bool on}) =>
+      _update(state.copyWith(quranFullPage: on));
+
   Future<void> setReadingScale(double scale) => _update(
     state.copyWith(readingScale: AppSettings.snapReadingScale(scale)),
   );

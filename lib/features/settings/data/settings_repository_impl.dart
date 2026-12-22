@@ -17,6 +17,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const mushafLayoutStyleKey = 'settings.mushafLayoutStyle';
   static const surahHeaderStyleKey = 'settings.surahHeaderStyle';
   static const pageFrameStyleKey = 'settings.pageFrameStyle';
+  static const quranFullPageKey = 'settings.quranFullPage';
   static const quranReadingModeKey = 'settings.quranReadingMode';
   static const quranTranslationEditionIdKey =
       'settings.quranTranslationEditionId';
@@ -77,6 +78,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
             _read(() => _prefs.getString(pageFrameStyleKey)),
           ) ??
           PageFrameStyle.madinah,
+      quranFullPage: _read(() => _prefs.getBool(quranFullPageKey)) ?? false,
       quranReadingMode:
           _enumByName(
             QuranReadingMode.values,
@@ -112,6 +114,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     );
     await _prefs.setString(surahHeaderStyleKey, settings.surahHeaderStyle.name);
     await _prefs.setString(pageFrameStyleKey, settings.pageFrameStyle.name);
+    await _prefs.setBool(quranFullPageKey, settings.quranFullPage);
     await _prefs.setString(quranReadingModeKey, settings.quranReadingMode.name);
     final editionId = settings.quranTranslationEditionId;
     if (editionId == null) {

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
@@ -11,10 +13,10 @@ import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/khatma/presentation/pages/khatma_page.dart';
 import 'package:mynewapp/features/khatma/presentation/state/khatma_cubit.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_actions.dart';
-import 'package:mynewapp/features/khatma/presentation/widgets/khatma_controls.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_rose.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_text.dart';
 import 'package:mynewapp/features/quran/presentation/reader_companion.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/mushaf_sheet.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// The active khatma under the mushaf page: today's wird, counted as the pages are read.
@@ -168,7 +170,6 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
     if (khatma == null) return;
     widget.place.setShown(_current != null);
     if (!khatma.isComplete) return;
-    widget.place.setFocused(false);
     await pushKhatmaPage<void>(
       context,
       KhatmaPage(cubit: _cubit, id: id, fromReader: true),
@@ -218,16 +219,6 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
       if (current == null) return const SizedBox.shrink();
       final l10n = context.l10n;
       final place = widget.place;
-      if (place.focused) {
-        return Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: KhatmaRoundButton(
-            icon: Icons.visibility_outlined,
-            label: l10n.khatmaShowBar,
-            onTap: () => place.setFocused(false),
-          ),
-        );
-      }
       final (khatma, p) = current;
       final scheme = Theme.of(context).colorScheme;
       final here =
@@ -244,82 +235,195 @@ class _KhatmaReaderBarState extends State<KhatmaReaderBar>
             '${l10n.khatmaReadOf(p.readToday, p.wird)} · '
             '${l10n.khatmaLeft(p.leftToday)}';
       }
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: scheme.outlineVariant),
-          boxShadow: AppShadows.soft(scheme),
+      return TweenAnimationBuilder<double>(
+        tween: Tween(end: place.focused ? 1 : 0),
+        duration: context.motion(AppMotion.medium),
+        curve: AppMotion.standard,
+        builder: (context, small, words) => _Shrinking(
+          small: small,
+          rose: (size) => KhatmaRose(
+            size: size,
+            juz: p.juz,
+            child: p.wirdDone
+                ? AppIcon(Icons.check_rounded, color: scheme.primary)
+                : null,
+          ),
+          share: p.wirdShare,
+          label: l10n.khatmaShowBar,
+          value: '${khatmaName(context, khatma)}, $line',
+          onOpen: place.focused ? () => place.setFocused(false) : null,
+          words: words!,
         ),
-        child: SizedBox(
-          height: ReaderCompanionScope.height,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 7),
-            child: Row(
-              children: [
-                KhatmaRose(
-                  size: 48,
-                  juz: p.juz,
-                  child: p.wirdDone
-                      ? AppIcon(Icons.check_rounded, color: scheme.primary)
-                      : null,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: MergeSemantics(
-                    // The bar is as tall as the navigation bar it stands in for, so its words
-                    // grow only as far as they fit; the khatma's own page has them in full size.
-                    child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.3,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            khatmaName(context, khatma),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              height: 1.3,
-                              fontWeight: FontWeight.w700,
-                              color: scheme.onSurface,
-                            ),
-                          ),
-                          Semantics(
-                            // Read aloud when the wird is finished.
-                            liveRegion: p.wirdDone,
-                            child: Text(
-                              line,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                height: 1.35,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ],
+        child: Row(
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                // The bar is as tall as the navigation bar it stands in for, so its words
+                // grow only as far as they fit; the khatma's own page has them in full size.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        khatmaName(context, khatma),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.3,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSurface,
+                        ),
                       ),
-                    ),
+                      Semantics(
+                        // Read aloud when the wird is finished.
+                        liveRegion: p.wirdDone,
+                        child: Text(
+                          line,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                IconButton(
-                  tooltip: l10n.khatmaFocus,
-                  icon: const AppIcon(Icons.visibility_outlined),
-                  onPressed: () => place.setFocused(true),
-                ),
-                IconButton(
-                  tooltip: l10n.khatmaOptions,
-                  icon: const AppIcon(Icons.tune),
-                  onPressed: () => _options(khatma, p),
-                ),
-              ],
+              ),
             ),
-          ),
+            IconButton(
+              tooltip: l10n.khatmaFocus,
+              icon: const AppIcon(Icons.visibility_outlined),
+              onPressed: () => place.setFocused(true),
+            ),
+            IconButton(
+              tooltip: l10n.khatmaOptions,
+              icon: const AppIcon(Icons.tune),
+              onPressed: () => _options(khatma, p),
+            ),
+          ],
         ),
       );
     },
   );
+}
+
+/// The bar, and the small circle it draws together into round its flower: [small] is 0 for the
+/// whole bar and 1 for the circle, where a ring shows how much of today's wird is read.
+class _Shrinking extends StatelessWidget {
+  const _Shrinking({
+    required this.small,
+    required this.rose,
+    required this.share,
+    required this.label,
+    required this.value,
+    required this.onOpen,
+    required this.words,
+  });
+
+  final double small;
+  final Widget Function(double size) rose;
+  final double share;
+  final String label;
+  final String value;
+
+  /// Opens the bar again; null while it is open.
+  final VoidCallback? onOpen;
+
+  /// All of the bar but its flower.
+  final Widget words;
+
+  static const _circle = MushafSheet.button;
+  static const _side = 7.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    const bar = ReaderCompanionScope.height;
+    final height = lerpDouble(bar, _circle, small)!;
+    final circle = Semantics(
+      button: true,
+      label: label,
+      value: value,
+      excludeSemantics: true,
+      onTap: onOpen,
+      child: Tooltip(
+        message: label,
+        child: InkWell(customBorder: const CircleBorder(), onTap: onOpen),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => Align(
+        alignment: AlignmentDirectional.bottomStart,
+        heightFactor: 1,
+        child: Container(
+          width: lerpDouble(constraints.maxWidth, _circle, small),
+          height: height,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: scheme.outlineVariant),
+            boxShadow: AppShadows.soft(scheme),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (small < 0.5)
+                    PositionedDirectional(
+                      start: _side + 48 + AppSpacing.sm,
+                      top: 0,
+                      bottom: 0,
+                      width:
+                          constraints.maxWidth -
+                          2 * _side -
+                          48 -
+                          AppSpacing.sm -
+                          2,
+                      child: Opacity(opacity: 1 - 2 * small, child: words),
+                    ),
+                  PositionedDirectional(
+                    start: lerpDouble(_side, 0, small),
+                    top: 0,
+                    bottom: 0,
+                    width: lerpDouble(48, _circle - 2, small),
+                    child: Center(child: rose(lerpDouble(48, 36, small)!)),
+                  ),
+                  if (small > 0) ...[
+                    Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: Opacity(
+                          // Only once the bar is nearly round.
+                          opacity: ((small - 0.8) * 5).clamp(0.0, 1.0),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: CircularProgressIndicator(
+                              value: share,
+                              strokeWidth: 3,
+                              strokeCap: StrokeCap.round,
+                              color: scheme.primary,
+                              backgroundColor: scheme.surfaceContainerHighest,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (onOpen != null) Positioned.fill(child: circle),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

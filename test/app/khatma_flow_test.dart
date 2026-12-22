@@ -190,7 +190,20 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
     await turnPage(tester);
     expect(tester.takeException(), isNull);
+    // The choice is kept for the next time.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(SuraReaderPage), findsNothing);
+    expect(barThere(tester), isTrue);
+    await tester.tap(section('Home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsNothing);
     await tester.tap(find.byTooltip('Show the buttons'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
     expect(find.byType(AppBar), findsOneWidget);
     expect(barThere(tester), isFalse);

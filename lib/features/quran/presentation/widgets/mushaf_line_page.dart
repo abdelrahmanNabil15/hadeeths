@@ -22,7 +22,8 @@ const mushafFontFamily = 'KFGQPCHafs';
 ///
 /// The page is always [width] wide and [height] tall (fifteen lines of [lineHeight]), so it can be
 /// scaled whole to the screen like a sheet of paper. A line that would not fit at the page's size
-/// (rare) is shrunk on its own rather than wrapped, so the page's lines never move.
+/// (rare) is shrunk on its own rather than wrapped, so the page's lines never move. Given more
+/// height than that, the same lines stand further apart; the script keeps its size.
 ///
 /// With [glyphs] and [qcf] (the page's QCF V2 font, once loaded) the verse lines are drawn in the
 /// printed mushaf's own page font: the calligrapher's words, joined and stretched as printed, with
@@ -161,6 +162,7 @@ class MushafLinePage extends StatelessWidget {
       );
     } else {
       body = Column(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [for (var i = 0; i < lines.length; i++) lineAt(i, width)],
       );
     }

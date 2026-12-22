@@ -10,7 +10,13 @@ import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 /// It adds [margin] on every side of [child] and never changes [child]'s own size, so a page reads
 /// the same size framed or not; only the whole (page plus frame) is then fitted to the screen.
 class MushafPageFrame extends StatelessWidget {
-  const MushafPageFrame({super.key, required this.child, this.margin = 22});
+  const MushafPageFrame({
+    super.key,
+    required this.child,
+    this.margin = defaultMargin,
+  });
+
+  static const defaultMargin = 22.0;
 
   final Widget child;
 
