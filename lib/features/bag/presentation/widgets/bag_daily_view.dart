@@ -1,182 +1,162 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mynewapp/core/design_system/app_colors.dart';
-import 'package:mynewapp/core/design_system/scroll_insets.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
-import 'package:mynewapp/core/widgets/content_width.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/premium_surfaces.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/bag/presentation/state/bag_cubit.dart';
-import 'package:mynewapp/features/bag/presentation/widgets/bag_art.dart';
 import 'package:mynewapp/features/bag/presentation/widgets/bag_habit_meta.dart';
+import 'package:mynewapp/features/bag/presentation/widgets/bag_tent.dart';
 import 'package:mynewapp/features/prayer_times/presentation/date_labels.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
-/// The bag once habits are chosen: how full it is, the week, and one tap per habit for today.
+/// The bag once habits are chosen: how full it is, one tap per habit for today, and the week.
 class BagDailyView extends StatelessWidget {
-  const BagDailyView({super.key, required this.state});
+  const BagDailyView({super.key, required this.state, this.actions = const []});
 
   final BagState state;
+  final List<TentAction> actions;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final digits = context.digits;
     final scheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
+    final cloth = ClothColors.of(context);
     final snapshot = state.snapshot!;
     final percent = (snapshot.progress * 100).floor();
     final days = state.daysToRamadan;
-    return PremiumCanvas(
-      child: ContentWidth(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            0,
-            AppSpacing.lg,
-            AppSpacing.lg,
-          ).withBottomInset(context),
-          children: [
-            Center(child: BagArt(height: 190)),
-            const SizedBox(height: AppSpacing.md),
-            Semantics(
-              container: true,
-              label: l10n.bagFilled(percent),
-              child: ExcludeSemantics(
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  runSpacing: AppSpacing.xs,
+    return TentScaffold(
+      title: l10n.ramadanBagTitle,
+      actions: actions,
+      tent: bagTent,
+      children: [
+        TentPage(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TentTitle(l10n.ramadanBagTitle),
+              Semantics(
+                container: true,
+                label: l10n.bagFilled(percent),
+                excludeSemantics: true,
+                child: Column(
                   children: [
                     Text(
                       premiumLocalized(digits, l10n.bagFilled(percent)),
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: AppFonts.editorial,
-                        fontSize: 30,
-                        height: 1.3,
+                        fontSize: AppTextSize.heading,
+                        height: 1.5,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurface,
                       ),
                     ),
-                    if (days != null && days > 0)
-                      Text(
-                        // Countdowns use Latin digits (the Arabic zero looks like a dot).
-                        l10n.bagDaysToRamadan(days),
-                        style: TextStyle(
-                          fontSize: AppTextSize.meta,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
+                    const SizedBox(height: AppSpacing.sm),
+                    StitchProgress(
+                      done: (snapshot.progress * BagSnapshot.daysToFill).ceil(),
+                      total: BagSnapshot.daysToFill,
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ProgressDots(progress: snapshot.progress, colors: colors),
-            const SizedBox(height: AppSpacing.lg),
-            _StreakCard(snapshot: snapshot, colors: colors),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+              if (days != null && days > 0) ...[
+                const SizedBox(height: AppSpacing.xs),
                 Text(
-                  l10n.bagToday,
-                  style: const TextStyle(
-                    fontSize: AppTextSize.heading,
-                    fontWeight: FontWeight.w800,
+                  // Countdowns use Latin digits (the Arabic zero looks like a dot).
+                  l10n.bagDaysToRamadan(days),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppTextSize.meta,
+                    height: 1.5,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-                Flexible(
-                  child: Text(
-                    l10n.bagOneTapEach,
-                    style: TextStyle(
-                      fontSize: AppTextSize.meta,
-                      fontWeight: FontWeight.w700,
-                      color: colors.gold,
-                    ),
+              ],
+            ],
+          ),
+        ),
+        TentPage(
+          top: AppSpacing.xl,
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                Text(l10n.bagToday, style: _section(scheme)),
+                Text(
+                  l10n.bagOneTapEach,
+                  style: TextStyle(
+                    fontSize: AppTextSize.meta,
+                    height: 1.8,
+                    fontWeight: FontWeight.w700,
+                    color: cloth.thread,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final habit in snapshot.enabled) ...[
-              _HabitRow(habit: habit, snapshot: snapshot, colors: colors),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            PremiumNote(
-              icon: Icons.eco_outlined,
-              message: l10n.bagGentle,
-              tint: colors.sage,
-            ),
-          ],
+          ),
         ),
-      ),
+        TentPage(
+          child: Column(
+            children: [
+              for (final (i, habit) in snapshot.enabled.indexed) ...[
+                if (i > 0) const ClothSeam(space: AppSpacing.sm),
+                _HabitRow(habit: habit, snapshot: snapshot),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        ClothBand(
+          child: TentPage(child: _Week(snapshot: snapshot)),
+        ),
+        TentPage(
+          top: AppSpacing.lg,
+          child: PremiumNote(message: l10n.bagGentle),
+        ),
+      ],
     );
   }
+
+  static TextStyle _section(ColorScheme scheme) => TextStyle(
+    fontFamily: AppFonts.editorial,
+    fontSize: AppTextSize.display,
+    height: 1.4,
+    fontWeight: FontWeight.w700,
+    color: scheme.onSurface,
+  );
 }
 
-class _ProgressDots extends StatelessWidget {
-  const _ProgressDots({required this.progress, required this.colors});
-
-  final double progress;
-  final AppColors colors;
-
-  static const _count = 20;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final lit = (progress * _count).floor();
-    return ExcludeSemantics(
-      child: Row(
-        children: [
-          for (var i = 0; i < _count; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(
-              child: Container(
-                height: 14,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: i < lit ? colors.gold : scheme.surfaceContainerHighest,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.snapshot, required this.colors});
+/// The days in a row and the last seven days, each a patch once something was done on it.
+class _Week extends StatelessWidget {
+  const _Week({required this.snapshot});
 
   final BagSnapshot snapshot;
-  final AppColors colors;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final digits = context.digits;
-    final scheme = Theme.of(context).colorScheme;
-    return PremiumSurface(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    final cloth = ClothColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Row(
         children: [
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                premiumNumber(digits, snapshot.streak),
+                premiumNumber(context.digits, snapshot.streak),
                 style: TextStyle(
                   fontFamily: AppFonts.editorial,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 40,
                   height: 1.1,
-                  color: scheme.primary,
+                  fontWeight: FontWeight.w700,
+                  color: cloth.ochre,
                 ),
               ),
               Text(
@@ -184,28 +164,23 @@ class _StreakCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppTextSize.meta,
                   fontWeight: FontWeight.w700,
-                  color: scheme.onSurfaceVariant,
+                  color: cloth.cream,
                 ),
               ),
             ],
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.lg),
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < snapshot.week.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 10),
-                    _DayDot(
-                      day: snapshot.week[i],
+            child: Row(
+              children: [
+                for (final (i, day) in snapshot.week.indexed)
+                  Expanded(
+                    child: _Day(
+                      day: day,
                       isToday: i == snapshot.week.length - 1,
-                      colors: colors,
                     ),
-                  ],
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -214,22 +189,16 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
-class _DayDot extends StatelessWidget {
-  const _DayDot({
-    required this.day,
-    required this.isToday,
-    required this.colors,
-  });
+class _Day extends StatelessWidget {
+  const _Day({required this.day, required this.isToday});
 
   final BagDay day;
   final bool isToday;
-  final AppColors colors;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final name = weekdayName(l10n, day.day.weekday);
+    final cloth = ClothColors.of(context);
+    final name = weekdayName(context.l10n, day.day.weekday);
     return Semantics(
       label: name,
       checked: day.done,
@@ -237,26 +206,21 @@ class _DayDot extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: day.done ? scheme.primary : scheme.surfaceContainerHigh,
-              border: isToday && !day.done
-                  ? Border.all(color: colors.gold, width: 2.5)
-                  : null,
-            ),
-            child: day.done
-                ? Icon(Icons.check_rounded, size: 16, color: scheme.onPrimary)
-                : null,
+          ClothTick(
+            done: day.done,
+            size: 32,
+            ring: isToday ? cloth.ochre : cloth.cream.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 4),
-          Text(
-            _initial(name),
-            style: TextStyle(
-              fontSize: AppTextSize.meta,
-              color: scheme.onSurfaceVariant,
+          const SizedBox(height: AppSpacing.xs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _initial(name),
+              style: TextStyle(
+                fontSize: AppTextSize.meta,
+                fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                color: isToday ? cloth.ochre : cloth.cream,
+              ),
             ),
           ),
         ],
@@ -266,21 +230,16 @@ class _DayDot extends StatelessWidget {
 }
 
 class _HabitRow extends StatelessWidget {
-  const _HabitRow({
-    required this.habit,
-    required this.snapshot,
-    required this.colors,
-  });
+  const _HabitRow({required this.habit, required this.snapshot});
 
   final BagHabit habit;
   final BagSnapshot snapshot;
-  final AppColors colors;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final digits = context.digits;
-    final scheme = Theme.of(context).colorScheme;
+    final cloth = ClothColors.of(context);
     final done = snapshot.doneToday.contains(habit);
     final byHand = habit.tickedByHand;
     final prayers = snapshot.prayersToday;
@@ -289,133 +248,37 @@ class _HabitRow extends StatelessWidget {
         : (done
               ? l10n.bagPrayersAll
               : premiumLocalized(digits, l10n.bagPrayersSoFar(prayers)));
+    final onTap = byHand ? () => context.read<BagCubit>().toggle(habit) : null;
     return Semantics(
       button: byHand,
       checked: done,
       label: '${habit.title(l10n)}. $subtitle',
       excludeSemantics: true,
-      onTap: byHand ? () => context.read<BagCubit>().toggle(habit) : null,
-      child: PremiumSurface(
-        padding: EdgeInsets.zero,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            canRequestFocus: false,
-            borderRadius: BorderRadius.circular(24),
-            onTap: byHand ? () => context.read<BagCubit>().toggle(habit) : null,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 84),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(
-                  children: [
-                    _Trailing(
-                      done: done,
-                      byHand: byHand,
-                      prayers: prayers,
-                      colors: colors,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            habit.title(l10n),
-                            style: const TextStyle(
-                              fontSize: AppTextSize.heading,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            subtitle,
-                            style: TextStyle(
-                              fontSize: AppTextSize.meta,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: scheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(habit.icon, color: scheme.primary, size: 26),
-                    ),
-                  ],
+      onTap: onTap,
+      child: BagHabitRow(
+        figure: habit.figure,
+        title: habit.title(l10n),
+        subtitle: subtitle,
+        onTap: onTap,
+        mark: ClothTick(
+          done: done,
+          size: 54,
+          ring: cloth.thread,
+          child: byHand
+              ? null
+              : Text(
+                  premiumNumber(digits, prayers),
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    fontFamily: AppFonts.editorial,
+                    fontSize: AppTextSize.title,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: cloth.thread,
+                  ),
                 ),
-              ),
-            ),
-          ),
         ),
       ),
-    );
-  }
-}
-
-class _Trailing extends StatelessWidget {
-  const _Trailing({
-    required this.done,
-    required this.byHand,
-    required this.prayers,
-    required this.colors,
-  });
-
-  final bool done;
-  final bool byHand;
-  final int prayers;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final digits = context.digits;
-    const size = 56.0;
-    if (done) {
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: scheme.primary,
-        ),
-        child: Icon(Icons.check_rounded, color: scheme.onPrimary, size: 32),
-      );
-    }
-    if (!byHand) {
-      return Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.gold, width: 2.5),
-        ),
-        child: Text(
-          premiumNumber(digits, prayers),
-          style: TextStyle(
-            fontFamily: AppFonts.editorial,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: colors.gold,
-          ),
-        ),
-      );
-    }
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: colors.gold, width: 2),
-      ),
-      child: Icon(Icons.add_rounded, color: scheme.primary, size: 30),
     );
   }
 }

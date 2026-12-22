@@ -15,6 +15,7 @@ class ClothColors {
     required this.ochre,
     required this.cream,
     required this.ink,
+    required this.onOchre,
     required this.thread,
     required this.threadEmpty,
   });
@@ -32,6 +33,9 @@ class ClothColors {
   /// Text on [cream].
   final Color ink;
 
+  /// Text on [ochre].
+  final Color onOchre;
+
   /// Progress stitches on the page: sewn, and still to sew.
   final Color thread;
   final Color threadEmpty;
@@ -45,6 +49,7 @@ class ClothColors {
     ochre: Color(0xFFD9A648),
     cream: Color(0xFFF7ECD3),
     ink: Color(0xFF6E1F18),
+    onOchre: Color(0xFF3A1D0A),
     thread: Color(0xFFA5352A),
     threadEmpty: Color(0xFFD9CFB6),
   );
@@ -58,6 +63,7 @@ class ClothColors {
     ochre: Color(0xFFC4963F),
     cream: Color(0xFFE6D9BC),
     ink: Color(0xFF5E1A14),
+    onOchre: Color(0xFF2B1407),
     thread: Color(0xFFE07A63),
     threadEmpty: Color(0xFF3A463F),
   );

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/cloth_colors.dart';
+import 'package:mynewapp/core/design_system/motion.dart';
+import 'package:mynewapp/core/design_system/tokens.dart';
 
 /// Khayameya: Egyptian tent appliqué, drawn the way it is made. Every shape is a [patch], a piece
 /// of cloth with a turned pale edge, lying a hair above the ground and held by running stitches.
@@ -322,4 +324,193 @@ class _StitchPainter extends CustomPainter {
       old.sewn != sewn ||
       old.empty != empty ||
       old.rtl != rtl;
+}
+
+/// A line of stitches just inside the edge of a rounded piece of cloth.
+class SewnEdgePainter extends CustomPainter {
+  const SewnEdgePainter({
+    required this.color,
+    required this.radius,
+    this.inset = 5,
+  });
+
+  final Color color;
+  final double radius;
+  final double inset;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.stitches(
+    Path()..addRRect(
+      RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(inset),
+        Radius.circular(radius),
+      ),
+    ),
+    color,
+    width: 1.3,
+    dash: 4.5,
+    gap: 3.5,
+  );
+
+  @override
+  bool shouldRepaint(SewnEdgePainter old) =>
+      old.color != color || old.radius != radius || old.inset != inset;
+}
+
+/// A seam between two sections of the page.
+class ClothSeam extends StatelessWidget {
+  const ClothSeam({super.key, this.space = AppSpacing.xl});
+
+  /// The height it takes, the line in the middle.
+  final double space;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: space,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: _SeamPainter(ClothColors.of(context).threadEmpty),
+      ),
+    ),
+  );
+}
+
+class _SeamPainter extends CustomPainter {
+  const _SeamPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.stitches(
+    Path()
+      ..moveTo(0, size.height / 2)
+      ..lineTo(size.width, size.height / 2),
+    color,
+    width: 1.4,
+    dash: 6,
+    gap: 5,
+  );
+
+  @override
+  bool shouldRepaint(_SeamPainter old) => old.color != color;
+}
+
+/// A small sewn star, an ornament.
+class ClothStar extends StatelessWidget {
+  const ClothStar({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: Size.square(size),
+      painter: _TickPainter(
+        cloth: ClothColors.of(context),
+        outline: const Color(0x00000000),
+        done: 1,
+        check: false,
+      ),
+    ),
+  );
+}
+
+/// A mark to sew: a chalk ring until it is done, then a star patch with a check on it.
+class ClothTick extends StatelessWidget {
+  const ClothTick({
+    super.key,
+    required this.done,
+    this.size = 48,
+    this.ring,
+    this.child,
+  });
+
+  final bool done;
+  final double size;
+
+  /// The ring's colour; a quiet grey without it.
+  final Color? ring;
+
+  /// Shown inside the ring while not done.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cloth = ClothColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox.square(
+      dimension: size,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: done ? 1 : 0),
+        duration: context.motion(AppMotion.medium),
+        curve: AppMotion.enter,
+        builder: (context, value, child) => CustomPaint(
+          painter: _TickPainter(
+            cloth: cloth,
+            outline: ring ?? scheme.outline,
+            done: value,
+          ),
+          child: child,
+        ),
+        child: done || child == null ? null : Center(child: child),
+      ),
+    );
+  }
+}
+
+class _TickPainter extends CustomPainter {
+  const _TickPainter({
+    required this.cloth,
+    required this.outline,
+    required this.done,
+    this.check = true,
+  });
+
+  final ClothColors cloth;
+  final Color outline;
+  final double done;
+  final bool check;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    if (done < 1) {
+      canvas.stitches(
+        Path()..addOval(Rect.fromCircle(center: c, radius: r * 0.86)),
+        outline.withValues(alpha: outline.a * (1 - done)),
+        width: 1.8,
+        dash: 4,
+        gap: 3.4,
+      );
+    }
+    if (done <= 0) return;
+    final s = r * (0.6 + 0.4 * done);
+    canvas
+      ..patch(ClothCut.star(c, 8, s, s * 0.76), cloth.ochre)
+      ..patch(
+        ClothCut.star(c, 8, s * 0.8, s * 0.6),
+        check ? cloth.leaf : cloth.madder,
+        edge: cloth.cream,
+        edgeWidth: r * 0.05,
+      );
+    if (!check) return;
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx - s * 0.26, c.dy + s * 0.02)
+        ..lineTo(c.dx - s * 0.06, c.dy + s * 0.22)
+        ..lineTo(c.dx + s * 0.3, c.dy - s * 0.2),
+      Paint()
+        ..color = cloth.cream.withValues(alpha: done)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = s * 0.13,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TickPainter old) =>
+      old.done != done || old.cloth != cloth || old.outline != outline;
 }

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/clock.dart';
-import 'package:mynewapp/core/widgets/geometric_pattern.dart';
+import 'package:mynewapp/core/widgets/cloth_emblem.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
+import 'package:mynewapp/core/widgets/petal_medallion.dart';
+import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
-import 'package:mynewapp/features/bag/presentation/widgets/bag_art.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.dart';
@@ -69,7 +72,10 @@ class _RamadanHomeEntryState extends State<RamadanHomeEntry> {
               _BigCard(onTap: () => _open(widget.bagPage)),
               const SizedBox(height: AppSpacing.md),
             ],
-            _HubRow(onTap: () => _open(widget.hubPage)),
+            _HubRow(
+              days: snapshot.daysToRamadan,
+              onTap: () => _open(widget.hubPage),
+            ),
           ],
         );
       },
@@ -77,6 +83,7 @@ class _RamadanHomeEntryState extends State<RamadanHomeEntry> {
   }
 }
 
+/// Starts the bag: the packed bag on a panel of the tent.
 class _BigCard extends StatelessWidget {
   const _BigCard({required this.onTap});
 
@@ -85,8 +92,7 @@ class _BigCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = AppColors.of(context);
-    final radius = BorderRadius.circular(30);
+    final cloth = ClothColors.of(context);
     return Semantics(
       button: true,
       label: '${l10n.ramadanBagTitle}. ${l10n.homeTagline}. ${l10n.homeCta}',
@@ -94,217 +100,64 @@ class _BigCard extends StatelessWidget {
       onTap: onTap,
       child: PressableScale(
         child: ClipRRect(
-          borderRadius: radius,
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF14664C), Color(0xFF0A3B2F)],
-              ),
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: GeometricPattern(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    tileSize: 64,
-                  ),
-                ),
-                Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    canRequestFocus: false,
-                    onTap: onTap,
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+          borderRadius: BorderRadius.circular(AppRadius.sheet),
+          child: CustomPaint(
+            painter: _PanelPainter(cloth),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                canRequestFocus: false,
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const BagArt(height: 120),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpacing.sm,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(99),
-                                        border: Border.all(
-                                          color: colors.heroAccent.withValues(
-                                            alpha: 0.6,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        l10n.homeBadge,
-                                        style: TextStyle(
-                                          fontSize: AppTextSize.meta - 1,
-                                          fontWeight: FontWeight.w700,
-                                          color: colors.heroAccent,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.sm),
-                                    Text(
-                                      l10n.ramadanBagTitle,
-                                      style: const TextStyle(
-                                        fontFamily: AppFonts.editorial,
-                                        fontSize: 30,
-                                        height: 1.2,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Text(
-                                      l10n.homeTagline,
-                                      style: TextStyle(
-                                        fontSize: AppTextSize.meta,
-                                        height: 1.5,
-                                        color: Colors.white.withValues(
-                                          alpha: 0.85,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Container(
-                            constraints: const BoxConstraints(minHeight: 52),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(99),
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFF2D88B), Color(0xFFD4A94A)],
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                          const ClothEmblem(ClothFigure.bag, size: 124),
+                          const SizedBox(width: AppSpacing.lg),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Flexible(
-                                  child: Text(
-                                    l10n.homeCta,
-                                    style: const TextStyle(
-                                      fontSize: AppTextSize.heading,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF3B2A06),
-                                    ),
+                                Text(
+                                  l10n.homeBadge,
+                                  style: TextStyle(
+                                    fontSize: AppTextSize.meta - 1,
+                                    height: 1.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: cloth.ochre,
                                   ),
                                 ),
-                                const SizedBox(width: AppSpacing.sm),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  color: Color(0xFF3B2A06),
-                                  size: 22,
+                                Text(
+                                  l10n.ramadanBagTitle,
+                                  style: TextStyle(
+                                    fontFamily: AppFonts.editorial,
+                                    fontSize: 32,
+                                    height: 1.3,
+                                    fontWeight: FontWeight.w700,
+                                    color: cloth.cream,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.homeTagline,
+                                  style: TextStyle(
+                                    fontSize: AppTextSize.meta,
+                                    height: 1.6,
+                                    color: cloth.cream.withValues(alpha: 0.85),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HubRow extends StatelessWidget {
-  const _HubRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
-    final radius = BorderRadius.circular(24);
-    return Semantics(
-      button: true,
-      label: l10n.ramadanPrepTitle,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: PressableScale(
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            color: scheme.surfaceContainerLowest,
-            border: Border.all(color: scheme.outlineVariant),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              canRequestFocus: false,
-              borderRadius: radius,
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 72),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: colors.goldSoft,
-                        ),
-                        child: Icon(
-                          Icons.nightlight_round,
-                          color: colors.gold,
-                          size: 26,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.ramadanPrepTitle,
-                              style: const TextStyle(
-                                fontSize: AppTextSize.heading,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              '${l10n.imsakiyaTitle} · ${l10n.qadaTitle} · ${l10n.ramadanBagTitle}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: AppTextSize.meta,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_left
-                            : Icons.chevron_right,
-                        color: scheme.onSurfaceVariant,
+                      const SizedBox(height: AppSpacing.lg),
+                      PremiumBigButton(
+                        label: l10n.homeCta,
+                        gold: true,
+                        onTap: onTap,
                       ),
                     ],
                   ),
@@ -316,4 +169,160 @@ class _HubRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PanelPainter extends CustomPainter {
+  const _PanelPainter(this.cloth);
+
+  final ClothColors cloth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
+    TentPainter.plain(canvas, cloth, size);
+    canvas
+      ..restore()
+      ..stitches(
+        Path()..addRRect(
+          RRect.fromRectAndRadius(
+            (Offset.zero & size).deflate(7),
+            const Radius.circular(AppRadius.sheet - 7),
+          ),
+        ),
+        cloth.ochre.withValues(alpha: 0.8),
+        width: 1.3,
+        dash: 4.5,
+        gap: 3.5,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_PanelPainter old) => old.cloth != cloth;
+}
+
+/// The way to the hub: a small tent with the same flower and the days left in it.
+class _HubRow extends StatelessWidget {
+  const _HubRow({required this.days, required this.onTap});
+
+  final int? days;
+  final VoidCallback onTap;
+
+  /// How much smaller the edge is than the hub's.
+  static const _edge = 0.46;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final cloth = ClothColors.of(context);
+    final days = this.days;
+    final counting = days != null && days > 0;
+    final radius = BorderRadius.circular(AppRadius.sheet);
+    return Semantics(
+      button: true,
+      label: counting
+          ? '${l10n.ramadanPrepTitle}. ${l10n.hubDaysIn(days)}'
+          : l10n.ramadanPrepTitle,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: PressableScale(
+        child: Material(
+          color: scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: onTap,
+            child: CustomPaint(
+              painter: _EdgePainter(cloth),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.xl + AppSpacing.xs,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    PetalMedallion(
+                      size: 84,
+                      petals: 16,
+                      sewn: 16,
+                      child: counting
+                          ? Text(
+                              // Countdowns use Latin digits.
+                              '$days',
+                              textScaler: TextScaler.noScaling,
+                              style: TextStyle(
+                                fontFamily: AppFonts.editorial,
+                                fontSize: 28,
+                                height: 1.1,
+                                fontWeight: FontWeight.w700,
+                                color: cloth.ink,
+                              ),
+                            )
+                          : const ClothStar(size: 26),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.ramadanPrepTitle,
+                            style: TextStyle(
+                              fontFamily: AppFonts.editorial,
+                              fontSize: 25,
+                              height: 1.35,
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          Text(
+                            counting
+                                ? l10n.hubDaysIn(days)
+                                : '${l10n.imsakiyaTitle} · ${l10n.qadaTitle} · ${l10n.ramadanBagTitle}',
+                            style: TextStyle(
+                              fontSize: AppTextSize.meta,
+                              height: 1.5,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.chevron_left
+                          : Icons.chevron_right,
+                      size: AppSizes.iconSmall,
+                      color: scheme.outline,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EdgePainter extends CustomPainter {
+  const _EdgePainter(this.cloth);
+
+  final ClothColors cloth;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintValance(canvas, cloth, size.width, 6, size: _HubRow._edge);
+
+  @override
+  bool shouldRepaint(_EdgePainter old) => old.cloth != cloth;
 }

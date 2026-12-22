@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
@@ -43,34 +44,30 @@ class QadaPage extends StatelessWidget {
         listener: (context, state) => ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(context.l10n.qadaSaveFailed))),
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(
-            centerTitle: true,
-            title: Text(
-              context.l10n.qadaTitle,
-              style: const TextStyle(
-                fontSize: AppTextSize.heading,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+        builder: (context, state) => switch (state.status) {
+          QadaStatus.loading => TentScaffold(
+            title: context.l10n.qadaTitle,
+            tent: qadaSetupTent,
+            children: const [SizedBox(height: 240, child: LoadingView())],
           ),
-          body: switch (state.status) {
-            QadaStatus.loading => const LoadingView(),
-            QadaStatus.unavailable => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
+          QadaStatus.unavailable => TentScaffold(
+            title: context.l10n.qadaTitle,
+            tent: qadaSetupTent,
+            children: [
+              TentPage(
+                top: AppSpacing.lg,
                 child: Text(
                   context.l10n.qadaUnavailable,
                   textAlign: TextAlign.center,
                 ),
               ),
-            ),
-            QadaStatus.ready =>
-              state.snapshot?.hasPlan == true
-                  ? QadaPlanView(state: state, snapshot: state.snapshot!)
-                  : const QadaSetupView(),
-          },
-        ),
+            ],
+          ),
+          QadaStatus.ready =>
+            state.snapshot?.hasPlan == true
+                ? QadaPlanView(state: state, snapshot: state.snapshot!)
+                : const QadaSetupView(),
+        },
       ),
     );
   }

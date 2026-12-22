@@ -31,8 +31,9 @@ void main() {
     String locale = 'en',
     bool dark = false,
     double scale = 1,
+    double height = 800,
   }) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = Size(800, height * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -107,7 +108,7 @@ void main() {
   testWidgets('with nothing chosen the button cannot be pressed', (
     tester,
   ) async {
-    await show(tester);
+    await show(tester, height: 1400);
     await tester.tap(find.text('A daily portion of the Quran'));
     await tester.tap(find.text('The five prayers'));
     await tester.pump();
@@ -121,7 +122,7 @@ void main() {
     tester,
   ) async {
     await repository.setHabits({BagHabit.adhkar});
-    await show(tester);
+    await show(tester, height: 1400);
     expect(find.text('Tap when you are done'), findsOneWidget);
     await tester.tap(find.text('Morning and evening adhkar'));
     await tester.pumpAndSettle();
@@ -142,7 +143,7 @@ void main() {
         [today.id, p],
       );
     }
-    await show(tester);
+    await show(tester, height: 1400);
     expect(find.text('3 of 5 so far'), findsOneWidget);
     await tester.tap(find.text('The five prayers'));
     await tester.pumpAndSettle();
@@ -157,7 +158,7 @@ void main() {
     for (var i = 0; i < 15; i++) {
       await repository.toggle(today.addDays(-i), BagHabit.wird);
     }
-    await show(tester);
+    await show(tester, height: 1400);
     expect(find.text('The bag is 50% full'), findsOneWidget);
     expect(find.text('49 days to Ramadan'), findsOneWidget);
     expect(
@@ -170,7 +171,7 @@ void main() {
     tester,
   ) async {
     await plan({BagHabit.wird, BagHabit.adhkar});
-    await show(tester);
+    await show(tester, height: 1400);
     await tester.tap(find.byTooltip('Change habits'));
     await tester.pumpAndSettle();
     expect(find.text('Save · 2 habits'), findsOneWidget);

@@ -1,15 +1,13 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mynewapp/core/design_system/app_colors.dart';
-import 'package:mynewapp/core/design_system/scroll_insets.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
-import 'package:mynewapp/core/widgets/content_width.dart';
-import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
+import 'package:mynewapp/core/widgets/petal_medallion.dart';
 import 'package:mynewapp/core/widgets/premium_surfaces.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 import 'package:mynewapp/features/prayer_times/presentation/date_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/notification_explain.dart';
@@ -19,7 +17,8 @@ import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
-/// The counter once a number has been entered.
+/// The counter once a number has been entered: a flower with a petal for every day, sewn as the
+/// days are made up.
 class QadaPlanView extends StatelessWidget {
   const QadaPlanView({super.key, required this.state, required this.snapshot});
 
@@ -29,426 +28,144 @@ class QadaPlanView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final digits = context.digits;
     final scheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
     final cubit = context.read<QadaCubit>();
     final days = state.daysToRamadan;
-    return PremiumCanvas(
-      child: ContentWidth(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.lg,
-          ).withBottomInset(context),
-          children: [
-            _Hero(snapshot: snapshot),
-            const SizedBox(height: AppSpacing.lg + 4),
-            if (snapshot.finished)
-              PremiumNote(
-                icon: Icons.check_circle_outline,
-                message: l10n.qadaFinished,
-                tint: colors.success,
-              )
-            else if (state.doneToday)
-              PremiumBigButton(
-                label: l10n.qadaMarkedToday,
-                icon: Icons.check_rounded,
-                colors: [
-                  scheme.surfaceContainerHigh,
-                  scheme.surfaceContainerHighest,
-                ],
-                foreground: scheme.onSurface,
-                glow: scheme.shadow,
-              )
-            else
-              PremiumBigButton(
-                label: l10n.qadaMarkToday,
-                icon: Icons.check_rounded,
-                colors: premiumGoldFace(colors),
-                foreground: colors.hero,
-                glow: colors.heroAccent,
-                onTap: cubit.markToday,
-              ),
-            if (snapshot.recent.isNotEmpty)
-              Align(
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: scheme.onSurfaceVariant,
-                    minimumSize: const Size(48, 48),
-                  ),
-                  onPressed: cubit.undo,
-                  icon: const Icon(Icons.undo_rounded, size: 18),
-                  label: Text(
-                    l10n.qadaUndo,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            if (days != null && snapshot.owed > 0) ...[
-              const SizedBox(height: AppSpacing.sm),
-              PremiumNote(
-                icon: Icons.spa_outlined,
-                message: premiumLocalized(
-                  context.digits,
-                  l10n.qadaAdvice(days),
-                ),
-                tint: colors.gold,
-              ),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            _SettingsCard(snapshot: snapshot, state: state),
-            if (snapshot.recent.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.lg),
-              _RecentCard(days: snapshot.recent),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The emerald card: the days still owed, a ring and one crescent per day (up to ten).
-class _Hero extends StatelessWidget {
-  const _Hero({required this.snapshot});
-
-  final QadaSnapshot snapshot;
-
-  static const _maxDots = 10;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final digits = context.digits;
-    final colors = AppColors.of(context);
-    final progress = snapshot.total == 0 ? 0.0 : snapshot.done / snapshot.total;
-    final owedText = premiumLocalized(
-      digits,
-      l10n.qadaDaysCount(snapshot.owed),
-    );
-    final progressText = premiumLocalized(
+    final progress = premiumLocalized(
       digits,
       l10n.qadaProgress(snapshot.done, snapshot.total),
     );
-    final unit = premiumUnit(l10n, snapshot.owed);
-    final radius = BorderRadius.circular(30);
-    return Semantics(
-      container: true,
-      label: '${l10n.qadaOwedLabel} $owedText. $progressText',
-      child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.lerp(colors.hero, Colors.white, 0.07)!,
-                colors.hero,
-                Color.lerp(colors.hero, Colors.black, 0.28)!,
-              ],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: colors.hero.withValues(alpha: 0.38),
-                blurRadius: 30,
-                offset: const Offset(0, 16),
+    return TentScaffold(
+      title: l10n.qadaTitle,
+      tent: RamadanTent(
+        ornament: TentOrnament.leaves,
+        centre: 138,
+        below: 180,
+        childSize: 224,
+        child: _Flower(snapshot: snapshot, progress: progress),
+      ),
+      children: [
+        TentPage(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TentTitle(l10n.qadaTitle),
+              ExcludeSemantics(
+                child: Text(
+                  progress,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppTextSize.heading,
+                    height: 1.5,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              if (snapshot.finished)
+                PremiumNote(message: l10n.qadaFinished, strong: true)
+              else
+                PremiumBigButton(
+                  label: state.doneToday
+                      ? l10n.qadaMarkedToday
+                      : l10n.qadaMarkToday,
+                  icon: state.doneToday ? Icons.check_rounded : null,
+                  onTap: state.doneToday ? null : cubit.markToday,
+                ),
+              if (snapshot.recent.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: scheme.onSurfaceVariant,
+                      minimumSize: const Size.square(AppSizes.minTouchTarget),
+                    ),
+                    onPressed: cubit.undo,
+                    icon: const Icon(Icons.undo_rounded, size: 18),
+                    label: Text(
+                      l10n.qadaUndo,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              if (days != null && snapshot.owed > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: PremiumNote(
+                    message: premiumLocalized(digits, l10n.qadaAdvice(days)),
+                  ),
+                ),
+              const ClothSeam(space: AppSpacing.xxl),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: GeometricPattern(
-                    color: colors.onHero.withValues(alpha: 0.07),
-                    tileSize: 64,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _Headline(
-                              snapshot: snapshot,
-                              unit: unit,
-                              progressText: progressText,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          SizedBox.square(
-                            dimension: 112,
-                            child: CustomPaint(
-                              painter: _RingPainter(
-                                progress: progress,
-                                track: colors.onHero.withValues(alpha: 0.16),
-                                dots: colors.onHero.withValues(alpha: 0.38),
-                                from: Color.lerp(
-                                  colors.heroAccent,
-                                  Colors.white,
-                                  0.3,
-                                )!,
-                                to: colors.heroAccent,
-                              ),
-                              child: Center(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        premiumNumber(digits, snapshot.owed),
-                                        style: TextStyle(
-                                          fontFamily: AppFonts.editorial,
-                                          fontSize: 36,
-                                          height: 1.1,
-                                          fontWeight: FontWeight.w700,
-                                          color: colors.onHero,
-                                        ),
-                                      ),
-                                      Text(
-                                        unit,
-                                        style: TextStyle(
-                                          fontSize: AppTextSize.meta,
-                                          fontWeight: FontWeight.w800,
-                                          color: colors.heroAccent,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (snapshot.total <= _maxDots) ...[
-                        const SizedBox(height: AppSpacing.xl),
-                        Wrap(
-                          spacing: AppSpacing.md,
-                          runSpacing: AppSpacing.md,
-                          children: [
-                            for (var i = 0; i < snapshot.total; i++)
-                              _Crescent(done: i < snapshot.done),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
-      ),
-    );
-  }
-}
-
-/// "You still owe", the big number with its unit, and how many are made up.
-class _Headline extends StatelessWidget {
-  const _Headline({
-    required this.snapshot,
-    required this.unit,
-    required this.progressText,
-  });
-
-  final QadaSnapshot snapshot;
-  final String unit;
-  final String progressText;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final digits = context.digits;
-    final colors = AppColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.qadaOwedLabel,
-          style: TextStyle(
-            fontSize: AppTextSize.body,
-            fontWeight: FontWeight.w600,
-            color: colors.onHeroMuted,
-          ),
-        ),
-        if (snapshot.finished)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              l10n.qadaFinished,
-              style: TextStyle(
-                fontFamily: AppFonts.editorial,
-                fontSize: 30,
-                height: 1.3,
-                fontWeight: FontWeight.w700,
-                color: colors.onHero,
-              ),
-            ),
-          )
-        else
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  premiumNumber(digits, snapshot.owed),
-                  style: TextStyle(
-                    fontFamily: AppFonts.editorial,
-                    fontSize: 76,
-                    height: 1.15,
-                    fontWeight: FontWeight.w700,
-                    color: colors.onHero,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  unit,
-                  style: TextStyle(
-                    fontFamily: AppFonts.editorial,
-                    fontSize: 38,
-                    fontWeight: FontWeight.w700,
-                    color: colors.onHero,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          progressText,
-          style: TextStyle(
-            fontSize: AppTextSize.body,
-            fontWeight: FontWeight.w700,
-            color: colors.onHero,
-          ),
-        ),
+        _Settings(snapshot: snapshot, state: state),
+        if (snapshot.recent.isNotEmpty) _Recent(days: snapshot.recent),
+        const SizedBox(height: AppSpacing.xl),
       ],
     );
   }
 }
 
-/// One day: a gold disc with a crescent once made up, an empty ring until then.
-class _Crescent extends StatelessWidget {
-  const _Crescent({required this.done});
+/// The days still owed, in the flower's centre.
+class _Flower extends StatelessWidget {
+  const _Flower({required this.snapshot, required this.progress});
 
-  final bool done;
+  final QadaSnapshot snapshot;
+  final String progress;
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Container(
-      width: 30,
-      height: 30,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: done
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.lerp(colors.heroAccent, Colors.white, 0.3)!,
-                  colors.heroAccent,
+    final l10n = context.l10n;
+    final digits = context.digits;
+    final cloth = ClothColors.of(context);
+    final owed = premiumLocalized(digits, l10n.qadaDaysCount(snapshot.owed));
+    final words = TextStyle(
+      fontSize: AppTextSize.meta,
+      height: 1.35,
+      fontWeight: FontWeight.w700,
+      color: cloth.ink,
+    );
+    return Semantics(
+      container: true,
+      label: '${l10n.qadaOwedLabel} $owed. $progress',
+      excludeSemantics: true,
+      child: PetalMedallion(
+        size: 224,
+        petals: snapshot.total,
+        sewn: snapshot.done,
+        child: snapshot.finished
+            ? const ClothStar(size: 64)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.qadaOwedLabel, style: words),
+                  Text(
+                    premiumNumber(digits, snapshot.owed),
+                    // Already the largest thing on the screen.
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontFamily: AppFonts.editorial,
+                      fontSize: 52,
+                      height: 0.95,
+                      leadingDistribution: TextLeadingDistribution.even,
+                      fontWeight: FontWeight.w700,
+                      color: cloth.ink,
+                    ),
+                  ),
+                  Text(premiumUnit(l10n, snapshot.owed), style: words),
                 ],
-              )
-            : null,
-        border: done
-            ? null
-            : Border.all(
-                color: colors.onHeroMuted.withValues(alpha: 0.55),
-                width: 1.5,
               ),
       ),
-      child: done
-          ? Icon(Icons.nightlight_round, size: 17, color: colors.hero)
-          : null,
     );
   }
 }
 
-class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.progress,
-    required this.track,
-    required this.dots,
-    required this.from,
-    required this.to,
-  });
-
-  final double progress;
-  final Color track;
-  final Color dots;
-  final Color from;
-  final Color to;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 11.0;
-    final c = size.center(Offset.zero);
-    final radius = size.width / 2 - stroke / 2;
-    final area = Rect.fromCircle(center: c, radius: radius);
-    final base = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..color = track;
-    canvas.drawCircle(c, radius, base);
-    // Twelve small marks on the track, like the hours of a dial.
-    final mark = Paint()..color = dots;
-    for (var i = 0; i < 12; i++) {
-      final a = -math.pi / 2 + i * math.pi / 6;
-      canvas.drawCircle(
-        c + Offset(math.cos(a), math.sin(a)) * radius,
-        1.8,
-        mark,
-      );
-    }
-    if (progress > 0) {
-      canvas.save();
-      canvas.translate(c.dx, c.dy);
-      canvas.rotate(-math.pi / 2);
-      canvas.translate(-c.dx, -c.dy);
-      canvas.drawArc(
-        area,
-        0,
-        math.pi * 2 * progress.clamp(0, 1),
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..strokeCap = StrokeCap.round
-          ..shader = SweepGradient(
-            endAngle: math.pi * 2,
-            colors: [from, to],
-          ).createShader(area),
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress ||
-      old.track != track ||
-      old.dots != dots ||
-      old.from != from ||
-      old.to != to;
-}
-
-/// "Days you owed" with plus and minus, and under it the optional weekly reminder, in one card.
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({required this.snapshot, required this.state});
+/// "Days you owed" with plus and minus, and under it the optional weekly reminder, on the page.
+class _Settings extends StatelessWidget {
+  const _Settings({required this.snapshot, required this.state});
 
   final QadaSnapshot snapshot;
   final QadaState state;
@@ -457,15 +174,10 @@ class _SettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final digits = context.digits;
-    final scheme = Theme.of(context).colorScheme;
     final cubit = context.read<QadaCubit>();
     final total = snapshot.total;
     final floor = snapshot.done;
-    return PremiumSurface(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg + 2,
-        vertical: AppSpacing.lg,
-      ),
+    return TentPage(
       child: Column(
         children: [
           Row(
@@ -506,10 +218,7 @@ class _SettingsCard extends StatelessWidget {
             ],
           ),
           if (cubit.reminders != null) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-              child: Divider(height: 1, color: scheme.outlineVariant),
-            ),
+            const ClothSeam(space: AppSpacing.xxl),
             _ReminderRow(state: state),
           ],
         ],
@@ -532,12 +241,14 @@ class _TitleAndHint extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: AppTextSize.heading,
-            fontWeight: FontWeight.w800,
+          style: TextStyle(
+            fontFamily: AppFonts.editorial,
+            fontSize: AppTextSize.title,
+            height: 1.35,
+            fontWeight: FontWeight.w700,
+            color: scheme.onSurface,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
         Text(
           hint,
           style: TextStyle(
@@ -568,19 +279,25 @@ class _Round extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: scheme.surfaceContainerHigh,
-        shape: const CircleBorder(),
+        type: MaterialType.transparency,
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox.square(
-            dimension: 52,
-            child: Icon(
-              icon,
-              size: 26,
-              color: onTap == null
-                  ? scheme.onSurface.withValues(alpha: 0.35)
-                  : scheme.onSurface,
+            dimension: AppSizes.minTouchTarget,
+            child: CustomPaint(
+              painter: SewnEdgePainter(
+                color: onTap == null ? scheme.outlineVariant : scheme.outline,
+                inset: 2,
+                radius: AppSizes.minTouchTarget / 2,
+              ),
+              child: Icon(
+                icon,
+                size: AppSizes.icon,
+                color: onTap == null
+                    ? scheme.onSurface.withValues(alpha: 0.35)
+                    : scheme.onSurface,
+              ),
             ),
           ),
         ),
@@ -645,8 +362,8 @@ class _ReminderRow extends StatelessWidget {
 }
 
 /// The last few days a make-up fast was logged.
-class _RecentCard extends StatelessWidget {
-  const _RecentCard({required this.days});
+class _Recent extends StatelessWidget {
+  const _Recent({required this.days});
 
   final List<DayKey> days;
 
@@ -655,42 +372,34 @@ class _RecentCard extends StatelessWidget {
     final l10n = context.l10n;
     final digits = context.digits;
     final scheme = Theme.of(context).colorScheme;
-    return PremiumSurface(
+    return TentPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ClothSeam(space: AppSpacing.xxl),
           Text(
             l10n.qadaRecentTitle,
-            style: const TextStyle(
-              fontSize: AppTextSize.heading,
-              fontWeight: FontWeight.w800,
+            style: TextStyle(
+              fontFamily: AppFonts.editorial,
+              fontSize: AppTextSize.title,
+              height: 1.35,
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurface,
             ),
           ),
           for (final day in days)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              padding: const EdgeInsets.only(top: AppSpacing.md),
               child: Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: scheme.primaryContainer,
-                    ),
-                    child: Icon(
-                      Icons.nightlight_round,
-                      size: 19,
-                      color: scheme.primary,
-                    ),
-                  ),
+                  const ClothStar(size: 26),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
                       weekdayName(l10n, day.weekday),
                       style: const TextStyle(
-                        fontSize: AppTextSize.body + 1,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppTextSize.body,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/bag/presentation/state/bag_cubit.dart';
 import 'package:mynewapp/features/bag/presentation/widgets/bag_daily_view.dart';
 import 'package:mynewapp/features/bag/presentation/widgets/bag_picker_view.dart';
+import 'package:mynewapp/features/bag/presentation/widgets/bag_tent.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// The Ramadan bag: pick one to three habits, then tick each one with a tap. It carries no
@@ -62,52 +65,50 @@ class _BagScaffoldState extends State<_BagScaffold> {
             state.status == BagStatus.ready &&
             snapshot != null &&
             (!snapshot.hasPlan || _editing);
-        return Scaffold(
-          appBar: AppBar(
-            centerTitle: true,
-            title: Text(
-              l10n.ramadanBagTitle,
-              style: const TextStyle(
-                fontSize: AppTextSize.heading,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            actions: [
-              if (state.status == BagStatus.ready &&
-                  snapshot != null &&
-                  snapshot.hasPlan &&
-                  !_editing)
-                IconButton(
-                  tooltip: l10n.bagEdit,
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => setState(() => _editing = true),
-                ),
-            ],
+        return switch (state.status) {
+          BagStatus.loading => TentScaffold(
+            title: l10n.ramadanBagTitle,
+            tent: bagTent,
+            children: const [SizedBox(height: 240, child: LoadingView())],
           ),
-          body: switch (state.status) {
-            BagStatus.loading => const LoadingView(),
-            BagStatus.unavailable => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
+          BagStatus.unavailable => TentScaffold(
+            title: l10n.ramadanBagTitle,
+            tent: bagTent,
+            children: [
+              TentPage(
+                top: AppSpacing.lg,
                 child: Text(l10n.bagUnavailable, textAlign: TextAlign.center),
               ),
-            ),
-            BagStatus.ready =>
-              picking
-                  ? BagPickerView(
-                      key: ValueKey(_editing),
-                      initial: snapshot.hasPlan
-                          ? snapshot.enabled.toSet()
-                          : {BagHabit.wird, BagHabit.prayerOnTime},
-                      editing: snapshot.hasPlan,
-                      onDone: (habits) async {
-                        await context.read<BagCubit>().chooseHabits(habits);
-                        if (mounted) setState(() => _editing = false);
-                      },
-                    )
-                  : BagDailyView(state: state),
-          },
-        );
+            ],
+          ),
+          BagStatus.ready =>
+            picking
+                ? BagPickerView(
+                    key: ValueKey(_editing),
+                    initial: snapshot.hasPlan
+                        ? snapshot.enabled.toSet()
+                        : {BagHabit.wird, BagHabit.prayerOnTime},
+                    editing: snapshot.hasPlan,
+                    onDone: (habits) async {
+                      await context.read<BagCubit>().chooseHabits(habits);
+                      if (mounted) setState(() => _editing = false);
+                    },
+                  )
+                : BagDailyView(
+                    state: state,
+                    actions: [
+                      TentAction(
+                        child: IconButton(
+                          tooltip: l10n.bagEdit,
+                          style: TentAction.style,
+                          color: ClothColors.of(context).cream,
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => setState(() => _editing = true),
+                        ),
+                      ),
+                    ],
+                  ),
+        };
       },
     );
   }

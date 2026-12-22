@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/cloth_colors.dart';
-import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/clock.dart';
+import 'package:mynewapp/core/widgets/cloth_emblem.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.dart';
-import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_tent.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// "تجهيزات رمضان": the preparation items in one place, each with where it stands. Everything
@@ -80,175 +79,111 @@ class _RamadanHubPageState extends State<RamadanHubPage> {
     final l10n = context.l10n;
     final digits = context.digits;
     final scheme = Theme.of(context).colorScheme;
-    final cloth = ClothColors.of(context);
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        leading: ModalRoute.of(context)?.canPop ?? false
-            ? _TentBackButton(cloth: cloth)
-            : null,
-      ),
-      body: BlocBuilder<RamadanHubCubit, RamadanHubSnapshot?>(
-        bloc: _cubit,
-        builder: (context, snapshot) {
-          final bag = snapshot?.bag;
-          final bagActive = bag != null && bag.hasPlan;
-          final qada = snapshot?.qada;
-          final planned = qada != null && qada.hasPlan;
-          final bagItem = widget.bagPage == null
-              ? null
-              : _HubItem(
-                  featured: true,
-                  emblem: RamadanEmblem.bag,
-                  title: l10n.ramadanBagTitle,
-                  subtitle: bagActive
-                      ? premiumLocalized(
-                          digits,
-                          l10n.bagFilled((bag.progress * 100).floor()),
-                        )
-                      : l10n.hubBagIdle,
-                  status: bagActive ? l10n.hubChipActive : l10n.hubChipStart,
-                  invites: !bagActive,
-                  stitches: bagActive
-                      ? _stitches(bag.progress, BagSnapshot.daysToFill)
-                      : null,
-                  onTap: () => _open(widget.bagPage!),
-                );
-          final items = <Widget>[
-            if (widget.qadaPage != null)
-              _HubItem(
-                emblem: RamadanEmblem.qada,
-                title: l10n.qadaTitle,
-                subtitle: !planned
-                    ? l10n.hubQadaIdle
-                    : qada.finished
-                    ? l10n.qadaFinished
-                    : premiumLocalized(
+    return BlocBuilder<RamadanHubCubit, RamadanHubSnapshot?>(
+      bloc: _cubit,
+      builder: (context, snapshot) {
+        final bag = snapshot?.bag;
+        final bagActive = bag != null && bag.hasPlan;
+        final qada = snapshot?.qada;
+        final planned = qada != null && qada.hasPlan;
+        final bagItem = widget.bagPage == null
+            ? null
+            : _HubItem(
+                featured: true,
+                emblem: ClothFigure.bag,
+                title: l10n.ramadanBagTitle,
+                subtitle: bagActive
+                    ? premiumLocalized(
                         digits,
-                        l10n.qadaProgress(qada.done, qada.total),
-                      ),
-                status: !planned
-                    ? l10n.hubChipStart
-                    : qada.finished
-                    ? l10n.hubChipDone
-                    : l10n.hubChipActive,
-                invites: !planned,
-                stitches: planned
-                    ? _stitches(qada.done / qada.total, qada.total)
+                        l10n.bagFilled((bag.progress * 100).floor()),
+                      )
+                    : l10n.hubBagIdle,
+                status: bagActive ? l10n.hubChipActive : l10n.hubChipStart,
+                invites: !bagActive,
+                stitches: bagActive
+                    ? _stitches(bag.progress, BagSnapshot.daysToFill)
                     : null,
-                onTap: () => _open(widget.qadaPage!),
-              ),
-            if (widget.imsakiyaPage != null)
-              _HubItem(
-                emblem: RamadanEmblem.imsakiya,
-                title: l10n.imsakiyaTitle,
-                subtitle: l10n.imsakiyaApprox,
-                status: l10n.hubChipReady,
-                onTap: () => _open(widget.imsakiyaPage!),
-              ),
-          ];
-          return ListView(
-            padding: EdgeInsets.zero.withBottomInset(context),
-            children: [
-              RamadanTent(child: _Countdown(days: snapshot?.daysToRamadan)),
-              const _Title(),
-              ContentWidth(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    0,
-                    AppSpacing.xl,
-                    AppSpacing.lg,
-                  ),
-                  child: Text(
-                    l10n.hubSubtitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: AppTextSize.meta,
-                      height: 1.5,
-                      color: scheme.onSurfaceVariant,
+                onTap: () => _open(widget.bagPage!),
+              );
+        final items = <Widget>[
+          if (widget.qadaPage != null)
+            _HubItem(
+              emblem: ClothFigure.dates,
+              title: l10n.qadaTitle,
+              subtitle: !planned
+                  ? l10n.hubQadaIdle
+                  : qada.finished
+                  ? l10n.qadaFinished
+                  : premiumLocalized(
+                      digits,
+                      l10n.qadaProgress(qada.done, qada.total),
                     ),
+              status: !planned
+                  ? l10n.hubChipStart
+                  : qada.finished
+                  ? l10n.hubChipDone
+                  : l10n.hubChipActive,
+              invites: !planned,
+              stitches: planned
+                  ? _stitches(qada.done / qada.total, qada.total)
+                  : null,
+              onTap: () => _open(widget.qadaPage!),
+            ),
+          if (widget.imsakiyaPage != null)
+            _HubItem(
+              emblem: ClothFigure.lantern,
+              title: l10n.imsakiyaTitle,
+              subtitle: l10n.imsakiyaApprox,
+              status: l10n.hubChipReady,
+              onTap: () => _open(widget.imsakiyaPage!),
+            ),
+        ];
+        return TentScaffold(
+          title: l10n.ramadanPrepTitle,
+          tent: RamadanTent(child: _Countdown(days: snapshot?.daysToRamadan)),
+          children: [
+            LanternTitle(context.l10n.ramadanPrepTitle),
+            ContentWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                ),
+                child: Text(
+                  l10n.hubSubtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppTextSize.meta,
+                    height: 1.5,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ),
-              if (bagItem != null)
-                ClothBand(child: ContentWidth(child: bagItem)),
-              ContentWidth(
-                child: Column(
-                  children: [
-                    for (final (i, item) in items.indexed) ...[
-                      if (i > 0)
-                        Divider(
-                          height: AppBorders.hairline,
-                          indent: AppSpacing.xl,
-                          endIndent: AppSpacing.xl,
-                          color: scheme.outlineVariant,
-                        ),
-                      item,
-                    ],
+            ),
+            if (bagItem != null) ClothBand(child: ContentWidth(child: bagItem)),
+            ContentWidth(
+              child: Column(
+                children: [
+                  for (final (i, item) in items.indexed) ...[
+                    if (i > 0)
+                      Divider(
+                        height: AppBorders.hairline,
+                        indent: AppSpacing.xl,
+                        endIndent: AppSpacing.xl,
+                        color: scheme.outlineVariant,
+                      ),
+                    item,
                   ],
-                ),
+                ],
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
-}
-
-/// The screen's name, between the tent's lanterns.
-class _Title extends StatelessWidget {
-  const _Title();
-
-  @override
-  Widget build(BuildContext context) {
-    final title = context.l10n.ramadanPrepTitle;
-    final style = TextStyle(
-      fontFamily: AppFonts.editorial,
-      fontSize: 38,
-      height: 1.25,
-      fontWeight: FontWeight.w700,
-      color: Theme.of(context).colorScheme.onSurface,
-    );
-    final painter = TextPainter(
-      text: TextSpan(text: title, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final longestWord = painter.minIntrinsicWidth;
-    painter.dispose();
-    return TentLanterns(
-      longestWord: longestWord,
-      child: Semantics(
-        header: true,
-        child: Text(title, textAlign: TextAlign.center, style: style),
-      ),
-    );
-  }
-}
-
-/// Back, on a small round of the tent's own cloth so it stays clear of the pattern under it.
-class _TentBackButton extends StatelessWidget {
-  const _TentBackButton({required this.cloth});
-
-  final ClothColors cloth;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: cloth.ground,
-        border: Border.all(color: cloth.ochre, width: AppBorders.emphasis),
-      ),
-      child: BackButton(color: cloth.cream),
-    ),
-  );
 }
 
 /// The days left, in the middle of the rosette: the number as large as it goes, its words around
@@ -355,7 +290,7 @@ class _HubItem extends StatelessWidget {
     this.featured = false,
   });
 
-  final RamadanEmblem emblem;
+  final ClothFigure emblem;
   final String title;
   final String subtitle;
 

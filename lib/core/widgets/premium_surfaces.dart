@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
-import 'package:mynewapp/core/widgets/geometric_pattern.dart';
+import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -19,89 +19,47 @@ String premiumLocalized(Digits digits, String text) => text.replaceAllMapped(
 String premiumUnit(AppLocalizations l10n, int n) =>
     l10n.qadaDayUnit(n).replaceAll(RegExp(r'[0-9٠-٩]+\s*'), '').trim();
 
-/// The gold gradient used on the emerald card's main action, top to bottom.
-List<Color> premiumGoldFace(AppColors colors) => [
-  Color.lerp(colors.heroAccent, Colors.white, 0.28)!,
-  colors.heroAccent,
-  Color.lerp(colors.heroAccent, Colors.black, 0.12)!,
-];
+/// Shared controls of the Ramadan preparation screens, cut and sewn like the tent over them.
 
-/// Shared pieces of the Ramadan preparation screens (make-up fasts, Ramadan bag).
-
-/// The faint star lattice behind the whole screen.
-class PremiumCanvas extends StatelessWidget {
-  const PremiumCanvas({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: GeometricPattern(
-            color: scheme.onSurface.withValues(alpha: 0.045),
-            tileSize: 72,
-          ),
-        ),
-        child,
-      ],
-    );
-  }
-}
-
-/// A soft raised surface: light card, hairline edge, one wide shadow.
-class PremiumSurface extends StatelessWidget {
-  const PremiumSurface({super.key, required this.child, this.padding});
-
-  final Widget child;
-  final EdgeInsetsGeometry? padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: padding ?? const EdgeInsets.all(AppSpacing.lg + 2),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: scheme.outlineVariant),
-        boxShadow: AppShadows.soft(scheme),
-      ),
-      child: child,
-    );
-  }
-}
-
-/// A large rounded button with a gradient face and a coloured glow, pressed like the other big
-/// cards. [colors] run from the top of the button to the bottom.
+/// A strip of cloth to press: a flat face, a line of stitches inside its edge and a firm edge of
+/// shade under it.
 class PremiumBigButton extends StatelessWidget {
   const PremiumBigButton({
     super.key,
     required this.label,
-    required this.colors,
-    required this.foreground,
-    required this.glow,
     this.icon,
     this.onTap,
+    this.gold = false,
   });
 
   final String label;
-  final List<Color> colors;
-  final Color foreground;
-  final Color glow;
   final IconData? icon;
 
   /// Null shows the button as done and not pressable.
   final VoidCallback? onTap;
 
+  /// Ochre cloth, for a button that lies on emerald.
+  final bool gold;
+
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(22);
+    final scheme = Theme.of(context).colorScheme;
+    final cloth = ClothColors.of(context);
+    final enabled = onTap != null;
+    final face = !enabled
+        ? scheme.surfaceContainerHigh
+        : gold
+        ? cloth.ochre
+        : cloth.madder;
+    final ink = !enabled
+        ? scheme.onSurface
+        : gold
+        ? cloth.onOchre
+        : cloth.cream;
+    final radius = BorderRadius.circular(AppRadius.control);
     return Semantics(
       button: true,
-      enabled: onTap != null,
+      enabled: enabled,
       label: label,
       excludeSemantics: true,
       onTap: onTap,
@@ -109,51 +67,54 @@ class PremiumBigButton extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: colors,
-            ),
+            color: face,
             boxShadow: [
-              BoxShadow(
-                color: glow.withValues(alpha: 0.32),
-                blurRadius: 22,
-                offset: const Offset(0, 10),
-              ),
+              if (enabled)
+                BoxShadow(
+                  color: Color.lerp(face, Colors.black, 0.42)!,
+                  offset: const Offset(0, 3),
+                ),
             ],
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: radius,
-              onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 62),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                    vertical: AppSpacing.md,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: AppFonts.ui,
-                            fontSize: AppTextSize.heading,
-                            fontWeight: FontWeight.w800,
-                            color: foreground,
+          child: CustomPaint(
+            painter: SewnEdgePainter(
+              color: ink.withValues(alpha: enabled ? 0.6 : 0.3),
+              radius: AppRadius.control - 5,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: radius,
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 60),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xl,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppFonts.ui,
+                              fontSize: AppTextSize.heading,
+                              height: 1.35,
+                              fontWeight: FontWeight.w800,
+                              color: ink,
+                            ),
                           ),
                         ),
-                      ),
-                      if (icon != null) ...[
-                        const SizedBox(width: AppSpacing.md),
-                        Icon(icon, color: foreground, size: 26),
+                        if (icon != null) ...[
+                          const SizedBox(width: AppSpacing.md),
+                          Icon(icon, color: ink, size: 22),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -165,7 +126,7 @@ class PremiumBigButton extends StatelessWidget {
   }
 }
 
-/// A rounded choice: filled when chosen, a hairline outline when not.
+/// A choice cut from cloth: a sewn emerald piece when chosen, only its chalk outline when not.
 class PremiumPill extends StatelessWidget {
   const PremiumPill({
     super.key,
@@ -183,14 +144,9 @@ class PremiumPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final foreground = selected ? scheme.onPrimary : scheme.onSurface;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: BorderSide(
-        color: selected ? scheme.primary : scheme.outlineVariant,
-        width: selected ? 0 : 1.5,
-      ),
-    );
+    final cloth = ClothColors.of(context);
+    final foreground = selected ? cloth.cream : scheme.onSurface;
+    final radius = BorderRadius.circular(AppRadius.control);
     return Semantics(
       button: true,
       selected: selected,
@@ -198,32 +154,44 @@ class PremiumPill extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected ? scheme.primary : Colors.transparent,
-        shape: shape,
+        color: selected ? cloth.leaf : Colors.transparent,
+        borderRadius: radius,
         child: InkWell(
-          customBorder: shape,
+          borderRadius: radius,
           onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 54, minWidth: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 18, color: foreground),
-                    const SizedBox(width: AppSpacing.sm),
-                  ],
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: AppTextSize.heading,
-                      fontWeight: FontWeight.w800,
-                      color: foreground,
+          child: CustomPaint(
+            painter: SewnEdgePainter(
+              color: selected
+                  ? cloth.cream.withValues(alpha: 0.7)
+                  : scheme.outline,
+              inset: selected ? 4 : 1,
+              radius: AppRadius.control - (selected ? 4 : 1),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56, minWidth: 62),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 18, color: foreground),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: AppTextSize.heading,
+                          height: 1.35,
+                          fontWeight: FontWeight.w800,
+                          color: foreground,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -233,18 +201,14 @@ class PremiumPill extends StatelessWidget {
   }
 }
 
-/// A short, soft note on a warm tint with a small icon.
+/// A quiet word at the end of a section, under a small sewn star. No box around it.
 class PremiumNote extends StatelessWidget {
-  const PremiumNote({
-    super.key,
-    required this.icon,
-    required this.message,
-    required this.tint,
-  });
+  const PremiumNote({super.key, required this.message, this.strong = false});
 
-  final IconData icon;
   final String message;
-  final Color tint;
+
+  /// Larger, for good news.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -252,26 +216,21 @@ class PremiumNote extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: tint.withValues(alpha: 0.13),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: tint.withValues(alpha: 0.35)),
-        ),
-        child: Row(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
           children: [
-            ExcludeSemantics(child: Icon(icon, color: tint, size: 24)),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  fontSize: AppTextSize.body,
-                  height: 1.65,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurface,
-                ),
+            const ClothStar(size: 20),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: strong ? AppFonts.editorial : null,
+                fontSize: strong ? AppTextSize.display : AppTextSize.meta + 1,
+                height: strong ? 1.4 : 1.7,
+                fontWeight: strong ? FontWeight.w700 : FontWeight.w600,
+                color: strong ? scheme.onSurface : scheme.onSurfaceVariant,
               ),
             ),
           ],

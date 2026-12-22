@@ -32,10 +32,11 @@ void main() {
     String locale = 'en',
     bool dark = false,
     double scale = 1,
+    double height = 800,
     Digits digits = Digits.western,
     QadaReminders? reminders,
   }) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = Size(800, height * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

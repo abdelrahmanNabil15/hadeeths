@@ -5,12 +5,12 @@ import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
+import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/features/bag/data/bag_repository_impl.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/ramadan_hub_page.dart';
 import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_home_entry.dart';
-import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_tent.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../../support/time_support.dart';
@@ -215,6 +215,15 @@ void main() {
     expect(find.text('Prepare your bag'), findsOneWidget);
     expect(find.text('Ramadan preparation'), findsOneWidget);
     await tester.tap(find.text('Prepare your bag'));
+    await tester.pumpAndSettle();
+    expect(find.text('BAG PAGE'), findsOneWidget);
+  });
+
+  testWidgets('the whole big card opens the bag, not only its button', (
+    tester,
+  ) async {
+    await show(tester, entry);
+    await tester.tap(find.text('Ramadan bag'));
     await tester.pumpAndSettle();
     expect(find.text('BAG PAGE'), findsOneWidget);
   });
