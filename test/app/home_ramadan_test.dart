@@ -96,6 +96,48 @@ void main() {
     expect(find.textContaining(RegExp(r'^Isha .+ · in ')), findsOneWidget);
   });
 
+  testWidgets('the clock leaves before "time for iftar" comes', (tester) async {
+    final fixture = await _open(tester, _cairo(19, 17, 40), locale: 'en');
+    double shown(String text) => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.text(text),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+
+    fixture.clock.advance(const Duration(minutes: 10));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    // Never both at once.
+    for (var ms = 0; ms < 400; ms += 40) {
+      if (find.text('Iftar in').evaluate().isNotEmpty) {
+        expect(shown('Iftar in') * shown('Time for iftar'), 0);
+      }
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Iftar in'), findsNothing);
+    expect(shown('Time for iftar'), 1);
+  });
+
+  testWidgets('with reduced motion it changes at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final fixture = await _open(tester, _cairo(19, 17, 40), locale: 'en');
+    fixture.clock.advance(const Duration(minutes: 10));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Iftar in'), findsNothing);
+    expect(find.text('Time for iftar'), findsOneWidget);
+  });
+
   testWidgets('a screen reader hears it in words, to the minute', (
     tester,
   ) async {

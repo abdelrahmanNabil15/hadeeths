@@ -31,6 +31,7 @@ import 'package:mynewapp/features/home/domain/sky_timeline.dart';
 import 'package:mynewapp/features/home/presentation/widgets/hadith_calendar_page.dart';
 import 'package:mynewapp/features/home/presentation/widgets/home_sky.dart';
 import 'package:mynewapp/features/home/presentation/widgets/rolling_clock.dart';
+import 'package:mynewapp/features/home/presentation/widgets/soft_switch.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_date.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
@@ -783,44 +784,48 @@ class _RamadanCountdown extends StatelessWidget {
             ?other,
           ].join(arabic ? '، ' : ', '),
           excludeSemantics: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(heading, style: small),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: iftar
-                    ? Text(
-                        l10n.widgetIftarNow,
-                        style: large.copyWith(fontFamily: AppFonts.reading),
-                      )
-                    : RollingClock(
-                        countdownClock(remaining, digits),
-                        style: large,
+          child: SoftSwitch(
+            // A new part of the day, or the second line coming or going.
+            part: (ramadan.phase, other == null),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(heading, style: small),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: iftar
+                      ? Text(
+                          l10n.widgetIftarNow,
+                          style: large.copyWith(fontFamily: AppFonts.reading),
+                        )
+                      : RollingClock(
+                          countdownClock(remaining, digits),
+                          style: large,
+                        ),
+                ),
+                if (target != null) Text(target, style: small),
+                if (other != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0x40081A2C),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(color: const Color(0x4DFFFFFF)),
                       ),
-              ),
-              if (target != null) Text(target, style: small),
-              if (other != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0x40081A2C),
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      border: Border.all(color: const Color(0x4DFFFFFF)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xs,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs,
+                        ),
+                        child: Text(other, style: style),
                       ),
-                      child: Text(other, style: style),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },
