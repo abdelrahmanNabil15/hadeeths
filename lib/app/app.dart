@@ -36,6 +36,7 @@ import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
 import 'package:mynewapp/features/quran/domain/quran_structure.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/presentation/reader_companion.dart';
+import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/imsakiya_page.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/ramadan_hub_page.dart';
@@ -97,6 +98,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     widget.dependencies.settings,
     widget.initialSettings,
   );
+
+  /// Goes on while the app is open, whatever page is shown.
+  late final RecitationDownloadsCubit? _downloads = widget.dependencies
+      .buildRecitationDownloads();
 
   WidgetBuilder? _bagPage(AppDependencies deps) => deps.bagIfEnabled == null
       ? null
@@ -199,7 +204,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   Future<bool> _eraseAll() async {
-    final ok = await widget.dependencies.eraser.eraseAll();
+    var ok = await widget.dependencies.eraser.eraseAll();
+    try {
+      await _downloads?.eraseAll();
+    } on Object {
+      ok = false;
+    }
     if (!ok || !mounted) return ok;
     await _settings.resetToDefaults();
     setState(() {
@@ -253,7 +263,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _reconcileReminders();
+    if (state == AppLifecycleState.resumed) {
+      _reconcileReminders();
+      _downloads?.wake();
+    }
     // The home screen is about to be seen: pages may have been read.
     if (state == AppLifecycleState.hidden) unawaited(_updateKhatmaWidget());
   }
@@ -287,6 +300,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _settings.close();
+    unawaited(_downloads?.close());
     super.dispose();
   }
 
@@ -296,6 +310,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _reconcileReminders();
     unawaited(_updateKhatmaWidget());
+    unawaited(_downloads?.start());
     // The saved choice is applied before anything is fetched.
     widget.dependencies.cache.enabled = widget.initialSettings.offlineCopies;
   }
@@ -317,6 +332,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         RepositoryProvider<ImageSharer?>.value(
           value: deps.imageSharerIfEnabled,
         ),
+        // Nullable on purpose: only where recitations can be downloaded.
+        RepositoryProvider<RecitationDownloadsCubit?>.value(value: _downloads),
         // Nullable on purpose: the hadith of the day and its memory exist only with their section on.
         RepositoryProvider<DailyHadithStore?>.value(
           value: deps.dailyHadithIfEnabled,

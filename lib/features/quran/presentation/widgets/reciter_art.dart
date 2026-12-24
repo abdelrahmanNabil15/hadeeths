@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/still_paint.dart';
+import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/reciter_names.dart';
 
 /// A reciter's own colours and rosette, so each is known at a glance. There are no portraits: the
@@ -30,6 +31,30 @@ class ReciterLook {
   ];
 
   static ReciterLook at(int place) => _all[place % _all.length];
+}
+
+/// One reciter, with every way of reciting the source has from them.
+class ReciterVoice {
+  ReciterVoice(this.look);
+
+  final ReciterLook look;
+  final recordings = <Reciter>[];
+
+  String get name => recordings.first.name;
+
+  static List<ReciterVoice> of(List<Reciter> reciters) {
+    final voices = <String, ReciterVoice>{};
+    for (final reciter in reciters) {
+      voices
+          .putIfAbsent(
+            ReciterNames.latin(reciter.name),
+            () => ReciterVoice(ReciterLook.at(voices.length)),
+          )
+          .recordings
+          .add(reciter);
+    }
+    return voices.values.toList();
+  }
 }
 
 const _bright = Color(0xFFFBEBC2);

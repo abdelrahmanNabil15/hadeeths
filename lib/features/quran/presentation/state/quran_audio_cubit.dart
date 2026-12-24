@@ -6,6 +6,7 @@ import 'package:mynewapp/core/result/result.dart';
 import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
 
 enum AudioPlaybackStatus { idle, loading, playing, paused, failure }
 
@@ -100,8 +101,15 @@ class QuranAudioState {
 /// `SuraReaderPage` (like `QuranContentCubit`), so playback stops when the reader closes --
 /// foreground only for this version, see `docs/QURAN_API_REFACTOR_PLAN.md` flag D.
 class QuranAudioCubit extends Cubit<QuranAudioState> {
-  QuranAudioCubit(this._repository, this._player)
-    : super(const QuranAudioState()) {
+  /// [library] has the recordings on the device, which are played from there; with [keepListened] a
+  /// verse listened to is kept in it, and [onKept] told.
+  QuranAudioCubit(
+    this._repository,
+    this._player, {
+    this._library,
+    this._keepListened,
+    this._onKept,
+  }) : super(const QuranAudioState()) {
     _engineSub = _player.stateStream.listen(_onEngineState);
     _positionSub = _player.positionStream.listen(
       (p) => emit(state.copyWith(position: p)),
@@ -113,6 +121,9 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
 
   final QuranContentRepository _repository;
   final QuranAudioPlayer _player;
+  final RecitationLibrary? _library;
+  final bool Function()? _keepListened;
+  final void Function()? _onKept;
   late final StreamSubscription<QuranAudioEngineState> _engineSub;
   late final StreamSubscription<Duration> _positionSub;
   late final StreamSubscription<Duration?> _durationSub;
@@ -153,8 +164,31 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
     return _start(verse);
   }
 
-  Future<Result<Uri>> _url(VerseRef verse) => _urls[verse] ??= _repository
-      .recitationAudioUrl(reciterId: _reciterId!, verse: verse);
+  Future<Result<Uri>> _url(VerseRef verse) => _urls[verse] ??= _find(verse);
+
+  Future<Result<Uri>> _find(VerseRef verse) async {
+    final kept = _library?.find(_reciterId!, verse);
+    if (kept != null) return Success(kept);
+    return _repository.recitationAudioUrl(reciterId: _reciterId!, verse: verse);
+  }
+
+  /// Keeps [verse], when the user chose to; returns where to play it from.
+  Future<Uri> _keep(VerseRef verse, Uri url) async {
+    final library = _library;
+    if (library == null ||
+        url.isScheme('file') ||
+        !(_keepListened?.call() ?? false)) {
+      return url;
+    }
+    try {
+      final file = await library.keep(_reciterId!, verse, url);
+      _onKept?.call();
+      return file;
+    } on Object {
+      // Heard from the source instead.
+      return url;
+    }
+  }
 
   Future<void> _start(VerseRef verse) async {
     final request = ++_request;
@@ -170,6 +204,13 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
         } on Object {
           if (stale()) return;
           _urls.clear();
+          if (value.isScheme('file')) {
+            // The file is damaged: the source has it whole.
+            await _library?.removeVerse(_reciterId!, verse);
+            _onKept?.call();
+            if (stale()) return;
+            return _start(verse);
+          }
           emit(
             state._now(
               AudioPlaybackStatus.failure,
@@ -192,6 +233,12 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
 
   /// Has the verse after this one loaded while this one plays.
   Future<void> _prepareNext() async {
+    if (_urls[state.verse] case final playing?) {
+      if (await playing case Success(:final value)) {
+        unawaited(_keep(state.verse!, value));
+      }
+    }
+    if (isClosed) return;
     if (!hasNext) return;
     final request = _request;
     final next = VerseRef(state.verse!.sura, state.verse!.verse + 1);
@@ -200,7 +247,10 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
     if (isClosed || request != _request) return;
     switch (result) {
       case Success(:final value):
-        await _player.prepare(value);
+        final from = await _keep(next, value);
+        if (isClosed || request != _request) return;
+        if (from != value) _urls[next] = Future.value(Success(from));
+        await _player.prepare(from);
       case Err():
         // Asked for again when its turn comes.
         unawaited(_urls.remove(next));

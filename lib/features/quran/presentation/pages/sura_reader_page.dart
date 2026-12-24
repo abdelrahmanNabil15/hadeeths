@@ -33,6 +33,7 @@ import 'package:mynewapp/features/quran/presentation/state/qiraat_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
+import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_line_page.dart';
@@ -88,7 +89,7 @@ class SuraReaderPage extends StatefulWidget {
   State<SuraReaderPage> createState() => _SuraReaderPageState();
 }
 
-enum _VerseSheetAction { bookmark, share, tafsir, listen, qiraat }
+enum _VerseSheetAction { bookmark, share, tafsir, listen, download, qiraat }
 
 class _SuraReaderPageState extends State<SuraReaderPage>
     with SingleTickerProviderStateMixin {
@@ -148,7 +149,14 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     }
     final audioPlayerFactory = quranCubit.audioPlayerFactory;
     if (content != null && audioPlayerFactory != null) {
-      final audio = QuranAudioCubit(content, audioPlayerFactory());
+      final downloads = context.read<RecitationDownloadsCubit?>();
+      final audio = QuranAudioCubit(
+        content,
+        audioPlayerFactory(),
+        library: downloads?.library,
+        keepListened: () => downloads?.state.keepListened ?? false,
+        onKept: downloads?.refresh,
+      );
       _audioCubit = audio;
       _audioSub = audio.stream.listen(_onAudio);
     }
@@ -272,6 +280,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final reciterId = _audioCubit != null && features.quranAudio
         ? context.read<SettingsCubit>().state.quranReciterId
         : null;
+    final downloads = context.read<RecitationDownloadsCubit?>();
     final sharer = context.read<ImageSharer?>();
     final qiraatOn = _qiraatCubit != null && features.quranQiraat;
     final title =
@@ -305,6 +314,14 @@ class _SuraReaderPageState extends State<SuraReaderPage>
             label: l10n.quranListen,
             icon: Icons.headphones,
           ),
+        if (reciterId != null &&
+            downloads != null &&
+            downloads.library.find(reciterId, place) == null)
+          SheetOption(
+            value: _VerseSheetAction.download,
+            label: l10n.quranVerseDownload,
+            icon: Icons.download_rounded,
+          ),
         if (qiraatOn)
           SheetOption(
             value: _VerseSheetAction.qiraat,
@@ -335,6 +352,13 @@ class _SuraReaderPageState extends State<SuraReaderPage>
           firstVerse: 1,
           lastVerse: _text.versesIn(verse.sura),
         );
+      case _VerseSheetAction.download:
+        downloads!.downloadVerse(reciterId!, place);
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.quranVerseDownloading)));
+        }
       case _VerseSheetAction.tafsir:
         if (mounted) {
           await showTafsirSheet(

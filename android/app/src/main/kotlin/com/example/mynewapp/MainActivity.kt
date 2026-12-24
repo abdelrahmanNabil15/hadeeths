@@ -3,6 +3,7 @@ package com.example.mynewapp
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
 import com.example.mynewapp.widget.KhatmaWidget
@@ -17,7 +18,8 @@ import io.flutter.plugin.common.MethodChannel
  * widget asked for. A second channel, `hadeeths/adhan_sound`, lists a downloaded adhan recording in
  * the shared notification sounds so a notification channel can play it (see [AdhanSounds]). A third,
  * `hadeeths/app_info`, answers the installed version (`name+code`) for the rating prompt's
- * once-per-version rule.
+ * once-per-version rule. A fourth, `hadeeths/device`, says whether the connection is metered and names a
+ * folder left out of backups, for downloaded recitations.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -33,6 +35,15 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_INFO_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "version" -> result.success(installedVersion())
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "metered" -> result.success(
+                    getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered
+                )
+                "unbackedFolder" -> result.success(noBackupFilesDir.path)
                 else -> result.notImplemented()
             }
         }
@@ -119,6 +130,7 @@ class MainActivity : FlutterActivity() {
         const val CHANNEL = "hadeeths/home_widget"
         const val ADHAN_CHANNEL = "hadeeths/adhan_sound"
         const val APP_INFO_CHANNEL = "hadeeths/app_info"
+        const val DEVICE_CHANNEL = "hadeeths/device"
         const val EXTRA_ROUTE = "hadeeths.route"
         const val ROUTE_PRAYER = "prayer"
         const val ROUTE_KHATMA = "khatma"

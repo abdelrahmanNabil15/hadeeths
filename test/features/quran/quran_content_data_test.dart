@@ -153,6 +153,37 @@ void main() {
       },
     );
 
+    test("a sura's recordings are read page after page", () async {
+      final (client, adapter) = fakeQuranContentClient(
+        (o, n) async => jsonResponse({
+          'audio_files': [
+            {
+              'verse_key': '2:${o.queryParameters['page']}',
+              'url': 'A/mp3/${o.queryParameters['page']}.mp3',
+            },
+          ],
+          'pagination': {
+            'next_page': o.queryParameters['page'] == '1' ? 2 : null,
+          },
+        }),
+      );
+      final urls = await HttpQuranContentRemoteDataSource(
+        client,
+        uncachedFetcher(),
+      ).fetchSuraAudioUrls(reciterId: 7, sura: 2);
+      expect(adapter.requests.map((r) => r.path).toSet(), {
+        'recitations/7/chapter/2',
+      });
+      expect(urls.keys, ['2:1', '2:2']);
+      expect('${urls['2:2']}', 'https://audio.qurancdn.com/A/mp3/2.mp3');
+    });
+
+    test('nothing of the source is kept for more than a week', () {
+      const policy = HttpQuranContentRemoteDataSource.contentPolicy;
+      expect(policy.fresh, lessThanOrEqualTo(const Duration(days: 7)));
+      expect(policy.maxStale, lessThanOrEqualTo(const Duration(days: 7)));
+    });
+
     test('recitation audio: a plain relative path (the real shape, confirmed '
         'live 2026-10-22) resolves against the audio CDN', () async {
       final (client, _) = fakeQuranContentClient(

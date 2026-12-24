@@ -392,4 +392,49 @@ void main() {
       expect(shown(tester), 0);
     });
   });
+
+  testWidgets('a sura is downloaded, seen in the downloads, and deleted', (
+    tester,
+  ) async {
+    final library = FakeRecitationLibrary();
+    await pumpApp(
+      tester,
+      FakeBackend(),
+      locale: 'en',
+      features: const FeatureFlags(quran: true, quranAudio: true),
+      quran: FakeQuranSource(),
+      quranUserData: InMemoryQuranUserData(),
+      quranContent: FakeQuranContentRepository(),
+      quranAudioPlayerFactory: FakeQuranAudioPlayer.new,
+      recitations: library,
+      recitationDownloads: InMemoryRecitationDownloadsStore(),
+    );
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.text(l10n.navQuran).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(SuraNames.latin(1)).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.quranRecitation));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.quranDownloadReciter));
+    await tester.pumpAndSettle();
+
+    final sura = SuraNames.latin(1);
+    Future<void> tapSura(String label) async {
+      final row = find.bySemanticsLabel(label);
+      // Clear of the bars over the list.
+      await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+
+    await tapSura(l10n.quranDownloadSura(sura));
+    expect(library.files, hasLength(7));
+
+    await tapSura(l10n.quranDownloadSuraRemove(sura));
+    await tester.tap(find.text(l10n.quranDownloadRemove));
+    await tester.pumpAndSettle();
+    expect(library.files, isEmpty);
+  });
 }

@@ -6,44 +6,22 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/state/load_status.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
-import 'package:mynewapp/core/widgets/glass_capsule.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
-import 'package:mynewapp/features/quran/domain/reciter_names.dart';
+import 'package:mynewapp/features/quran/presentation/pages/recitation_downloads_page.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
+import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/glass_top_bar.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/reciter_art.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
-
-/// One reciter, with every way of reciting the source has from them.
-class _Voice {
-  _Voice(this.look);
-
-  final ReciterLook look;
-  final recordings = <Reciter>[];
-
-  String get name => recordings.first.name;
-
-  static List<_Voice> of(List<Reciter> reciters) {
-    final voices = <String, _Voice>{};
-    for (final reciter in reciters) {
-      voices
-          .putIfAbsent(
-            ReciterNames.latin(reciter.name),
-            () => _Voice(ReciterLook.at(voices.length)),
-          )
-          .recordings
-          .add(reciter);
-    }
-    return voices.values.toList();
-  }
-}
 
 /// Every reciter the API has (owner's decision, 2026-10-17: none excluded), each a card of their
 /// own to swipe through, by the name they are known by in Arabic and in English. The page takes a
@@ -87,6 +65,16 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
     Navigator.of(context).pop();
   }
 
+  /// Opens a page on which the reciters are still known.
+  void _open(Widget page) {
+    final content = context.read<QuranContentCubit>();
+    Navigator.of(context).push(
+      appRoute<void>(
+        builder: (_) => BlocProvider.value(value: content, child: page),
+      ),
+    );
+  }
+
   void _bring(int place) {
     const SystemHaptics().selection();
     setState(() {
@@ -101,11 +89,12 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
+    final downloads = context.read<RecitationDownloadsCubit?>();
     final state = context.watch<QuranContentCubit>().state;
     final selectedId = context.watch<SettingsCubit>().state.quranReciterId;
-    final top = MediaQuery.paddingOf(context).top + _TopBar.height;
+    final top = MediaQuery.paddingOf(context).top + GlassTopBar.height;
 
-    final voices = _Voice.of(state.reciters);
+    final voices = ReciterVoice.of(state.reciters);
     final inUse = voices.indexWhere(
       (v) => v.recordings.any((r) => r.id == selectedId),
     );
@@ -194,6 +183,14 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                             picked: _recording[at],
                             onPicked: (i) => setState(() => _recording[at] = i),
                             onChosen: _choose,
+                            onDownload: downloads == null
+                                ? null
+                                : (reciter) => _open(
+                                    ReciterDownloadsPage(
+                                      reciter: reciter,
+                                      look: voices[at].look,
+                                    ),
+                                  ),
                           ),
                         ),
                       ),
@@ -244,7 +241,17 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
               top: 0,
               left: 0,
               right: 0,
-              child: _TopBar(title: l10n.quranReciters, color: glow),
+              child: GlassTopBar(
+                title: l10n.quranReciters,
+                color: glow,
+                action: downloads == null
+                    ? null
+                    : (
+                        icon: Icons.download_rounded,
+                        label: l10n.quranDownloads,
+                        onPressed: () => _open(const DownloadsPage()),
+                      ),
+              ),
             ),
           ],
         ),
@@ -252,85 +259,9 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
     );
   }
 
-  static String _spoken(BuildContext context, _Voice voice) {
+  static String _spoken(BuildContext context, ReciterVoice voice) {
     final (first, second) = reciterNames(context, voice.name);
     return second == null ? first : '$first, $second';
-  }
-}
-
-/// The title and a glass button back, over the list, which fades out as it passes under them.
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.color});
-
-  final String title;
-
-  /// What is behind it.
-  final Color color;
-
-  /// Below the status bar.
-  static const height = AppSizes.minTouchTarget + AppSpacing.sm * 2;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color, color, color.withValues(alpha: 0)],
-          stops: const [0, 0.88, 1],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: height,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Row(
-              children: [
-                SizedBox.square(
-                  dimension: AppSizes.minTouchTarget,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const GlassCapsule(),
-                      IconButton(
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).backButtonTooltip,
-                        padding: EdgeInsets.zero,
-                        icon: const AppIcon(Icons.arrow_back),
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppFonts.ui,
-                        fontSize: AppTextSize.body,
-                        fontWeight: FontWeight.w800,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSizes.minTouchTarget),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -342,13 +273,17 @@ class _Choice extends StatelessWidget {
     required this.picked,
     required this.onPicked,
     required this.onChosen,
+    required this.onDownload,
   });
 
-  final _Voice voice;
+  final ReciterVoice voice;
   final int? selectedId;
   final int? picked;
   final ValueChanged<int> onPicked;
   final ValueChanged<Reciter> onChosen;
+
+  /// Null where recitations cannot be downloaded.
+  final ValueChanged<Reciter>? onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -428,6 +363,17 @@ class _Choice extends StatelessWidget {
             ),
           ),
         ),
+        if (onDownload case final onDownload?) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Center(
+            child: TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
+              onPressed: () => onDownload(reciter),
+              icon: const AppIcon(Icons.download_rounded, size: 20),
+              label: Text(l10n.quranDownloadReciter),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -508,7 +454,7 @@ class _Everyone extends StatelessWidget {
     required this.onTap,
   });
 
-  final List<_Voice> voices;
+  final List<ReciterVoice> voices;
   final int inUse;
   final ValueChanged<int> onTap;
 
@@ -543,7 +489,7 @@ class _Portrait extends StatelessWidget {
     required this.onTap,
   });
 
-  final _Voice voice;
+  final ReciterVoice voice;
   final bool current;
   final VoidCallback onTap;
 

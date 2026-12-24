@@ -37,6 +37,12 @@ abstract interface class QuranContentRepository {
     required VerseRef verse,
   });
 
+  /// Where [reciterId]'s recordings of every verse of [sura] are, to download them.
+  Future<Result<Map<VerseRef, Uri>>> suraAudioUrls({
+    required int reciterId,
+    required int sura,
+  });
+
   /// Verses whose [editionId] translation matches [query] (the Quran Foundation Search API,
   /// additive to `QuranSearch`'s on-device Arabic search). [page] is 1-based.
   Future<Result<TranslationSearchResults>> searchTranslation({

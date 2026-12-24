@@ -2,12 +2,15 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/features/quran/data/bundled_mushaf_lines_source.dart';
 import 'package:mynewapp/features/quran/data/bundled_quran_source.dart';
 import 'package:mynewapp/features/quran/data/file_qcf_fonts.dart';
+import 'package:mynewapp/features/quran/data/file_recitation_library.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
 
 /// The verified Quran file shipped with the app. The app reads only this exact file.
 ///
@@ -68,4 +71,22 @@ MushafPageFonts buildQcfFonts(Directory support) => FileQcfFonts(
   register: (family, bytes) => (FontLoader(
     family,
   )..addFont(Future.value(ByteData.sublistView(bytes)))).load(),
+);
+
+/// The recitations kept on the device, out of its backups: a mushaf is gigabytes, and can be
+/// downloaded again. [support] is used where the device has no such folder.
+RecitationLibrary buildRecitationLibrary(
+  Directory support,
+  DeviceStorage device,
+) => FileRecitationLibrary(
+  directory: () async => Directory(
+    '${await device.unbackedFolder() ?? support.path}'
+    '${Platform.pathSeparator}recitations',
+  ),
+  dio: Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 60),
+    ),
+  ),
 );

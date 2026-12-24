@@ -1,11 +1,67 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 
 import '../../support/quran_fakes.dart';
 
 void main() {
+  group('with a library on the device', () {
+    late FakeRecitationLibrary library;
+    late FakeQuranContentRepository repo;
+    late FakeQuranAudioPlayer player;
+    const one = VerseRef(1, 1);
+    const two = VerseRef(1, 2);
+    setUp(() {
+      library = FakeRecitationLibrary();
+      repo = FakeQuranContentRepository();
+      player = FakeQuranAudioPlayer();
+    });
+    Future<QuranAudioCubit> play({required bool keep}) async {
+      final cubit = QuranAudioCubit(
+        repo,
+        player,
+        library: library,
+        keepListened: () => keep,
+      );
+      addTearDown(cubit.close);
+      await cubit.play(reciterId: 1, verse: one, firstVerse: 1, lastVerse: 7);
+      await pumpEventQueue();
+      return cubit;
+    }
+
+    test('a verse on the device is played from there', () async {
+      library.files[(1, one)] = Uri();
+      await play(keep: false);
+      expect(player.playedUrls.single, FakeRecitationLibrary.file(1, one));
+      expect(repo.recitationCalls, 1); // the one after it
+      expect(library.files, hasLength(1));
+    });
+
+    test('what is listened to is kept when the user chose so', () async {
+      await play(keep: true);
+      expect(library.files.keys, containsAll([(1, one), (1, two)]));
+      expect(player.prepared.single, FakeRecitationLibrary.file(1, two));
+    });
+
+    test('and played from the source when it cannot be kept', () async {
+      library.failure = const RecitationStorageException();
+      final cubit = await play(keep: true);
+      expect(player.prepared.single, placeholderRecitationUrl(1, two));
+      expect(cubit.state.status, AudioPlaybackStatus.playing);
+    });
+
+    test('a damaged file gives way to the source', () async {
+      library.files[(1, one)] = Uri();
+      player.failPlay = true;
+      final cubit = await play(keep: false);
+      expect(library.files, isEmpty);
+      expect(repo.recitationCalls, 1);
+      expect(cubit.state.status, AudioPlaybackStatus.failure);
+    });
+  });
+
   group('play', () {
     test('resolves the url through the repository and plays it', () async {
       final repo = FakeQuranContentRepository();

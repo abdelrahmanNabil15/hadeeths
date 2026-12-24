@@ -20,6 +20,7 @@ import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/licences.dart';
 import 'package:mynewapp/core/logging/app_bloc_observer.dart';
 import 'package:mynewapp/core/platform/app_version_source.dart';
+import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/platform/review_gateway.dart';
 import 'package:mynewapp/features/app_review/data/prefs_review_store.dart';
@@ -133,6 +134,10 @@ Future<void> main() async {
     quran: buildQuranSource(),
     quranLines: buildMushafLinesSource(),
     quranFonts: buildQcfFonts(support),
+    recitations: buildRecitationLibrary(
+      support,
+      const MethodChannelDeviceStorage(),
+    ),
   );
   // Saved language, theme and the offline setting are known before the first frame.
   final settings = await dependencies.settings.load();

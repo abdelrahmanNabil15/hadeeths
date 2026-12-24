@@ -1324,6 +1324,139 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranReciters => 'القراء';
 
   @override
+  String get quranVerseDownload => 'تحميل الآية';
+
+  @override
+  String get quranVerseDownloading => 'جارٍ تحميل الآية';
+
+  @override
+  String get quranDownloads => 'التحميلات';
+
+  @override
+  String get quranDownloadReciter => 'تحميل التلاوة';
+
+  @override
+  String get quranDownloadMushaf => 'تحميل المصحف كاملًا';
+
+  @override
+  String quranDownloadMushafBody(String reciter, String size) {
+    return 'ستُحفظ تلاوة $reciter كاملة داخل التطبيق. الحجم التقريبي $size. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
+  }
+
+  @override
+  String quranDownloadMushafBodyPlain(String reciter) {
+    return 'ستُحفظ تلاوة $reciter كاملة داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
+  }
+
+  @override
+  String get quranDownloadStart => 'تحميل';
+
+  @override
+  String get quranDownloadPause => 'إيقاف مؤقت';
+
+  @override
+  String get quranDownloadResume => 'متابعة';
+
+  @override
+  String get quranDownloadCancel => 'إلغاء التحميل';
+
+  @override
+  String get quranDownloadWhole => 'المصحف كامل على جهازك';
+
+  @override
+  String quranDownloadRunning(String done, String total) {
+    return 'جارٍ التحميل: $done من $total آية';
+  }
+
+  @override
+  String get quranDownloadPaused => 'التحميل متوقف مؤقتًا';
+
+  @override
+  String get quranDownloadWifi => 'بانتظار شبكة واي فاي';
+
+  @override
+  String get quranDownloadConnection =>
+      'تعذّر الاتصال، وستُعاد المحاولة تلقائيًا';
+
+  @override
+  String get quranDownloadStorage =>
+      'تعذّر الحفظ. تأكد من وجود مساحة كافية ثم تابع.';
+
+  @override
+  String quranDownloadSura(String sura) {
+    return 'تحميل سورة $sura';
+  }
+
+  @override
+  String quranDownloadSuraRemove(String sura) {
+    return 'حذف تلاوة سورة $sura';
+  }
+
+  @override
+  String quranDownloadSuraWaiting(String sura) {
+    return 'سورة $sura قيد التحميل، اضغط للإلغاء';
+  }
+
+  @override
+  String get quranDownloadSuras => 'السور';
+
+  @override
+  String get quranDownloadOnDevice => 'على الجهاز';
+
+  @override
+  String quranDownloadAbout(String size) {
+    return 'نحو $size';
+  }
+
+  @override
+  String get quranDownloadRemoveAll => 'حذف تلاوات القارئ';
+
+  @override
+  String get quranDownloadRemoveTitle => 'حذف التلاوة؟';
+
+  @override
+  String quranDownloadRemoveBody(String size) {
+    return 'ستُحذف $size من هذا الجهاز، ويمكنك تحميلها مرة أخرى.';
+  }
+
+  @override
+  String get quranDownloadRemove => 'حذف';
+
+  @override
+  String get quranDownloadsEmpty => 'لا توجد تلاوات محفوظة بعد';
+
+  @override
+  String get quranDownloadsTotal => 'المساحة المستخدمة';
+
+  @override
+  String get quranKeepListened => 'حفظ ما أستمع إليه';
+
+  @override
+  String get quranKeepListenedBody =>
+      'كل آية تسمعها تبقى على جهازك، فلا يعاد تحميلها.';
+
+  @override
+  String get quranMobileData => 'التحميل عبر بيانات الهاتف';
+
+  @override
+  String get quranMobileDataBody =>
+      'عند إيقافه يكون التحميل عبر الواي فاي فقط.';
+
+  @override
+  String get quranDownloadsCredit =>
+      'التلاوات من Quran Foundation، ولكل قارئ حقه في تلاوته.';
+
+  @override
+  String sizeGigabytes(String size) {
+    return '$size جيجابايت';
+  }
+
+  @override
+  String sizeMegabytes(String size) {
+    return '$size ميجابايت';
+  }
+
+  @override
   String get quranRecitersAll => 'كل القراء';
 
   @override

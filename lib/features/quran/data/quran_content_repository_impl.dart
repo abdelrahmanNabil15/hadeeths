@@ -65,6 +65,22 @@ class QuranContentRepositoryImpl implements QuranContentRepository {
   );
 
   @override
+  Future<Result<Map<VerseRef, Uri>>> suraAudioUrls({
+    required int reciterId,
+    required int sura,
+  }) => Result.guard(() async {
+    final urls = await _remote.fetchSuraAudioUrls(
+      reciterId: reciterId,
+      sura: sura,
+    );
+    return {
+      for (final MapEntry(:key, :value) in urls.entries)
+        if (int.tryParse(key.split(':').last) case final verse?)
+          VerseRef(sura, verse): value,
+    };
+  });
+
+  @override
   Future<Result<TranslationSearchResults>> searchTranslation({
     required int editionId,
     required String query,

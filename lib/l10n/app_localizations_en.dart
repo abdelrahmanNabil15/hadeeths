@@ -1320,6 +1320,138 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranReciters => 'Reciters';
 
   @override
+  String get quranVerseDownload => 'Download this verse';
+
+  @override
+  String get quranVerseDownloading => 'Downloading the verse';
+
+  @override
+  String get quranDownloads => 'Downloads';
+
+  @override
+  String get quranDownloadReciter => 'Download this recitation';
+
+  @override
+  String get quranDownloadMushaf => 'Download the whole mushaf';
+
+  @override
+  String quranDownloadMushafBody(String reciter, String size) {
+    return 'All of $reciter\'s recitation will be kept in the app, about $size. Keep the app open while it downloads; if you close it, it goes on from where it stopped.';
+  }
+
+  @override
+  String quranDownloadMushafBodyPlain(String reciter) {
+    return 'All of $reciter\'s recitation will be kept in the app. Keep the app open while it downloads; if you close it, it goes on from where it stopped.';
+  }
+
+  @override
+  String get quranDownloadStart => 'Download';
+
+  @override
+  String get quranDownloadPause => 'Pause';
+
+  @override
+  String get quranDownloadResume => 'Resume';
+
+  @override
+  String get quranDownloadCancel => 'Cancel download';
+
+  @override
+  String get quranDownloadWhole => 'The whole mushaf is on your device';
+
+  @override
+  String quranDownloadRunning(String done, String total) {
+    return 'Downloading: $done of $total verses';
+  }
+
+  @override
+  String get quranDownloadPaused => 'The download is paused';
+
+  @override
+  String get quranDownloadWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get quranDownloadConnection =>
+      'No connection; it will try again by itself';
+
+  @override
+  String get quranDownloadStorage =>
+      'It could not be saved. Make sure there is enough space, then resume.';
+
+  @override
+  String quranDownloadSura(String sura) {
+    return 'Download $sura';
+  }
+
+  @override
+  String quranDownloadSuraRemove(String sura) {
+    return 'Delete the recitation of $sura';
+  }
+
+  @override
+  String quranDownloadSuraWaiting(String sura) {
+    return '$sura is downloading; tap to cancel';
+  }
+
+  @override
+  String get quranDownloadSuras => 'Suras';
+
+  @override
+  String get quranDownloadOnDevice => 'On device';
+
+  @override
+  String quranDownloadAbout(String size) {
+    return 'About $size';
+  }
+
+  @override
+  String get quranDownloadRemoveAll => 'Delete this reciter\'s recitations';
+
+  @override
+  String get quranDownloadRemoveTitle => 'Delete the recitation?';
+
+  @override
+  String quranDownloadRemoveBody(String size) {
+    return '$size will be deleted from this device. You can download it again.';
+  }
+
+  @override
+  String get quranDownloadRemove => 'Delete';
+
+  @override
+  String get quranDownloadsEmpty => 'No recitations kept yet';
+
+  @override
+  String get quranDownloadsTotal => 'Space used';
+
+  @override
+  String get quranKeepListened => 'Keep what I listen to';
+
+  @override
+  String get quranKeepListenedBody =>
+      'Every verse you hear stays on your device, so it is not downloaded again.';
+
+  @override
+  String get quranMobileData => 'Download over mobile data';
+
+  @override
+  String get quranMobileDataBody => 'When off, downloads use Wi-Fi only.';
+
+  @override
+  String get quranDownloadsCredit =>
+      'Recitations from Quran Foundation, by the reciters named.';
+
+  @override
+  String sizeGigabytes(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String sizeMegabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
   String get quranRecitersAll => 'All reciters';
 
   @override

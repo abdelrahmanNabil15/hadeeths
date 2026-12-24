@@ -18,4 +18,8 @@ String tafsirByAyahPath(int editionId, String verseKey) =>
 String recitationByAyahPath(int recitationId, String verseKey) =>
     'recitations/$recitationId/ayah/$verseKey';
 
+/// The recordings of a whole sura, a page (of up to 50) at a time.
+String recitationByChapterPath(int recitationId, int sura) =>
+    'recitations/$recitationId/chapter/$sura';
+
 String qiraatMatrixPath(String verseKey) => 'qiraat/matrix/ayah/$verseKey';

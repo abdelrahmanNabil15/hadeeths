@@ -8,6 +8,7 @@ import 'package:mynewapp/core/cache/response_cache.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/network/hadeeth_client.dart';
 import 'package:mynewapp/core/network/quran_content_client.dart';
+import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
@@ -36,6 +37,7 @@ import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/quran/data/just_audio_quran_player.dart';
+import 'package:mynewapp/features/quran/data/prefs_recitation_downloads_store.dart';
 import 'package:mynewapp/features/quran/data/quran_content_remote_data_source.dart';
 import 'package:mynewapp/features/quran/data/quran_content_repository_impl.dart';
 import 'package:mynewapp/features/quran/data/quran_user_data_impl.dart';
@@ -45,6 +47,8 @@ import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
 import 'package:mynewapp/features/search/data/search_remote_data_source.dart';
 import 'package:mynewapp/features/search/data/search_repository_impl.dart';
 import 'package:mynewapp/features/search/domain/search_repository.dart';
@@ -84,6 +88,9 @@ class AppDependencies {
     this.quranUserData,
     this.quranContent,
     this.quranAudioPlayerFactory,
+    this.recitations,
+    this.recitationDownloads,
+    this.device,
     this.imageSharer = const SystemImageSharer(),
     this.dailyHadith,
     this.homeWidget,
@@ -106,6 +113,7 @@ class AppDependencies {
     QuranSource? quran,
     MushafLinesSource? quranLines,
     MushafPageFonts? quranFonts,
+    RecitationLibrary? recitations,
     ReviewCoordinator? review,
     UpdateGateway? updateGate,
   }) {
@@ -156,6 +164,9 @@ class AppDependencies {
         HttpQuranContentRemoteDataSource(quranContentHttp, fetcher),
       ),
       quranAudioPlayerFactory: JustAudioQuranPlayer.new,
+      recitations: recitations,
+      recitationDownloads: PrefsRecitationDownloadsStore(preferences),
+      device: const MethodChannelDeviceStorage(),
       review: review,
       updateGate: updateGate,
       firstRun: true,
@@ -232,6 +243,11 @@ class AppDependencies {
   /// use it.
   final QuranAudioPlayer Function()? quranAudioPlayerFactory;
 
+  /// The recitations kept on the device, and what is chosen and left to download.
+  final RecitationLibrary? recitations;
+  final RecitationDownloadsStore? recitationDownloads;
+  final DeviceStorage? device;
+
   /// Opens the system share sheet with images.
   final ImageSharer imageSharer;
 
@@ -296,6 +312,25 @@ class AppDependencies {
   /// The audio player factory as the reader should see it: only when its section is on.
   QuranAudioPlayer Function()? get quranAudioPlayerFactoryIfEnabled =>
       features.quranAudio ? quranAudioPlayerFactory : null;
+
+  /// Downloads of recitations, where recitation is on and there is somewhere to keep them.
+  RecitationDownloadsCubit? buildRecitationDownloads() {
+    final library = recitations;
+    final store = recitationDownloads;
+    final content = quranContent;
+    if (!features.quranAudio ||
+        library == null ||
+        store == null ||
+        content == null) {
+      return null;
+    }
+    return RecitationDownloadsCubit(
+      library: library,
+      repository: content,
+      store: store,
+      metered: () async => device?.metered(),
+    );
+  }
 
   /// Favourites as the screens should see them: only when their section is on and the bottom
   /// navigation exists.

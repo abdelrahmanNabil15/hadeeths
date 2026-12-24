@@ -396,6 +396,22 @@ translation parity, and the architecture rules. Nothing touches the live API.
   vine with flowers on each side ending in an eight-pointed rosette), theme-coloured, no artwork files. The name is the sura-name font's glyph
   (U+E000 plus the sura's number read as hexadecimal) once loaded, else the name in KFGQPC Hafs.
 
+### Recitations on the device
+
+`RecitationDownloadsCubit` (built once, by `MyApp`, where `quranAudio` is on) downloads suras one after another while the app is
+open, four verses at a time, and remembers what is left (`PrefsRecitationDownloadsStore`). `FileRecitationLibrary` keeps a file for
+each verse in `recitations/<reciter>/`, in a folder the device leaves out of its backups (`hadeeths/device` channel); the file's
+name carries the fingerprint of the address it came from. `QuranAudioCubit` plays a kept verse from its file, and keeps the ones
+listened to when the user turned that on.
+
+- Quran Foundation's [developer terms](https://api-docs.quran.foundation/legal/developer-terms/) allow recordings to be kept when
+  the user asks for it, in private storage only, with credit, and kept current: once a week what is kept is compared with the source.
+  Other content is kept for a week at most (`contentPolicy`).
+- Without the "Download over mobile data" switch, a metered connection makes it wait.
+- The proxy's `recitations/:id/chapter/:sura` route lists 50 verses in one request. Until it is deployed the app asks for each
+  verse, which is 6,236 requests for a mushaf against the Worker's free 100,000 a day: deploy it before the feature is released.
+- "Delete all my data" removes the files, the queue and the choices.
+
 ## Share as image (Phase 3G-1)
 
 - With the `shareCards` flag on (preview sections), a hadith's share button asks "Share as text" or "Share as image"; the released app still shares

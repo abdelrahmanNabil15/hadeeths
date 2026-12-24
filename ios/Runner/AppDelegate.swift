@@ -1,4 +1,5 @@
 import CoreMotion
+import Network
 import UIKit
 import Flutter
 import UserNotifications
@@ -9,6 +10,37 @@ import UserNotifications
   /// `docs/ADHAN_SOUNDS.md`).
   private var fullAdhanChannel: FlutterMethodChannel?
   private var homeWidget: HomeWidgetChannel?
+
+  /// Whether the connection in use is paid for by the megabyte, or in Low Data Mode.
+  private static func isMetered(_ answer: @escaping (Bool) -> Void) {
+    let monitor = NWPathMonitor()
+    monitor.pathUpdateHandler = { path in
+      // One answer is enough; the monitor is held until then.
+      monitor.pathUpdateHandler = nil
+      monitor.cancel()
+      let metered = path.isExpensive || path.isConstrained
+      DispatchQueue.main.async { answer(metered) }
+    }
+    monitor.start(queue: DispatchQueue(label: "hadeeths.device.path"))
+  }
+
+  /// A folder left out of iCloud backups, for files that can be downloaded again.
+  private static func unbackedFolder() -> String? {
+    let files = FileManager.default
+    guard
+      var folder = files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+        .appendingPathComponent("unbacked", isDirectory: true)
+    else { return nil }
+    do {
+      try files.createDirectory(at: folder, withIntermediateDirectories: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try folder.setResourceValues(values)
+      return folder.path
+    } catch {
+      return nil
+    }
+  }
 
   override func application(
     _ application: UIApplication,
@@ -30,6 +62,17 @@ import UserNotifications
             result("\(name)+\(build)")
           } else {
             result(nil)
+          }
+        }
+      FlutterMethodChannel(name: "hadeeths/device", binaryMessenger: controller.binaryMessenger)
+        .setMethodCallHandler { call, result in
+          switch call.method {
+          case "metered":
+            AppDelegate.isMetered { metered in result(metered) }
+          case "unbackedFolder":
+            result(AppDelegate.unbackedFolder())
+          default:
+            result(FlutterMethodNotImplemented)
           }
         }
       FlutterEventChannel(name: "hadeeths/compass", binaryMessenger: controller.binaryMessenger)

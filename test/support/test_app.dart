@@ -18,6 +18,7 @@ import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
@@ -58,6 +59,8 @@ AppDependencies testDependencies(
   KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
+  RecitationLibrary? recitations,
+  RecitationDownloadsStore? recitationDownloads,
   ImageSharer? imageSharer,
   GreetingStore? greetingStore,
   DailyHadithStore? dailyHadith,
@@ -82,6 +85,8 @@ AppDependencies testDependencies(
   khatma: khatma,
   quranContent: quranContent,
   quranAudioPlayerFactory: quranAudioPlayerFactory,
+  recitations: recitations,
+  recitationDownloads: recitationDownloads,
   imageSharer: imageSharer ?? const SystemImageSharer(),
   greetingStore: greetingStore,
   dailyHadith: dailyHadith,
@@ -114,6 +119,8 @@ Future<void> pumpApp(
   KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
+  RecitationLibrary? recitations,
+  RecitationDownloadsStore? recitationDownloads,
   ImageSharer? imageSharer,
   GreetingStore? greetingStore,
   DailyHadithStore? dailyHadith,
@@ -141,6 +148,8 @@ Future<void> pumpApp(
         khatma: khatma,
         quranContent: quranContent,
         quranAudioPlayerFactory: quranAudioPlayerFactory,
+        recitations: recitations,
+        recitationDownloads: recitationDownloads,
         imageSharer: imageSharer,
         greetingStore: greetingStore,
         dailyHadith: dailyHadith,

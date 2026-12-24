@@ -32,6 +32,12 @@ abstract interface class QuranContentRemoteDataSource {
     required String verseKey,
   });
 
+  /// Every verse of [sura] by [reciterId], by its key.
+  Future<Map<String, Uri>> fetchSuraAudioUrls({
+    required int reciterId,
+    required int sura,
+  });
+
   Future<TranslationSearchResults> searchTranslation({
     required int editionId,
     required String query,
@@ -51,9 +57,12 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
   /// without asking on every reader open.
   static const editionsPolicy = CachePolicy(fresh: Duration(days: 30));
 
-  /// Published translation, tafsir and recitation content for a verse never changes once an
-  /// edition is published; the same freshness as the edition lists.
-  static const contentPolicy = CachePolicy(fresh: Duration(days: 30));
+  /// Translation, tafsir and recitation content. Quran Foundation's terms let an app keep a copy for
+  /// at most a week, connection or not (https://api-docs.quran.foundation/legal/developer-terms/).
+  static const contentPolicy = CachePolicy(
+    fresh: Duration(days: 7),
+    maxStale: Duration(days: 7),
+  );
 
   @override
   Future<List<TranslationEditionDto>> fetchTranslationEditions({
@@ -133,6 +142,24 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
       load: () => _client.get(path, query),
       parse: (data) => parseResponse(() => recitationAudioUrlFromJson(data)),
     );
+  }
+
+  @override
+  Future<Map<String, Uri>> fetchSuraAudioUrls({
+    required int reciterId,
+    required int sura,
+  }) async {
+    final path = recitationByChapterPath(reciterId, sura);
+    final all = <String, Uri>{};
+    int? page = 1;
+    // Not cached: asked once, to download from. The longest sura has 6 pages.
+    while (page != null && page <= 12) {
+      final data = await _client.get(path, {'page': '$page'});
+      final (urls, next) = parseResponse(() => recitationChapterFromJson(data));
+      all.addAll(urls);
+      page = next == page ? null : next;
+    }
+    return all;
   }
 
   @override

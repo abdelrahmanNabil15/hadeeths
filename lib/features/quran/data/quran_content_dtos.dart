@@ -155,7 +155,28 @@ Uri recitationAudioUrlFromJson(Object? data) {
   if (list.isEmpty) {
     throw const FormatException('recitation response had no audio files');
   }
-  final url = asString(asMap(list.first, 'audio file')['url']);
+  return _audioUrl(asString(asMap(list.first, 'audio file')['url']));
+}
+
+/// One page of `/recitations/:id/by_chapter/:sura`: each verse's recording by its key, and the
+/// number of the page after it.
+(Map<String, Uri>, int?) recitationChapterFromJson(Object? data) {
+  final map = asMap(data, 'recitation');
+  final files = asList(map['audio_files'], 'audio_files');
+  final pagination = map['pagination'];
+  final next = pagination is Map ? pagination['next_page'] : null;
+  return (
+    {
+      for (final file in files)
+        asString(asMap(file, 'audio file')['verse_key']): _audioUrl(
+          asString(asMap(file, 'audio file')['url']),
+        ),
+    },
+    next is int ? next : null,
+  );
+}
+
+Uri _audioUrl(String url) {
   final normalized = switch (url) {
     _ when url.startsWith('//') => 'https:$url',
     _ when url.startsWith('http://') || url.startsWith('https://') => url,

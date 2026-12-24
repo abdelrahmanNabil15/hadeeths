@@ -2330,6 +2330,222 @@ abstract class AppLocalizations {
   /// **'القراء'**
   String get quranReciters;
 
+  /// No description provided for @quranVerseDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل الآية'**
+  String get quranVerseDownload;
+
+  /// No description provided for @quranVerseDownloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل الآية'**
+  String get quranVerseDownloading;
+
+  /// No description provided for @quranDownloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميلات'**
+  String get quranDownloads;
+
+  /// No description provided for @quranDownloadReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل التلاوة'**
+  String get quranDownloadReciter;
+
+  /// No description provided for @quranDownloadMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل المصحف كاملًا'**
+  String get quranDownloadMushaf;
+
+  /// No description provided for @quranDownloadMushafBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحفظ تلاوة {reciter} كاملة داخل التطبيق. الحجم التقريبي {size}. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
+  String quranDownloadMushafBody(String reciter, String size);
+
+  /// No description provided for @quranDownloadMushafBodyPlain.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحفظ تلاوة {reciter} كاملة داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
+  String quranDownloadMushafBodyPlain(String reciter);
+
+  /// No description provided for @quranDownloadStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل'**
+  String get quranDownloadStart;
+
+  /// No description provided for @quranDownloadPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get quranDownloadPause;
+
+  /// No description provided for @quranDownloadResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get quranDownloadResume;
+
+  /// No description provided for @quranDownloadCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحميل'**
+  String get quranDownloadCancel;
+
+  /// No description provided for @quranDownloadWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف كامل على جهازك'**
+  String get quranDownloadWhole;
+
+  /// No description provided for @quranDownloadRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل: {done} من {total} آية'**
+  String quranDownloadRunning(String done, String total);
+
+  /// No description provided for @quranDownloadPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميل متوقف مؤقتًا'**
+  String get quranDownloadPaused;
+
+  /// No description provided for @quranDownloadWifi.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار شبكة واي فاي'**
+  String get quranDownloadWifi;
+
+  /// No description provided for @quranDownloadConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال، وستُعاد المحاولة تلقائيًا'**
+  String get quranDownloadConnection;
+
+  /// No description provided for @quranDownloadStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. تأكد من وجود مساحة كافية ثم تابع.'**
+  String get quranDownloadStorage;
+
+  /// No description provided for @quranDownloadSura.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل سورة {sura}'**
+  String quranDownloadSura(String sura);
+
+  /// No description provided for @quranDownloadSuraRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تلاوة سورة {sura}'**
+  String quranDownloadSuraRemove(String sura);
+
+  /// No description provided for @quranDownloadSuraWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura} قيد التحميل، اضغط للإلغاء'**
+  String quranDownloadSuraWaiting(String sura);
+
+  /// No description provided for @quranDownloadSuras.
+  ///
+  /// In ar, this message translates to:
+  /// **'السور'**
+  String get quranDownloadSuras;
+
+  /// No description provided for @quranDownloadOnDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الجهاز'**
+  String get quranDownloadOnDevice;
+
+  /// No description provided for @quranDownloadAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو {size}'**
+  String quranDownloadAbout(String size);
+
+  /// No description provided for @quranDownloadRemoveAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تلاوات القارئ'**
+  String get quranDownloadRemoveAll;
+
+  /// No description provided for @quranDownloadRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التلاوة؟'**
+  String get quranDownloadRemoveTitle;
+
+  /// No description provided for @quranDownloadRemoveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف {size} من هذا الجهاز، ويمكنك تحميلها مرة أخرى.'**
+  String quranDownloadRemoveBody(String size);
+
+  /// No description provided for @quranDownloadRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get quranDownloadRemove;
+
+  /// No description provided for @quranDownloadsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تلاوات محفوظة بعد'**
+  String get quranDownloadsEmpty;
+
+  /// No description provided for @quranDownloadsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة المستخدمة'**
+  String get quranDownloadsTotal;
+
+  /// No description provided for @quranKeepListened.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ ما أستمع إليه'**
+  String get quranKeepListened;
+
+  /// No description provided for @quranKeepListenedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل آية تسمعها تبقى على جهازك، فلا يعاد تحميلها.'**
+  String get quranKeepListenedBody;
+
+  /// No description provided for @quranMobileData.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميل عبر بيانات الهاتف'**
+  String get quranMobileData;
+
+  /// No description provided for @quranMobileDataBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند إيقافه يكون التحميل عبر الواي فاي فقط.'**
+  String get quranMobileDataBody;
+
+  /// No description provided for @quranDownloadsCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات من Quran Foundation، ولكل قارئ حقه في تلاوته.'**
+  String get quranDownloadsCredit;
+
+  /// No description provided for @sizeGigabytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} جيجابايت'**
+  String sizeGigabytes(String size);
+
+  /// No description provided for @sizeMegabytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} ميجابايت'**
+  String sizeMegabytes(String size);
+
   /// No description provided for @quranRecitersAll.
   ///
   /// In ar, this message translates to:
