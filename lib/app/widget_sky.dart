@@ -5,10 +5,11 @@ import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
 import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_moment.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// How long the widget says it is time for iftar before it starts counting to the end of suhoor.
-const widgetIftarMinutes = 25;
+const widgetIftarMinutes = RamadanMoment.iftarMinutes;
 
 /// The extra lines that turn the home-screen widget into a living sky. The widget has no Hijri
 /// and no language logic: it finds the line for the moment it draws and shows what the line says.

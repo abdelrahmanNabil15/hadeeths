@@ -321,6 +321,7 @@ class _AppShellState extends State<AppShell> {
       quranUserData: widget.quran == null ? null : widget.quranUserData,
       onContinueQuran: _tabs.contains(ShellTab.quran) ? _continueQuran : null,
       ramadanEntry: widget.ramadanEntry,
+      ramadanMode: widget.features.ramadanMode,
       khatmaEntry: widget.khatmaEntry?.call(
         _tabs.contains(ShellTab.quran) && widget.quran != null
             ? _continueQuran
