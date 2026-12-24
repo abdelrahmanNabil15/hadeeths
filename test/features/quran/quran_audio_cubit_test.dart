@@ -14,7 +14,12 @@ void main() {
       const verse = VerseRef(1, 1);
 
       await cubit.play(reciterId: 1, verse: verse, firstVerse: 1, lastVerse: 7);
-      // The next verse's address is asked for too, so it follows without a wait.
+      // The next verse is made ready too, so it follows without a wait.
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        player.prepared.single,
+        placeholderRecitationUrl(1, const VerseRef(1, 2)),
+      );
       expect(repo.recitationCalls, 2);
       expect(player.playedUrls.single, placeholderRecitationUrl(1, verse));
       expect(cubit.state.status, AudioPlaybackStatus.playing);

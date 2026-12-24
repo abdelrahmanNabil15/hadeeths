@@ -476,14 +476,23 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         );
     return Stack(
       children: [
-        MediaQuery(
-          data: inPlace || !_barTaken
-              ? media
-              : media.copyWith(
-                  padding: media.padding.copyWith(
-                    bottom: room + height + 2 * gap,
-                  ),
-                ),
+        TweenAnimationBuilder<double>(
+          tween: Tween(
+            end: inPlace
+                // The recitation is lower than the bar it replaces, so the page gets the rest.
+                ? (_playing ? low + RecitationBar.height : room)
+                : _barTaken
+                ? low + (_playing ? RecitationBar.height : height) + gap
+                : room,
+          ),
+          duration: context.motion(AppMotion.medium),
+          curve: AppMotion.standard,
+          builder: (context, bottom, child) => MediaQuery(
+            data: media.copyWith(
+              padding: media.padding.copyWith(bottom: bottom),
+            ),
+            child: child!,
+          ),
           child: page,
         ),
         AnimatedBuilder(

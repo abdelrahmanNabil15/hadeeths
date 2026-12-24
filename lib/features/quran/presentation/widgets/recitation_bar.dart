@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
@@ -9,7 +11,6 @@ import 'package:mynewapp/core/widgets/glass_capsule.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
-import 'package:mynewapp/features/quran/presentation/reader_companion.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/recitation_panel.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -29,7 +30,8 @@ class RecitationBar extends StatelessWidget {
 
   final VoidCallback onChooseReciter;
 
-  static const height = ReaderCompanionScope.height;
+  /// Lower than the navigation bar: what it leaves goes to the page.
+  static const height = 50.0;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +67,7 @@ class RecitationBar extends StatelessWidget {
             Material(
               type: MaterialType.transparency,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Row(
                   children: [
                     failure == null
@@ -74,6 +76,7 @@ class RecitationBar extends StatelessWidget {
                             cubit: cubit,
                             color: scheme.primary,
                             onColor: scheme.onPrimary,
+                            size: 42,
                           )
                         : IconButton(
                             tooltip: l10n.retry,
@@ -189,8 +192,10 @@ class RecitationPlayButton extends StatelessWidget {
     final playing = state.status == AudioPlaybackStatus.playing;
     final loading = state.status == AudioPlaybackStatus.loading;
     final total = state.duration?.inMilliseconds ?? 0;
+    // Never smaller to touch than it should be, however small it looks.
+    final touch = math.max(size, AppSizes.minTouchTarget);
     return SizedBox.square(
-      dimension: size,
+      dimension: touch,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -215,7 +220,7 @@ class RecitationPlayButton extends StatelessWidget {
                 ? context.l10n.quranAudioPause
                 : context.l10n.quranAudioPlay,
             padding: EdgeInsets.zero,
-            constraints: BoxConstraints.tightFor(width: size, height: size),
+            constraints: BoxConstraints.tightFor(width: touch, height: touch),
             icon: DecoratedBox(
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               child: SizedBox.square(

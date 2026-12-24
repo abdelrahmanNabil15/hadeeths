@@ -165,8 +165,6 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
     if (stale()) return;
     switch (result) {
       case Success(:final value):
-        final following = VerseRef(verse.sura, verse.verse + 1);
-        if (following.verse <= _lastVerse) unawaited(_url(following));
         try {
           await _player.play(value);
         } on Object {
@@ -189,6 +187,23 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
             failure: failure,
           ),
         );
+    }
+  }
+
+  /// Has the verse after this one loaded while this one plays.
+  Future<void> _prepareNext() async {
+    if (!hasNext) return;
+    final request = _request;
+    final next = VerseRef(state.verse!.sura, state.verse!.verse + 1);
+    if (_urls.containsKey(next)) return;
+    final result = await _url(next);
+    if (isClosed || request != _request) return;
+    switch (result) {
+      case Success(:final value):
+        await _player.prepare(value);
+      case Err():
+        // Asked for again when its turn comes.
+        unawaited(_urls.remove(next));
     }
   }
 
@@ -307,6 +322,7 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
     switch (engineState) {
       case QuranAudioEngineState.playing:
         show(AudioPlaybackStatus.playing);
+        unawaited(_prepareNext());
       case QuranAudioEngineState.paused:
         // Between two files the engine is briefly ready without playing.
         if (state.status == AudioPlaybackStatus.playing) {
