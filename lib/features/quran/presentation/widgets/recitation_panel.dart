@@ -23,6 +23,8 @@ Future<void> showRecitationPanel(
   // Over the navigation bar, which floats above the sections.
   useRootNavigator: true,
   isScrollControlled: true,
+  // Large text makes it as tall as the screen: it stays under the status bar.
+  useSafeArea: true,
   backgroundColor: Colors.transparent,
   elevation: 0,
   showDragHandle: false,

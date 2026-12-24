@@ -18,6 +18,9 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// short of the next line's.
 const _bandHeight = 1.66;
 
+/// How much larger the page font is on the opening pages, as in the print.
+const _openingScale = 1.25;
+
 /// The font the 15-line pages are set in: the King Fahd Complex's own Uthmani Hafs script, the one
 /// the bundled lines file's text is written for.
 const mushafFontFamily = 'KFGQPCHafs';
@@ -128,8 +131,8 @@ class MushafLinePage extends StatelessWidget {
             glyphs: glyphs[index]!,
             style: style.copyWith(
               fontFamily: qcf.page,
-              // The opening pages are written larger in the print.
-              fontSize: width * qcfFontSizeFactor * (opening ? 1.25 : 1),
+              fontSize:
+                  width * qcfFontSizeFactor * (opening ? _openingScale : 1),
             ),
             width: lineWidth,
             centered: opening,
@@ -366,7 +369,9 @@ class _QcfLineView extends StatelessWidget {
         child: PlayingBand(
           words: widths,
           gap: minGap * 2,
-          height: style.fontSize! * _bandHeight,
+          // The opening pages' larger writing has lines no further apart.
+          height:
+              style.fontSize! * _bandHeight / (centered ? _openingScale : 1),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

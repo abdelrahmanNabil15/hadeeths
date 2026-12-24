@@ -312,4 +312,56 @@ void main() {
     expect(find.text(l10n.quranAudioSpeed), findsNothing);
     expect(find.byType(SuraReaderPage), findsOneWidget);
   });
+
+  group('the page turns with the recitation', () {
+    int shown(WidgetTester tester) => tester
+        .widget<PageView>(find.byType(PageView))
+        .controller!
+        .page!
+        .round();
+
+    // Page 1 holds sura 1; page 2 the first five verses of sura 2, page 3 those after them.
+    Future<FakeQuranAudioPlayer> atPageTwosEnd(WidgetTester tester) async {
+      final (l10n, player) = await _openSura1(
+        tester,
+        features: const FeatureFlags(quran: true, quranAudio: true),
+        quranContent: FakeQuranContentRepository(),
+        settings: _chosenReciter,
+      );
+      tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(1);
+      await tester.pumpAndSettle();
+      await longPressVerse(tester, placeholderVerse(2, 1));
+      await tester.tap(find.text(l10n.quranListen));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 4; i++) {
+        player.complete();
+        await tester.pumpAndSettle();
+      }
+      expect(marked(tester), const VerseRef(2, 5));
+      expect(shown(tester), 1);
+      return player;
+    }
+
+    testWidgets('from the last verse of a page to the next page', (
+      tester,
+    ) async {
+      final player = await atPageTwosEnd(tester);
+      player.complete();
+      await tester.pumpAndSettle();
+      expect(marked(tester), const VerseRef(2, 6));
+      expect(shown(tester), 2);
+    });
+
+    testWidgets('but not when the reader has turned to another', (
+      tester,
+    ) async {
+      final player = await atPageTwosEnd(tester);
+      tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(0);
+      await tester.pumpAndSettle();
+      player.complete();
+      await tester.pumpAndSettle();
+      expect(marked(tester), const VerseRef(2, 6));
+      expect(shown(tester), 0);
+    });
+  });
 }

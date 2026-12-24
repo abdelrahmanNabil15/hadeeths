@@ -493,7 +493,7 @@ question §3 flagged as this flag's risk, until that is reviewed on its own):
   the translation/tafsir pickers, since the owner's "all of them" decision (§7.4) is only a dozen reciters here, not
   145). Once a reciter is chosen, the verse long-press menu gains a "Listen" option, same precedent as tafsir's
   "Read the tafsir" (no option offered without a chosen reciter).
-- A mini player (`AudioMiniPlayer`, new) docks at the bottom of the reader once something has played: play/pause,
+- (Replaced 2026-12-24 by `RecitationBar` and its panel.) A mini player (`AudioMiniPlayer`, new) docks at the bottom of the reader once something has played: play/pause,
   previous/next verse (bounded to the open sura), elapsed and remaining time, and a close button that stops
   playback and hides the bar -- matching §4's "Audio" bullet. A failed fetch or playback shows the typed error and a
   retry inside the bar itself (not a full-screen `ErrorView`, since the reader is still underneath), the same

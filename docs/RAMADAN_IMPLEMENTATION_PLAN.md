@@ -26,7 +26,7 @@ Make Sakina the app people keep open through Ramadan, without making it harder t
 | Hijri date | `hijri_core` plus `HijriSettings` (Umm al-Qura or FCNA, manual correction of up to ±2 days; this covers moon-sighting differences) |
 | Prayer times | `prayer_times_calculator.dart`, `PrayerDay` |
 | Mushaf | 604 pages, `assets/quran/mushaf-madinah-lines.txt`; `sura_reader_page.dart` (947 lines), `mushaf_line_page.dart`, `verse_flow.dart` |
-| Audio | `just_audio_quran_player.dart`, `quran_audio_cubit.dart`, `AudioMiniPlayer` |
+| Audio | `just_audio_quran_player.dart`, `quran_audio_cubit.dart`, `RecitationBar` |
 | Shell / nav | `lib/app/shell/app_shell.dart`: per-tab navigators, glass bar, `BarVisibilityNotification`, `HidesBarOnScroll` |
 | Android widget | Kotlin `NextPrayerWidget.kt` plus `widget_snapshot.dart` (plain-text snapshot, 7 days) |
 | Flags | `lib/app/feature_flags.dart`, `FeatureFlags.store` for release builds |
