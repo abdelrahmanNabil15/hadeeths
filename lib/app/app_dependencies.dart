@@ -23,6 +23,8 @@ import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart'
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/data/favorites_repository_impl.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/greetings/data/greeting_store_impl.dart';
+import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_remote_data_source.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_repository_impl.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
@@ -72,6 +74,7 @@ class AppDependencies {
     this.bag,
     this.khatma,
     this.qadaReminderStore,
+    this.greetingStore,
     this.qadaReminders,
     this.adhkar,
     this.favorites,
@@ -132,6 +135,7 @@ class AppDependencies {
       bag: userData == null ? null : SqliteBagRepository(userData.db),
       khatma: userData == null ? null : SqliteKhatmaRepository(userData.db),
       qadaReminderStore: PrefsQadaReminderStore(preferences),
+      greetingStore: GreetingStoreImpl(preferences),
       qadaReminders: prayer == null || !features.ramadanPrep
           ? null
           : SystemQadaReminders(
@@ -192,6 +196,9 @@ class AppDependencies {
 
   /// The weekly make-up fasts reminder choice; cleared by "Delete all my data".
   final QadaReminderStore? qadaReminderStore;
+
+  /// The last greeting card's look and signature; cleared by "Delete all my data".
+  final GreetingStore? greetingStore;
 
   /// The weekly reminder as the make-up fasts screen uses it; null without the prayer section's
   /// reminder service or while the preparation set is off.
@@ -301,6 +308,7 @@ class AppDependencies {
     dailyHadith: dailyHadith,
     review: review,
     qadaReminder: qadaReminderStore,
+    greeting: greetingStore,
   );
 
   /// The make-up fasts counter, when the preparation set is on.

@@ -11,6 +11,7 @@ import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
@@ -58,6 +59,7 @@ AppDependencies testDependencies(
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
   ImageSharer? imageSharer,
+  GreetingStore? greetingStore,
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
@@ -81,6 +83,7 @@ AppDependencies testDependencies(
   quranContent: quranContent,
   quranAudioPlayerFactory: quranAudioPlayerFactory,
   imageSharer: imageSharer ?? const SystemImageSharer(),
+  greetingStore: greetingStore,
   dailyHadith: dailyHadith,
   homeWidget: homeWidget,
   review: review,
@@ -112,6 +115,7 @@ Future<void> pumpApp(
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
   ImageSharer? imageSharer,
+  GreetingStore? greetingStore,
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
@@ -138,6 +142,7 @@ Future<void> pumpApp(
         quranContent: quranContent,
         quranAudioPlayerFactory: quranAudioPlayerFactory,
         imageSharer: imageSharer,
+        greetingStore: greetingStore,
         dailyHadith: dailyHadith,
         homeWidget: homeWidget,
         review: review,

@@ -6,12 +6,14 @@ import 'package:mynewapp/core/database/schema.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/features/app_review/domain/review_state.dart';
+import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 
+import '../support/greeting_fakes.dart';
 import '../support/prayer_fakes.dart';
 import '../support/review_fakes.dart';
 
@@ -247,6 +249,16 @@ void main() {
       ).eraseAll();
       expect(ok, isTrue);
       expect(store.value, isFalse);
+    });
+
+    test('forgets the name greeting cards are signed with', () async {
+      final store = FakeGreetingStore(const GreetingChoice(from: 'Mariam'));
+      await UserDataEraser(
+        settings: settings,
+        cache: cache,
+        greeting: store,
+      ).eraseAll();
+      expect(store.choice.from, isEmpty);
     });
 
     test('works without the user database or the prayer section', () async {

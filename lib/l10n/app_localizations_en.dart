@@ -1904,6 +1904,103 @@ class AppLocalizationsEn extends AppLocalizations {
       'The make-up fasts counter isn\'t available right now.';
 
   @override
+  String get greetingTitle => 'Greeting cards';
+
+  @override
+  String get greetingHubHint => 'A card with your name for family and friends.';
+
+  @override
+  String get greetingEntryRamadan => 'Send a Ramadan greeting';
+
+  @override
+  String get greetingEntryEid => 'Send an Eid greeting';
+
+  @override
+  String get greetingEntryHint => 'Pick a card, add your name and share it.';
+
+  @override
+  String get greetingRamadanKareem => 'Ramadan Kareem';
+
+  @override
+  String get greetingRamadanMubarak => 'Ramadan Mubarak';
+
+  @override
+  String get greetingEveryYear => 'Happy Ramadan';
+
+  @override
+  String get greetingEidMubarak => 'Eid Mubarak';
+
+  @override
+  String get greetingEidSaid => 'Happy Eid';
+
+  @override
+  String get greetingLineRamadan => 'Best wishes to you and yours';
+
+  @override
+  String get greetingLineEid => 'Best wishes to you and yours';
+
+  @override
+  String greetingTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String greetingFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get greetingToHint => 'To (optional)';
+
+  @override
+  String get greetingFromHint => 'Your name';
+
+  @override
+  String get greetingStory => 'Story';
+
+  @override
+  String get greetingPost => 'Post';
+
+  @override
+  String get greetingShare => 'Share';
+
+  @override
+  String greetingDesignLabel(String design, String words) {
+    return 'Card design: $design, $words';
+  }
+
+  @override
+  String get greetingDesignLanterns => 'Lanterns';
+
+  @override
+  String get greetingDesignArches => 'Dawn arches';
+
+  @override
+  String get greetingDesignTent => 'Tent appliqué';
+
+  @override
+  String get greetingDesignCrescent => 'Golden crescent';
+
+  @override
+  String get greetingDesignGlass => 'Stained glass';
+
+  @override
+  String get greetingDesignSunset => 'City sunset';
+
+  @override
+  String get greetingDesignIvory => 'Gold lines';
+
+  @override
+  String get greetingDesignLight => 'Ring of light';
+
+  @override
+  String get ramadanLightsTitle => 'Ramadan decorations';
+
+  @override
+  String get ramadanLightsHint =>
+      'Lanterns and lights on Home, from before Ramadan until Eid.';
+
+  @override
   String get ramadanStartTitle => 'Your first day of Ramadan?';
 
   @override

@@ -34,6 +34,12 @@ class RamadanSeason extends Equatable {
   DateTime get atmosphereEnd =>
       eid.add(const Duration(days: atmosphereDaysAfterEid));
 
+  /// True from the day before the first of Eid until the decor ends: Eid greetings, not
+  /// Ramadan's.
+  bool isEidNear(DateTime today) =>
+      inAtmosphereWindow(today) &&
+      !_day(today).isBefore(eid.subtract(const Duration(days: 1)));
+
   static DateTime _day(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
   /// Whole days until 1 Ramadan; zero on the day itself, negative after it.

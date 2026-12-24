@@ -14,6 +14,7 @@ import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/ramadan_tent.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
+import 'package:mynewapp/features/greetings/presentation/widgets/greeting_entry.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.dart';
@@ -31,6 +32,7 @@ class RamadanHubPage extends StatefulWidget {
     this.bagPage,
     this.qadaPage,
     this.imsakiyaPage,
+    this.greetingPage,
   });
 
   final Clock clock;
@@ -42,6 +44,7 @@ class RamadanHubPage extends StatefulWidget {
   final WidgetBuilder? bagPage;
   final WidgetBuilder? qadaPage;
   final WidgetBuilder? imsakiyaPage;
+  final WidgetBuilder? greetingPage;
 
   @override
   State<RamadanHubPage> createState() => _RamadanHubPageState();
@@ -137,6 +140,14 @@ class _RamadanHubPageState extends State<RamadanHubPage> {
               subtitle: l10n.imsakiyaApprox,
               status: l10n.hubChipReady,
               onTap: () => _open(widget.imsakiyaPage!),
+            ),
+          if (widget.greetingPage != null)
+            _HubItem(
+              picture: const GreetingFan(height: 76),
+              title: l10n.greetingTitle,
+              subtitle: l10n.greetingHubHint,
+              status: l10n.hubChipReady,
+              onTap: () => _open(widget.greetingPage!),
             ),
         ];
         return TentScaffold(
@@ -281,7 +292,8 @@ class _CentreStar extends CustomPainter {
 /// and lies on a [ClothBand].
 class _HubItem extends StatelessWidget {
   const _HubItem({
-    required this.emblem,
+    this.emblem,
+    this.picture,
     required this.title,
     required this.subtitle,
     required this.status,
@@ -291,7 +303,10 @@ class _HubItem extends StatelessWidget {
     this.featured = false,
   });
 
-  final ClothFigure emblem;
+  final ClothFigure? emblem;
+
+  /// Shown when there is no [emblem].
+  final Widget? picture;
   final String title;
   final String subtitle;
 
@@ -310,6 +325,7 @@ class _HubItem extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final cloth = ClothColors.of(context);
     final stitches = this.stitches;
+    final emblem = this.emblem;
     return Semantics(
       button: true,
       label: '$title. $subtitle. $status',
@@ -333,10 +349,13 @@ class _HubItem extends StatelessWidget {
                   SizedBox(
                     width: featured ? _featuredPicture : _pictures,
                     child: Center(
-                      child: ClothEmblem(
-                        emblem,
-                        size: featured ? _featuredPicture : _pictures,
-                      ),
+                      child: switch (emblem) {
+                        final emblem? => ClothEmblem(
+                          emblem,
+                          size: featured ? _featuredPicture : _pictures,
+                        ),
+                        null => picture,
+                      },
                     ),
                   ),
                   const SizedBox(width: AppSpacing.lg),

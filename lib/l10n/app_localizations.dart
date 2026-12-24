@@ -3206,6 +3206,186 @@ abstract class AppLocalizations {
   /// **'عدّاد القضاء غير متاح الآن.'**
   String get qadaUnavailable;
 
+  /// No description provided for @greetingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كروت التهنئة'**
+  String get greetingTitle;
+
+  /// No description provided for @greetingHubHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت باسمك لأهلك وأصحابك.'**
+  String get greetingHubHint;
+
+  /// No description provided for @greetingEntryRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنّئ أحبابك برمضان'**
+  String get greetingEntryRamadan;
+
+  /// No description provided for @greetingEntryEid.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنّئ أحبابك بالعيد'**
+  String get greetingEntryEid;
+
+  /// No description provided for @greetingEntryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر كارتًا واكتب اسمك وشاركه.'**
+  String get greetingEntryHint;
+
+  /// No description provided for @greetingRamadanKareem.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان كريم'**
+  String get greetingRamadanKareem;
+
+  /// No description provided for @greetingRamadanMubarak.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان مبارك'**
+  String get greetingRamadanMubarak;
+
+  /// No description provided for @greetingEveryYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عام وأنتم بخير'**
+  String get greetingEveryYear;
+
+  /// No description provided for @greetingEidMubarak.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد مبارك'**
+  String get greetingEidMubarak;
+
+  /// No description provided for @greetingEidSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد سعيد'**
+  String get greetingEidSaid;
+
+  /// No description provided for @greetingLineRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عام وأنتم بخير'**
+  String get greetingLineRamadan;
+
+  /// No description provided for @greetingLineEid.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عام وأنتم بخير'**
+  String get greetingLineEid;
+
+  /// No description provided for @greetingTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى {name}'**
+  String greetingTo(String name);
+
+  /// No description provided for @greetingFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {name}'**
+  String greetingFrom(String name);
+
+  /// No description provided for @greetingToHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى (اختياري)'**
+  String get greetingToHint;
+
+  /// No description provided for @greetingFromHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك'**
+  String get greetingFromHint;
+
+  /// No description provided for @greetingStory.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستوري'**
+  String get greetingStory;
+
+  /// No description provided for @greetingPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get greetingPost;
+
+  /// No description provided for @greetingShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get greetingShare;
+
+  /// No description provided for @greetingDesignLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل الكارت: {design}، {words}'**
+  String greetingDesignLabel(String design, String words);
+
+  /// No description provided for @greetingDesignLanterns.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوانيس'**
+  String get greetingDesignLanterns;
+
+  /// No description provided for @greetingDesignArches.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقواس الفجر'**
+  String get greetingDesignArches;
+
+  /// No description provided for @greetingDesignTent.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيامية'**
+  String get greetingDesignTent;
+
+  /// No description provided for @greetingDesignCrescent.
+  ///
+  /// In ar, this message translates to:
+  /// **'هلال ذهبي'**
+  String get greetingDesignCrescent;
+
+  /// No description provided for @greetingDesignGlass.
+  ///
+  /// In ar, this message translates to:
+  /// **'زجاج معشّق'**
+  String get greetingDesignGlass;
+
+  /// No description provided for @greetingDesignSunset.
+  ///
+  /// In ar, this message translates to:
+  /// **'غروب المدينة'**
+  String get greetingDesignSunset;
+
+  /// No description provided for @greetingDesignIvory.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوط ذهبية'**
+  String get greetingDesignIvory;
+
+  /// No description provided for @greetingDesignLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'دائرة نور'**
+  String get greetingDesignLight;
+
+  /// No description provided for @ramadanLightsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زينة رمضان'**
+  String get ramadanLightsTitle;
+
+  /// No description provided for @ramadanLightsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوانيس وأنوار في الشاشة الرئيسية من قبل رمضان إلى أيام العيد.'**
+  String get ramadanLightsHint;
+
   /// No description provided for @ramadanStartTitle.
   ///
   /// In ar, this message translates to:

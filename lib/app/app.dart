@@ -28,6 +28,7 @@ import 'package:mynewapp/features/categories/presentation/state/categories_cubit
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/greetings/presentation/pages/greeting_studio_page.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_home_entry.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_reader_bar.dart';
@@ -134,7 +135,21 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           bagPage: _bagPage(deps),
           qadaPage: _qadaPage(deps),
           imsakiyaPage: _imsakiyaPage(deps),
+          greetingPage: _greetingPage(deps),
         );
+
+  /// The greeting cards; null while Ramadan's features or image sharing are off.
+  WidgetBuilder? _greetingPage(AppDependencies deps) {
+    final store = deps.greetingStore;
+    final sharer = deps.imageSharerIfEnabled;
+    final on = deps.features.ramadanMode || deps.features.ramadanPrep;
+    if (!on || store == null || sharer == null) return null;
+    return (_) => GreetingStudioPage(
+      store: store,
+      sharer: sharer,
+      isEid: eidNearFor(deps.prayer),
+    );
+  }
 
   /// The preparation entry on Home; it needs the bag to offer its card.
   Widget? _ramadanEntry(AppDependencies deps) {

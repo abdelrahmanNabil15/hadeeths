@@ -133,7 +133,7 @@ class GlassSegments<T> extends StatelessWidget {
     this.haptics = const SystemHaptics(),
   });
 
-  /// Each value with its name and a second, smaller line.
+  /// Each value with its name and a second line, which may be empty.
   final List<(T, String, String)> options;
   final T selected;
   final ValueChanged<T> onSelected;
@@ -176,7 +176,7 @@ class GlassSegments<T> extends StatelessWidget {
           button: true,
           selected: value == selected,
           inMutuallyExclusiveGroup: true,
-          label: '$name $detail',
+          label: detail.isEmpty ? name : '$name $detail',
           excludeSemantics: true,
           onTap: () => _choose(value),
           child: GestureDetector(
@@ -209,7 +209,7 @@ class GlassSegments<T> extends StatelessWidget {
                         name,
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      Text(detail),
+                      if (detail.isNotEmpty) Text(detail),
                     ],
                   ),
                 ),

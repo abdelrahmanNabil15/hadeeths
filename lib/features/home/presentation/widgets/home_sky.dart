@@ -119,7 +119,7 @@ class HomeSky extends StatelessWidget {
       child: RepaintBoundary(
         // Its clouds are wide blurs, too costly to draw for every frame.
         child: StillPaint(
-          painter: _SkyPainter(
+          painter: SkyPainter(
             moment: moment,
             moon: moon,
             rtl: rtl,
@@ -132,8 +132,9 @@ class HomeSky extends StatelessWidget {
   }
 }
 
-class _SkyPainter extends CustomPainter {
-  _SkyPainter({
+/// Paints [HomeSky]; also the sky of some greeting cards.
+class SkyPainter extends CustomPainter {
+  SkyPainter({
     required this.moment,
     required this.moon,
     required this.rtl,
@@ -535,7 +536,7 @@ class _SkyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SkyPainter old) =>
+  bool shouldRepaint(SkyPainter old) =>
       old.moment.stage != moment.stage ||
       old.moment.night != moment.night ||
       old.moment.sun?.across != moment.sun?.across ||

@@ -1920,6 +1920,103 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qadaUnavailable => 'عدّاد القضاء غير متاح الآن.';
 
   @override
+  String get greetingTitle => 'كروت التهنئة';
+
+  @override
+  String get greetingHubHint => 'كارت باسمك لأهلك وأصحابك.';
+
+  @override
+  String get greetingEntryRamadan => 'هنّئ أحبابك برمضان';
+
+  @override
+  String get greetingEntryEid => 'هنّئ أحبابك بالعيد';
+
+  @override
+  String get greetingEntryHint => 'اختر كارتًا واكتب اسمك وشاركه.';
+
+  @override
+  String get greetingRamadanKareem => 'رمضان كريم';
+
+  @override
+  String get greetingRamadanMubarak => 'رمضان مبارك';
+
+  @override
+  String get greetingEveryYear => 'كل عام وأنتم بخير';
+
+  @override
+  String get greetingEidMubarak => 'عيد مبارك';
+
+  @override
+  String get greetingEidSaid => 'عيد سعيد';
+
+  @override
+  String get greetingLineRamadan => 'كل عام وأنتم بخير';
+
+  @override
+  String get greetingLineEid => 'كل عام وأنتم بخير';
+
+  @override
+  String greetingTo(String name) {
+    return 'إلى $name';
+  }
+
+  @override
+  String greetingFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get greetingToHint => 'إلى (اختياري)';
+
+  @override
+  String get greetingFromHint => 'اسمك';
+
+  @override
+  String get greetingStory => 'ستوري';
+
+  @override
+  String get greetingPost => 'منشور';
+
+  @override
+  String get greetingShare => 'مشاركة';
+
+  @override
+  String greetingDesignLabel(String design, String words) {
+    return 'شكل الكارت: $design، $words';
+  }
+
+  @override
+  String get greetingDesignLanterns => 'فوانيس';
+
+  @override
+  String get greetingDesignArches => 'أقواس الفجر';
+
+  @override
+  String get greetingDesignTent => 'خيامية';
+
+  @override
+  String get greetingDesignCrescent => 'هلال ذهبي';
+
+  @override
+  String get greetingDesignGlass => 'زجاج معشّق';
+
+  @override
+  String get greetingDesignSunset => 'غروب المدينة';
+
+  @override
+  String get greetingDesignIvory => 'خطوط ذهبية';
+
+  @override
+  String get greetingDesignLight => 'دائرة نور';
+
+  @override
+  String get ramadanLightsTitle => 'زينة رمضان';
+
+  @override
+  String get ramadanLightsHint =>
+      'فوانيس وأنوار في الشاشة الرئيسية من قبل رمضان إلى أيام العيد.';
+
+  @override
   String get ramadanStartTitle => 'متى أول أيام رمضان عندك؟';
 
   @override

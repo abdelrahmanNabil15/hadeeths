@@ -1,3 +1,4 @@
+import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/features/khatma/presentation/state/khatma_cubit.dart';
 import 'package:mynewapp/features/prayer_times/data/hijri_core_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
@@ -52,4 +53,12 @@ RamadanFacts ramadanFactsFor(PrayerServices? prayer) => (today) async {
     daysToRamadan: calendar.daysUntilNext(today),
     inShaban: calendar.inShaban(today),
   );
+};
+
+/// Whether Eid greetings are the ones to offer first now.
+Future<bool> Function() eidNearFor(PrayerServices? prayer) => () async {
+  final now = (prayer?.clock ?? const SystemClock()).now().toLocal();
+  final today = DateTime.utc(now.year, now.month, now.day);
+  final season = (await ramadanCalendar(prayer)).seasonFor(today);
+  return season?.isEidNear(today) ?? false;
 };
