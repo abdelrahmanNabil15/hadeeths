@@ -30,7 +30,8 @@ Future<T?> showOptionsSheet<T>(
   builder: (sheetContext) {
     final scheme = Theme.of(sheetContext).colorScheme;
     return SafeArea(
-      child: Padding(
+      // Large text on a small phone makes the list taller than the sheet.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
           0,

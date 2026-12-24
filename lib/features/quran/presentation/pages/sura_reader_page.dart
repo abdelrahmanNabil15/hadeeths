@@ -11,8 +11,10 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_sheet.dart';
+import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
@@ -31,6 +33,7 @@ import 'package:mynewapp/features/quran/presentation/state/qiraat_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
+import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/audio_mini_player.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_line_page.dart';
@@ -84,7 +87,7 @@ class SuraReaderPage extends StatefulWidget {
   State<SuraReaderPage> createState() => _SuraReaderPageState();
 }
 
-enum _VerseSheetAction { bookmark, tafsir, listen, qiraat }
+enum _VerseSheetAction { bookmark, share, tafsir, listen, qiraat }
 
 class _SuraReaderPageState extends State<SuraReaderPage>
     with SingleTickerProviderStateMixin {
@@ -215,6 +218,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final reciterId = _audioCubit != null && features.quranAudio
         ? context.read<SettingsCubit>().state.quranReciterId
         : null;
+    final sharer = context.read<ImageSharer?>();
     final qiraatOn = _qiraatCubit != null && features.quranQiraat;
     final title =
         '${suraName(context, verse.sura)} · '
@@ -229,6 +233,12 @@ class _SuraReaderPageState extends State<SuraReaderPage>
           label: marked ? l10n.quranBookmarkRemove : l10n.quranBookmarkAdd,
           icon: marked ? Icons.bookmark_remove : Icons.bookmark_add,
         ),
+        if (sharer != null)
+          SheetOption(
+            value: _VerseSheetAction.share,
+            label: l10n.verseShare,
+            icon: Icons.share,
+          ),
         if (tafsirEditionId != null)
           SheetOption(
             value: _VerseSheetAction.tafsir,
@@ -252,6 +262,18 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     switch (action) {
       case _VerseSheetAction.bookmark:
         await cubit.toggleBookmark(place);
+      case _VerseSheetAction.share:
+        if (mounted) {
+          await openCardStudio(
+            context,
+            (_) => VerseCardPage(
+              text: _text,
+              lines: _lines,
+              verse: place,
+              sharer: sharer!,
+            ),
+          );
+        }
       case _VerseSheetAction.listen:
         await _audioCubit!.play(
           reciterId: reciterId!,

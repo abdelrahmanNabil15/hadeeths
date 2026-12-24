@@ -73,6 +73,9 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setRamadanLights({required bool on}) =>
       _update(state.copyWith(ramadanLights: on));
 
+  Future<void> setVerseCard(VerseCardDesign design, {required bool story}) =>
+      _update(state.copyWith(verseCardDesign: design, verseCardStory: story));
+
   Future<void> setReadingScale(double scale) => _update(
     state.copyWith(readingScale: AppSettings.snapReadingScale(scale)),
   );

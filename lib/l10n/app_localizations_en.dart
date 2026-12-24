@@ -1408,6 +1408,73 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get verseShare => 'Share verses';
+
+  @override
+  String verseSura(Object sura) {
+    return 'Surah $sura';
+  }
+
+  @override
+  String cardPublished(Object app) {
+    return 'Shared from the $app app';
+  }
+
+  @override
+  String get verseShareImage => 'Image';
+
+  @override
+  String get verseSharePage => 'Page';
+
+  @override
+  String get verseShareText => 'Text';
+
+  @override
+  String get verseCardTitle => 'Share verses';
+
+  @override
+  String verseReference(Object number, Object sura) {
+    return 'Surah $sura, verse $number';
+  }
+
+  @override
+  String verseReferenceRange(Object from, Object sura, Object to) {
+    return 'Surah $sura, verses $from–$to';
+  }
+
+  @override
+  String cardInvitation(Object app) {
+    return 'Get $app · Android and iPhone';
+  }
+
+  @override
+  String get verseFrom => 'From';
+
+  @override
+  String get verseTo => 'To';
+
+  @override
+  String get verseDesignMushaf => 'Mushaf page';
+
+  @override
+  String get verseDesignNight => 'Night';
+
+  @override
+  String get verseDesignMihrab => 'Mihrab';
+
+  @override
+  String get verseDesignEmerald => 'Emerald and gold';
+
+  @override
+  String get verseDesignDawn => 'Dawn';
+
+  @override
+  String get verseDesignIvory => 'Ivory';
+
+  @override
+  String get verseDesignLight => 'Light';
+
+  @override
   String get shareCardFailed =>
       'The image could not be made or shared. Try again.';
 

@@ -1413,6 +1413,73 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get verseShare => 'مشاركة الآيات';
+
+  @override
+  String verseSura(Object sura) {
+    return 'سورة $sura';
+  }
+
+  @override
+  String cardPublished(Object app) {
+    return 'تم النشر بواسطة تطبيق $app';
+  }
+
+  @override
+  String get verseShareImage => 'صورة';
+
+  @override
+  String get verseSharePage => 'صفحة';
+
+  @override
+  String get verseShareText => 'نص';
+
+  @override
+  String get verseCardTitle => 'مشاركة الآيات';
+
+  @override
+  String verseReference(Object number, Object sura) {
+    return 'سورة $sura · الآية $number';
+  }
+
+  @override
+  String verseReferenceRange(Object from, Object sura, Object to) {
+    return 'سورة $sura · الآيات $from–$to';
+  }
+
+  @override
+  String cardInvitation(Object app) {
+    return 'حمّل $app · أندرويد وآيفون';
+  }
+
+  @override
+  String get verseFrom => 'من';
+
+  @override
+  String get verseTo => 'إلى';
+
+  @override
+  String get verseDesignMushaf => 'صفحة مصحف';
+
+  @override
+  String get verseDesignNight => 'ليل';
+
+  @override
+  String get verseDesignMihrab => 'محراب';
+
+  @override
+  String get verseDesignEmerald => 'زمرّد وذهب';
+
+  @override
+  String get verseDesignDawn => 'فجر';
+
+  @override
+  String get verseDesignIvory => 'عاج';
+
+  @override
+  String get verseDesignLight => 'نور';
+
+  @override
   String get shareCardFailed =>
       'تعذّر إنشاء الصورة أو مشاركتها. حاول مرة أخرى.';
 

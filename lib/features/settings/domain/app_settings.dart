@@ -84,6 +84,9 @@ enum DigitStyle {
   western,
 }
 
+/// The pictures a verse can be shared on, in the order they are offered.
+enum VerseCardDesign { mushaf, night, mihrab, emerald, dawn, ivory, light }
+
 /// User preferences. They are plain settings; no hadith content is ever stored here.
 class AppSettings extends Equatable {
   /// What a new install starts with, and what resetting returns to: Arabic, whatever the
@@ -102,6 +105,8 @@ class AppSettings extends Equatable {
     this.pageFrameStyle = PageFrameStyle.madinah,
     this.quranFullPage = false,
     this.ramadanLights = true,
+    this.verseCardDesign = VerseCardDesign.mushaf,
+    this.verseCardStory = true,
     this.quranReadingMode = QuranReadingMode.mushaf,
     this.quranTranslationEditionId,
     this.quranTranslationEditionName,
@@ -145,6 +150,10 @@ class AppSettings extends Equatable {
 
   /// Whether Home is decorated around Ramadan.
   final bool ramadanLights;
+
+  /// The picture and shape the last shared verse had, for the next one.
+  final VerseCardDesign verseCardDesign;
+  final bool verseCardStory;
 
   /// Which layout the Quran reader opens with.
   final QuranReadingMode quranReadingMode;
@@ -195,6 +204,8 @@ class AppSettings extends Equatable {
     PageFrameStyle? pageFrameStyle,
     bool? quranFullPage,
     bool? ramadanLights,
+    VerseCardDesign? verseCardDesign,
+    bool? verseCardStory,
     QuranReadingMode? quranReadingMode,
     int? quranTranslationEditionId,
     String? quranTranslationEditionName,
@@ -217,6 +228,8 @@ class AppSettings extends Equatable {
     pageFrameStyle: pageFrameStyle ?? this.pageFrameStyle,
     quranFullPage: quranFullPage ?? this.quranFullPage,
     ramadanLights: ramadanLights ?? this.ramadanLights,
+    verseCardDesign: verseCardDesign ?? this.verseCardDesign,
+    verseCardStory: verseCardStory ?? this.verseCardStory,
     quranReadingMode: quranReadingMode ?? this.quranReadingMode,
     quranTranslationEditionId: clearQuranTranslationEditionId
         ? null
@@ -251,6 +264,8 @@ class AppSettings extends Equatable {
     pageFrameStyle,
     quranFullPage,
     ramadanLights,
+    verseCardDesign,
+    verseCardStory,
     quranReadingMode,
     quranTranslationEditionId,
     quranTranslationEditionName,

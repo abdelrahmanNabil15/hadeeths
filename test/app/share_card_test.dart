@@ -18,6 +18,9 @@ class _Sharer implements ImageSharer {
   final List<String> texts = [];
 
   @override
+  Future<void> shareText(String text) async => texts.add(text);
+
+  @override
   Future<void> sharePngs(List<Uint8List> pngs, {required String text}) async {
     shared.add(pngs);
     texts.add(text);

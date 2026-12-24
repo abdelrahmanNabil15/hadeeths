@@ -17,6 +17,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const mushafLayoutStyleKey = 'settings.mushafLayoutStyle';
   static const surahHeaderStyleKey = 'settings.surahHeaderStyle';
   static const pageFrameStyleKey = 'settings.pageFrameStyle';
+  static const verseCardDesignKey = 'settings.verseCardDesign';
+  static const verseCardStoryKey = 'settings.verseCardStory';
   static const quranFullPageKey = 'settings.quranFullPage';
   static const ramadanLightsKey = 'settings.ramadanLights';
   static const quranReadingModeKey = 'settings.quranReadingMode';
@@ -81,6 +83,13 @@ class SettingsRepositoryImpl implements SettingsRepository {
           PageFrameStyle.madinah,
       quranFullPage: _read(() => _prefs.getBool(quranFullPageKey)) ?? false,
       ramadanLights: _read(() => _prefs.getBool(ramadanLightsKey)) ?? true,
+      verseCardDesign:
+          _enumByName(
+            VerseCardDesign.values,
+            _read(() => _prefs.getString(verseCardDesignKey)),
+          ) ??
+          VerseCardDesign.mushaf,
+      verseCardStory: _read(() => _prefs.getBool(verseCardStoryKey)) ?? true,
       quranReadingMode:
           _enumByName(
             QuranReadingMode.values,
@@ -118,6 +127,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await _prefs.setString(pageFrameStyleKey, settings.pageFrameStyle.name);
     await _prefs.setBool(quranFullPageKey, settings.quranFullPage);
     await _prefs.setBool(ramadanLightsKey, settings.ramadanLights);
+    await _prefs.setString(verseCardDesignKey, settings.verseCardDesign.name);
+    await _prefs.setBool(verseCardStoryKey, settings.verseCardStory);
     await _prefs.setString(quranReadingModeKey, settings.quranReadingMode.name);
     final editionId = settings.quranTranslationEditionId;
     if (editionId == null) {

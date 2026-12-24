@@ -2480,6 +2480,120 @@ abstract class AppLocalizations {
   /// **'{count, plural, =2{مشاركة الصورتين} few{مشاركة الصور الـ{count}} other{مشاركة الصور الـ{count}}}'**
   String shareCardShareMany(num count);
 
+  /// No description provided for @verseShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الآيات'**
+  String get verseShare;
+
+  /// No description provided for @verseSura.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura}'**
+  String verseSura(Object sura);
+
+  /// No description provided for @cardPublished.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النشر بواسطة تطبيق {app}'**
+  String cardPublished(Object app);
+
+  /// No description provided for @verseShareImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get verseShareImage;
+
+  /// No description provided for @verseSharePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة'**
+  String get verseSharePage;
+
+  /// No description provided for @verseShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص'**
+  String get verseShareText;
+
+  /// No description provided for @verseCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الآيات'**
+  String get verseCardTitle;
+
+  /// No description provided for @verseReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura} · الآية {number}'**
+  String verseReference(Object number, Object sura);
+
+  /// No description provided for @verseReferenceRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura} · الآيات {from}–{to}'**
+  String verseReferenceRange(Object from, Object sura, Object to);
+
+  /// No description provided for @cardInvitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمّل {app} · أندرويد وآيفون'**
+  String cardInvitation(Object app);
+
+  /// No description provided for @verseFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get verseFrom;
+
+  /// No description provided for @verseTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get verseTo;
+
+  /// No description provided for @verseDesignMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة مصحف'**
+  String get verseDesignMushaf;
+
+  /// No description provided for @verseDesignNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليل'**
+  String get verseDesignNight;
+
+  /// No description provided for @verseDesignMihrab.
+  ///
+  /// In ar, this message translates to:
+  /// **'محراب'**
+  String get verseDesignMihrab;
+
+  /// No description provided for @verseDesignEmerald.
+  ///
+  /// In ar, this message translates to:
+  /// **'زمرّد وذهب'**
+  String get verseDesignEmerald;
+
+  /// No description provided for @verseDesignDawn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فجر'**
+  String get verseDesignDawn;
+
+  /// No description provided for @verseDesignIvory.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاج'**
+  String get verseDesignIvory;
+
+  /// No description provided for @verseDesignLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'نور'**
+  String get verseDesignLight;
+
   /// No description provided for @shareCardFailed.
   ///
   /// In ar, this message translates to:

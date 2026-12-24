@@ -7,15 +7,22 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mynewapp/core/share/card_format.dart';
 import 'package:mynewapp/core/widgets/fanous.dart';
 import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/greetings/presentation/widgets/greeting_card.dart';
+import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
+import 'package:mynewapp/features/quran/domain/sura_names.dart';
+import 'package:mynewapp/features/quran/presentation/verse_card/mushaf_verses.dart';
+import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_painter.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 void main() {
   setUpAll(() async {
     for (final (family, files) in [
       ('Cairo', ['Cairo.ttf']),
       ('Amiri', ['Amiri-Regular.ttf', 'Amiri-Bold.ttf']),
+      ('KFGQPCHafs', ['UthmanicHafs1Ver18.ttf']),
     ]) {
       final loader = FontLoader(family);
       for (final file in files) {
@@ -27,6 +34,72 @@ void main() {
       }
       await loader.load();
     }
+  });
+
+  testWidgets('verse cards', (tester) async {
+    final lines = MushafLines.parse(
+      File('assets/quran/mushaf-madinah-lines.txt').readAsStringSync(),
+    );
+    await tester.runAsync(() async {
+      for (final page in [2, 571, 604]) {
+        final png = await VerseCardPainter(
+          design: VerseCardDesign.mushaf,
+          format: CardFormat.story,
+          text: MushafSheet.of(lines, page, width: 312, family: (_) => null),
+          page: 0,
+          labels: VerseCardLabels(
+            sura: 71,
+            reference: '',
+            invitation: '',
+            published: 'تم النشر بواسطة تطبيق سكينة',
+            juz: 'الجزء 29',
+            suraName: 'سورة نوح',
+            direction: TextDirection.rtl,
+          ),
+        ).png();
+        File('build/screens/art/verse_page_$page.png')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(png);
+      }
+      for (final design in VerseCardDesign.values) {
+        for (final (name, format, sura, from, to) in [
+          ('nuh', CardFormat.story, 71, 24, 24),
+          ('nuhs', CardFormat.story, 71, 23, 28),
+          ('story', CardFormat.story, 94, 5, 5),
+          ('kursi', CardFormat.story, 2, 255, 255),
+          ('post', CardFormat.post, 112, 1, 4),
+          ('long', CardFormat.post, 2, 282, 282),
+        ]) {
+          final verses = MushafVerses.of(
+            lines,
+            sura: sura,
+            from: from,
+            to: to,
+            room: VerseCardLayout.of(design, format).room,
+            family: (_) => null,
+            largest: design == VerseCardDesign.mushaf ? 22 : 40,
+          )!;
+          final pages = verses.pageCount;
+          final png = await VerseCardPainter(
+            design: design,
+            format: format,
+            text: verses,
+            page: pages - 1,
+            labels: VerseCardLabels(
+              published: 'تم النشر بواسطة تطبيق سكينة',
+              sura: sura,
+              reference: 'سورة ${SuraNames.arabic(sura)} · الآية $from',
+              invitation: 'حمّل سكينة · أندرويد وآيفون',
+              direction: TextDirection.rtl,
+              page: pages == 1 ? null : '$pages/$pages',
+            ),
+          ).png();
+          File('build/screens/art/verse_${design.name}_$name.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(png);
+        }
+      }
+    });
   });
 
   testWidgets('cards', (tester) async {
@@ -48,9 +121,9 @@ void main() {
     await tester.runAsync(() async {
       for (final design in GreetingDesign.values) {
         for (final (name, format, text) in [
-          ('story', GreetingFormat.story, arabic),
-          ('post', GreetingFormat.post, arabic),
-          ('en', GreetingFormat.post, english),
+          ('story', CardFormat.story, arabic),
+          ('post', CardFormat.post, arabic),
+          ('en', CardFormat.post, english),
         ]) {
           File('build/screens/art/card_${design.name}_$name.png')
             ..createSync(recursive: true)

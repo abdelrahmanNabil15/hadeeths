@@ -152,6 +152,8 @@ void main() {
           pageFrameStyle: PageFrameStyle.none,
           quranFullPage: true,
           ramadanLights: false,
+          verseCardDesign: VerseCardDesign.light,
+          verseCardStory: false,
         ),
       );
       final settings = await repo.load();
@@ -160,6 +162,8 @@ void main() {
       expect(settings.pageFrameStyle, PageFrameStyle.none);
       expect(settings.quranFullPage, isTrue);
       expect(settings.ramadanLights, isFalse);
+      expect(settings.verseCardDesign, VerseCardDesign.light);
+      expect(settings.verseCardStory, isFalse);
     });
 
     test('an unknown stored page layout falls back to 15 lines', () async {

@@ -60,6 +60,9 @@ final _cairo = PrayerPreferences(
 
 /// Keeps the shared imsakiya picture beside the screens.
 class _FileSharer implements ImageSharer {
+  @override
+  Future<void> shareText(String text) async {}
+
   const _FileSharer(this.name);
 
   final String name;

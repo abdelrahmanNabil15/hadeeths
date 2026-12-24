@@ -22,6 +22,9 @@ class _FakeSharer implements ImageSharer {
   bool fail = false;
 
   @override
+  Future<void> shareText(String text) async => this.text = text;
+
+  @override
   Future<void> sharePngs(List<Uint8List> pngs, {required String text}) async {
     if (fail) throw StateError('no share sheet');
     shared.addAll(pngs);
