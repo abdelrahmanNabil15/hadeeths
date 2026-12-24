@@ -2324,6 +2324,48 @@ abstract class AppLocalizations {
   /// **'بدون قارئ'**
   String get quranReciterNone;
 
+  /// No description provided for @quranReciters.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراء'**
+  String get quranReciters;
+
+  /// No description provided for @quranRecitersAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل القراء'**
+  String get quranRecitersAll;
+
+  /// No description provided for @quranReciterChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر هذا القارئ'**
+  String get quranReciterChoose;
+
+  /// No description provided for @quranReciterCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ الحالي'**
+  String get quranReciterCurrent;
+
+  /// No description provided for @quranStyleMurattal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتّل'**
+  String get quranStyleMurattal;
+
+  /// No description provided for @quranStyleMujawwad.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجوّد'**
+  String get quranStyleMujawwad;
+
+  /// No description provided for @quranStyleMuallim.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلّم'**
+  String get quranStyleMuallim;
+
   /// No description provided for @quranListen.
   ///
   /// In ar, this message translates to:

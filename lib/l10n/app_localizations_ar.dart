@@ -1321,6 +1321,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranReciterNone => 'بدون قارئ';
 
   @override
+  String get quranReciters => 'القراء';
+
+  @override
+  String get quranRecitersAll => 'كل القراء';
+
+  @override
+  String get quranReciterChoose => 'اختر هذا القارئ';
+
+  @override
+  String get quranReciterCurrent => 'القارئ الحالي';
+
+  @override
+  String get quranStyleMurattal => 'مرتّل';
+
+  @override
+  String get quranStyleMujawwad => 'مجوّد';
+
+  @override
+  String get quranStyleMuallim => 'معلّم';
+
+  @override
   String get quranListen => 'استماع';
 
   @override

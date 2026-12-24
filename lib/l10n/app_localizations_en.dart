@@ -1317,6 +1317,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranReciterNone => 'No reciter';
 
   @override
+  String get quranReciters => 'Reciters';
+
+  @override
+  String get quranRecitersAll => 'All reciters';
+
+  @override
+  String get quranReciterChoose => 'Choose this reciter';
+
+  @override
+  String get quranReciterCurrent => 'Your reciter';
+
+  @override
+  String get quranStyleMurattal => 'Murattal';
+
+  @override
+  String get quranStyleMujawwad => 'Mujawwad';
+
+  @override
+  String get quranStyleMuallim => 'Teaching';
+
+  @override
   String get quranListen => 'Listen';
 
   @override

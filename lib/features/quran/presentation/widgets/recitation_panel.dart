@@ -7,6 +7,7 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/glass_panel.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
+import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/recitation_bar.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -138,7 +139,9 @@ class _RecitationPanel extends StatelessWidget {
                                 Icons.keyboard_arrow_down_rounded,
                               ),
                               label: Text(
-                                reciter ?? l10n.quranChooseReciter,
+                                reciter == null
+                                    ? l10n.quranChooseReciter
+                                    : reciterNames(context, reciter).$1,
                                 textAlign: TextAlign.center,
                               ),
                               onPressed: () {

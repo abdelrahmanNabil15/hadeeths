@@ -132,7 +132,7 @@ class RecitationBar extends StatelessWidget {
                                         )
                                       else if (reciter != null)
                                         Text(
-                                          reciter,
+                                          reciterNames(context, reciter).$1,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: type.meta.copyWith(

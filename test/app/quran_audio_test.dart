@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
+import 'package:mynewapp/features/quran/presentation/pages/reciter_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/sura_reader_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
@@ -53,6 +54,33 @@ const _chosenReciter = AppSettings(
   quranReciterId: 1,
   quranReciterName: 'Placeholder Reciter One',
 );
+
+/// On the reciters page: [name]'s picture in the list brings their card to the middle, and the
+/// button under it chooses them.
+Future<void> chooseReciter(WidgetTester tester, String name) async {
+  final l10n = lookupAppLocalizations(const Locale('en'));
+  final picture = find.descendant(
+    of: find.byType(Wrap),
+    matching: find.text(name),
+  );
+  await tester.scrollUntilVisible(
+    picture,
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(ReciterPickerPage),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(picture);
+  await tester.pumpAndSettle();
+  final choose = find.text(l10n.quranReciterChoose);
+  await tester.tap(
+    choose.evaluate().isEmpty ? find.text(l10n.quranReciterCurrent) : choose,
+  );
+}
 
 void main() {
   testWidgets(
@@ -120,8 +148,8 @@ void main() {
     );
     await tester.tap(find.byTooltip(l10n.quranRecitation));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.quranChooseReciter), findsOneWidget);
-    await tester.tap(find.text('Placeholder Reciter One'));
+    expect(find.text(l10n.quranRecitersAll), findsOneWidget);
+    await chooseReciter(tester, 'Placeholder Reciter One');
     await tester.pumpAndSettle();
 
     await longPressVerse(tester, placeholderVerse(1, 1));
@@ -292,7 +320,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(l10n.quranAudioChangeReciter));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Placeholder Reciter Two'));
+    await chooseReciter(tester, 'Placeholder Reciter Two');
     await tester.pumpAndSettle();
     expect(
       player.playedUrls.last,

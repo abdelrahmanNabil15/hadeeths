@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/features/quran/domain/reciter_names.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -7,6 +8,25 @@ import 'package:mynewapp/l10n/l10n.dart';
 String suraName(BuildContext context, int sura) => context.apiLanguage == 'ar'
     ? SuraNames.arabic(sura)
     : SuraNames.latin(sura);
+
+/// A reciter's name in the interface language, and in the other one; null where it is the same.
+(String, String?) reciterNames(BuildContext context, String name) {
+  final arabic = ReciterNames.arabic(name);
+  final latin = ReciterNames.latin(name);
+  final (first, second) = context.apiLanguage == 'ar'
+      ? (arabic, latin)
+      : (latin, arabic);
+  return (first, first == second ? null : second);
+}
+
+/// How a reciter recites, in the interface language; the source's own word for one not known.
+String recitationStyle(BuildContext context, String style) =>
+    switch (style.toLowerCase()) {
+      'murattal' => context.l10n.quranStyleMurattal,
+      'mujawwad' => context.l10n.quranStyleMujawwad,
+      'muallim' => context.l10n.quranStyleMuallim,
+      _ => style,
+    };
 
 /// Style for Quran text: the reading font, right to left whatever the interface language, with
 /// generous line height for the marks. Size follows the reading-size setting.
