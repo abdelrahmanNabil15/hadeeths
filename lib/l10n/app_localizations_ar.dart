@@ -1920,6 +1920,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qadaUnavailable => 'عدّاد القضاء غير متاح الآن.';
 
   @override
+  String get ramadanStartTitle => 'متى أول أيام رمضان عندك؟';
+
+  @override
+  String get ramadanStartHint => 'قد يختلف اليوم من بلد إلى بلد.';
+
+  @override
+  String get ramadanStartConfirm => 'تأكيد';
+
+  @override
+  String ramadanStartSaved(String day) {
+    return 'رمضان يبدأ $day. يمكنك تغييره من إعدادات التاريخ الهجري.';
+  }
+
+  @override
   String get ramadanRemindersTitle => 'تذكيرات رمضان';
 
   @override

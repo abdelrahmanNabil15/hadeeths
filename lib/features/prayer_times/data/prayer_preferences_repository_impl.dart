@@ -59,6 +59,7 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
       },
       'hijriReference': p.hijri.reference.name,
       'hijriAdjustment': p.hijri.adjustmentDays,
+      'ramadanConfirmed': p.hijri.confirmedRamadan,
       'reminders': {
         'enabled': p.reminders.enabled,
         'prayers': [
@@ -149,6 +150,9 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
               adjustment.abs() <= HijriSettings.maxAdjustmentDays
           ? adjustment
           : 0,
+      confirmedRamadan: json['ramadanConfirmed'] is int
+          ? json['ramadanConfirmed'] as int
+          : null,
     );
     return PrayerPreferences(
       location: location,

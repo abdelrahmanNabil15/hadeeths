@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/features/home/presentation/widgets/rolling_clock.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
+import 'package:mynewapp/features/prayer_times/presentation/state/prayer_cubit.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 import '../support/fake_backend.dart';
@@ -163,6 +165,81 @@ void main() {
     await _open(tester, _cairo(19, 13), on: false);
     expect(_clock(tester), isNull);
     expect(find.text('العصر'), findsNWidgets(2));
+  });
+
+  testWidgets('on the eve it asks for the first day; the answer moves it', (
+    tester,
+  ) async {
+    final fixture = await _open(tester, _cairo(7, 20), locale: 'en');
+    expect(find.text('Your first day of Ramadan?'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'Your first day of Ramadan?\nThe day can differ from country to country.',
+      ),
+      findsOneWidget,
+    );
+    expect(_clock(tester), isNotNull);
+    await tester.tap(find.text('9 February'));
+    await tester.pumpAndSettle();
+    // Nothing is saved before the tick.
+    expect(fixture.preferences.saves, 0);
+    await tester.tap(find.bySemanticsLabel('Confirm'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(fixture.preferences.stored.hijri.adjustmentDays, -1);
+    expect(fixture.preferences.stored.hijri.confirmedRamadan, 1448);
+    expect(find.text('Your first day of Ramadan?'), findsNothing);
+    expect(find.textContaining('Tuesday 9 February'), findsOneWidget);
+    // It is no longer a night of Ramadan.
+    expect(_clock(tester), isNull);
+  });
+
+  testWidgets('a finger dragged along the days chooses too', (tester) async {
+    final fixture = await _open(tester, _cairo(8, 13), locale: 'en');
+    await tester.timedDragFrom(
+      tester.getCenter(find.text('8 February')),
+      const Offset(-100, 0),
+      const Duration(milliseconds: 300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Confirm'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(fixture.preferences.stored.hijri.adjustmentDays, 1);
+  });
+
+  testWidgets('the prayer section does not undo the answer', (tester) async {
+    final fixture = await _open(tester, _cairo(8, 13), locale: 'en');
+    Future<void> section(String name) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(name),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await section('Prayer');
+    await section('Home');
+    await tester.tap(find.text('9 February'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Confirm'));
+    await tester.pump();
+    await section('Prayer');
+    final cubit = tester
+        .element(find.text('Calculation method'))
+        .read<PrayerCubit>();
+    await cubit.chooseMethod(cubit.state.preferences.settings.method);
+    expect(fixture.preferences.stored.hijri.confirmedRamadan, 1448);
+    expect(fixture.preferences.stored.hijri.adjustmentDays, -1);
+  });
+
+  testWidgets('the question fits 200% text', (tester) async {
+    for (final locale in ['ar', 'en']) {
+      await _open(tester, _cairo(8, 13), locale: locale, textScale: 2);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('the Hijri correction moves the first day', (tester) async {

@@ -1,4 +1,4 @@
-// Renders Home at four moments of Ramadan for visual review (not part of the normal test run).
+// Renders Home at six moments of Ramadan for visual review (not part of the normal test run).
 //
 //   flutter test test_screens/home_ramadan_test.dart
 //
@@ -29,8 +29,10 @@ Future<void> _loadFont(String family, List<String> paths) async {
   await loader.load();
 }
 
-/// 12 Ramadan 1448, in Cairo (UTC+2).
+/// In Cairo (UTC+2): when the first day is asked for, then 12 Ramadan 1448.
 final _moments = {
+  'start_eve': DateTime.utc(2027, 2, 7, 17, 30, 10),
+  'start_day': DateTime.utc(2027, 2, 8, 10, 30, 10),
   'noon': DateTime.utc(2027, 2, 19, 10, 30, 14),
   'before_iftar': DateTime.utc(2027, 2, 19, 15, 20, 28),
   'iftar': DateTime.utc(2027, 2, 19, 15, 55),

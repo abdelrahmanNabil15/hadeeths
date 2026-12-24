@@ -45,26 +45,56 @@ class PrayerPage extends StatelessWidget {
       value: services,
       child: BlocProvider(
         create: (_) => PrayerCubit(services)..load(),
-        child: Scaffold(
-          appBar: AppBar(title: Text(context.l10n.prayerTimesTitle)),
-          body: BlocBuilder<PrayerCubit, PrayerState>(
-            // Each state has its own key, so a change fades; the new state is usable at once.
-            builder: (context, state) => AnimatedStateSwitcher(
-              child: switch (state.status) {
-                PrayerStatus.loading => const LoadingView(
-                  key: ValueKey('loading'),
-                ),
-                PrayerStatus.needsSetup => const PrayerSetupView(
-                  key: ValueKey('setup'),
-                ),
-                PrayerStatus.ready => const _TimesView(key: ValueKey('ready')),
-              },
+        child: _ReloadWhenShown(
+          child: Scaffold(
+            appBar: AppBar(title: Text(context.l10n.prayerTimesTitle)),
+            body: BlocBuilder<PrayerCubit, PrayerState>(
+              // Each state has its own key, so a change fades; the new state is usable at once.
+              builder: (context, state) => AnimatedStateSwitcher(
+                child: switch (state.status) {
+                  PrayerStatus.loading => const LoadingView(
+                    key: ValueKey('loading'),
+                  ),
+                  PrayerStatus.needsSetup => const PrayerSetupView(
+                    key: ValueKey('setup'),
+                  ),
+                  PrayerStatus.ready => const _TimesView(
+                    key: ValueKey('ready'),
+                  ),
+                },
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Reads the saved choices again each time the section is shown: Home saves some of them too (the
+/// first day of Ramadan), and this section would otherwise write its older copy over them.
+class _ReloadWhenShown extends StatefulWidget {
+  const _ReloadWhenShown({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ReloadWhenShown> createState() => _ReloadWhenShownState();
+}
+
+class _ReloadWhenShownState extends State<_ReloadWhenShown> {
+  bool? _shown;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && _shown == false) context.read<PrayerCubit>().load();
+    _shown = shown;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _TimesView extends StatelessWidget {

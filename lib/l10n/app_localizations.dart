@@ -3206,6 +3206,30 @@ abstract class AppLocalizations {
   /// **'عدّاد القضاء غير متاح الآن.'**
   String get qadaUnavailable;
 
+  /// No description provided for @ramadanStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى أول أيام رمضان عندك؟'**
+  String get ramadanStartTitle;
+
+  /// No description provided for @ramadanStartHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يختلف اليوم من بلد إلى بلد.'**
+  String get ramadanStartHint;
+
+  /// No description provided for @ramadanStartConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get ramadanStartConfirm;
+
+  /// No description provided for @ramadanStartSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان يبدأ {day}. يمكنك تغييره من إعدادات التاريخ الهجري.'**
+  String ramadanStartSaved(String day);
+
   /// No description provided for @ramadanRemindersTitle.
   ///
   /// In ar, this message translates to:

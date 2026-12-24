@@ -30,6 +30,7 @@ import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart'
 import 'package:mynewapp/features/home/domain/sky_timeline.dart';
 import 'package:mynewapp/features/home/presentation/widgets/hadith_calendar_page.dart';
 import 'package:mynewapp/features/home/presentation/widgets/home_sky.dart';
+import 'package:mynewapp/features/home/presentation/widgets/ramadan_start_card.dart';
 import 'package:mynewapp/features/home/presentation/widgets/rolling_clock.dart';
 import 'package:mynewapp/features/home/presentation/widgets/soft_switch.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_date.dart';
@@ -48,6 +49,7 @@ import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_moment.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_start_question.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tasbeeh/presentation/pages/tasbeeh_page.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
@@ -214,11 +216,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   /// page is drawn again every minute.
   (DateTime, HijriSettings, RamadanSeason?)? _season;
 
-  RamadanMoment? _ramadanAt(
-    PrayerDay today,
-    HijriSettings hijri,
-    DateTime now,
-  ) {
+  RamadanSeason? _seasonAt(PrayerDay today, HijriSettings hijri) {
     if (!widget.ramadanMode) return null;
     var season = _season;
     if (season == null || season.$1 != today.date || season.$2 != hijri) {
@@ -231,10 +229,28 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         ).seasonFor(today.date),
       );
     }
-    final found = season.$3;
-    return found == null
-        ? null
-        : RamadanMoment.at(season: found, day: today, now: now);
+    return season.$3;
+  }
+
+  /// Ramadan starts on the day the user says. The countdown, the reminders and the widgets move
+  /// with it.
+  void _ramadanStarts(RamadanStartQuestion question, DateTime first) {
+    widget.haptics.alignment();
+    _prayer?.setHijri(question.answer(first));
+    final l10n = context.l10n;
+    final digits = context.digits;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.ramadanStartSaved(
+              '${weekdayName(l10n, first.weekday)} ${digits.format(first.day)} '
+              '${gregorianMonthName(l10n, first.month)}',
+            ),
+          ),
+        ),
+      );
   }
 
   /// A part of the fasting day has ended: on to the next one, and to the next prayer with it.
@@ -280,6 +296,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         (zone ?? const DeviceTimeZone()).wallClockAt(now),
       );
     }
+    final hijri = state.preferences.hijri;
+    final season = _seasonAt(today, hijri);
     return _Sky(
       place: state.preferences.location?.name,
       day: today,
@@ -287,7 +305,18 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       moment: moment,
       hijri: state.hijriDate,
       sky: sky,
-      ramadan: _ramadanAt(today, state.preferences.hijri, now),
+      ramadan: season == null
+          ? null
+          : RamadanMoment.at(season: season, day: today, now: now),
+      startQuestion: season == null
+          ? null
+          : RamadanStartQuestion.at(
+              season: season,
+              settings: hijri,
+              today: today.date,
+              maghrib: today[Prayer.maghrib],
+              now: now,
+            ),
     );
   }
 
@@ -383,6 +412,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             onChoosePlace: widget.onChoosePlace,
             clock: widget.prayer?.clock ?? const SystemClock(),
             onRamadanPartEnded: _ramadanPartEnded,
+            onRamadanStarts: _ramadanStarts,
           ),
           card: tracker == null || info.day == null
               ? null
@@ -446,6 +476,7 @@ class _Sky {
     this.hijri,
     this.sky,
     this.ramadan,
+    this.startQuestion,
     this.needsPlace = false,
   });
 
@@ -458,6 +489,7 @@ class _Sky {
       hijri = null,
       sky = null,
       ramadan = null,
+      startQuestion = null,
       needsPlace = false;
 
   final String? place;
@@ -469,6 +501,9 @@ class _Sky {
 
   /// The part of the fasting day it is now; null outside Ramadan.
   final RamadanMoment? ramadan;
+
+  /// Which day Ramadan starts, while that is still to be asked.
+  final RamadanStartQuestion? startQuestion;
   final bool needsPlace;
 }
 
@@ -557,6 +592,7 @@ class _Headline extends StatelessWidget {
     required this.onChoosePlace,
     required this.clock,
     required this.onRamadanPartEnded,
+    required this.onRamadanStarts,
   });
 
   final _Sky info;
@@ -565,6 +601,8 @@ class _Headline extends StatelessWidget {
   final VoidCallback? onChoosePlace;
   final Clock clock;
   final VoidCallback onRamadanPartEnded;
+  final void Function(RamadanStartQuestion question, DateTime first)
+  onRamadanStarts;
 
   @override
   Widget build(BuildContext context) {
@@ -706,6 +744,14 @@ class _Headline extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxl),
         const Spacer(),
         ?main,
+        if (info.startQuestion case final question?)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            child: RamadanStartCard(
+              question: question,
+              onAnswer: (first) => onRamadanStarts(question, first),
+            ),
+          ),
       ],
     );
   }

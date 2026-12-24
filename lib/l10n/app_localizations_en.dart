@@ -1904,6 +1904,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'The make-up fasts counter isn\'t available right now.';
 
   @override
+  String get ramadanStartTitle => 'Your first day of Ramadan?';
+
+  @override
+  String get ramadanStartHint => 'The day can differ from country to country.';
+
+  @override
+  String get ramadanStartConfirm => 'Confirm';
+
+  @override
+  String ramadanStartSaved(String day) {
+    return 'Ramadan starts on $day. You can change it in the Hijri date settings.';
+  }
+
+  @override
   String get ramadanRemindersTitle => 'Ramadan reminders';
 
   @override
