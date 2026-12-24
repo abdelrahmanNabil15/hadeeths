@@ -2360,6 +2360,60 @@ abstract class AppLocalizations {
   /// **'إيقاف'**
   String get quranAudioStop;
 
+  /// No description provided for @quranAudioOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات التلاوة'**
+  String get quranAudioOptions;
+
+  /// No description provided for @quranAudioSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'السرعة'**
+  String get quranAudioSpeed;
+
+  /// No description provided for @quranAudioRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الآية'**
+  String get quranAudioRepeat;
+
+  /// No description provided for @quranAudioRepeatOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة'**
+  String get quranAudioRepeatOnce;
+
+  /// No description provided for @quranAudioSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقت النوم'**
+  String get quranAudioSleep;
+
+  /// No description provided for @quranAudioSleepOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون'**
+  String get quranAudioSleepOff;
+
+  /// No description provided for @quranAudioSleepMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String quranAudioSleepMinutes(Object minutes);
+
+  /// No description provided for @quranAudioSleepAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوقف الساعة {time}'**
+  String quranAudioSleepAt(Object time);
+
+  /// No description provided for @quranAudioChangeReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير القارئ'**
+  String get quranAudioChangeReciter;
+
   /// No description provided for @quranQiraat.
   ///
   /// In ar, this message translates to:

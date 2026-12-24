@@ -1335,6 +1335,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranAudioStop => 'Stop';
 
   @override
+  String get quranAudioOptions => 'Recitation options';
+
+  @override
+  String get quranAudioSpeed => 'Speed';
+
+  @override
+  String get quranAudioRepeat => 'Repeat the verse';
+
+  @override
+  String get quranAudioRepeatOnce => 'Once';
+
+  @override
+  String get quranAudioSleep => 'Sleep timer';
+
+  @override
+  String get quranAudioSleepOff => 'Off';
+
+  @override
+  String quranAudioSleepMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String quranAudioSleepAt(Object time) {
+    return 'stops at $time';
+  }
+
+  @override
+  String get quranAudioChangeReciter => 'Change reciter';
+
+  @override
   String get quranQiraat => 'Qira\'at variations';
 
   @override

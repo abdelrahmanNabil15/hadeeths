@@ -16,6 +16,10 @@ class QuranAudioState {
     this.verse,
     this.position = Duration.zero,
     this.duration,
+    this.speed = 1,
+    this.repeat = 1,
+    this.sleepMinutes,
+    this.sleepAt,
   });
 
   final AudioPlaybackStatus status;
@@ -30,17 +34,67 @@ class QuranAudioState {
   /// `null` until the player reports it (shortly after loading starts).
   final Duration? duration;
 
-  QuranAudioState copyWith({Duration? position, Duration? duration}) =>
-      QuranAudioState(
-        status: status,
-        failure: failure,
-        verse: verse,
-        position: position ?? this.position,
-        duration: duration ?? this.duration,
-      );
+  /// How fast it is read; 1 is the reciter's own pace.
+  final double speed;
+
+  /// How many times each verse is heard before the next; [endless] for as long as it plays.
+  final int repeat;
+  static const endless = 0;
+
+  /// The sleep timer chosen, and when it ends; null while it is off.
+  final int? sleepMinutes;
+  final DateTime? sleepAt;
+
+  QuranAudioState copyWith({
+    Duration? position,
+    Duration? duration,
+    double? speed,
+    int? repeat,
+  }) => QuranAudioState(
+    status: status,
+    failure: failure,
+    verse: verse,
+    position: position ?? this.position,
+    duration: duration ?? this.duration,
+    speed: speed ?? this.speed,
+    repeat: repeat ?? this.repeat,
+    sleepMinutes: sleepMinutes,
+    sleepAt: sleepAt,
+  );
+
+  /// Another moment of playback under the same choices.
+  QuranAudioState _now(
+    AudioPlaybackStatus status, {
+    VerseRef? verse,
+    Failure? failure,
+    Duration position = Duration.zero,
+    Duration? duration,
+  }) => QuranAudioState(
+    status: status,
+    failure: failure,
+    verse: verse,
+    position: position,
+    duration: duration,
+    speed: speed,
+    repeat: repeat,
+    sleepMinutes: sleepMinutes,
+    sleepAt: sleepAt,
+  );
+
+  QuranAudioState _sleeping(int? minutes, DateTime? at) => QuranAudioState(
+    status: status,
+    failure: failure,
+    verse: verse,
+    position: position,
+    duration: duration,
+    speed: speed,
+    repeat: repeat,
+    sleepMinutes: minutes,
+    sleepAt: at,
+  );
 }
 
-/// Plays one reciter's recitation, verse by verse, for the reader's mini player: resolves each
+/// Plays one reciter's recitation, verse by verse, for the reader's recitation bar: resolves each
 /// verse's audio url through the proxy (`QuranContentRepository.recitationAudioUrl`), then hands
 /// it to a [QuranAudioPlayer], auto-advancing to the next verse when one finishes. Built fresh per
 /// `SuraReaderPage` (like `QuranContentCubit`), so playback stops when the reader closes --
@@ -67,6 +121,21 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
   int _firstVerse = 1;
   int _lastVerse = 1;
 
+  /// Counts requests to play: an answer to an earlier one is dropped.
+  int _request = 0;
+
+  /// How many times the verse has been heard to its end.
+  int _heard = 0;
+
+  /// The addresses already asked for: the verse playing, to repeat it, and the one after it, so
+  /// one follows the other without a wait.
+  final _urls = <VerseRef, Future<Result<Uri>>>{};
+
+  Timer? _sleep;
+
+  /// The sleep timer has ended; playback stops with the verse, not in the middle of it.
+  bool _drowsy = false;
+
   /// Plays [reciterId]'s recitation of [verse], replacing anything already playing. [firstVerse]/
   /// [lastVerse] bound [next]/[previous] and where auto-advance stops, i.e. the open sura's verse
   /// range.
@@ -75,35 +144,47 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
     required VerseRef verse,
     required int firstVerse,
     required int lastVerse,
-  }) async {
+  }) {
+    if (_reciterId != reciterId) _urls.clear();
     _reciterId = reciterId;
     _firstVerse = firstVerse;
     _lastVerse = lastVerse;
-    emit(QuranAudioState(status: AudioPlaybackStatus.loading, verse: verse));
-    final result = await _repository.recitationAudioUrl(
-      reciterId: reciterId,
-      verse: verse,
-    );
-    if (isClosed) return;
+    _heard = 0;
+    return _start(verse);
+  }
+
+  Future<Result<Uri>> _url(VerseRef verse) => _urls[verse] ??= _repository
+      .recitationAudioUrl(reciterId: _reciterId!, verse: verse);
+
+  Future<void> _start(VerseRef verse) async {
+    final request = ++_request;
+    bool stale() => isClosed || request != _request;
+    emit(state._now(AudioPlaybackStatus.loading, verse: verse));
+    _urls.removeWhere((v, _) => v != verse);
+    final result = await _url(verse);
+    if (stale()) return;
     switch (result) {
       case Success(:final value):
+        final following = VerseRef(verse.sura, verse.verse + 1);
+        if (following.verse <= _lastVerse) unawaited(_url(following));
         try {
           await _player.play(value);
         } on Object {
-          if (!isClosed) {
-            emit(
-              QuranAudioState(
-                status: AudioPlaybackStatus.failure,
-                verse: verse,
-                failure: const Failure(FailureKind.unexpected),
-              ),
-            );
-          }
+          if (stale()) return;
+          _urls.clear();
+          emit(
+            state._now(
+              AudioPlaybackStatus.failure,
+              verse: verse,
+              failure: const Failure(FailureKind.unexpected),
+            ),
+          );
         }
       case Err(:final failure):
+        _urls.clear();
         emit(
-          QuranAudioState(
-            status: AudioPlaybackStatus.failure,
+          state._now(
+            AudioPlaybackStatus.failure,
             verse: verse,
             failure: failure,
           ),
@@ -115,21 +196,82 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
   Future<void> retry() {
     final verse = state.verse;
     if (verse == null || _reciterId == null) return Future.value();
-    return play(
-      reciterId: _reciterId!,
-      verse: verse,
-      firstVerse: _firstVerse,
-      lastVerse: _lastVerse,
-    );
+    return _start(verse);
   }
+
+  /// Goes on with another reciter, from the start of the verse being read; stops when there is none.
+  Future<void> changeReciter(int? reciterId) {
+    final verse = state.verse;
+    if (verse == null || reciterId == _reciterId) return Future.value();
+    if (reciterId == null) return stop();
+    _reciterId = reciterId;
+    _urls.clear();
+    _heard = 0;
+    return _start(verse);
+  }
+
+  /// The verse once more, from the recording already loaded.
+  Future<void> _again() async {
+    final request = ++_request;
+    final verse = state.verse!;
+    emit(
+      state._now(
+        AudioPlaybackStatus.loading,
+        verse: verse,
+        duration: state.duration,
+      ),
+    );
+    try {
+      await _player.seek(Duration.zero);
+      await _player.resume();
+    } on Object {
+      if (!isClosed && request == _request) await _start(verse);
+    }
+  }
+
+  Future<void> seek(Duration position) => _player.seek(position);
 
   Future<void> pause() => _player.pause();
 
   Future<void> resume() => _player.resume();
 
   Future<void> stop() async {
+    _request++;
+    _urls.clear();
+    _endSleep();
     await _player.stop();
-    if (!isClosed) emit(const QuranAudioState());
+    if (!isClosed) {
+      emit(QuranAudioState(speed: state.speed, repeat: state.repeat));
+    }
+  }
+
+  Future<void> setSpeed(double speed) async {
+    emit(state.copyWith(speed: speed));
+    await _player.setSpeed(speed);
+  }
+
+  void setRepeat(int times) {
+    _heard = 0;
+    emit(state.copyWith(repeat: times));
+  }
+
+  /// Stops after [minutes], once the verse being read then is finished; null turns it off.
+  void sleepAfter(int? minutes) {
+    _endSleep();
+    if (minutes == null) return emit(state._sleeping(null, null));
+    final time = Duration(minutes: minutes);
+    _sleep = Timer(time, () {
+      if (isClosed) return;
+      _drowsy = true;
+      if (state.status != AudioPlaybackStatus.playing) unawaited(stop());
+    });
+    emit(state._sleeping(minutes, DateTime.now().add(time)));
+  }
+
+  void _endSleep() {
+    _sleep?.cancel();
+    _sleep = null;
+    _drowsy = false;
   }
 
   bool get hasPrevious =>
@@ -137,66 +279,64 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
 
   bool get hasNext => state.verse != null && state.verse!.verse < _lastVerse;
 
-  Future<void> next() {
-    final verse = state.verse;
-    if (verse == null || _reciterId == null || !hasNext) {
-      return Future.value();
-    }
-    return play(
-      reciterId: _reciterId!,
-      verse: VerseRef(verse.sura, verse.verse + 1),
-      firstVerse: _firstVerse,
-      lastVerse: _lastVerse,
-    );
-  }
+  Future<void> next() => hasNext ? _step(1) : Future.value();
 
-  Future<void> previous() {
-    final verse = state.verse;
-    if (verse == null || _reciterId == null || !hasPrevious) {
-      return Future.value();
-    }
-    return play(
-      reciterId: _reciterId!,
-      verse: VerseRef(verse.sura, verse.verse - 1),
-      firstVerse: _firstVerse,
-      lastVerse: _lastVerse,
-    );
+  Future<void> previous() => hasPrevious ? _step(-1) : Future.value();
+
+  Future<void> _step(int by) {
+    _heard = 0;
+    final verse = state.verse!;
+    return _start(VerseRef(verse.sura, verse.verse + by));
   }
 
   void _onEngineState(QuranAudioEngineState engineState) {
+    void show(AudioPlaybackStatus status) {
+      if (state.status == AudioPlaybackStatus.failure || state.verse == null) {
+        return;
+      }
+      emit(
+        state._now(
+          status,
+          verse: state.verse,
+          position: state.position,
+          duration: state.duration,
+        ),
+      );
+    }
+
     switch (engineState) {
       case QuranAudioEngineState.playing:
-        if (state.status != AudioPlaybackStatus.failure) {
-          emit(
-            QuranAudioState(
-              status: AudioPlaybackStatus.playing,
-              verse: state.verse,
-              position: state.position,
-              duration: state.duration,
-            ),
-          );
-        }
+        show(AudioPlaybackStatus.playing);
       case QuranAudioEngineState.paused:
-        if (state.status != AudioPlaybackStatus.failure) {
-          emit(
-            QuranAudioState(
-              status: AudioPlaybackStatus.paused,
-              verse: state.verse,
-              position: state.position,
-              duration: state.duration,
-            ),
-          );
+        // Between two files the engine is briefly ready without playing.
+        if (state.status == AudioPlaybackStatus.playing) {
+          show(AudioPlaybackStatus.paused);
         }
       case QuranAudioEngineState.completed:
-        unawaited(hasNext ? next() : stop());
+        // The engine may say so more than once.
+        if (state.status == AudioPlaybackStatus.playing) _finished();
       case QuranAudioEngineState.idle:
       case QuranAudioEngineState.loading:
-        break; // handled explicitly by play()'s own loading/failure emits
+        break; // handled explicitly by _start()'s own loading/failure emits
+    }
+  }
+
+  void _finished() {
+    _heard++;
+    final again =
+        state.repeat == QuranAudioState.endless || _heard < state.repeat;
+    if (_drowsy) {
+      unawaited(stop());
+    } else if (again) {
+      unawaited(_again());
+    } else {
+      unawaited(hasNext ? next() : stop());
     }
   }
 
   @override
   Future<void> close() async {
+    _endSleep();
     await _engineSub.cancel();
     await _positionSub.cancel();
     await _durationSub.cancel();

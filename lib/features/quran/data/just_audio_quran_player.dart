@@ -42,6 +42,12 @@ class JustAudioQuranPlayer implements QuranAudioPlayer {
   Future<void> stop() => _player.stop();
 
   @override
+  Future<void> seek(Duration position) => _player.seek(position);
+
+  @override
+  Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+
+  @override
   Stream<QuranAudioEngineState> get stateStream =>
       _player.playerStateStream.map(_engineStateOf);
 

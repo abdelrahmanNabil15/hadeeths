@@ -34,13 +34,14 @@ import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dar
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_page.dart';
-import 'package:mynewapp/features/quran/presentation/widgets/audio_mini_player.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_line_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_page_frame_decoration.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_surah_header.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/qiraat_sheet.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/recitation_bar.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/tafsir_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/translation_block.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_flow.dart';
@@ -115,10 +116,15 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   /// (`features.quranTranslations` on): translations, tafsir and recitation-audio content.
   QuranContentCubit? _contentCubit;
 
-  /// Not null only when `features.quranAudio` is also on: playback for the mini player. Built
+  /// Not null only when `features.quranAudio` is also on: playback for the recitation bar. Built
   /// fresh here (like [_contentCubit]) so it, and the player it owns, is disposed with the
   /// reader -- foreground playback only, see `docs/QURAN_API_REFACTOR_PLAN.md` flag D.
   QuranAudioCubit? _audioCubit;
+  StreamSubscription<QuranAudioState>? _audioSub;
+
+  /// The verse being recited; its bar is there as long as there is one.
+  VerseRef? _playingVerse;
+  bool get _playing => _playingVerse != null;
 
   /// Not null only when `features.quranQiraat` is also on: per-verse recitation-variant
   /// comparisons, see flag F.
@@ -130,7 +136,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final start = widget.initialVerse.clamp(1, _text.versesIn(widget.sura));
     context.read<QuranCubit>().setLastRead(VerseRef(widget.sura, start));
     final place = VerseRef(widget.sura, start);
-    final target = _lines?.pageOf(place) ?? _structure.pageOf(place);
+    final target = _pageOf(place);
     _index = _pages.lastIndexWhere((page) => page <= target).clamp(0, 604);
     _controller = PageController(initialPage: _index);
     _full = AnimationController(vsync: this);
@@ -142,12 +148,56 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     }
     final audioPlayerFactory = quranCubit.audioPlayerFactory;
     if (content != null && audioPlayerFactory != null) {
-      _audioCubit = QuranAudioCubit(content, audioPlayerFactory());
+      final audio = QuranAudioCubit(content, audioPlayerFactory());
+      _audioCubit = audio;
+      _audioSub = audio.stream.listen(_onAudio);
     }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The shell brings its bar back whenever a page above this one closes.
+    TickerMode.valuesOf(context);
+    ModalRoute.of(context);
+    if (_playing) _tellShell();
+  }
+
+  void _onAudio(QuranAudioState state) {
+    final before = _playingVerse;
+    final now = state.verse;
+    if (now == before || !mounted) return;
+    setState(() {
+      _playingVerse = now;
+      _companionAway = false;
+    });
+    if (before == null || now == null) {
+      _settleFull();
+      _tellShell();
+    } else {
+      _follow(before, now);
+    }
+  }
+
+  int _pageOf(VerseRef verse) =>
+      _lines?.pageOf(verse) ?? _structure.pageOf(verse);
+
+  /// Turns the page with the recitation, unless the reader has turned to another one.
+  void _follow(VerseRef before, VerseRef now) {
+    if (!_controller.hasClients || _pageOf(before) != _pages[_index]) return;
+    final index = _pages.indexOf(_pageOf(now));
+    if (index < 0 || index == _index) return;
+    if (context.reduceMotion) return _controller.jumpToPage(index);
+    _controller.animateToPage(
+      index,
+      duration: AppMotion.medium,
+      curve: AppMotion.standard,
+    );
+  }
+
+  @override
   void dispose() {
+    _audioSub?.cancel();
     unawaited(_audioCubit?.close());
     _qiraatCubit?.close();
     _contentCubit?.close();
@@ -182,14 +232,18 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     );
   }
 
-  void _openReciterPicker(BuildContext context) {
+  Future<void> _openReciterPicker(BuildContext context) async {
     final cubit = _contentCubit;
     if (cubit == null) return;
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       appRoute<void>(
         builder: (_) =>
             BlocProvider.value(value: cubit, child: const ReciterPickerPage()),
       ),
+    );
+    if (!mounted) return;
+    await _audioCubit?.changeReciter(
+      this.context.read<SettingsCubit>().state.quranReciterId,
     );
   }
 
@@ -313,9 +367,11 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   bool _companionAway = false;
 
   /// The page alone: no title bar, the whole screen, and only a small circle to come back. The
-  /// choice is kept, and holds while there is a companion.
+  /// choice is kept, and holds while there is a companion and nothing is being recited.
   bool get _focused =>
-      _companionShown && context.read<SettingsCubit>().state.quranFullPage;
+      _companionShown &&
+      !_playing &&
+      context.read<SettingsCubit>().state.quranFullPage;
 
   /// From the page among its bars (0) to the page alone (1).
   late final AnimationController _full;
@@ -323,6 +379,10 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   void _setFocused(bool on) {
     context.read<SettingsCubit>().setQuranFullPage(on: on);
     setState(() {});
+    _settleFull();
+  }
+
+  void _settleFull() {
     _full.animateTo(
       _focused ? 1 : 0,
       duration: context.motion(AppMotion.medium),
@@ -352,11 +412,18 @@ class _SuraReaderPageState extends State<SuraReaderPage>
       // It opens the way it was left, without a movement.
       _full.value = _focused ? 1 : 0;
     }
+    _tellShell();
+  }
+
+  /// Something of the reader's is in the navigation bar's place: the companion, or the recitation.
+  bool get _barTaken => _companionShown || _playing;
+
+  void _tellShell() {
     // After the frame: the shell brings its bar back whenever a page opens or closes.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !TickerMode.valuesOf(context).enabled) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-      BarVisibilityNotification(visible: !_companionShown).dispatch(context);
+      BarVisibilityNotification(visible: !_barTaken).dispatch(context);
     });
   }
 
@@ -365,13 +432,16 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     if (index >= 0) _controller.jumpToPage(index);
   }
 
-  /// [page] with the companion under it. It lies in the room every page leaves for the
+  /// [page] with the companion, or the recitation while it plays, under it. It lies in the room every page leaves for the
   /// navigation bar, so the mushaf keeps its size; where there is no such room, or the bar stays
   /// for a screen reader, it gets room of its own.
-  Widget _withCompanion(BuildContext context, Widget page) {
-    final companion = ReaderCompanionScope.maybeOf(context);
-    if (companion == null) return page;
-    final bar = companion(
+  Widget _withBar(
+    BuildContext context,
+    Widget page, {
+    ReaderCompanion? companion,
+  }) {
+    if (companion == null && _audioCubit == null) return page;
+    final beside = companion?.call(
       ReaderPlace(
         page: _pages[_index],
         focused: _focused,
@@ -407,7 +477,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     return Stack(
       children: [
         MediaQuery(
-          data: inPlace || !_companionShown
+          data: inPlace || !_barTaken
               ? media
               : media.copyWith(
                   padding: media.padding.copyWith(
@@ -436,7 +506,19 @@ class _SuraReaderPageState extends State<SuraReaderPage>
                     : Offset.zero,
                 duration: context.motion(AppMotion.medium),
                 curve: AppMotion.standard,
-                child: bar,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Still there under the recitation: it counts the pages.
+                    if (beside != null)
+                      Offstage(offstage: _playing, child: beside),
+                    if (_playing)
+                      RecitationBar(
+                        onChooseReciter: () => _openReciterPicker(context),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -476,8 +558,13 @@ class _SuraReaderPageState extends State<SuraReaderPage>
       }
     }
     var body = mode == QuranReadingMode.verseByVerse
-        ? _buildVerseByVerse(context)
-        : _withCompanion(context, Builder(builder: _buildMushaf));
+        ? _withBar(context, Builder(builder: _buildVerseByVerse))
+        : _withBar(
+            context,
+            Builder(builder: _buildMushaf),
+            companion: ReaderCompanionScope.maybeOf(context),
+          );
+    body = PlayingVerse(verse: _playingVerse, child: body);
     final audioCubit = _audioCubit;
     if (audioCubit != null) {
       body = BlocProvider.value(value: audioCubit, child: body);
@@ -493,7 +580,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     // Reading the mushaf, the bar steps aside while the text scrolls down.
     return NotificationListener<BarVisibilityNotification>(
       onNotification: (notification) {
-        if (!_companionShown) return false;
+        if (!_barTaken) return false;
         // The companion is in the bar's place, so it is what steps aside.
         if (_companionAway == notification.visible) {
           setState(() => _companionAway = !notification.visible);
@@ -510,11 +597,6 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final first = _verses(_pages[_index]).first;
     final juz = _structure.juzOf(VerseRef(first.sura, first.number));
     final features = context.watch<QuranCubit>().features;
-    final playing =
-        _audioCubit != null &&
-        context.select(
-          (QuranAudioCubit c) => c.state.status != AudioPlaybackStatus.idle,
-        );
     final top = MediaQuery.paddingOf(context).top;
     return AnimatedBuilder(
       animation: _full,
@@ -557,8 +639,6 @@ class _SuraReaderPageState extends State<SuraReaderPage>
                 ),
               ),
         body: body,
-        // Only while it plays: a bar, even an empty one, takes away the room the page leaves below.
-        bottomNavigationBar: playing ? const AudioMiniPlayer() : null,
       ),
       child: SafeArea(
         left: false,
@@ -658,7 +738,6 @@ class _SuraReaderPageState extends State<SuraReaderPage>
           translationEditionName: settings.quranTranslationEditionName,
         ),
       ),
-      bottomNavigationBar: _audioCubit == null ? null : const AudioMiniPlayer(),
     );
   }
 }
@@ -738,6 +817,27 @@ class _VerseByVerseViewState extends State<_VerseByVerseView> {
     if (widget.initialVerse > 1) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToInitial());
     }
+  }
+
+  VerseRef? _playing;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final before = _playing;
+    final now = _playing = PlayingVerse.of(context);
+    if (before == null || now == null || now == before) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Only a verse near the screen is built, so a reader who has scrolled away stays there.
+      final target = mounted ? _verseKeys[now.verse]?.currentContext : null;
+      if (target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.15,
+        duration: context.motion(AppMotion.medium),
+        curve: AppMotion.standard,
+      );
+    });
   }
 
   void _scrollToInitial() {

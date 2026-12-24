@@ -1,13 +1,12 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/widgets/art_icon.dart';
+import 'package:mynewapp/core/widgets/glass_capsule.dart';
 
 /// One section button in [GlassNavigationBar].
 class GlassDestination {
@@ -325,13 +324,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Positioned.fill(
-                  child: solid
-                      ? _SolidCapsule(scheme: scheme)
-                      : android
-                      ? _FrostedCapsule(scheme: scheme)
-                      : LiquidGlassLens(style: _capsuleStyle(scheme)),
-                ),
+                Positioned.fill(child: const GlassCapsule()),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: GlassNavigationBar.inset,
@@ -482,27 +475,6 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       ],
     );
   }
-
-  /// The capsule's glass, tinted with the app's ivory (or night green). Frosted enough that the
-  /// page's words never run into the labels.
-  static LiquidGlassStyle _capsuleStyle(ColorScheme scheme) {
-    final light = scheme.brightness == Brightness.light;
-    return LiquidGlassStyle(
-      shape: const LiquidGlassShape(
-        cornerStyle: LiquidGlassCornerStyle.continuousRoundedRectangle,
-        cornerRadius: 100,
-      ),
-      specular: const LiquidGlassLight.specular(),
-      color: scheme.surfaceContainerLowest.withValues(
-        alpha: light ? 0.74 : 0.62,
-      ),
-      saturation: 1.15,
-      blur: 11,
-      refractionIndex: 1.1,
-      refractionWidth: 16,
-      shadow: LiquidGlassShadow(blur: 24, opacity: light ? 0.16 : 0.3),
-    );
-  }
 }
 
 /// Runs after a target that keeps moving, closing most of the gap within two or three frames.
@@ -603,64 +575,4 @@ class _HighlightPainter extends CustomPainter {
   @override
   bool shouldRepaint(_HighlightPainter old) =>
       old.lift != lift || old.fill != fill || old.light != light;
-}
-
-/// The capsule on Android: one blur of the page behind, a tint and a painted rim. The full lens
-/// reads the screen twice and bends it, which mid-range phones cannot do within a frame.
-class _FrostedCapsule extends StatelessWidget {
-  const _FrostedCapsule({required this.scheme});
-
-  final ColorScheme scheme;
-
-  @override
-  Widget build(BuildContext context) {
-    final light = scheme.brightness == Brightness.light;
-    final radius = BorderRadius.circular(GlassNavigationBar.height / 2);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: light ? 0.16 : 0.3),
-            blurRadius: 24,
-            blurStyle: BlurStyle.outer,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 11, sigmaY: 11),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLowest.withValues(
-                alpha: light ? 0.74 : 0.62,
-              ),
-              borderRadius: radius,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: light ? 0.8 : 0.16),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The capsule with "increase contrast" on: opaque, with a clear edge.
-class _SolidCapsule extends StatelessWidget {
-  const _SolidCapsule({required this.scheme});
-
-  final ColorScheme scheme;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: scheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      border: Border.all(color: scheme.outline, width: AppBorders.hairline),
-      boxShadow: AppShadows.soft(scheme),
-    ),
-  );
 }

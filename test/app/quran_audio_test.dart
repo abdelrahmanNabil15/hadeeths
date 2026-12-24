@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
+import 'package:mynewapp/features/quran/presentation/pages/sura_reader_page.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
@@ -131,11 +133,11 @@ void main() {
       player.playedUrls.single,
       placeholderRecitationUrl(1, const VerseRef(1, 1)),
     );
-    // The mini player appears once something has played.
+    // The recitation bar appears once something has played.
     expect(find.byTooltip(l10n.quranAudioStop), findsOneWidget);
   });
 
-  testWidgets('the mini player: pause, resume, next, previous, stop', (
+  testWidgets('the recitation bar: pause, resume, next, previous, stop', (
     tester,
   ) async {
     final (l10n, player) = await _openSura1(
@@ -164,7 +166,12 @@ void main() {
       placeholderRecitationUrl(1, const VerseRef(1, 2)),
     );
 
+    // Previous is in the panel, which a tap on the bar's words opens.
+    await tester.tap(find.text('Placeholder Reciter One'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(l10n.quranAudioPrevious));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(350, 20));
     await tester.pumpAndSettle();
     expect(
       player.playedUrls.last,
@@ -200,7 +207,7 @@ void main() {
   );
 
   testWidgets(
-    'a failed playback shows an error with retry in the mini player',
+    'a failed playback shows an error with retry in the recitation bar',
     (tester) async {
       final repo = FakeQuranContentRepository(failRecitation: true);
       final (l10n, _) = await _openSura1(
@@ -220,4 +227,89 @@ void main() {
       expect(find.byTooltip(l10n.quranAudioStop), findsOneWidget);
     },
   );
+
+  Future<(AppLocalizations, FakeQuranAudioPlayer)> listening(
+    WidgetTester tester,
+  ) async {
+    final opened = await _openSura1(
+      tester,
+      features: const FeatureFlags(quran: true, quranAudio: true),
+      quranContent: FakeQuranContentRepository(),
+      settings: _chosenReciter,
+    );
+    await longPressVerse(tester, placeholderVerse(1, 1));
+    await tester.tap(find.text(opened.$1.quranListen));
+    await tester.pumpAndSettle();
+    return opened;
+  }
+
+  VerseRef? marked(WidgetTester tester) =>
+      tester.widget<PlayingVerse>(find.byType(PlayingVerse)).verse;
+
+  testWidgets('the verse being read is marked, and only while it is', (
+    tester,
+  ) async {
+    final (l10n, player) = await listening(tester);
+    expect(marked(tester), const VerseRef(1, 1));
+    player.complete();
+    await tester.pumpAndSettle();
+    expect(marked(tester), const VerseRef(1, 2));
+    await tester.tap(find.byTooltip(l10n.quranAudioStop));
+    await tester.pumpAndSettle();
+    expect(marked(tester), isNull);
+  });
+
+  testWidgets('the panel sets speed, repeats and the sleep timer', (
+    tester,
+  ) async {
+    final (l10n, player) = await listening(tester);
+    await tester.tap(find.text('Placeholder Reciter One'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1.5×'));
+    await tester.pumpAndSettle();
+    expect(player.speed, 1.5);
+
+    await tester.tap(find.text('3×'));
+    await tester.pumpAndSettle();
+    player.complete();
+    await tester.pumpAndSettle();
+    expect(marked(tester), const VerseRef(1, 1));
+
+    expect(find.textContaining('stops at'), findsNothing);
+    await tester.tap(find.text(l10n.quranAudioSleepMinutes('30')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('stops at'), findsOneWidget);
+    await tester.tap(find.text(l10n.quranAudioSleepOff));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('stops at'), findsNothing);
+  });
+
+  testWidgets('choosing another reciter from the panel goes on with them', (
+    tester,
+  ) async {
+    final (l10n, player) = await listening(tester);
+    await tester.tap(find.text('Placeholder Reciter One'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.quranAudioChangeReciter));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Placeholder Reciter Two'));
+    await tester.pumpAndSettle();
+    expect(
+      player.playedUrls.last,
+      placeholderRecitationUrl(2, const VerseRef(1, 1)),
+    );
+  });
+
+  testWidgets('the panel closes when the recitation ends', (tester) async {
+    final (l10n, player) = await listening(tester);
+    await tester.tap(find.text('Placeholder Reciter One'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.quranAudioSpeed), findsOneWidget);
+    for (var i = 0; i < 7; i++) {
+      player.complete();
+      await tester.pumpAndSettle();
+    }
+    expect(find.text(l10n.quranAudioSpeed), findsNothing);
+    expect(find.byType(SuraReaderPage), findsOneWidget);
+  });
 }

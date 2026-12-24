@@ -313,6 +313,8 @@ class FakeQuranAudioPlayer implements QuranAudioPlayer {
   int resumeCalls = 0;
   int stopCalls = 0;
   int disposeCalls = 0;
+  double speed = 1;
+  final seeks = <Duration>[];
   bool failPlay = false;
 
   final _stateController = StreamController<QuranAudioEngineState>.broadcast();
@@ -326,6 +328,12 @@ class FakeQuranAudioPlayer implements QuranAudioPlayer {
     _stateController.add(QuranAudioEngineState.playing);
     _durationController.add(const Duration(seconds: 10));
   }
+
+  @override
+  Future<void> seek(Duration position) async => seeks.add(position);
+
+  @override
+  Future<void> setSpeed(double speed) async => this.speed = speed;
 
   @override
   Future<void> pause() async {

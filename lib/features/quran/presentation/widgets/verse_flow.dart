@@ -5,6 +5,7 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/ayah_marker.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -68,6 +69,7 @@ class _VerseFlowState extends State<VerseFlow> {
     final fontSize = widget.style.fontSize ?? 24;
     // Inline widgets do not follow the text scale by themselves.
     final markerSize = MediaQuery.textScalerOf(context).scale(fontSize) * 0.95;
+    final playing = PlayingVerse.of(context);
     final spans = <InlineSpan>[];
     for (var i = 0; i < widget.verses.length; i++) {
       final verse = widget.verses[i];
@@ -82,7 +84,9 @@ class _VerseFlowState extends State<VerseFlow> {
           TextSpan(
             text: text,
             recognizer: _recognizers[i],
-            style: marked
+            style: place == playing
+                ? TextStyle(backgroundColor: PlayingVerse.tint(context))
+                : marked
                 ? TextStyle(
                     backgroundColor: colors.goldSoft.withValues(alpha: 0.5),
                   )
