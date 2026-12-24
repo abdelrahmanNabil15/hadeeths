@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/share/card_format.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/greetings/presentation/greeting_labels.dart';
@@ -20,7 +21,7 @@ class GreetingFan extends StatelessWidget {
       eid ? GreetingWords.eidMubarak : GreetingWords.ramadanKareem,
     );
     final card = height * 0.86;
-    final width = card * GreetingFormat.post.width / GreetingFormat.post.height;
+    final width = card * CardFormat.post.width / CardFormat.post.height;
     return ExcludeSemantics(
       child: SizedBox(
         width: width * 1.75,

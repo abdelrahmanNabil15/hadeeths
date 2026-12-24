@@ -1,3 +1,4 @@
+import 'package:mynewapp/core/share/card_format.dart';
 import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,7 +23,7 @@ class GreetingStoreImpl implements GreetingStore {
     const start = GreetingChoice();
     return GreetingChoice(
       design: named(GreetingDesign.values, designKey) ?? start.design,
-      format: named(GreetingFormat.values, formatKey) ?? start.format,
+      format: named(CardFormat.values, formatKey) ?? start.format,
       from: from is String ? from : start.from,
     );
   }

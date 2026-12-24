@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/cloth_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/share/card_format.dart';
+import 'package:mynewapp/core/widgets/card_art.dart';
 import 'package:mynewapp/core/widgets/fanous.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/ramadan_tent.dart';
@@ -51,7 +53,7 @@ class GreetingText {
 /// theme, text size and screen.
 Future<Uint8List> greetingPng(
   GreetingDesign design,
-  GreetingFormat format,
+  CardFormat format,
   GreetingText text,
 ) async {
   const scale = 3.0;
@@ -110,14 +112,6 @@ class GreetingCardPainter extends CustomPainter {
 
   final GreetingDesign design;
   final GreetingText text;
-
-  static const _gold = [
-    Color(0xFFFFF3C8),
-    Color(0xFFF3CC72),
-    Color(0xFFD59B3A),
-    Color(0xFFF7DE98),
-  ];
-  static const _cream = Color(0xFFFFF7E4);
 
   /// How much taller than the card its sky is, so the city stands near the card's foot.
   static const _lowHorizon = 1.1;
@@ -276,7 +270,7 @@ class GreetingCardPainter extends CustomPainter {
         ..drawLine(Offset(140, m), Offset(172, m), ink)
         ..drawLine(Offset(188, m), Offset(220, m), ink)
         ..drawPath(
-          _star(Offset(180, m), 8, 4.6, 2.4),
+          CardArt.star(Offset(180, m), 8, 4.6, 2.4),
           Paint()..color = l.words.withValues(alpha: 0.85),
         );
       y += rule;
@@ -319,160 +313,6 @@ class GreetingCardPainter extends CustomPainter {
   }
 
   // --- Pieces ------------------------------------------------------------------------------
-
-  static Path _star(
-    Offset c,
-    int points,
-    double r,
-    double inner, [
-    double turn = 0,
-  ]) {
-    final path = Path();
-    for (var i = 0; i < points * 2; i++) {
-      final a = -math.pi / 2 + turn + i * math.pi / points;
-      final p = c + Offset(math.cos(a), math.sin(a)) * (i.isEven ? r : inner);
-      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-    }
-    return path..close();
-  }
-
-  static void _fill(Canvas canvas, Size size, List<Color> colors) =>
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            Offset.zero,
-            Offset(0, size.height),
-            colors,
-            [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)],
-          ),
-      );
-
-  /// A lantern [width] wide hanging from the top edge at [x], its ring at [y].
-  static void _hang(
-    Canvas canvas,
-    FanousShape shape,
-    double x,
-    double y,
-    double width, {
-    double from = 0,
-    double glow = 1,
-    double tilt = 0,
-  }) {
-    final scale = width / Fanous.size.width;
-    canvas
-      ..save()
-      ..translate(x, from)
-      ..rotate(tilt)
-      ..drawLine(
-        Offset.zero,
-        Offset(0, y - from + 2 * scale),
-        Paint()
-          ..color = const Color(0xFFDDB468)
-          ..strokeWidth = math.max(1, 1.5 * scale),
-      )
-      ..translate(0, y - from)
-      ..scale(scale);
-    if (glow > 0) {
-      Fanous.paintGlow(canvas, Fanous.flame, 140, strength: glow);
-    }
-    Fanous.paint(canvas, shape);
-    canvas.restore();
-  }
-
-  static void _stars(Canvas canvas, Size size, double to, {int seed = 3}) {
-    final r = math.Random(seed);
-    for (var i = 0; i < 90; i++) {
-      final c = Offset(r.nextDouble() * size.width, r.nextDouble() * to);
-      final big = r.nextDouble();
-      canvas.drawCircle(
-        c,
-        big > 0.93 ? 1.3 : 0.6 + big * 0.4,
-        Paint()
-          ..color = const Color(
-            0xFFFFF4DC,
-          ).withValues(alpha: 0.3 + r.nextDouble() * 0.6),
-      );
-      // Clear of the words in the middle.
-      if (big > 0.9 && (c.dx < 44 || c.dx > 316)) {
-        canvas.drawPath(
-          _star(c, 4, 6, 0.9),
-          Paint()..color = const Color(0xCCFFF1CC),
-        );
-      }
-    }
-  }
-
-  static Path _moonPath(Offset c, double r, {double tilt = 0.55}) =>
-      Path.combine(
-        PathOperation.difference,
-        Path()..addOval(Rect.fromCircle(center: c, radius: r)),
-        Path()..addOval(
-          Rect.fromCircle(
-            center: c + Offset(math.cos(-tilt), math.sin(-tilt)) * r * 0.4,
-            radius: r * 0.8,
-          ),
-        ),
-      );
-
-  /// A crescent of beaten gold, lit from the upper left.
-  static void _goldMoon(Canvas canvas, Offset c, double r) {
-    final moon = _moonPath(c, r);
-    final box = Rect.fromCircle(center: c, radius: r);
-    canvas
-      ..drawPath(
-        moon.shift(Offset(r * 0.04, r * 0.09)),
-        Paint()
-          ..color = const Color(0x66000000)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.1),
-      )
-      ..drawPath(
-        moon,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            box.topLeft,
-            box.bottomRight,
-            const [
-              Color(0xFFFFF6CF),
-              Color(0xFFF2C966),
-              Color(0xFFB67A22),
-              Color(0xFFF6DA8E),
-              Color(0xFFA36A1B),
-            ],
-            const [0, 0.28, 0.58, 0.78, 1],
-          ),
-      )
-      ..save()
-      ..clipPath(moon)
-      ..drawCircle(
-        c + Offset(r * 0.03, r * 0.03),
-        r * 0.965,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.035
-          ..color = const Color(0xB3FFF7D9),
-      )
-      ..restore();
-  }
-
-  /// Interlaced eight-point stars, line only.
-  static void _lattice(Canvas canvas, Size size, double cell, Color color) {
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..color = color;
-    for (var y = 0.0; y < size.height + cell; y += cell) {
-      for (var x = 0.0; x < size.width + cell; x += cell) {
-        final c = Offset(x, y);
-        canvas
-          ..drawPath(_star(c, 8, cell * 0.36, cell * 0.275, math.pi / 8), line)
-          ..drawPath(
-            _star(c + Offset(cell / 2, cell / 2), 4, cell * 0.36, cell * 0.15),
-            line,
-          );
-      }
-    }
-  }
 
   static void _garland(Canvas canvas, double y, double sag, {int seed = 0}) {
     double at(double t) => y + sag * 4 * t * (1 - t);
@@ -528,18 +368,26 @@ class GreetingCardPainter extends CustomPainter {
           const [Color(0x4D6B4BC0), Color(0x006B4BC0)],
         ),
     );
-    _stars(canvas, size, size.height * 0.6);
+    CardArt.stars(canvas, size, size.height * 0.6);
     final s = story ? 1.25 : 1.0;
-    _hang(canvas, FanousShape.star, 100, 64 * s, 58 * s, glow: 0.7, tilt: 0.03);
-    _hang(canvas, FanousShape.star, 268, 40 * s, 50 * s, glow: 0.7);
-    _hang(canvas, FanousShape.melon, 36, 26 * s, 66 * s, tilt: -0.03);
-    _hang(canvas, FanousShape.melon, 326, 74 * s, 66 * s, tilt: 0.02);
-    _hang(canvas, FanousShape.classic, 180, 16 * s, 102 * s);
+    CardArt.hang(
+      canvas,
+      FanousShape.star,
+      100,
+      64 * s,
+      58 * s,
+      glow: 0.7,
+      tilt: 0.03,
+    );
+    CardArt.hang(canvas, FanousShape.star, 268, 40 * s, 50 * s, glow: 0.7);
+    CardArt.hang(canvas, FanousShape.melon, 36, 26 * s, 66 * s, tilt: -0.03);
+    CardArt.hang(canvas, FanousShape.melon, 326, 74 * s, 66 * s, tilt: 0.02);
+    CardArt.hang(canvas, FanousShape.classic, 180, 16 * s, 102 * s);
     return _Lettering(
       top: story ? 0.4 : 0.415,
       bottom: story ? 0.79 : 0.765,
-      title: _gold,
-      words: _cream,
+      title: CardArt.gold,
+      words: CardArt.cream,
       shadow: true,
       foot: 0.968,
       size: story ? 66 : 52,
@@ -611,7 +459,7 @@ class GreetingCardPainter extends CustomPainter {
           arch(12, top),
         ),
       );
-    _lattice(canvas, size, 34, const Color(0x40F3CC72));
+    CardArt.lattice(canvas, size, 34, const Color(0x40F3CC72));
     canvas.restore();
     canvas.drawPath(
       arch(12, top),
@@ -621,7 +469,7 @@ class GreetingCardPainter extends CustomPainter {
         ..color = const Color(0xFFF3CC72),
     );
     final hook = top + 4 * (story ? 25 : 19);
-    _hang(
+    CardArt.hang(
       canvas,
       FanousShape.classic,
       180,
@@ -680,8 +528,16 @@ class GreetingCardPainter extends CustomPainter {
     canvas.restore();
     if (story) {
       paintValance(canvas, cloth, 360, 24, size: 1.2);
-      _hang(canvas, FanousShape.classic, 52, 84, 66, from: 40, glow: 0.8);
-      _hang(canvas, FanousShape.melon, 308, 84, 66, from: 40, glow: 0.8);
+      CardArt.hang(
+        canvas,
+        FanousShape.classic,
+        52,
+        84,
+        66,
+        from: 40,
+        glow: 0.8,
+      );
+      CardArt.hang(canvas, FanousShape.melon, 308, 84, 66, from: 40, glow: 0.8);
     }
     return _Lettering(
       top: story ? 0.31 : 0.3,
@@ -697,12 +553,12 @@ class GreetingCardPainter extends CustomPainter {
 
   /// One great crescent on emerald.
   _Lettering _crescent(Canvas canvas, Size size, bool story) {
-    _fill(canvas, size, const [
+    CardArt.fill(canvas, size, const [
       Color(0xFF0C5B45),
       Color(0xFF07402F),
       Color(0xFF03231B),
     ]);
-    _lattice(canvas, size, 60, const Color(0x1FF3CC72));
+    CardArt.lattice(canvas, size, 60, const Color(0x1FF3CC72));
     final c = Offset(172, size.height * (story ? 0.31 : 0.32));
     final r = story ? 112.0 : 92.0;
     Fanous.paintGlow(
@@ -712,9 +568,9 @@ class GreetingCardPainter extends CustomPainter {
       strength: 0.75,
       color: const Color(0xFFFFE3A0),
     );
-    _goldMoon(canvas, c, r);
+    CardArt.goldMoon(canvas, c, r);
     // The lantern hangs from the upper horn, inside the crescent's curve.
-    _hang(
+    CardArt.hang(
       canvas,
       FanousShape.classic,
       c.dx + r * 0.21,
@@ -729,7 +585,7 @@ class GreetingCardPainter extends CustomPainter {
       (-1.3, 0.55, 5.0),
     ]) {
       canvas.drawPath(
-        _star(c + Offset(dx * r, dy * r), 4, s, s * 0.22),
+        CardArt.star(c + Offset(dx * r, dy * r), 4, s, s * 0.22),
         Paint()..color = const Color(0xFFFBE7AE),
       );
     }
@@ -749,8 +605,8 @@ class GreetingCardPainter extends CustomPainter {
     return _Lettering(
       top: story ? 0.5 : 0.545,
       bottom: story ? 0.87 : 0.875,
-      title: _gold,
-      words: _cream,
+      title: CardArt.gold,
+      words: CardArt.cream,
       size: story ? 66 : 54,
       foot: story ? 0.925 : 0.915,
     );
@@ -759,7 +615,7 @@ class GreetingCardPainter extends CustomPainter {
   /// Coloured glass set in plaster, the sun behind it.
   _Lettering _glass(Canvas canvas, Size size, bool story) {
     final h = size.height;
-    _fill(canvas, size, const [Color(0xFF221A33), Color(0xFF120D1D)]);
+    CardArt.fill(canvas, size, const [Color(0xFF221A33), Color(0xFF120D1D)]);
     final low = story ? h * 0.6 : h * 0.565;
     final window = Path()
       ..moveTo(30, low)
@@ -815,9 +671,9 @@ class GreetingCardPainter extends CustomPainter {
       for (var col = -1; col < 7; col++) {
         final c = Offset(col * cell + cell / 2 - 30 + 30, row * cell + 24);
         final i = (row * 3 + col * 5 + 20) % jewels.length;
-        final outer = _star(c, 8, cell * 0.5, cell * 0.37, math.pi / 8);
-        final inner = _star(c, 8, cell * 0.3, cell * 0.2);
-        final kite = _star(
+        final outer = CardArt.star(c, 8, cell * 0.5, cell * 0.37, math.pi / 8);
+        final inner = CardArt.star(c, 8, cell * 0.3, cell * 0.2);
+        final kite = CardArt.star(
           c + const Offset(cell / 2, cell / 2),
           4,
           cell * 0.34,
@@ -875,8 +731,8 @@ class GreetingCardPainter extends CustomPainter {
     return _Lettering(
       top: story ? 0.625 : 0.6,
       bottom: story ? 0.925 : 0.92,
-      title: _gold,
-      words: _cream,
+      title: CardArt.gold,
+      words: CardArt.cream,
       size: story ? 62 : 50,
       foot: 0.96,
     );
@@ -890,17 +746,33 @@ class GreetingCardPainter extends CustomPainter {
       rtl: false,
       ground: const Color(0xFF1C1412),
     ).paint(canvas, Size(size.width, size.height * _lowHorizon));
-    _goldMoon(canvas, Offset(292, story ? 190 : 150), story ? 24 : 19);
+    CardArt.goldMoon(canvas, Offset(292, story ? 190 : 150), story ? 24 : 19);
     _garland(canvas, story ? 66 : 44, 70, seed: 2);
     _garland(canvas, story ? 22 : 8, 58);
     final s = story ? 1.2 : 1.0;
-    _hang(canvas, FanousShape.classic, 74, 78 * s, 74 * s, from: 40, glow: 0.8);
-    _hang(canvas, FanousShape.melon, 180, 96 * s, 52 * s, from: 66, glow: 0.8);
+    CardArt.hang(
+      canvas,
+      FanousShape.classic,
+      74,
+      78 * s,
+      74 * s,
+      from: 40,
+      glow: 0.8,
+    );
+    CardArt.hang(
+      canvas,
+      FanousShape.melon,
+      180,
+      96 * s,
+      52 * s,
+      from: 66,
+      glow: 0.8,
+    );
     return _Lettering(
       top: story ? 0.4 : 0.425,
       bottom: story ? 0.76 : 0.77,
       title: const [Color(0xFFFFFDF3), Color(0xFFFFE6B0)],
-      words: _cream,
+      words: CardArt.cream,
       shadow: true,
       size: story ? 66 : 54,
       foot: 0.968,
@@ -919,41 +791,10 @@ class GreetingCardPainter extends CustomPainter {
         ),
     );
     final box = Offset.zero & size;
-    final foil = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = ui.Gradient.linear(
-        box.topLeft,
-        box.bottomRight,
-        const [
-          Color(0xFFB8872F),
-          Color(0xFFE9C878),
-          Color(0xFF9C6C1E),
-          Color(0xFFDDB65F),
-          Color(0xFFA87622),
-        ],
-        const [0, 0.3, 0.5, 0.75, 1],
-      );
+    final foil = CardArt.foil(box);
     // Half a great rosette in two corners.
-    void rosette(Offset c, double r) {
-      for (final (points, k) in [(16, 1.0), (16, 0.8), (16, 0.58), (8, 0.36)]) {
-        canvas
-          ..drawPath(_star(c, points, r * k, r * k * 0.84), foil)
-          ..drawPath(
-            _star(c, points, r * k, r * k * 0.84, math.pi / points),
-            foil,
-          );
-      }
-      for (var i = 0; i < 32; i++) {
-        final a = i * math.pi / 16;
-        final u = Offset(math.cos(a), math.sin(a));
-        canvas.drawLine(c + u * r * 0.38, c + u * r * 0.56, foil);
-        canvas.drawCircle(c + u * r * 1.06, 1.6, foil);
-      }
-    }
-
-    rosette(const Offset(360, 0), story ? 150 : 118);
-    rosette(Offset(0, size.height), story ? 150 : 118);
+    CardArt.rosette(canvas, foil, const Offset(360, 0), story ? 150 : 118);
+    CardArt.rosette(canvas, foil, Offset(0, size.height), story ? 150 : 118);
     // A lantern of one line, a crescent in it.
     canvas
       ..save()
@@ -982,10 +823,10 @@ class GreetingCardPainter extends CustomPainter {
       ..lineTo(0, 166);
     canvas.drawPath(line, foil..strokeWidth = 1.5);
     foil.strokeWidth = 1;
-    _goldMoon(canvas, const Offset(-1, 93), 19);
+    CardArt.goldMoon(canvas, const Offset(-1, 93), 19);
     canvas
       ..drawPath(
-        _star(const Offset(9, 87), 5, 5.5, 2.3),
+        CardArt.star(const Offset(9, 87), 5, 5.5, 2.3),
         Paint()..color = const Color(0xFFC9963A),
       )
       ..restore();
@@ -1002,7 +843,7 @@ class GreetingCardPainter extends CustomPainter {
 
   /// Lines of light turning around the words.
   _Lettering _light(Canvas canvas, Size size, bool story) {
-    _fill(canvas, size, const [
+    CardArt.fill(canvas, size, const [
       Color(0xFF05060C),
       Color(0xFF0B0D18),
       Color(0xFF05060C),
@@ -1015,67 +856,14 @@ class GreetingCardPainter extends CustomPainter {
       strength: 0.42,
       color: const Color(0xFFE39A3A),
     );
-    _stars(canvas, size, size.height, seed: 8);
-    const n = 40;
-    final r = story ? 164.0 : 160.0;
-    final petals = Path();
-    for (var i = 0; i < n; i++) {
-      final a = i * 2 * math.pi / n;
-      Offset p(double k, double turn) =>
-          c + Offset(math.cos(a + turn), math.sin(a + turn)) * r * k;
-      petals
-        ..moveTo(p(0.69, 0).dx, p(0.69, 0).dy)
-        ..cubicTo(
-          p(0.86, 0.34).dx,
-          p(0.86, 0.34).dy,
-          p(1.06, 0.3).dx,
-          p(1.06, 0.3).dy,
-          p(1.0, 0.62).dx,
-          p(1.0, 0.62).dy,
-        )
-        ..moveTo(p(0.69, 0).dx, p(0.69, 0).dy)
-        ..cubicTo(
-          p(0.86, -0.34).dx,
-          p(0.86, -0.34).dy,
-          p(1.06, -0.3).dx,
-          p(1.06, -0.3).dy,
-          p(1.0, -0.62).dx,
-          p(1.0, -0.62).dy,
-        );
-    }
-    final shine = ui.Gradient.sweep(
-      c,
-      const [
-        Color(0xFFFFF1C4),
-        Color(0xFFE39A3A),
-        Color(0xFF7A4616),
-        Color(0xFFF7D184),
-        Color(0xFFB8702A),
-        Color(0xFFFFF1C4),
-      ],
-      const [0, 0.2, 0.42, 0.6, 0.82, 1],
-    );
-    for (final (width, blur) in [(3.0, 7.0), (1.6, 2.0), (0.7, 0.0)]) {
-      final line = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..shader = shine;
-      if (blur > 0) line.maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
-      canvas
-        ..drawPath(petals, line)
-        ..drawCircle(c, r * 0.685, line)
-        ..drawCircle(c, r * 1.01, line);
-    }
-    // One bright point, where the turning light is.
-    final spark = c + Offset(math.cos(-0.95), math.sin(-0.95)) * r * 1.01;
-    Fanous.paintGlow(canvas, spark, 42, strength: 1.6, color: _cream);
-    canvas.drawPath(_star(spark, 4, 20, 1.4), Paint()..color = Colors.white);
-    if (story) _goldMoon(canvas, const Offset(180, 92), 26);
+    CardArt.stars(canvas, size, size.height, seed: 8);
+    CardArt.lightRing(canvas, c, story ? 164.0 : 160.0);
+    if (story) CardArt.goldMoon(canvas, const Offset(180, 92), 26);
     return _Lettering(
       top: story ? 0.36 : 0.31,
       bottom: story ? 0.62 : 0.65,
-      title: _gold,
-      words: _cream,
+      title: CardArt.gold,
+      words: CardArt.cream,
       width: 188,
       size: 46,
       foot: story ? 0.93 : 0.945,

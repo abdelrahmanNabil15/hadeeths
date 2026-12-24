@@ -112,6 +112,20 @@ void main() {
     expect(_lights, findsNothing);
   });
 
+  testWidgets('the greeting cards open over the navigation bar', (
+    tester,
+  ) async {
+    await _open(tester, _cairo(2, 19));
+    await tester.tap(find.byType(GreetingHomeEntry));
+    await tester.pumpAndSettle();
+    expect(find.text('Greeting cards'), findsOneWidget);
+    expect(find.byType(NavigationBar).hitTestable(), findsNothing);
+    expect(find.text('Share').hitTestable(), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('dark from Maghrib to sunrise', (tester) async {
     for (final (hour, lit) in [
       (4, true),

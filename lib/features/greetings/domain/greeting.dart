@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:mynewapp/core/share/card_format.dart';
 
 /// The pictures a greeting card can have, in the order they are offered.
 enum GreetingDesign {
@@ -31,28 +32,16 @@ enum GreetingWords {
   ];
 }
 
-/// The shape of the image: a post, or a phone's whole screen for a status or story.
-enum GreetingFormat {
-  post(360, 450),
-  story(360, 640);
-
-  const GreetingFormat(this.width, this.height);
-
-  /// In logical pixels; the image is three times as large.
-  final double width;
-  final double height;
-}
-
 /// What the user last chose, so the next card starts from it. It stays on the phone.
 class GreetingChoice extends Equatable {
   const GreetingChoice({
     this.design = GreetingDesign.lanterns,
-    this.format = GreetingFormat.story,
+    this.format = CardFormat.story,
     this.from = '',
   });
 
   final GreetingDesign design;
-  final GreetingFormat format;
+  final CardFormat format;
 
   /// The name the card is signed with; empty for none.
   final String from;
@@ -61,7 +50,7 @@ class GreetingChoice extends Equatable {
 
   GreetingChoice copyWith({
     GreetingDesign? design,
-    GreetingFormat? format,
+    CardFormat? format,
     String? from,
   }) => GreetingChoice(
     design: design ?? this.design,

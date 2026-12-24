@@ -17,6 +17,7 @@ import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/art_icon.dart';
+import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -349,7 +350,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       if (info.decorated && widget.greetingPage != null)
         GreetingHomeEntry(
           eid: info.eid,
-          onTap: () => _open(Builder(builder: widget.greetingPage!)),
+          onTap: () => openCardStudio(context, widget.greetingPage!),
         ),
       if (adhkar != null)
         BlocBuilder<AdhkarCubit, AdhkarState>(

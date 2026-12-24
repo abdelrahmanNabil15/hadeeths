@@ -6,6 +6,7 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
+import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/cloth_emblem.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
@@ -147,7 +148,7 @@ class _RamadanHubPageState extends State<RamadanHubPage> {
               title: l10n.greetingTitle,
               subtitle: l10n.greetingHubHint,
               status: l10n.hubChipReady,
-              onTap: () => _open(widget.greetingPage!),
+              onTap: () => openCardStudio(context, widget.greetingPage!),
             ),
         ];
         return TentScaffold(

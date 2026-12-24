@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
+import 'package:mynewapp/core/share/card_format.dart';
 import 'package:mynewapp/features/greetings/data/greeting_store_impl.dart';
 import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/greetings/presentation/pages/greeting_studio_page.dart';
@@ -104,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());
     expect(store.choice.design, GreetingDesign.arches);
-    expect(store.choice.format, GreetingFormat.post);
+    expect(store.choice.format, CardFormat.post);
   });
 
   testWidgets('around Eid its greetings come first', (tester) async {
@@ -161,7 +162,7 @@ void main() {
     final long = 'عبد الرحمن ' * 8;
     await tester.runAsync(() async {
       for (final design in GreetingDesign.values) {
-        for (final format in GreetingFormat.values) {
+        for (final format in CardFormat.values) {
           final png = await greetingPng(
             design,
             format,
@@ -189,14 +190,14 @@ void main() {
       expect(store.load(), const GreetingChoice());
       const choice = GreetingChoice(
         design: GreetingDesign.glass,
-        format: GreetingFormat.post,
+        format: CardFormat.post,
         from: 'أحمد',
       );
       await store.save(choice);
       expect(store.load(), choice);
       await prefs.setString(GreetingStoreImpl.designKey, 'gone');
       await prefs.setInt(GreetingStoreImpl.fromKey, 4);
-      expect(store.load(), const GreetingChoice(format: GreetingFormat.post));
+      expect(store.load(), const GreetingChoice(format: CardFormat.post));
       await store.clear();
       expect(prefs.getKeys(), isEmpty);
     },
