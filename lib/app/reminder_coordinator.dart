@@ -8,6 +8,7 @@ import 'package:mynewapp/core/notifications/planned_notification.dart';
 import 'package:mynewapp/core/result/result.dart';
 import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/time/zone.dart';
+import 'package:mynewapp/features/prayer_times/domain/hijri_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/place_zone.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences_repository.dart';
@@ -15,6 +16,7 @@ import 'package:mynewapp/features/prayer_times/domain/prayer_times_calculator.da
 import 'package:mynewapp/features/prayer_times/domain/reminder_plan_builder.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_service.dart';
 import 'package:mynewapp/features/prayer_times/presentation/reminder_content.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -52,6 +54,7 @@ class ReminderCoordinator implements ReminderService {
     this._clock = const SystemClock(),
     this._deviceZone = const DeviceTimeZone(),
     this._qadaWanted,
+    this._ramadanHijri,
   }) : _sync = NotificationSync(_gateway),
        _environment = environment ?? ReminderEnvironment.current;
 
@@ -69,6 +72,9 @@ class ReminderCoordinator implements ReminderService {
   /// Whether the weekly make-up fasts reminder is switched on and something is still owed; null
   /// when that feature is not offered.
   final Future<bool> Function()? _qadaWanted;
+
+  /// Finds the days of Ramadan; null when the Ramadan reminders are not offered.
+  final HijriConverter? _ramadanHijri;
 
   /// Two runs at once would race on the platform's list; the second waits for the first.
   Future<ReminderStatus>? _running;
@@ -98,19 +104,21 @@ class ReminderCoordinator implements ReminderService {
       final prayersOn =
           settings.enabled && (settings.active.isNotEmpty || settings.wakeUp);
       final salawatOn = settings.salawat.enabled;
+      final ramadanHijri = settings.ramadan.active ? _ramadanHijri : null;
+      final timesOn = prayersOn || ramadanHijri != null;
       var qadaOn = false;
       try {
         qadaOn = await _qadaWanted?.call() ?? false;
       } on Object {
         // Without an answer the weekly reminder is simply not planned.
       }
-      if (!prayersOn && !salawatOn && !qadaOn) {
+      if (!timesOn && !salawatOn && !qadaOn) {
         await _sync.cancelAll();
         return status();
       }
-      // Salawat needs no place (it follows the phone's clock), so a missing place only stops prayer
-      // reminders.
-      if (prayersOn && place == null && !salawatOn && !qadaOn) {
+      // Salawat needs no place (it follows the phone's clock), so a missing place only stops
+      // the reminders that follow prayer times.
+      if (timesOn && place == null && !salawatOn && !qadaOn) {
         await _sync.cancelAll();
         return const ReminderStatus(needsPlace: true);
       }
@@ -130,7 +138,7 @@ class ReminderCoordinator implements ReminderService {
       final quiet = settings.quietHours;
       final candidates = <NotificationCandidate>[];
       TimeZoneRules? placeZone;
-      if (prayersOn && place != null) {
+      if (timesOn && place != null) {
         final zone = zoneForPlace(place);
         placeZone = zone;
         final today = zone.localDateAt(now);
@@ -165,6 +173,7 @@ class ReminderCoordinator implements ReminderService {
           // at the country.
           fnv1a31(zone.id).toRadixString(16),
         ].join('|');
+        // Both are empty while the master switch is off.
         candidates.addAll(
           ReminderPlanBuilder.candidates(
             days: days,
@@ -188,6 +197,30 @@ class ReminderCoordinator implements ReminderService {
             ].join('|'),
           ),
         );
+        if (ramadanHijri != null) {
+          final calendar = RamadanCalendar(
+            converter: ramadanHijri,
+            settings: prefs.hijri,
+          );
+          final season = calendar.seasonFor(today);
+          candidates.addAll(
+            ReminderPlanBuilder.ramadanCandidates(
+              days: days,
+              isFast: (date) => season?.isRamadan(date) ?? false,
+              settings: settings.ramadan,
+              signature: [
+                'v1',
+                language,
+                settings.ramadan.suhoorMinutes,
+                settings.sound.name,
+                settings.vibrate,
+                env.use24Hour,
+                settings.exactTiming,
+                fnv1a31(zone.id).toRadixString(16),
+              ].join('|'),
+            ),
+          );
+        }
       }
       if (salawatOn) {
         candidates.addAll(
@@ -259,7 +292,7 @@ class ReminderCoordinator implements ReminderService {
         notificationsAllowed: true,
         failed: report.failed,
         exactDenied: current.exactDenied,
-        needsPlace: prayersOn && place == null,
+        needsPlace: timesOn && place == null,
         heldBackByQuietHours: plan.dropped
             .where((d) => d.reason == DropReason.quietHours)
             .length,
@@ -288,7 +321,7 @@ class ReminderCoordinator implements ReminderService {
         nextPrayer: prayers.isEmpty ? null : prayers.first,
         notificationsAllowed: await _gateway.notificationsAllowed(),
         exactDenied:
-            settings.enabled &&
+            (settings.enabled || settings.ramadan.active) &&
             settings.exactTiming &&
             !await _gateway.exactAlarmsAllowed(),
       );

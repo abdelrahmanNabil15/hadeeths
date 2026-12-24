@@ -135,6 +135,7 @@ class PrayerFixture {
     bool use24Hour = false,
     TimeZoneRules deviceZone = const FixedOffsetZone(Duration(hours: 3)),
     Future<bool> Function()? qadaWanted,
+    bool ramadan = false,
   }) : clock = FakeClock(now ?? DateTime.utc(2026, 4, 1, 10)),
        preferences = InMemoryPrayerPreferences(saved),
        location = FakeLocationService(position),
@@ -161,7 +162,9 @@ class PrayerFixture {
         clock: clock,
         deviceZone: deviceZone,
         qadaWanted: qadaWanted,
+        ramadanHijri: ramadan ? const HijriCoreConverter() : null,
       ),
+      ramadanReminders: ramadan,
       adhan: adhan,
       clock: clock,
     );

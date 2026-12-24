@@ -1904,6 +1904,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'The make-up fasts counter isn\'t available right now.';
 
   @override
+  String get ramadanRemindersTitle => 'Ramadan reminders';
+
+  @override
+  String get ramadanIftarSwitch => 'Before iftar';
+
+  @override
+  String ramadanIftarHint(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes before Maghrib',
+      one: '1 minute before Maghrib',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ramadanSuhoorSwitch => 'Before suhoor ends';
+
+  @override
+  String get ramadanSuhoorHint => 'At the time you choose before Fajr';
+
+  @override
+  String get ramadanRemindersFooter =>
+      'Only on the days of Ramadan, by the times of your place.';
+
+  @override
+  String ramadanExactHint(String setting) {
+    return 'A reminder may come a little late. To get it on the minute, switch on “$setting” on the Reminders page.';
+  }
+
+  @override
   String get qadaReminderTitle => 'A gentle reminder';
 
   @override

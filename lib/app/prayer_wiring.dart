@@ -43,7 +43,7 @@ PrayerServices buildPrayerServices({
   required Future<AppSettings> Function() loadAppSettings,
   HomeWidgetBridge? homeWidget,
   bool adhanSounds = false,
-  bool ramadanWidget = false,
+  bool ramadanMode = false,
   Future<bool> Function()? qadaReminderWanted,
 }) {
   Future<Map<String, dynamic>> asset(String path) async =>
@@ -93,6 +93,7 @@ PrayerServices buildPrayerServices({
     gateway: notifications,
     loadAppSettings: loadAppSettings,
     qadaWanted: qadaReminderWanted,
+    ramadanHijri: ramadanMode ? const HijriCoreConverter() : null,
   );
   return PrayerServices(
     preferences: prayerPreferences,
@@ -118,10 +119,11 @@ PrayerServices buildPrayerServices({
                   converter: const HijriCoreConverter(),
                   settings: saved.hijri,
                 ),
-                ramadan: ramadanWidget,
+                ramadan: ramadanMode,
               );
             },
           ),
+    ramadanReminders: ramadanMode,
     adhan: adhan,
     adhanPlayer: adhan == null ? null : () => JustAudioAdhanPlayer(),
     hijri: const HijriCoreConverter(),

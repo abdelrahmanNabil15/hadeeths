@@ -3206,6 +3206,48 @@ abstract class AppLocalizations {
   /// **'عدّاد القضاء غير متاح الآن.'**
   String get qadaUnavailable;
 
+  /// No description provided for @ramadanRemindersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات رمضان'**
+  String get ramadanRemindersTitle;
+
+  /// No description provided for @ramadanIftarSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الإفطار'**
+  String get ramadanIftarSwitch;
+
+  /// No description provided for @ramadanIftarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes, plural, few{قبل المغرب بـ {minutes} دقائق} many{قبل المغرب بـ {minutes} دقيقة} other{قبل المغرب بـ {minutes} دقيقة}}'**
+  String ramadanIftarHint(int minutes);
+
+  /// No description provided for @ramadanSuhoorSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل نهاية السحور'**
+  String get ramadanSuhoorSwitch;
+
+  /// No description provided for @ramadanSuhoorHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الوقت الذي تختاره قبل الفجر'**
+  String get ramadanSuhoorHint;
+
+  /// No description provided for @ramadanRemindersFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأتي في أيام رمضان فقط، حسب مواقيت مكانك.'**
+  String get ramadanRemindersFooter;
+
+  /// No description provided for @ramadanExactHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يتأخر التذكير قليلًا. ليصلك في دقيقته، فعّل «{setting}» في صفحة التذكيرات.'**
+  String ramadanExactHint(String setting);
+
   /// No description provided for @qadaReminderTitle.
   ///
   /// In ar, this message translates to:

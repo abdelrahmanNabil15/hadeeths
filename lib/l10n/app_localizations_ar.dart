@@ -1920,6 +1920,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qadaUnavailable => 'عدّاد القضاء غير متاح الآن.';
 
   @override
+  String get ramadanRemindersTitle => 'تذكيرات رمضان';
+
+  @override
+  String get ramadanIftarSwitch => 'قبل الإفطار';
+
+  @override
+  String ramadanIftarHint(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'قبل المغرب بـ $minutes دقيقة',
+      many: 'قبل المغرب بـ $minutes دقيقة',
+      few: 'قبل المغرب بـ $minutes دقائق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ramadanSuhoorSwitch => 'قبل نهاية السحور';
+
+  @override
+  String get ramadanSuhoorHint => 'في الوقت الذي تختاره قبل الفجر';
+
+  @override
+  String get ramadanRemindersFooter =>
+      'تأتي في أيام رمضان فقط، حسب مواقيت مكانك.';
+
+  @override
+  String ramadanExactHint(String setting) {
+    return 'قد يتأخر التذكير قليلًا. ليصلك في دقيقته، فعّل «$setting» في صفحة التذكيرات.';
+  }
+
+  @override
   String get qadaReminderTitle => 'تذكير هادئ';
 
   @override

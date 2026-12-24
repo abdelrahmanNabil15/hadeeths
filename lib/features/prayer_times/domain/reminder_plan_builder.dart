@@ -2,6 +2,7 @@ import 'package:mynewapp/core/notifications/planned_notification.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
+import 'package:mynewapp/features/prayer_times/domain/ramadan_reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/salawat_settings.dart';
 
@@ -18,6 +19,13 @@ abstract final class ReminderPlanBuilder {
 
   /// Priority of prayer reminders: kept first when the platform limit forces a choice.
   static const prayerPriority = 10;
+
+  /// Priority of the Ramadan reminders: below prayers, above the optional ones.
+  static const ramadanPriority = 8;
+
+  /// Keys of the Ramadan reminders.
+  static const iftarKey = 'iftar';
+  static const suhoorKey = 'suhoor';
 
   /// Priority of salawat reminders: below prayers, so they can never push a prayer reminder out.
   static const salawatPriority = 5;
@@ -79,6 +87,40 @@ abstract final class ReminderPlanBuilder {
           respectsQuietHours: false,
           signature: contentSignature,
         ),
+    ];
+  }
+
+  /// The reminders of Ramadan, for the days of [days] that are fasted ([isFast]): before Maghrib,
+  /// and before that day's Fajr. Quiet hours do not hold them back: suhoor is in the night, and the
+  /// user asked for it at that time.
+  static List<NotificationCandidate> ramadanCandidates({
+    required Iterable<PrayerDay> days,
+    required bool Function(DateTime date) isFast,
+    required RamadanReminderSettings settings,
+    required String signature,
+  }) {
+    if (!settings.active) return const [];
+    NotificationCandidate before(String key, DateTime time, int minutes) =>
+        NotificationCandidate(
+          kind: NotificationKind.ramadan,
+          key: key,
+          fireAt: time.subtract(Duration(minutes: minutes)),
+          priority: ramadanPriority,
+          respectsQuietHours: false,
+          signature: signature,
+        );
+    return [
+      for (final day in days)
+        if (isFast(day.date)) ...[
+          if (settings.suhoor)
+            before(suhoorKey, day[Prayer.fajr], settings.suhoorMinutes),
+          if (settings.iftar)
+            before(
+              iftarKey,
+              day[Prayer.maghrib],
+              RamadanReminderSettings.iftarMinutes,
+            ),
+        ],
     ];
   }
 

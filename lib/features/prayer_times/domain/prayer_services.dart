@@ -29,6 +29,7 @@ class PrayerServices {
     required this.reminders,
     this.adhan,
     this.adhanPlayer,
+    this.ramadanReminders = false,
     this.clock = const SystemClock(),
   }) : locationSetup = LocationSetup(permissions, location);
 
@@ -58,4 +59,7 @@ class PrayerServices {
   /// Builds a fresh in-app player for previewing an adhan recording; null when [adhan] is null.
   /// Called once per visit to the adhan sounds page, which disposes it when it is done.
   final AdhanPlayer Function()? adhanPlayer;
+
+  /// Whether the reminders of Ramadan are offered.
+  final bool ramadanReminders;
 }

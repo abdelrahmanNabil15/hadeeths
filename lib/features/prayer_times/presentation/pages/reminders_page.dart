@@ -27,6 +27,7 @@ import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/presentation/notification_explain.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/quiet_hours_page.dart';
+import 'package:mynewapp/features/prayer_times/presentation/pages/ramadan_reminders_page.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/salawat_page.dart';
 import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/state/prayer_cubit.dart';
@@ -252,6 +253,15 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
                     SettingsSection(
                       title: l10n.remindersMore,
                       children: [
+                        if (context.read<PrayerServices>().ramadanReminders)
+                          SettingsRow(
+                            icon: Icons.nights_stay_outlined,
+                            title: l10n.ramadanRemindersTitle,
+                            value: settings.ramadan.active
+                                ? l10n.statusOn
+                                : l10n.statusOff,
+                            onTap: () => _openSub(const RamadanRemindersPage()),
+                          ),
                         SettingsRow(
                           icon: Icons.notifications_none_rounded,
                           title: l10n.salawatTitle,
