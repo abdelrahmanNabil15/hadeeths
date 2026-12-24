@@ -139,6 +139,7 @@ void main() {
         expect(settings.surahHeaderStyle, SurahHeaderStyle.madinah);
         expect(settings.pageFrameStyle, PageFrameStyle.madinah);
         expect(settings.quranFullPage, isFalse);
+        expect(settings.ramadanLights, isTrue);
       },
     );
 
@@ -150,6 +151,7 @@ void main() {
           surahHeaderStyle: SurahHeaderStyle.banner,
           pageFrameStyle: PageFrameStyle.none,
           quranFullPage: true,
+          ramadanLights: false,
         ),
       );
       final settings = await repo.load();
@@ -157,6 +159,7 @@ void main() {
       expect(settings.surahHeaderStyle, SurahHeaderStyle.banner);
       expect(settings.pageFrameStyle, PageFrameStyle.none);
       expect(settings.quranFullPage, isTrue);
+      expect(settings.ramadanLights, isFalse);
     });
 
     test('an unknown stored page layout falls back to 15 lines', () async {

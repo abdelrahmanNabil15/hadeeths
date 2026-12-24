@@ -42,10 +42,14 @@ class MorePage extends StatelessWidget {
     this.favorites,
     this.onDeleteAll,
     this.ramadanHubPage,
+    this.ramadanLights = false,
   });
 
   /// Builds the Ramadan preparation hub; null when it is not offered.
   final WidgetBuilder? ramadanHubPage;
+
+  /// Whether this build decorates Home around Ramadan.
+  final bool ramadanLights;
 
   /// Deletes everything the app keeps about the user (offered in Settings).
   final Future<bool> Function()? onDeleteAll;
@@ -127,7 +131,12 @@ class MorePage extends StatelessWidget {
                 SettingsRow(
                   icon: AppIcons.settings,
                   title: l10n.settings,
-                  onTap: () => open(SettingsPage(onDeleteAll: onDeleteAll)),
+                  onTap: () => open(
+                    SettingsPage(
+                      onDeleteAll: onDeleteAll,
+                      ramadanLights: ramadanLights,
+                    ),
+                  ),
                 ),
                 SettingsRow(
                   icon: AppIcons.info,

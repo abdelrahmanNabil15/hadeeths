@@ -101,6 +101,7 @@ class AppSettings extends Equatable {
     this.surahHeaderStyle = SurahHeaderStyle.madinah,
     this.pageFrameStyle = PageFrameStyle.madinah,
     this.quranFullPage = false,
+    this.ramadanLights = true,
     this.quranReadingMode = QuranReadingMode.mushaf,
     this.quranTranslationEditionId,
     this.quranTranslationEditionName,
@@ -141,6 +142,9 @@ class AppSettings extends Equatable {
 
   /// Whether the mushaf page takes the whole screen, with the khatma as a small circle on it.
   final bool quranFullPage;
+
+  /// Whether Home is decorated around Ramadan.
+  final bool ramadanLights;
 
   /// Which layout the Quran reader opens with.
   final QuranReadingMode quranReadingMode;
@@ -190,6 +194,7 @@ class AppSettings extends Equatable {
     SurahHeaderStyle? surahHeaderStyle,
     PageFrameStyle? pageFrameStyle,
     bool? quranFullPage,
+    bool? ramadanLights,
     QuranReadingMode? quranReadingMode,
     int? quranTranslationEditionId,
     String? quranTranslationEditionName,
@@ -211,6 +216,7 @@ class AppSettings extends Equatable {
     surahHeaderStyle: surahHeaderStyle ?? this.surahHeaderStyle,
     pageFrameStyle: pageFrameStyle ?? this.pageFrameStyle,
     quranFullPage: quranFullPage ?? this.quranFullPage,
+    ramadanLights: ramadanLights ?? this.ramadanLights,
     quranReadingMode: quranReadingMode ?? this.quranReadingMode,
     quranTranslationEditionId: clearQuranTranslationEditionId
         ? null
@@ -244,6 +250,7 @@ class AppSettings extends Equatable {
     surahHeaderStyle,
     pageFrameStyle,
     quranFullPage,
+    ramadanLights,
     quranReadingMode,
     quranTranslationEditionId,
     quranTranslationEditionName,

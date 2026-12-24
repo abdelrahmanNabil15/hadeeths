@@ -437,6 +437,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                   onDeleteAll: _eraseAll,
                                   ramadanHubPage: _ramadanHub(deps),
                                   ramadanEntry: _ramadanEntry(deps),
+                                  greetingPage: _greetingPage(deps),
                                   khatmaEntry: _khatmaEntry(deps),
                                   tabRequests: _widgetTabs,
                                   onHomeReturn: _backOnHome,

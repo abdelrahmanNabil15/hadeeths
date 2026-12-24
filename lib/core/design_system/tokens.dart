@@ -196,6 +196,9 @@ abstract final class AppMotion {
   /// The longest allowed: only for a first-time reveal that carries meaning.
   static const emphasis = Duration(milliseconds: 400);
 
+  /// How often a breeze stirs something hanging, like the Ramadan lanterns.
+  static const breeze = Duration(seconds: 11);
+
   /// Things that move or change in place.
   static const standard = Curves.easeInOutCubic;
 

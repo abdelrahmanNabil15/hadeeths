@@ -27,9 +27,11 @@ import 'package:mynewapp/features/adhkar/presentation/pages/adhkar_session_page.
 import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
 import 'package:mynewapp/features/adhkar/presentation/widgets/adhkar_style.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart';
+import 'package:mynewapp/features/greetings/presentation/widgets/greeting_entry.dart';
 import 'package:mynewapp/features/home/domain/sky_timeline.dart';
 import 'package:mynewapp/features/home/presentation/widgets/hadith_calendar_page.dart';
 import 'package:mynewapp/features/home/presentation/widgets/home_sky.dart';
+import 'package:mynewapp/features/home/presentation/widgets/ramadan_lights.dart';
 import 'package:mynewapp/features/home/presentation/widgets/ramadan_start_card.dart';
 import 'package:mynewapp/features/home/presentation/widgets/rolling_clock.dart';
 import 'package:mynewapp/features/home/presentation/widgets/soft_switch.dart';
@@ -50,6 +52,7 @@ import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_moment.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_start_question.dart';
+import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tasbeeh/presentation/pages/tasbeeh_page.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
@@ -81,6 +84,7 @@ class TodayPage extends StatefulWidget {
     this.onChoosePlace,
     this.ramadanEntry,
     this.ramadanMode = false,
+    this.greetingPage,
     this.khatmaEntry,
     this.haptics = const SystemHaptics(),
   });
@@ -93,6 +97,9 @@ class TodayPage extends StatefulWidget {
 
   /// Whether the sky counts to iftar and to the end of suhoor on the days of Ramadan.
   final bool ramadanMode;
+
+  /// The greeting cards, offered in the days around Ramadan and Eid; null when they are not.
+  final WidgetBuilder? greetingPage;
 
   /// The khatma's card; null when it is not offered.
   final Widget? khatmaEntry;
@@ -317,6 +324,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
               maghrib: today[Prayer.maghrib],
               now: now,
             ),
+      decorated: season?.inAtmosphereWindow(today.date) ?? false,
+      eid: season?.isEidNear(today.date) ?? false,
+      dark:
+          now.isBefore(today[Prayer.sunrise]) ||
+          !now.isBefore(today[Prayer.maghrib]),
     );
   }
 
@@ -334,6 +346,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final below = <Widget>[
       if (widget.khatmaEntry != null) widget.khatmaEntry!,
       if (widget.ramadanEntry != null) widget.ramadanEntry!,
+      if (info.decorated && widget.greetingPage != null)
+        GreetingHomeEntry(
+          eid: info.eid,
+          onTap: () => _open(Builder(builder: widget.greetingPage!)),
+        ),
       if (adhkar != null)
         BlocBuilder<AdhkarCubit, AdhkarState>(
           bloc: adhkar,
@@ -403,6 +420,17 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           ),
       children: [
         _Hero(
+          lights:
+              info.decorated &&
+                  context.select<SettingsCubit, bool>(
+                    (settings) => settings.state.ramadanLights,
+                  )
+              ? RamadanLights(
+                  lit: info.dark,
+                  date: _dateLine(context, wallClock, hijri),
+                  haptics: widget.haptics,
+                )
+              : null,
           sky: sky,
           moon: hijri == null ? null : MoonPhase.ofHijriDay(hijri.day),
           headline: _Headline(
@@ -477,6 +505,9 @@ class _Sky {
     this.sky,
     this.ramadan,
     this.startQuestion,
+    this.decorated = false,
+    this.eid = false,
+    this.dark = false,
     this.needsPlace = false,
   });
 
@@ -490,6 +521,9 @@ class _Sky {
       sky = null,
       ramadan = null,
       startQuestion = null,
+      decorated = false,
+      eid = false,
+      dark = false,
       needsPlace = false;
 
   final String? place;
@@ -504,18 +538,30 @@ class _Sky {
 
   /// Which day Ramadan starts, while that is still to be asked.
   final RamadanStartQuestion? startQuestion;
+
+  /// Whether these are the days of Ramadan's decorations.
+  final bool decorated;
+
+  /// From the last day of Ramadan, when people send Eid greetings.
+  final bool eid;
+
+  /// From Maghrib to sunrise, when lights are lit.
+  final bool dark;
   final bool needsPlace;
 }
 
 /// The sky, with the headline in it and the day's card rising over its foot.
 class _Hero extends StatelessWidget {
   const _Hero({
+    required this.lights,
     required this.sky,
     required this.moon,
     required this.headline,
     required this.card,
   });
 
+  /// Ramadan's decorations, hung between the sky and the headline.
+  final Widget? lights;
   final SkyMoment sky;
   final MoonPhase? moon;
   final Widget headline;
@@ -530,6 +576,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final garland = lights == null ? 0 : RamadanLights.garland;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -554,13 +601,14 @@ class _Hero extends StatelessWidget {
                 ),
               ),
             ),
+            if (lights case final lights?) Positioned.fill(child: lights),
             ConstrainedBox(
-              constraints: BoxConstraints(minHeight: top + 340),
+              constraints: BoxConstraints(minHeight: top + garland + 340),
               child: IntrinsicHeight(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.xl,
-                    top + AppSpacing.lg,
+                    top + garland + AppSpacing.lg,
                     AppSpacing.xl,
                     _skyline,
                   ),
@@ -580,6 +628,15 @@ class _Hero extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The weekday and the Hijri date.
+String _dateLine(BuildContext context, DateTime wallClock, HijriDate? hijri) {
+  final l10n = context.l10n;
+  return [
+    weekdayName(l10n, wallClock.weekday),
+    if (hijri != null) hijriDateText(l10n, context.digits, hijri),
+  ].join(context.apiLanguage == 'ar' ? '، ' : ', ');
 }
 
 /// The date and the place over the sky, then the next prayer large, its time and what is left; in
@@ -620,11 +677,7 @@ class _Headline extends StatelessWidget {
       color: soft,
       shadows: shadow,
     );
-    final hijri = info.hijri;
-    final date = [
-      weekdayName(l10n, wallClock.weekday),
-      if (hijri != null) hijriDateText(l10n, digits, hijri),
-    ].join(context.apiLanguage == 'ar' ? '، ' : ', ');
+    final date = _dateLine(context, wallClock, info.hijri);
 
     final moment = info.moment;
     final zone = info.zone;
