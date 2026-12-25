@@ -80,6 +80,16 @@ void main() {
     expect(store.queue, isEmpty);
   });
 
+  test('suras a reciter does not have are not asked for', () async {
+    await cubit.start();
+    library.gate = Completer();
+    cubit.downloadMushaf(97);
+    expect(cubit.state.queue, hasLength(112));
+    expect(cubit.state.isQueued(97, 50), isFalse);
+    cubit.cancel(97);
+    library.gate!.complete();
+  });
+
   test('waits for Wi-Fi unless mobile data is allowed', () async {
     metered = true;
     await cubit.start();

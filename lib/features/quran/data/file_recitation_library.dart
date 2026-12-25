@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/core/integrity/fingerprint.dart';
 import 'package:mynewapp/core/network/quran_content_client.dart';
+import 'package:mynewapp/features/quran/data/mp3_layout.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 class _Kept {
   const _Kept(this.path, this.source, this.bytes);
@@ -22,15 +26,29 @@ class _Kept {
 /// so there is no index that could disagree with the files. A file is written under another name
 /// and renamed once it is whole, so one cut short is never played.
 class FileRecitationLibrary implements RecitationLibrary {
-  FileRecitationLibrary({required this.directory, required this.dio});
+  FileRecitationLibrary({
+    required this.directory,
+    required this.temporary,
+    required this.dio,
+  });
 
   /// The folder to keep them in, out of the device's backups.
   final Future<Directory> Function() directory;
+
+  /// The folder for what is only borrowed; emptied each time the app opens.
+  final Future<Directory> Function() temporary;
   final Dio dio;
 
   static final _name = RegExp(r'^(\d{3})(\d{3})-([0-9a-f]{16})\.mp3$');
 
   final _files = <int, Map<VerseRef, _Kept>>{};
+
+  /// How each long recording is laid out, by its address.
+  final _layouts = <Uri, Future<Mp3Layout>>{};
+
+  /// What was borrowed last, the newest at the end; enough for the verse heard and the next.
+  final _borrowed = <String>[];
+  static const _borrowedAtOnce = 4;
   final _pending = <(int, VerseRef), Future<Uri>>{};
   final _summary = <int, KeptRecitation>{};
   Future<Directory>? _opening;
@@ -41,7 +59,15 @@ class FileRecitationLibrary implements RecitationLibrary {
       '$folder${Platform.pathSeparator}$name';
 
   @override
-  Future<void> open() => _open();
+  Future<void> open() async {
+    await _open();
+    try {
+      final folder = await temporary();
+      if (folder.existsSync()) await folder.delete(recursive: true);
+    } on FileSystemException {
+      // The device empties it when it needs to.
+    }
+  }
 
   Future<Directory> _open() => _opening ??= _read().onError<Object>((e, s) {
     _opening = null;
@@ -113,23 +139,83 @@ class FileRecitationLibrary implements RecitationLibrary {
     });
   }
 
-  Future<Uri> _fetch(int reciterId, VerseRef verse, Uri source) async {
-    final List<int> bytes;
+  @override
+  Future<Uri> borrow(int reciterId, VerseRef verse, Uri source) async {
+    final bytes = await _load(source);
+    try {
+      final folder = await temporary();
+      await folder.create(recursive: true);
+      final path = _join(
+        folder.path,
+        '$reciterId-${verse.sura}-${verse.verse}-${_source(source)}.mp3',
+      );
+      await File(path).writeAsBytes(bytes, flush: true);
+      _borrowed
+        ..remove(path)
+        ..add(path);
+      while (_borrowed.length > _borrowedAtOnce) {
+        await _delete(_borrowed.removeAt(0));
+      }
+      return Uri.file(path);
+    } on FileSystemException {
+      throw const RecitationStorageException();
+    }
+  }
+
+  Future<List<int>> _load(Uri source) async {
+    final piece = AudioPiece.of(source);
+    if (piece == null) return _get(source);
+    final layout = await (_layouts[piece.file] ??= _layout(piece.file));
+    final (first, last) = layout.range(piece.from, piece.to);
+    final sound = layout.whole(await _get(piece.file, first, last));
+    if (sound.isEmpty) throw const Failure(FailureKind.notFound);
+    return sound;
+  }
+
+  Future<Mp3Layout> _layout(Uri file) async {
+    try {
+      const enough = 16 * 1024;
+      var head = await _get(file, 0, enough - 1);
+      final tag = Mp3Layout.tagLength(head);
+      head = tag + enough ~/ 4 > head.length
+          ? await _get(file, tag, tag + enough - 1)
+          : head.sublist(tag);
+      return Mp3Layout.read(head, offset: tag) ??
+          (throw const Failure(FailureKind.notFound));
+    } on Object {
+      unawaited(_layouts.remove(file));
+      rethrow;
+    }
+  }
+
+  /// All of [source], or its bytes from [first] to [last].
+  Future<Uint8List> _get(Uri source, [int? first, int? last]) async {
     try {
       final response = await dio.getUri<List<int>>(
         source,
-        options: Options(responseType: ResponseType.bytes),
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {if (first != null) 'Range': 'bytes=$first-$last'},
+        ),
       );
-      bytes = response.data ?? const [];
+      final bytes = response.data ?? const [];
       final expected = int.tryParse(
         response.headers.value(Headers.contentLengthHeader) ?? '',
       );
       if (bytes.isEmpty || expected != null && expected != bytes.length) {
         throw const Failure(FailureKind.noConnection);
       }
+      if (first != null && response.statusCode != HttpStatus.partialContent) {
+        throw const Failure(FailureKind.server);
+      }
+      return Uint8List.fromList(bytes);
     } on DioException catch (e) {
       throw QuranContentClient.mapDioException(e);
     }
+  }
+
+  Future<Uri> _fetch(int reciterId, VerseRef verse, Uri source) async {
+    final bytes = await _load(source);
     try {
       final root = await _open();
       final folder = Directory(_join(root.path, '$reciterId'));

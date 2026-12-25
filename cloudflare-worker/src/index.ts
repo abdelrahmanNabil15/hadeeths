@@ -300,6 +300,24 @@ const ROUTES: Array<{
     pattern: /^\/recitations\/([^/]+)\/ayah\/(\d+:\d+)$/,
     handle: (env, qfEnv, m) => forward(env, qfEnv, `/recitations/${m[1]}/by_ayah/${m[2]}`),
   },
+  // Reciters recorded a sura at a time, and one such sura with the time of each of its verses.
+  {
+    pattern: /^\/editions\/sura-recitations$/,
+    handle: (env, qfEnv) => forward(env, qfEnv, "/resources/chapter_reciters", {language: "en"}),
+  },
+  {
+    pattern: /^\/sura-recitations\/(\d+)\/(\d+)$/,
+    handle: async (env, qfEnv, m) => {
+      const upstream = await forward(env, qfEnv, `/chapter_recitations/${m[1]}/${m[2]}`, {
+        segments: "true",
+      });
+      if (!upstream.ok) return upstream;
+      // Times of single words are most of the answer, and the app does not use them.
+      const body = (await upstream.json()) as {audio_file?: {timestamps?: Array<{segments?: unknown}>}};
+      for (const timestamp of body.audio_file?.timestamps ?? []) delete timestamp.segments;
+      return jsonResponse(200, body);
+    },
+  },
   // A whole sura's recordings, for downloads: one request for up to 50 verses instead of one each.
   {
     pattern: /^\/recitations\/(\d+)\/chapter\/(\d+)$/,

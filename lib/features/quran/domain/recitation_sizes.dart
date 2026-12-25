@@ -1,3 +1,5 @@
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+
 /// How large the recordings are, before they are downloaded: an estimate, to choose by.
 abstract final class RecitationSizes {
   /// Verses in each sura, from the first.
@@ -253,12 +255,19 @@ abstract final class RecitationSizes {
     10: 1002,
     11: 1615,
     12: 2727,
+    97: 1460,
+    161: 753,
   };
 
   static const suras = 114;
   static const allVerses = 6236;
 
   static int versesIn(int sura) => _verses[sura - 1];
+
+  /// All the verses to be had from [reciterId].
+  static int versesOf(int reciterId) => SuraRecitations.missing(
+    reciterId,
+  ).fold(allVerses, (sum, sura) => sum - versesIn(sura));
 
   /// In bytes; null for a reciter who was not measured.
   static int? mushaf(int reciterId) {

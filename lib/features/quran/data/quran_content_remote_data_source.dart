@@ -6,6 +6,7 @@ import 'package:mynewapp/core/network/quran_content_endpoints.dart';
 import 'package:mynewapp/features/quran/data/quran_content_dtos.dart';
 import 'package:mynewapp/features/quran/domain/qiraat.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 abstract interface class QuranContentRemoteDataSource {
   /// All methods throw a `Failure` on any error.
@@ -89,13 +90,49 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
   }
 
   @override
-  Future<List<ReciterDto>> fetchReciters() {
+  Future<List<ReciterDto>> fetchReciters() async {
     const query = <String, dynamic>{};
-    return _fetcher.fetch(
+    final suraReciters = _fetchSuraReciters();
+    final reciters = await _fetcher.fetch(
       key: CachedFetcher.keyFor(recitationEditionsPath, query),
       policy: editionsPolicy,
       load: () => _client.get(recitationEditionsPath, query),
       parse: (data) => parseResponse(() => recitersFromJson(data)),
+    );
+    return [...reciters, ...await suraReciters];
+  }
+
+  /// None when they cannot be had: the others are still worth showing.
+  Future<List<ReciterDto>> _fetchSuraReciters() async {
+    const query = <String, dynamic>{};
+    try {
+      return await _fetcher.fetch(
+        key: CachedFetcher.keyFor(suraReciterEditionsPath, query),
+        policy: editionsPolicy,
+        load: () => _client.get(suraReciterEditionsPath, query),
+        parse: (data) => parseResponse(() => suraRecitersFromJson(data)),
+      );
+    } on Failure {
+      return const [];
+    }
+  }
+
+  Future<Map<String, Uri>> _fetchSuraRecitation(int reciterId, int sura) async {
+    if (SuraRecitations.missing(reciterId).contains(sura)) {
+      throw const Failure(FailureKind.notFound);
+    }
+    final path = suraRecitationPath(reciterId, sura);
+    const query = <String, dynamic>{};
+    return _fetcher.fetch(
+      key: CachedFetcher.keyFor(path, query),
+      policy: contentPolicy,
+      load: () => _client.get(path, query),
+      parse: (data) => parseResponse(
+        () => suraRecitationFromJson(
+          data,
+          shift: SuraRecitations.shift(reciterId, sura),
+        ),
+      ),
     );
   }
 
@@ -133,7 +170,12 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
   Future<Uri> fetchRecitationAudioUrl({
     required int reciterId,
     required String verseKey,
-  }) {
+  }) async {
+    if (SuraRecitations.has(reciterId)) {
+      final sura = int.parse(verseKey.split(':').first);
+      final verses = await _fetchSuraRecitation(reciterId, sura);
+      return verses[verseKey] ?? (throw const Failure(FailureKind.notFound));
+    }
     final path = recitationByAyahPath(reciterId, verseKey);
     const query = <String, dynamic>{};
     return _fetcher.fetch(
@@ -149,6 +191,9 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
     required int reciterId,
     required int sura,
   }) async {
+    if (SuraRecitations.has(reciterId)) {
+      return _fetchSuraRecitation(reciterId, sura);
+    }
     final path = recitationByChapterPath(reciterId, sura);
     final all = <String, Uri>{};
     int? page = 1;

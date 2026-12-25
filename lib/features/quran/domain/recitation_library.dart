@@ -37,6 +37,10 @@ abstract interface class RecitationLibrary {
   /// cannot be had, or a [RecitationStorageException] when it cannot be stored.
   Future<Uri> keep(int reciterId, VerseRef verse, Uri source);
 
+  /// The same, to be heard now and not kept: [source] is a part of a longer recording, and only
+  /// that part is fetched.
+  Future<Uri> borrow(int reciterId, VerseRef verse, Uri source);
+
   Future<void> removeVerse(int reciterId, VerseRef verse);
 
   /// Removes [sura], or everything of the reciter.

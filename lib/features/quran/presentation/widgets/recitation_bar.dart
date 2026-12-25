@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
+import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/glass_capsule.dart';
@@ -123,7 +124,9 @@ class RecitationBar extends StatelessWidget {
                                       ),
                                       if (failure != null)
                                         Text(
-                                          failureMessage(l10n, failure),
+                                          failure.kind == FailureKind.notFound
+                                              ? l10n.quranReciterNoRecording
+                                              : failureMessage(l10n, failure),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: type.meta.copyWith(

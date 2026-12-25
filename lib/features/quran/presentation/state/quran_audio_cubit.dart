@@ -7,6 +7,7 @@ import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 enum AudioPlaybackStatus { idle, loading, playing, paused, failure }
 
@@ -169,7 +170,34 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
   Future<Result<Uri>> _find(VerseRef verse) async {
     final kept = _library?.find(_reciterId!, verse);
     if (kept != null) return Success(kept);
-    return _repository.recitationAudioUrl(reciterId: _reciterId!, verse: verse);
+    final reciterId = _reciterId!;
+    final found = await _repository.recitationAudioUrl(
+      reciterId: reciterId,
+      verse: verse,
+    );
+    return switch (found) {
+      Success(:final value) when AudioPiece.of(value) != null => Result.guard(
+        () => _piece(reciterId, verse, value),
+      ),
+      _ => found,
+    };
+  }
+
+  /// A verse out of a recording of its whole sura: only its part is fetched, then played from the
+  /// device.
+  Future<Uri> _piece(int reciterId, VerseRef verse, Uri source) async {
+    final library = _library;
+    if (library == null) throw const Failure(FailureKind.notFound);
+    if (_keepListened?.call() ?? false) {
+      try {
+        final file = await library.keep(reciterId, verse, source);
+        _onKept?.call();
+        return file;
+      } on RecitationStorageException {
+        // Heard without being kept.
+      }
+    }
+    return library.borrow(reciterId, verse, source);
   }
 
   /// Keeps [verse], when the user chose to; returns where to play it from.
@@ -190,7 +218,7 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
     }
   }
 
-  Future<void> _start(VerseRef verse) async {
+  Future<void> _start(VerseRef verse, {bool replaced = false}) async {
     final request = ++_request;
     bool stale() => isClosed || request != _request;
     emit(state._now(AudioPlaybackStatus.loading, verse: verse));
@@ -204,12 +232,12 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
         } on Object {
           if (stale()) return;
           _urls.clear();
-          if (value.isScheme('file')) {
+          if (value.isScheme('file') && !replaced) {
             // The file is damaged: the source has it whole.
             await _library?.removeVerse(_reciterId!, verse);
             _onKept?.call();
             if (stale()) return;
-            return _start(verse);
+            return _start(verse, replaced: true);
           }
           emit(
             state._now(

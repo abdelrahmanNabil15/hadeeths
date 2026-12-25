@@ -28,6 +28,8 @@ class ReciterLook {
     ReciterLook._(Color(0xFFA5503B), Color(0xFF451A10), 10),
     ReciterLook._(Color(0xFF4D6675), Color(0xFF1A2830), 16),
     ReciterLook._(Color(0xFF8C4270), Color(0xFF381329), 12),
+    ReciterLook._(Color(0xFF85752F), Color(0xFF352D0E), 8),
+    ReciterLook._(Color(0xFF7A5148), Color(0xFF2E1A15), 16),
   ];
 
   static ReciterLook at(int place) => _all[place % _all.length];

@@ -1326,6 +1326,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranVerseDownloading => 'Downloading the verse';
 
   @override
+  String get quranReciterNoRecording =>
+      'This reciter has no recording of this here. Choose another reciter.';
+
+  @override
+  String quranReciterMissing(String suras) {
+    return 'Not available from this reciter: $suras';
+  }
+
+  @override
   String get quranDownloads => 'Downloads';
 
   @override

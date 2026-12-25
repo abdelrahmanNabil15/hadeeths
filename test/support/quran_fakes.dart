@@ -263,8 +263,11 @@ class FakeQuranContentRepository implements QuranContentRepository {
     recitationCalls++;
     return failRecitation
         ? const Err(Failure(FailureKind.server))
-        : Success(placeholderRecitationUrl(reciterId, verse));
+        : Success((verseUrl ?? placeholderRecitationUrl)(reciterId, verse));
   }
+
+  /// Where a verse is, when it is not a file of its own.
+  Uri Function(int reciterId, VerseRef verse)? verseUrl;
 
   /// Null as long as the proxy has no route for a whole sura.
   Map<VerseRef, Uri> Function(int reciterId, int sura)? suraUrls;
@@ -437,6 +440,16 @@ class FakeRecitationLibrary implements RecitationLibrary {
     if (failure case final failure?) throw failure;
     files[(reciterId, verse)] = source;
     return file(reciterId, verse);
+  }
+
+  /// What was asked for only to be heard.
+  final borrowed = <Uri>[];
+
+  @override
+  Future<Uri> borrow(int reciterId, VerseRef verse, Uri source) async {
+    if (failure case final failure?) throw failure;
+    borrowed.add(source);
+    return Uri.file('/borrowed/$reciterId/$verse.mp3', windows: false);
   }
 
   @override

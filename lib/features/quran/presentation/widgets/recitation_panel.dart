@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
+import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/core/format/clock_format.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
@@ -153,7 +154,9 @@ class _RecitationPanel extends StatelessWidget {
                         ),
                         if (state.failure case final failure?) ...[
                           Text(
-                            failureMessage(l10n, failure),
+                            failure.kind == FailureKind.notFound
+                                ? l10n.quranReciterNoRecording
+                                : failureMessage(l10n, failure),
                             textAlign: TextAlign.center,
                             style: type.meta.copyWith(color: SkyGlass.ink),
                           ),

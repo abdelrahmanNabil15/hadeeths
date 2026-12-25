@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 
 import '../../support/quran_fakes.dart';
@@ -50,6 +51,36 @@ void main() {
       final cubit = await play(keep: true);
       expect(player.prepared.single, placeholderRecitationUrl(1, two));
       expect(cubit.state.status, AudioPlaybackStatus.playing);
+    });
+
+    group('out of a recording of the whole sura', () {
+      setUp(() {
+        repo.verseUrl = (id, verse) => AudioPiece(
+          Uri.parse('https://x.test/1.mp3'),
+          verse.verse * 1000,
+          verse.verse * 1000 + 900,
+        ).address;
+      });
+
+      test('only the part of the verse is fetched, then played', () async {
+        final cubit = await play(keep: false);
+        expect(player.playedUrls.single.path, '/borrowed/1/1:1.mp3');
+        expect(library.borrowed, hasLength(2));
+        expect(library.files, isEmpty);
+        expect(cubit.state.status, AudioPlaybackStatus.playing);
+      });
+
+      test('it is kept when the user chose so', () async {
+        await play(keep: true);
+        expect(library.files, hasLength(2));
+        expect(library.borrowed, isEmpty);
+      });
+
+      test('one that will not play fails instead of trying forever', () async {
+        player.failPlay = true;
+        final cubit = await play(keep: true);
+        expect(cubit.state.status, AudioPlaybackStatus.failure);
+      });
     });
 
     test('a damaged file gives way to the source', () async {

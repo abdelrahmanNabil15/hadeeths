@@ -9,6 +9,7 @@ import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
 import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 enum DownloadStatus {
   /// Nothing left to download.
@@ -140,7 +141,9 @@ class RecitationDownloadsCubit extends Cubit<RecitationDownloadsState> {
 
   void downloadMushaf(int reciterId) => _add([
     for (var sura = 1; sura <= RecitationSizes.suras; sura++)
-      if (!state.isWhole(reciterId, sura)) RecitationJob(reciterId, sura),
+      if (!state.isWhole(reciterId, sura) &&
+          !SuraRecitations.missing(reciterId).contains(sura))
+        RecitationJob(reciterId, sura),
   ]);
 
   /// A single verse goes before the suras waiting.
@@ -346,7 +349,8 @@ class RecitationDownloadsCubit extends Cubit<RecitationDownloadsState> {
     final ids = {for (final reciter in reciters.value) reciter.id};
     if (ids.isEmpty) return;
     for (final MapEntry(key: id, value: kept) in library.kept.entries) {
-      if (!ids.contains(id)) {
+      // The list of the ones recorded by sura may be out of reach on its own.
+      if (!ids.contains(id) && !SuraRecitations.has(id)) {
         await remove(id);
         continue;
       }

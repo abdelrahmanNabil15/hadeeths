@@ -14,6 +14,8 @@ abstract final class ReciterNames {
     ),
     'saudashshuraym': ('سعود الشريم', 'Saud ash-Shuraym'),
     'mohamedaltablawi': ('محمد الطبلاوي', 'Mohamed al-Tablawi'),
+    'yasseraddussary': ('ياسر الدوسري', 'Yasser ad-Dussary'),
+    'khalifahaltunaiji': ('خليفة الطنيجي', 'Khalifah al-Tunaiji'),
   };
 
   static (String, String)? _find(String name) =>

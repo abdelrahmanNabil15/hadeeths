@@ -178,6 +178,66 @@ void main() {
       expect('${urls['2:2']}', 'https://audio.qurancdn.com/A/mp3/2.mp3');
     });
 
+    test('reciters recorded by sura are added to the others', () async {
+      Object? sura = {
+        'reciters': [
+          {'id': 97, 'name': 'Yasser ad-Dussary'},
+        ],
+      };
+      final (client, _) = fakeQuranContentClient(
+        (o, n) async => o.path == 'editions/recitations'
+            ? jsonResponse({
+                'recitations': [
+                  {'id': 7, 'reciter_name': 'A'},
+                ],
+              })
+            : sura == null
+            ? jsonResponse({'error': 'no such route'}, 404)
+            : jsonResponse(sura),
+      );
+      final source = HttpQuranContentRemoteDataSource(
+        client,
+        uncachedFetcher(),
+      );
+      expect((await source.fetchReciters()).map((r) => r.id), [7, 97]);
+      sura = null;
+      expect((await source.fetchReciters()).map((r) => r.id), [7]);
+    });
+
+    test('their verses come from the one answer for the sura', () async {
+      final (client, adapter) = fakeQuranContentClient(
+        (o, n) async => jsonResponse({
+          'audio_file': {
+            'audio_url': 'https://x.test/112.mp3',
+            'timestamps': [
+              {'verse_key': '112:1', 'timestamp_from': 0, 'timestamp_to': 9},
+            ],
+          },
+        }),
+      );
+      final source = HttpQuranContentRemoteDataSource(
+        client,
+        uncachedFetcher(),
+      );
+      final url = await source.fetchRecitationAudioUrl(
+        reciterId: 97,
+        verseKey: '112:1',
+      );
+      expect('$url', 'https://x.test/112.mp3#t=0-9');
+      expect(adapter.requests.single.path, 'sura-recitations/97/112');
+      final notFound = throwsA(
+        isA<Failure>().having((f) => f.kind, 'kind', FailureKind.notFound),
+      );
+      await expectLater(
+        source.fetchSuraAudioUrls(reciterId: 97, sura: 50),
+        notFound,
+      );
+      await expectLater(
+        source.fetchRecitationAudioUrl(reciterId: 97, verseKey: '112:9'),
+        notFound,
+      );
+    });
+
     test('nothing of the source is kept for more than a week', () {
       const policy = HttpQuranContentRemoteDataSource.contentPolicy;
       expect(policy.fresh, lessThanOrEqualTo(const Duration(days: 7)));

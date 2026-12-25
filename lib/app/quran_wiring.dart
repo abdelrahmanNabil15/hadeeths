@@ -83,6 +83,9 @@ RecitationLibrary buildRecitationLibrary(
     '${await device.unbackedFolder() ?? support.path}'
     '${Platform.pathSeparator}recitations',
   ),
+  temporary: () async => Directory(
+    '${Directory.systemTemp.path}${Platform.pathSeparator}recitations',
+  ),
   dio: Dio(
     BaseOptions(
       connectTimeout: const Duration(seconds: 15),

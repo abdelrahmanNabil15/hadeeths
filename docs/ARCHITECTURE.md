@@ -410,6 +410,11 @@ listened to when the user turned that on.
 - Without the "Download over mobile data" switch, a metered connection makes it wait.
 - The proxy's `recitations/:id/chapter/:sura` route lists 50 verses in one request. Until it is deployed the app asks for each
   verse, which is 6,236 requests for a mushaf against the Worker's free 100,000 a day: deploy it before the feature is released.
+- Some reciters (`SuraRecitations`) are recorded a sura at a time. The source says when each verse starts and ends; the address of a
+  verse is then the file's with `#t=<from>-<to>` in milliseconds (`AudioPiece`), and `FileRecitationLibrary` asks the server for that
+  part only (`Mp3Layout`, one bitrate throughout) and keeps or borrows it as a file of its own. So playing, downloading and deleting work
+  as for the others. Their times were compared with the sound on 2026-12-25, and suras where the two disagree are left out: do the same
+  before adding a reciter. They show up only once the proxy's `editions/sura-recitations` route is deployed.
 - "Delete all my data" removes the files, the queue and the choices.
 
 ## Share as image (Phase 3G-1)

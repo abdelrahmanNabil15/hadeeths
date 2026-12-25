@@ -1330,6 +1330,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranVerseDownloading => 'جارٍ تحميل الآية';
 
   @override
+  String get quranReciterNoRecording =>
+      'لا يوجد تسجيل لهذا الموضع بصوت هذا القارئ. اختر قارئًا آخر.';
+
+  @override
+  String quranReciterMissing(String suras) {
+    return 'غير متاح بصوت هذا القارئ: $suras';
+  }
+
+  @override
   String get quranDownloads => 'التحميلات';
 
   @override

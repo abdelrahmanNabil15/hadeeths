@@ -2342,6 +2342,18 @@ abstract class AppLocalizations {
   /// **'جارٍ تحميل الآية'**
   String get quranVerseDownloading;
 
+  /// No description provided for @quranReciterNoRecording.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد تسجيل لهذا الموضع بصوت هذا القارئ. اختر قارئًا آخر.'**
+  String get quranReciterNoRecording;
+
+  /// No description provided for @quranReciterMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح بصوت هذا القارئ: {suras}'**
+  String quranReciterMissing(String suras);
+
   /// No description provided for @quranDownloads.
   ///
   /// In ar, this message translates to:

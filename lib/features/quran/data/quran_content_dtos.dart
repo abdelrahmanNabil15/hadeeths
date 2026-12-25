@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:mynewapp/core/json/json_helpers.dart';
 import 'package:mynewapp/features/quran/domain/qiraat.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 String? _asNullableString(Object? value) =>
     value == null ? null : asString(value);
@@ -110,6 +113,56 @@ List<ReciterDto> recitersFromJson(Object? data) {
   return [
     for (final entry in list) ReciterDto.fromJson(asMap(entry, 'reciter')),
   ];
+}
+
+/// Parses `{"reciters": [{"id", "name", "style": {"name"}}]}` (`/resources/chapter_reciters`),
+/// leaving out the ones whose verses cannot be told apart (see [SuraRecitations]).
+List<ReciterDto> suraRecitersFromJson(Object? data) {
+  final map = asMap(data, 'sura reciters');
+  return [
+    for (final entry in asList(map['reciters'], 'reciters'))
+      if (asMap(entry, 'reciter') case final json
+          when SuraRecitations.has(asInt(json['id'], 0)))
+        ReciterDto(
+          id: asInt(json['id'], 0),
+          name: asString(json['name']),
+          style: json['style'] == null
+              ? null
+              : _asNullableString(asMap(json['style'], 'style')['name']),
+        ),
+  ];
+}
+
+/// Parses `{"audio_file": {"audio_url", "timestamps": [{"verse_key", "timestamp_from",
+/// "timestamp_to"}]}}` (`/chapter_recitations/:id/:sura`): where each verse is in the sura's file,
+/// by verse key. A verse goes on until the next begins, so the pause after it is heard too.
+Map<String, Uri> suraRecitationFromJson(Object? data, {int shift = 0}) {
+  const longestPause = 1000;
+  final file = asMap(asMap(data, 'recitation')['audio_file'], 'audio file');
+  final url = _audioUrl(asString(file['audio_url']));
+  final verses = [
+    for (final entry in asList(file['timestamps'], 'timestamps'))
+      if (asMap(entry, 'timestamp') case final json)
+        (
+          key: asString(json['verse_key']),
+          from: asInt(json['timestamp_from'], -1),
+          to: asInt(json['timestamp_to'], -1),
+        ),
+  ];
+  if (verses.isEmpty) throw const FormatException('a recitation with no times');
+  final pieces = <String, Uri>{};
+  for (final (i, verse) in verses.indexed) {
+    var to = verse.to;
+    if (i + 1 < verses.length) {
+      to = verses[i + 1].from.clamp(0, verse.to + longestPause) + shift;
+    }
+    final from = math.max(0, verse.from + shift);
+    if (verse.from < 0 || to <= from) {
+      throw FormatException('no time for ${verse.key}');
+    }
+    pieces[verse.key] = AudioPiece(url, from, to).address;
+  }
+  return pieces;
 }
 
 // --- Per-ayah content ---

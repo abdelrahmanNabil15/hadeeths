@@ -10,6 +10,7 @@ import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/switch_row.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
@@ -144,6 +145,12 @@ class ReciterDownloadsPage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final downloads = context.read<RecitationDownloadsCubit?>()!;
     final (first, second) = reciterNames(context, reciter.name);
+    final without = SuraRecitations.missing(reciter.id);
+    final missing = [for (final sura in without) suraName(context, sura)];
+    final suras = [
+      for (var sura = 1; sura <= RecitationSizes.suras; sura++)
+        if (!without.contains(sura)) sura,
+    ];
     return BlocBuilder<RecitationDownloadsCubit, RecitationDownloadsState>(
       bloc: downloads,
       builder: (context, state) {
@@ -194,6 +201,21 @@ class ReciterDownloadsPage extends StatelessWidget {
                     state: state,
                     downloads: downloads,
                   ),
+                  if (missing.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      l10n.quranReciterMissing(
+                        missing.join(context.apiLanguage == 'ar' ? '، ' : ', '),
+                      ),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: AppFonts.ui,
+                        fontSize: AppTextSize.meta,
+                        height: 1.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.xl),
                   Semantics(
                     header: true,
@@ -222,7 +244,7 @@ class ReciterDownloadsPage extends StatelessWidget {
               sliver: SliverPadding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 sliver: SliverList.separated(
-                  itemCount: RecitationSizes.suras,
+                  itemCount: suras.length,
                   separatorBuilder: (_, _) => Divider(
                     height: AppBorders.hairline,
                     thickness: AppBorders.hairline,
@@ -231,7 +253,7 @@ class ReciterDownloadsPage extends StatelessWidget {
                   ),
                   itemBuilder: (context, i) => _SuraRow(
                     reciterId: reciter.id,
-                    sura: i + 1,
+                    sura: suras[i],
                     color: look.light,
                     state: state,
                     downloads: downloads,
@@ -308,7 +330,7 @@ class _Mushaf extends StatelessWidget {
     final size = RecitationSizes.mushaf(reciter.id);
     final color = Color.lerp(look.light, look.deep, 0.35)!;
 
-    if (kept.total >= RecitationSizes.allVerses) {
+    if (kept.total >= RecitationSizes.versesOf(reciter.id)) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

@@ -22,4 +22,9 @@ String recitationByAyahPath(int recitationId, String verseKey) =>
 String recitationByChapterPath(int recitationId, int sura) =>
     'recitations/$recitationId/chapter/$sura';
 
+/// Reciters recorded a sura at a time, and one such sura with the time of each verse in it.
+const suraReciterEditionsPath = 'editions/sura-recitations';
+String suraRecitationPath(int reciterId, int sura) =>
+    'sura-recitations/$reciterId/$sura';
+
 String qiraatMatrixPath(String verseKey) => 'qiraat/matrix/ayah/$verseKey';

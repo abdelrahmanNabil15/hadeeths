@@ -42,6 +42,7 @@ void main() {
 
   FileRecitationLibrary library() => FileRecitationLibrary(
     directory: () async => root,
+    temporary: () async => Directory('${root.path}-borrowed'),
     dio: Dio()..httpClientAdapter = server,
   );
 
