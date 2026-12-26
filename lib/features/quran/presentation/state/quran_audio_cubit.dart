@@ -129,6 +129,8 @@ class QuranAudioCubit extends Cubit<QuranAudioState> {
   late final StreamSubscription<Duration> _positionSub;
   late final StreamSubscription<Duration?> _durationSub;
 
+  /// Whose recitation is playing, or was last asked for.
+  int? get reciterId => _reciterId;
   int? _reciterId;
   int _firstVerse = 1;
   int _lastVerse = 1;

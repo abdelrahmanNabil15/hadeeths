@@ -8,6 +8,7 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/glass_panel.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/recitation_bar.dart';
@@ -47,9 +48,9 @@ class _RecitationPanel extends StatelessWidget {
     final digits = context.digits;
     final type = AppTypography.of(context);
     final cubit = context.read<QuranAudioCubit>();
-    final reciter = context.select(
-      (SettingsCubit c) => c.state.quranReciterName,
-    );
+    final reciter =
+        SuraRecitations.of(cubit.reciterId ?? 0)?.latin ??
+        context.select((SettingsCubit c) => c.state.quranReciterName);
     final quiet = SkyGlass.ink.withValues(alpha: 0.82);
 
     Widget choice(String title, Widget segments, {String? note}) => Column(

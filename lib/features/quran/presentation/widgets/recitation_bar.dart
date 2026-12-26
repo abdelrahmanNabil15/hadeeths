@@ -11,6 +11,7 @@ import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/glass_capsule.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/recitation_panel.dart';
@@ -46,9 +47,9 @@ class RecitationBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final type = AppTypography.of(context);
     final failure = state.failure;
-    final reciter = context.select(
-      (SettingsCubit c) => c.state.quranReciterName,
-    );
+    final reciter =
+        SuraRecitations.of(cubit.reciterId ?? 0)?.latin ??
+        context.select((SettingsCubit c) => c.state.quranReciterName);
     final open = l10n.quranAudioOptions;
     void openPanel() =>
         showRecitationPanel(context, cubit, onChooseReciter: onChooseReciter);
