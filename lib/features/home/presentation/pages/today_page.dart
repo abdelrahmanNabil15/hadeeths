@@ -472,7 +472,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final part in below) ...[
-                  const SizedBox(height: AppSpacing.xl),
+                  // The preparation entry comes with its own gap: it is empty most of the year.
+                  if (!identical(part, widget.ramadanEntry))
+                    const SizedBox(height: AppSpacing.xl),
                   part,
                 ],
               ],

@@ -362,6 +362,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreAppHeading => 'The app';
 
   @override
+  String get moreRamadanHeading => 'Ramadan';
+
+  @override
   String get moreTasbeehBlurb => 'Count, with or without a target';
 
   @override

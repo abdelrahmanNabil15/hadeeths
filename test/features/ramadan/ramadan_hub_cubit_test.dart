@@ -37,7 +37,8 @@ void main() {
     clock: clock,
     bag: bag ?? SqliteBagRepository(database.db, clock: clock),
     qada: withQada ? SqliteQadaRepository(database.db, clock: clock) : null,
-    facts: (_) async => (daysToRamadan: days, inShaban: shaban),
+    facts: (_) async =>
+        (daysToRamadan: days, inShaban: shaban, inRamadan: false),
   );
 
   test('starts without a snapshot, then reads each item', () async {

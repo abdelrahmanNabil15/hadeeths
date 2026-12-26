@@ -49,7 +49,7 @@ class AppShell extends StatefulWidget {
     this.adhkar,
     this.favorites,
     this.onDeleteAll,
-    this.ramadanHubPage,
+    this.ramadanSection,
     this.ramadanEntry,
     this.greetingPage,
     this.khatmaEntry,
@@ -84,8 +84,8 @@ class AppShell extends StatefulWidget {
   /// Deletes everything the app keeps about the user.
   final Future<bool> Function()? onDeleteAll;
 
-  /// The Ramadan preparation hub, when the preparation set is on: "More" lists it.
-  final WidgetBuilder? ramadanHubPage;
+  /// What "More" lists for Ramadan, when the preparation set is on.
+  final Widget? ramadanSection;
 
   /// The preparation entry on Home (card and row), when the preparation set is on.
   final Widget? ramadanEntry;
@@ -373,7 +373,7 @@ class _AppShellState extends State<AppShell> {
       adhkarProgress: _adhkar,
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
-      ramadanHubPage: widget.ramadanHubPage,
+      ramadanSection: widget.ramadanSection,
       ramadanLights: widget.features.ramadanMode,
     ),
   };

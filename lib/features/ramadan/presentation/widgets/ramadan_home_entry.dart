@@ -16,10 +16,12 @@ import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.dart';
+import 'package:mynewapp/features/ramadan/presentation/widgets/reload_on_show.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
-/// What Home shows for the preparation: a small row to the hub at all times, and from 1 Shaban
-/// until Ramadan a big card that starts the bag, while the bag has not been started.
+/// What Home shows for the preparation, from 1 Shaban until Ramadan starts: a small row to the
+/// hub, and a big card that starts the bag while it has not been started. Nothing at other times,
+/// not even the gap above it.
 class RamadanHomeEntry extends StatefulWidget {
   const RamadanHomeEntry({
     super.key,
@@ -42,13 +44,17 @@ class RamadanHomeEntry extends StatefulWidget {
   State<RamadanHomeEntry> createState() => _RamadanHomeEntryState();
 }
 
-class _RamadanHomeEntryState extends State<RamadanHomeEntry> {
+class _RamadanHomeEntryState extends State<RamadanHomeEntry>
+    with WidgetsBindingObserver, ReloadOnShow {
   late final RamadanHubCubit _cubit = RamadanHubCubit(
     clock: widget.clock,
     bag: widget.bag,
     qada: widget.qada,
     facts: widget.facts,
-  )..load();
+  );
+
+  @override
+  void reload() => _cubit.load();
 
   @override
   void dispose() {
@@ -66,10 +72,13 @@ class _RamadanHomeEntryState extends State<RamadanHomeEntry> {
     return BlocBuilder<RamadanHubCubit, RamadanHubSnapshot?>(
       bloc: _cubit,
       builder: (context, snapshot) {
-        if (snapshot == null) return const SizedBox.shrink();
+        if (snapshot == null || !snapshot.preparing) {
+          return const SizedBox.shrink();
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SizedBox(height: AppSpacing.xl),
             if (snapshot.showHomeCard) ...[
               _BigCard(onTap: () => _open(widget.bagPage)),
               const SizedBox(height: AppSpacing.md),

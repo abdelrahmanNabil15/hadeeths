@@ -69,7 +69,7 @@ void main() {
     clock: clock,
     bag: bag,
     qada: qada,
-    facts: (_) async => (daysToRamadan: days, inShaban: true),
+    facts: (_) async => (daysToRamadan: days, inShaban: true, inRamadan: false),
     bagPage: (_) => stub('BAG PAGE'),
     qadaPage: (_) => stub('QADA PAGE'),
     imsakiyaPage: (_) => stub('IMSAKIYA PAGE'),
@@ -82,7 +82,8 @@ void main() {
           clock: clock,
           bag: bag,
           qada: qada,
-          facts: (_) async => (daysToRamadan: 19, inShaban: true),
+          facts: (_) async =>
+              (daysToRamadan: 19, inShaban: true, inRamadan: false),
           hubPage: (_) => stub('HUB PAGE'),
           bagPage: (_) => stub('BAG PAGE'),
         ),

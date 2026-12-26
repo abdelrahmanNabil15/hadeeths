@@ -41,12 +41,12 @@ class MorePage extends StatelessWidget {
     this.tasbeeh,
     this.favorites,
     this.onDeleteAll,
-    this.ramadanHubPage,
+    this.ramadanSection,
     this.ramadanLights = false,
   });
 
-  /// Builds the Ramadan preparation hub; null when it is not offered.
-  final WidgetBuilder? ramadanHubPage;
+  /// What Ramadan has here on this day; null when it is not offered.
+  final Widget? ramadanSection;
 
   /// Whether this build decorates Home around Ramadan.
   final bool ramadanLights;
@@ -119,15 +119,10 @@ class MorePage extends StatelessWidget {
               _ToolGrid(tools: tools),
               const SizedBox(height: AppSpacing.xl),
             ],
+            ?ramadanSection,
             SettingsSection(
               title: l10n.moreAppHeading,
               children: [
-                if (ramadanHubPage != null)
-                  SettingsRow(
-                    icon: Icons.nightlight_outlined,
-                    title: l10n.ramadanPrepTitle,
-                    onTap: () => open(Builder(builder: ramadanHubPage!)),
-                  ),
                 SettingsRow(
                   icon: AppIcons.settings,
                   title: l10n.settings,

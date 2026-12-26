@@ -140,8 +140,8 @@ class FeatureFlags {
   /// Ramadan mode on Home and the Ramadan decor, switched on automatically from the Hijri date.
   final bool ramadanMode;
 
-  /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. On Home and under More all
-  /// year, not only before Ramadan.
+  /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. The hub shows from 1 Shaban
+  /// until Ramadan starts, the imsakiya in Ramadan too, and the qada counter all year.
   final bool ramadanPrep;
 
   /// The bottom navigation appears once there is more than the hadith home to switch to.

@@ -9,11 +9,13 @@ import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
+import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
 import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
@@ -59,6 +61,8 @@ AppDependencies testDependencies(
   RiwayaSource? quranRiwayat,
   QuranUserData? quranUserData,
   KhatmaRepository? khatma,
+  BagRepository? bag,
+  QadaRepository? qada,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
   RecitationLibrary? recitations,
@@ -86,6 +90,8 @@ AppDependencies testDependencies(
   quranRiwayat: quranRiwayat,
   quranUserData: quranUserData,
   khatma: khatma,
+  bag: bag,
+  qada: qada,
   quranContent: quranContent,
   quranAudioPlayerFactory: quranAudioPlayerFactory,
   recitations: recitations,
@@ -121,6 +127,8 @@ Future<void> pumpApp(
   RiwayaSource? quranRiwayat,
   QuranUserData? quranUserData,
   KhatmaRepository? khatma,
+  BagRepository? bag,
+  QadaRepository? qada,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
   RecitationLibrary? recitations,
@@ -151,6 +159,8 @@ Future<void> pumpApp(
         quranRiwayat: quranRiwayat,
         quranUserData: quranUserData,
         khatma: khatma,
+        bag: bag,
+        qada: qada,
         quranContent: quranContent,
         quranAudioPlayerFactory: quranAudioPlayerFactory,
         recitations: recitations,

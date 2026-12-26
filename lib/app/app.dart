@@ -41,6 +41,7 @@ import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.
 import 'package:mynewapp/features/ramadan/presentation/pages/imsakiya_page.dart';
 import 'package:mynewapp/features/ramadan/presentation/pages/ramadan_hub_page.dart';
 import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_home_entry.dart';
+import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_more_section.dart';
 import 'package:mynewapp/features/search/domain/search_repository.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -133,7 +134,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   WidgetBuilder? _ramadanHub(AppDependencies deps) => !deps.features.ramadanPrep
       ? null
       : (_) => RamadanHubPage(
-          clock: const SystemClock(),
+          clock: _clockOf(deps),
           bag: deps.bagIfEnabled,
           qada: deps.qadaIfEnabled,
           facts: ramadanFactsFor(deps.prayer),
@@ -156,13 +157,31 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 
+  /// The clock the prayer section reads, so every part agrees on the day.
+  Clock _clockOf(AppDependencies deps) =>
+      deps.prayer?.clock ?? const SystemClock();
+
+  /// Ramadan's rows under More.
+  Widget? _ramadanSection(AppDependencies deps) {
+    final hub = _ramadanHub(deps);
+    if (hub == null) return null;
+    return RamadanMoreSection(
+      clock: _clockOf(deps),
+      facts: ramadanFactsFor(deps.prayer),
+      hubPage: hub,
+      imsakiyaPage: _imsakiyaPage(deps),
+      qadaPage: _qadaPage(deps),
+      greetingPage: _greetingPage(deps),
+    );
+  }
+
   /// The preparation entry on Home; it needs the bag to offer its card.
   Widget? _ramadanEntry(AppDependencies deps) {
     final hub = _ramadanHub(deps);
     final bag = _bagPage(deps);
     if (hub == null || bag == null) return null;
     return RamadanHomeEntry(
-      clock: const SystemClock(),
+      clock: _clockOf(deps),
       bag: deps.bagIfEnabled,
       qada: deps.qadaIfEnabled,
       facts: ramadanFactsFor(deps.prayer),
@@ -452,7 +471,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                   adhkar: deps.adhkar,
                                   favorites: deps.favoritesIfEnabled,
                                   onDeleteAll: _eraseAll,
-                                  ramadanHubPage: _ramadanHub(deps),
+                                  ramadanSection: _ramadanSection(deps),
                                   ramadanEntry: _ramadanEntry(deps),
                                   greetingPage: _greetingPage(deps),
                                   khatmaEntry: _khatmaEntry(deps),

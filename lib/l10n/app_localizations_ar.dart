@@ -358,6 +358,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreAppHeading => 'التطبيق';
 
   @override
+  String get moreRamadanHeading => 'رمضان';
+
+  @override
   String get moreTasbeehBlurb => 'عُدّ بهدف أو بدون هدف';
 
   @override

@@ -740,6 +740,12 @@ abstract class AppLocalizations {
   /// **'التطبيق'**
   String get moreAppHeading;
 
+  /// No description provided for @moreRamadanHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get moreRamadanHeading;
+
   /// No description provided for @moreTasbeehBlurb.
   ///
   /// In ar, this message translates to:

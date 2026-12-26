@@ -34,10 +34,12 @@ class RamadanHubCubit extends Cubit<RamadanHubSnapshot?> {
     }
     int? days;
     var inShaban = false;
+    var inRamadan = false;
     try {
       final f = await facts?.call(DateTime(today.year, today.month, today.day));
       days = f?.daysToRamadan;
       inShaban = f?.inShaban ?? false;
+      inRamadan = f?.inRamadan ?? false;
     } on Object {
       days = null;
     }
@@ -48,6 +50,7 @@ class RamadanHubCubit extends Cubit<RamadanHubSnapshot?> {
         qada: qadaSnapshot,
         daysToRamadan: days,
         inShaban: inShaban,
+        inRamadan: inRamadan,
       ),
     );
   }
