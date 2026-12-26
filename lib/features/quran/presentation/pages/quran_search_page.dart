@@ -13,11 +13,13 @@ import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
+import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/presentation/pages/sura_reader_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/translation_edition_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/riwaya_in_use.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -126,10 +128,14 @@ class _QuranSearchPageState extends State<QuranSearchPage> {
               ),
             Expanded(
               child: _tab == _SearchTab.quran || !offersTranslationSearch
-                  ? _QuranTab(
-                      field: _field,
-                      results: _results,
-                      onChanged: _runOnDevice,
+                  ? RiwayaInUseBuilder(
+                      source: riwayatOf(context.read<QuranCubit>()),
+                      builder: (context, inUse) => _QuranTab(
+                        field: _field,
+                        results: _results,
+                        inUse: inUse,
+                        onChanged: _runOnDevice,
+                      ),
                     )
                   : _TranslationTab(
                       field: _field,
@@ -207,11 +213,13 @@ class _QuranTab extends StatelessWidget {
   const _QuranTab({
     required this.field,
     required this.results,
+    required this.inUse,
     required this.onChanged,
   });
 
   final TextEditingController field;
   final List<Verse> results;
+  final RiwayaInUse inUse;
   final ValueChanged<String> onChanged;
 
   @override
@@ -260,7 +268,7 @@ class _QuranTab extends StatelessWidget {
           ),
         const SizedBox(height: AppSpacing.md),
         for (final verse in results) ...[
-          VerseResultTile(verse: verse, digits: digits),
+          VerseResultTile(verse: verse, digits: digits, inUse: inUse),
           const SizedBox(height: AppSpacing.md),
         ],
       ],
@@ -436,20 +444,30 @@ class _TranslationTab extends StatelessWidget {
   }
 }
 
-/// A verse in a list (search results, bookmarks): where it is, and its text unchanged.
+/// A verse in a list (search results, bookmarks): where it is, and its text unchanged, both as the
+/// reading in use has them.
 class VerseResultTile extends StatelessWidget {
-  const VerseResultTile({super.key, required this.verse, required this.digits});
+  const VerseResultTile({
+    super.key,
+    required this.verse,
+    required this.digits,
+    this.inUse = RiwayaInUse.hafs,
+  });
 
   final Verse verse;
   final Digits digits;
+  final RiwayaInUse inUse;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final scale = context.select((SettingsCubit c) => c.state.readingScale);
-    final where =
-        '${suraName(context, verse.sura)} ${digits.format(verse.sura)}:'
-        '${digits.format(verse.number)}';
+    final sura = suraName(context, verse.sura);
+    final number = inUse.numberOf(VerseRef(verse.sura, verse.number));
+    final where = number == null
+        ? sura
+        : '$sura ${digits.format(verse.sura)}:${digits.format(number)}';
+    final (words, riwaya) = inUse.wordsOf(verse);
     return AppCard(
       onTap: () => openSura(context, verse.sura, verse: verse.number),
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -466,8 +484,11 @@ class VerseResultTile extends StatelessWidget {
           Directionality(
             textDirection: TextDirection.rtl,
             child: Text(
-              verse.text,
-              style: quranTextStyle(context, scale: scale * 0.85),
+              words,
+              style: quranTextStyle(
+                context,
+                scale: scale * 0.85,
+              ).forRiwaya(riwaya),
             ),
           ),
         ],

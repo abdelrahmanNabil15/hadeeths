@@ -49,7 +49,8 @@ import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/state/prayer_cubit.dart';
 import 'package:mynewapp/features/prayer_times/presentation/widgets/prayer_countdown.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
-import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/riwaya_in_use.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_moment.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_start_question.dart';
@@ -81,6 +82,7 @@ class TodayPage extends StatefulWidget {
     this.adhkar,
     this.tasbeeh,
     this.quranUserData,
+    this.riwayat,
     this.onContinueQuran,
     this.onChoosePlace,
     this.ramadanEntry,
@@ -109,6 +111,9 @@ class TodayPage extends StatefulWidget {
   final AdhkarCubit? adhkar;
   final TasbeehRepository? tasbeeh;
   final QuranUserData? quranUserData;
+
+  /// The readings other than Hafs; null when they are not offered.
+  final RiwayaSource? riwayat;
 
   /// Opens the Quran reader at [VerseRef] (in the Quran section).
   final ValueChanged<VerseRef>? onContinueQuran;
@@ -370,7 +375,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           hijri: hijri,
         ),
       if (last != null && widget.onContinueQuran != null)
-        _ContinueQuran(place: last, onTap: () => widget.onContinueQuran!(last)),
+        RiwayaInUseBuilder(
+          source: widget.riwayat,
+          builder: (context, inUse) => _ContinueQuran(
+            where: continueAt(context, last, inUse),
+            onTap: () => widget.onContinueQuran!(last),
+          ),
+        ),
       _Tools(
         tools: [
           if (widget.tasbeeh != null)
@@ -1322,9 +1333,10 @@ class _AdhkarNow extends StatelessWidget {
 
 /// Where the reading stopped, one tap to carry on.
 class _ContinueQuran extends StatelessWidget {
-  const _ContinueQuran({required this.place, required this.onTap});
+  const _ContinueQuran({required this.where, required this.onTap});
 
-  final VerseRef place;
+  /// Where the reading stopped, in words.
+  final String where;
   final VoidCallback onTap;
 
   @override
@@ -1333,10 +1345,6 @@ class _ContinueQuran extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
-    final where = l10n.quranContinueAt(
-      suraName(context, place.sura),
-      context.digits.format(place.verse),
-    );
     final radius = BorderRadius.circular(AppRadius.card);
     return Semantics(
       button: true,

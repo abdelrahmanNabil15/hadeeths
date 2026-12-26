@@ -71,6 +71,8 @@ Future<InMemorySettingsRepository> _open(
   FakeQuranContentRepository? content,
   FakeQuranAudioPlayer? player,
   AppSettings settings = const AppSettings(quranReciterId: 1),
+  InMemoryQuranUserData? userData,
+  bool openSura = true,
 }) async {
   tester.view.physicalSize = const Size(700, 2600);
   tester.view.devicePixelRatio = 1;
@@ -85,7 +87,7 @@ Future<InMemorySettingsRepository> _open(
     features: FeatureFlags(quran: true, quranAudio: true, quranRiwayat: on),
     quran: FakeQuranSource(),
     quranRiwayat: _FakeRiwayaSource(fail: fail, differ: differ),
-    quranUserData: InMemoryQuranUserData(),
+    quranUserData: userData ?? InMemoryQuranUserData(),
     quranContent:
         content ??
         FakeQuranContentRepository(
@@ -98,6 +100,7 @@ Future<InMemorySettingsRepository> _open(
     recitationDownloads: InMemoryRecitationDownloadsStore(),
     quranAudioPlayerFactory: () => player ?? FakeQuranAudioPlayer(),
   );
+  if (!openSura) return repository;
   await tester.tap(
     find.descendant(
       of: find.byType(NavigationBar),
@@ -231,6 +234,99 @@ void main() {
     await _choose(tester, _l10n.quranRiwayaHafs);
     await longPressVerse(tester, placeholderVerse(2, 2));
     expect(find.text(_l10n.quranBookmarkRemove), findsOneWidget);
+  });
+
+  group('outside the reader', () {
+    const warsh = AppSettings(
+      quranRiwaya: QuranRiwaya.warsh,
+      quranRiwayaTipSeen: true,
+    );
+    // (2:5) in the Hafs count is verse 4 of this reading; (1:1) is none of its verses.
+    InMemoryQuranUserData kept() => InMemoryQuranUserData()
+      ..last = const VerseRef(2, 5)
+      ..marks.addAll(const [VerseRef(1, 1), VerseRef(2, 5)]);
+
+    Future<void> openIndex(WidgetTester tester) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(_l10n.navQuran),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    String at(int verse) => _l10n.quranContinueAt(SuraNames.latin(2), '$verse');
+
+    testWidgets('kept places have the number the reader shows', (tester) async {
+      await _open(tester, settings: warsh, userData: kept(), openSura: false);
+      expect(find.text(at(4)), findsOneWidget);
+      expect(find.text(at(5)), findsNothing);
+
+      await openIndex(tester);
+      expect(find.text(at(4)), findsOneWidget);
+      // Al-Baqarah has one verse less in the Madani count.
+      expect(find.text(_l10n.quranVerses(285)), findsOneWidget);
+
+      await tester.tap(find.text(_l10n.quranBookmarks));
+      await tester.pumpAndSettle();
+      expect(find.text('${SuraNames.latin(2)} 2:4'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('warsh 2 5')).style?.fontFamily,
+        'KFGQPCWarsh',
+      );
+      // The basmala keeps its words, and has no number.
+      expect(find.text(SuraNames.latin(1)), findsOneWidget);
+      expect(find.text(placeholderVerse(1, 1)), findsOneWidget);
+    });
+
+    testWidgets('a verse is gone to by the number of the reading', (
+      tester,
+    ) async {
+      final data = kept();
+      await _open(tester, settings: warsh, userData: data, openSura: false);
+      await openIndex(tester);
+      await tester.tap(find.text(_l10n.quranJump));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(fields.first, '2');
+      await tester.pump();
+      expect(find.text(_l10n.quranJumpVerse('285')), findsOneWidget);
+      await tester.enterText(fields.last, '7');
+      await tester.pump();
+      await tester.tap(find.text(_l10n.quranGo));
+      await tester.pumpAndSettle();
+      expect(data.last, const VerseRef(2, 8));
+    });
+
+    testWidgets('are by the Hafs count when the reading cannot be read', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        settings: warsh,
+        userData: kept(),
+        fail: true,
+        openSura: false,
+      );
+      expect(find.text(at(5)), findsOneWidget);
+    });
+
+    testWidgets('are by the Hafs count where the riwayat are not offered', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        settings: warsh,
+        userData: kept(),
+        on: false,
+        openSura: false,
+      );
+      expect(find.text(at(5)), findsOneWidget);
+    });
   });
 
   group('the words that differ from Hafs', () {
@@ -381,6 +477,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(player.playedUrls, hasLength(1));
     });
+
+    for (final theme in [ThemePreference.light, ThemePreference.dark]) {
+      testWidgets('fit a small phone at twice the text size, ${theme.name}', (
+        tester,
+      ) async {
+        await _open(
+          tester,
+          differ: true,
+          settings: settings.copyWith(theme: theme),
+        );
+        // Opened on the tall screen of the tests, then seen on a small one.
+        await tapWord(tester, 'لفظ1');
+        tester.view.physicalSize = const Size(360, 640);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final listen = find.text(_l10n.quranWordListen);
+        await tester.ensureVisible(listen);
+        await tester.pumpAndSettle();
+        await tester.tap(listen);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('leave the long press to the verse', (tester) async {
       await _open(tester, differ: true, settings: settings);
