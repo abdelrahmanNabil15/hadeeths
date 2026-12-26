@@ -45,6 +45,7 @@ import 'package:mynewapp/features/ramadan/presentation/widgets/ramadan_more_sect
 import 'package:mynewapp/features/search/domain/search_repository.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
+import 'package:mynewapp/features/tips/presentation/tip_host.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -430,7 +431,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           value: Theme.of(
                             context,
                           ).appBarTheme.systemOverlayStyle!,
-                          child: child!,
+                          child: TipScope(store: deps.tips, child: child!),
                         );
                         Widget app = DigitScope(
                           digits: Digits(arabicIndic: arabicIndic),

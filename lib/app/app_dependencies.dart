@@ -57,6 +57,8 @@ import 'package:mynewapp/features/settings/data/settings_repository_impl.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 import 'package:mynewapp/features/tasbeeh/data/tasbeeh_repository_impl.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
+import 'package:mynewapp/features/tips/data/prefs_tip_store.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
 import 'package:mynewapp/features/tracker/data/prayer_log_repository_impl.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,6 +94,7 @@ class AppDependencies {
     this.quranAudioPlayerFactory,
     this.recitations,
     this.recitationDownloads,
+    this.tips,
     this.device,
     this.imageSharer = const SystemImageSharer(),
     this.dailyHadith,
@@ -147,6 +150,7 @@ class AppDependencies {
       khatma: userData == null ? null : SqliteKhatmaRepository(userData.db),
       qadaReminderStore: PrefsQadaReminderStore(preferences),
       greetingStore: GreetingStoreImpl(preferences),
+      tips: PrefsTipStore(preferences),
       qadaReminders: prayer == null || !features.ramadanPrep
           ? null
           : SystemQadaReminders(
@@ -208,6 +212,9 @@ class AppDependencies {
 
   /// The khatmas' storage; `null` when the user database could not be opened.
   final KhatmaRepository? khatma;
+
+  /// Which features have introduced themselves; null shows no tips.
+  final TipStore? tips;
 
   /// The weekly make-up fasts reminder choice; cleared by "Delete all my data".
   final QadaReminderStore? qadaReminderStore;
@@ -349,6 +356,7 @@ class AppDependencies {
     review: review,
     qadaReminder: qadaReminderStore,
     greeting: greetingStore,
+    tips: tips,
   );
 
   /// The make-up fasts counter, when the preparation set is on.

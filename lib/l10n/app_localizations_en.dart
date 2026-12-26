@@ -365,6 +365,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreRamadanHeading => 'Ramadan';
 
   @override
+  String get tipNext => 'Next';
+
+  @override
+  String get tipDone => 'Got it';
+
+  @override
+  String get tipSkip => 'Skip';
+
+  @override
+  String get tipKhatmaTitle => 'Khatma';
+
+  @override
+  String get tipKhatmaBody =>
+      'Choose how long it takes, and the app works out what to read each day.';
+
+  @override
+  String get tipRecitationTitle => 'Reciters and downloads';
+
+  @override
+  String get tipRecitationBody =>
+      'Choose a reciter, and download the recitation to hear it offline.';
+
+  @override
+  String get tipRiwayatTitle => 'Warsh and Qalun';
+
+  @override
+  String get tipRiwayatBody =>
+      'Change the reading here. The coloured words are where it differs from Hafs: tap one to hear the difference.';
+
+  @override
+  String get tipShareTitle => 'Share a verse as a picture';
+
+  @override
+  String get tipShareBody =>
+      'Press and hold a verse, then choose “Share verses”.';
+
+  @override
+  String get tipQadaBody =>
+      'Note the days you owe, and mark each one you fast.';
+
+  @override
+  String get tipGreetingsBody =>
+      'Choose a design and a greeting, write your name, then share the card.';
+
+  @override
   String get moreTasbeehBlurb => 'Count, with or without a target';
 
   @override

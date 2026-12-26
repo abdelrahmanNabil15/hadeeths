@@ -26,6 +26,7 @@ import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/presentation/pages/quran_page.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
+import 'package:mynewapp/features/tips/presentation/tip_host.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -316,7 +317,7 @@ class _AppShellState extends State<AppShell> {
   /// (a page under another one is moved by its own route).
   Route<void> _rootRoute(ShellTab tab) => appRoute<void>(
     settings: const RouteSettings(name: '/'),
-    builder: (_) => _root(tab),
+    builder: (_) => TipHost(child: _root(tab)),
   );
 
   Widget _root(ShellTab tab) => switch (tab) {

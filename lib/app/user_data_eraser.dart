@@ -7,6 +7,7 @@ import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
 
 /// "Delete all my data": everything the app keeps on the phone about the user.
 ///
@@ -24,6 +25,7 @@ class UserDataEraser {
     this.review,
     this.qadaReminder,
     this.greeting,
+    this.tips,
   });
 
   final SettingsRepository settings;
@@ -42,6 +44,9 @@ class UserDataEraser {
 
   /// The name greeting cards are signed with, and their last look.
   final GreetingStore? greeting;
+
+  /// Which tips were shown.
+  final TipStore? tips;
 
   /// True when every step succeeded.
   Future<bool> eraseAll() async {
@@ -67,6 +72,8 @@ class UserDataEraser {
     if (review != null) await step(review.forget);
     final qadaReminder = this.qadaReminder;
     if (qadaReminder != null) await step(qadaReminder.clear);
+    final tips = this.tips;
+    if (tips != null) await step(tips.clear);
     final greeting = this.greeting;
     if (greeting != null) await step(greeting.clear);
     await step(cache.clear);

@@ -18,7 +18,10 @@ import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/domain/word_difference.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_paragraph.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
+import 'package:mynewapp/features/tips/data/prefs_tip_store.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_backend.dart';
 import '../support/quran_fakes.dart';
@@ -102,6 +105,7 @@ Future<InMemorySettingsRepository> _open(
   InMemoryQuranUserData? userData,
   bool openSura = true,
   ImageSharer? sharer,
+  TipStore? tips,
 }) async {
   tester.view.physicalSize = const Size(700, 2600);
   tester.view.devicePixelRatio = 1;
@@ -120,6 +124,7 @@ Future<InMemorySettingsRepository> _open(
       shareCards: sharer != null,
     ),
     imageSharer: sharer,
+    tips: tips,
     quran: FakeQuranSource(),
     quranRiwayat: _FakeRiwayaSource(fail: fail, differ: differ, joined: joined),
     quranUserData: userData ?? InMemoryQuranUserData(),
@@ -161,6 +166,22 @@ String _shown(WidgetTester tester) => tester
     .join();
 
 void main() {
+  testWidgets('the readings introduce themselves where they are chosen', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final tips = PrefsTipStore(await SharedPreferences.getInstance());
+    await _open(tester, tips: tips);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.tipNext));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.tipRiwayatTitle), findsOneWidget);
+    await tester.tap(find.text(_l10n.tipDone));
+    await tester.pumpAndSettle();
+    expect(tips.isSeen(Tip.riwayat), isTrue);
+  });
+
   testWidgets('Warsh is chosen, named over the page, and shown in its font', (
     tester,
   ) async {

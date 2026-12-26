@@ -11,6 +11,8 @@ import 'package:mynewapp/features/khatma/presentation/widgets/khatma_actions.dar
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_controls.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_rose.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_text.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
+import 'package:mynewapp/features/tips/presentation/tip_host.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// The khatma on Home: an invitation to start one, then today's wird of the active one.
@@ -91,17 +93,20 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
       if (state.status != KhatmaStatus.ready) return const SizedBox.shrink();
       final khatma = state.active;
       return khatma == null
-          ? KhatmaCard(
-              middle: const KhatmaRose.empty(size: KhatmaCard.mark),
-              title: context.l10n.khatmaStart,
-              line: context.l10n.khatmaStartHint,
-              onTap: _start,
-              // The finished ones stay within reach when none is being read.
-              action: state.khatmas.isEmpty ? null : context.l10n.khatmaList,
-              quiet: true,
-              onAction: () => pushKhatmaPage<void>(
-                context,
-                KhatmaListPage(cubit: _cubit, onRead: widget.onRead),
+          ? TipTarget(
+              tip: Tip.khatma,
+              child: KhatmaCard(
+                middle: const KhatmaRose.empty(size: KhatmaCard.mark),
+                title: context.l10n.khatmaStart,
+                line: context.l10n.khatmaStartHint,
+                onTap: _start,
+                // The finished ones stay within reach when none is being read.
+                action: state.khatmas.isEmpty ? null : context.l10n.khatmaList,
+                quiet: true,
+                onAction: () => pushKhatmaPage<void>(
+                  context,
+                  KhatmaListPage(cubit: _cubit, onRead: widget.onRead),
+                ),
               ),
             )
           : _wird(khatma, KhatmaProgress.of(khatma, state.today!));

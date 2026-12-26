@@ -491,3 +491,7 @@ listened to when the user turned that on.
 - No live countdown on the widget (see `docs/PHASE3_CHECKLIST.md`, step 4). No location data reaches the widget.
 - A tap opens `MainActivity` with `hadeeths.route=prayer`; Flutter reads it with `takeLaunchRoute` (cold start) or receives `openRoute`
   (running), and `AppShell.tabRequests` shows the Prayer section.
+
+## Tips for new features
+
+`lib/features/tips` introduces a feature where it is: the screen is blurred, the feature stays lit, and a note says what it does. To add one: a value in `Tip` (its `id` is saved, never change it), its words in `_Note`, and a `TipTarget` round the widget, on a screen that has a `TipHost`. Every section's first page and the reader have one. A tip is shown once, when its screen is in front and at rest, and a feature that is switched off has no target, so its tip waits. `AppDependencies.tips` is null in tests unless given, which shows none. "Delete all my data" forgets them.

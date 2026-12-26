@@ -746,6 +746,84 @@ abstract class AppLocalizations {
   /// **'رمضان'**
   String get moreRamadanHeading;
 
+  /// No description provided for @tipNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get tipNext;
+
+  /// No description provided for @tipDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمت'**
+  String get tipDone;
+
+  /// No description provided for @tipSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّي'**
+  String get tipSkip;
+
+  /// No description provided for @tipKhatmaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة'**
+  String get tipKhatmaTitle;
+
+  /// No description provided for @tipKhatmaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد المدة، ويحسب لك التطبيق ورد كل يوم.'**
+  String get tipKhatmaBody;
+
+  /// No description provided for @tipRecitationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرّاء والتحميل'**
+  String get tipRecitationTitle;
+
+  /// No description provided for @tipRecitationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر القارئ، وحمّل تلاوته لتسمعها بلا إنترنت.'**
+  String get tipRecitationBody;
+
+  /// No description provided for @tipRiwayatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورش وقالون'**
+  String get tipRiwayatTitle;
+
+  /// No description provided for @tipRiwayatBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الرواية من هنا. الكلمات الملوّنة هي مواضع الاختلاف عن حفص، والمسها لتسمع الفرق.'**
+  String get tipRiwayatBody;
+
+  /// No description provided for @tipShareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الآية صورة'**
+  String get tipShareTitle;
+
+  /// No description provided for @tipShareBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلًا على الآية، ثم اختر «مشاركة الآيات».'**
+  String get tipShareBody;
+
+  /// No description provided for @tipQadaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الأيام التي عليك، وعلّم كل يوم تصومه.'**
+  String get tipQadaBody;
+
+  /// No description provided for @tipGreetingsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الشكل والعبارة، واكتب اسمك، ثم شارك الكارت.'**
+  String get tipGreetingsBody;
+
   /// No description provided for @moreTasbeehBlurb.
   ///
   /// In ar, this message translates to:

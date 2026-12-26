@@ -7,6 +7,8 @@ import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.dart';
 import 'package:mynewapp/features/ramadan/presentation/widgets/reload_on_show.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
+import 'package:mynewapp/features/tips/presentation/tip_host.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// Ramadan's rows under More: the preparation until Ramadan starts, the imsakiya during it, and
@@ -74,17 +76,23 @@ class _RamadanMoreSectionState extends State<RamadanMoreSection>
               onTap: () => _open(widget.imsakiyaPage!),
             ),
           if (widget.qadaPage != null)
-            SettingsRow(
-              icon: Icons.check_circle_outline,
-              title: l10n.qadaTitle,
-              onTap: () => _open(widget.qadaPage!),
+            TipTarget(
+              tip: Tip.qada,
+              child: SettingsRow(
+                icon: Icons.check_circle_outline,
+                title: l10n.qadaTitle,
+                onTap: () => _open(widget.qadaPage!),
+              ),
             ),
           if (widget.greetingPage != null)
-            SettingsRow(
-              icon: Icons.image_outlined,
-              tint: SettingsTint.gold,
-              title: l10n.greetingTitle,
-              onTap: () => openCardStudio(context, widget.greetingPage!),
+            TipTarget(
+              tip: Tip.greetings,
+              child: SettingsRow(
+                icon: Icons.image_outlined,
+                tint: SettingsTint.gold,
+                title: l10n.greetingTitle,
+                onTap: () => openCardStudio(context, widget.greetingPage!),
+              ),
             ),
         ];
         return rows.isEmpty

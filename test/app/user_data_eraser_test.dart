@@ -12,6 +12,9 @@ import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
+import 'package:mynewapp/features/tips/data/prefs_tip_store.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/greeting_fakes.dart';
 import '../support/prayer_fakes.dart';
@@ -259,6 +262,18 @@ void main() {
         greeting: store,
       ).eraseAll();
       expect(store.choice.from, isEmpty);
+    });
+
+    test('forgets which tips were shown', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = PrefsTipStore(await SharedPreferences.getInstance());
+      await store.markSeen(Tip.values);
+      await UserDataEraser(
+        settings: settings,
+        cache: cache,
+        tips: store,
+      ).eraseAll();
+      expect(Tip.values.any(store.isSeen), isFalse);
     });
 
     test('works without the user database or the prayer section', () async {

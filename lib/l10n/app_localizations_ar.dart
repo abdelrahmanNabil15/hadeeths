@@ -361,6 +361,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreRamadanHeading => 'رمضان';
 
   @override
+  String get tipNext => 'التالي';
+
+  @override
+  String get tipDone => 'فهمت';
+
+  @override
+  String get tipSkip => 'تخطّي';
+
+  @override
+  String get tipKhatmaTitle => 'الختمة';
+
+  @override
+  String get tipKhatmaBody => 'حدّد المدة، ويحسب لك التطبيق ورد كل يوم.';
+
+  @override
+  String get tipRecitationTitle => 'القرّاء والتحميل';
+
+  @override
+  String get tipRecitationBody =>
+      'اختر القارئ، وحمّل تلاوته لتسمعها بلا إنترنت.';
+
+  @override
+  String get tipRiwayatTitle => 'ورش وقالون';
+
+  @override
+  String get tipRiwayatBody =>
+      'غيّر الرواية من هنا. الكلمات الملوّنة هي مواضع الاختلاف عن حفص، والمسها لتسمع الفرق.';
+
+  @override
+  String get tipShareTitle => 'شارك الآية صورة';
+
+  @override
+  String get tipShareBody => 'اضغط مطوّلًا على الآية، ثم اختر «مشاركة الآيات».';
+
+  @override
+  String get tipQadaBody => 'سجّل الأيام التي عليك، وعلّم كل يوم تصومه.';
+
+  @override
+  String get tipGreetingsBody =>
+      'اختر الشكل والعبارة، واكتب اسمك، ثم شارك الكارت.';
+
+  @override
   String get moreTasbeehBlurb => 'عُدّ بهدف أو بدون هدف';
 
   @override

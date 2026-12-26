@@ -54,6 +54,8 @@ import 'package:mynewapp/features/quran/presentation/widgets/verse_flow.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/word_difference_sheet.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
+import 'package:mynewapp/features/tips/presentation/tip_host.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// Opens the reader at [sura] (and [verse], if given), sharing the section's state.
@@ -360,18 +362,25 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   /// Two buttons, whatever is switched on: to listen, and how the text is shown.
   List<Widget> _actions(BuildContext context) {
     final features = context.watch<QuranCubit>().features;
+    final options = IconButton(
+      tooltip: context.l10n.quranReadingOptions,
+      icon: const AppIcon(Icons.tune),
+      onPressed: () => _openOptions(context),
+    );
     return [
       if (_audioCubit != null && features.quranAudio)
-        IconButton(
-          tooltip: context.l10n.quranRecitation,
-          icon: const AppIcon(Icons.headphones),
-          onPressed: () => _openReciterPicker(context),
+        TipTarget(
+          tip: Tip.recitation,
+          child: IconButton(
+            tooltip: context.l10n.quranRecitation,
+            icon: const AppIcon(Icons.headphones),
+            onPressed: () => _openReciterPicker(context),
+          ),
         ),
-      IconButton(
-        tooltip: context.l10n.quranReadingOptions,
-        icon: const AppIcon(Icons.tune),
-        onPressed: () => _openOptions(context),
-      ),
+      if (features.quranRiwayat && context.read<QuranCubit>().riwayat != null)
+        TipTarget(tip: Tip.riwayat, child: options)
+      else
+        options,
       const SizedBox(width: AppSpacing.sm),
     ];
   }
@@ -814,9 +823,24 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         }
         return true;
       },
-      child: HidesBarOnScroll(child: body),
+      child: HidesBarOnScroll(child: TipHost(child: body)),
     );
   }
+
+  /// Sharing starts from the verse itself, so the tip lights some lines of the page,
+  /// low enough to be text on a sura's opening page too.
+  Widget _shareTip(Widget pages) => context.read<ImageSharer?>() == null
+      ? pages
+      : TipTarget(
+          tip: Tip.shareVerse,
+          area: (size) => Rect.fromLTWH(
+            AppSpacing.sm,
+            size.height * 0.361,
+            size.width - 2 * AppSpacing.sm,
+            size.height * 0.146,
+          ),
+          child: pages,
+        );
 
   Widget _buildMushaf(BuildContext context) {
     final colors = AppColors.of(context);
@@ -853,23 +877,25 @@ class _SuraReaderPageState extends State<SuraReaderPage>
           // Pages turn the way the mushaf does: the next page is to the left.
           child: Directionality(
             textDirection: TextDirection.rtl,
-            child: PageView.builder(
-              controller: _controller,
-              itemCount: _pages.length,
-              onPageChanged: _onPageChanged,
-              itemBuilder: (context, index) => Directionality(
-                textDirection: appDirection,
-                child: _MushafPageView(
-                  page: _pages[index],
-                  verses: _verses(_pages[index]),
-                  lines: _lines?.page(_pages[index]),
-                  glyphs: _lines?.glyphs,
-                  text: _text,
-                  riwaya: _riwaya,
-                  riwayaText: _riwayaText,
-                  onVerseActions: _verseActions,
-                  full: _full,
-                  fullInset: _fullInset(this.context),
+            child: _shareTip(
+              PageView.builder(
+                controller: _controller,
+                itemCount: _pages.length,
+                onPageChanged: _onPageChanged,
+                itemBuilder: (context, index) => Directionality(
+                  textDirection: appDirection,
+                  child: _MushafPageView(
+                    page: _pages[index],
+                    verses: _verses(_pages[index]),
+                    lines: _lines?.page(_pages[index]),
+                    glyphs: _lines?.glyphs,
+                    text: _text,
+                    riwaya: _riwaya,
+                    riwayaText: _riwayaText,
+                    onVerseActions: _verseActions,
+                    full: _full,
+                    fullInset: _fullInset(this.context),
+                  ),
                 ),
               ),
             ),

@@ -25,6 +25,7 @@ import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
 
 import 'fake_backend.dart';
@@ -62,6 +63,7 @@ AppDependencies testDependencies(
   QuranUserData? quranUserData,
   KhatmaRepository? khatma,
   BagRepository? bag,
+  TipStore? tips,
   QadaRepository? qada,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
@@ -91,6 +93,7 @@ AppDependencies testDependencies(
   quranUserData: quranUserData,
   khatma: khatma,
   bag: bag,
+  tips: tips,
   qada: qada,
   quranContent: quranContent,
   quranAudioPlayerFactory: quranAudioPlayerFactory,
@@ -128,6 +131,7 @@ Future<void> pumpApp(
   QuranUserData? quranUserData,
   KhatmaRepository? khatma,
   BagRepository? bag,
+  TipStore? tips,
   QadaRepository? qada,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
@@ -160,6 +164,7 @@ Future<void> pumpApp(
         quranUserData: quranUserData,
         khatma: khatma,
         bag: bag,
+        tips: tips,
         qada: qada,
         quranContent: quranContent,
         quranAudioPlayerFactory: quranAudioPlayerFactory,
