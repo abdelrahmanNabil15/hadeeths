@@ -2204,6 +2204,12 @@ abstract class AppLocalizations {
   /// **'إزالة العلامة'**
   String get quranBookmarkRemove;
 
+  /// No description provided for @quranReadingOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات القراءة'**
+  String get quranReadingOptions;
+
   /// No description provided for @quranReadingMode.
   ///
   /// In ar, this message translates to:

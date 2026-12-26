@@ -110,7 +110,7 @@ void main() {
       quranContent: FakeQuranContentRepository(),
     );
     expect(find.byTooltip(l10n.quranRecitation), findsOneWidget);
-    expect(find.byTooltip(l10n.quranTafsir), findsNothing);
+    expect(await offersReadingOption(tester, l10n, l10n.quranTafsir), isFalse);
   });
 
   testWidgets('the recitation button works in mushaf mode too', (tester) async {

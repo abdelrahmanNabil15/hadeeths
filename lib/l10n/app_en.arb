@@ -380,6 +380,7 @@
   "quranPage": "Page {number}",
   "quranBookmarkAdd": "Bookmark this verse",
   "quranBookmarkRemove": "Remove the bookmark",
+  "quranReadingOptions": "Reading options",
   "quranReadingMode": "Reading mode",
   "quranReadingModeMushaf": "Mushaf",
   "quranReadingModeVerseByVerse": "Verse by verse",

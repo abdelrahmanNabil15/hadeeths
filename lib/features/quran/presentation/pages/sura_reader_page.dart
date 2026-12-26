@@ -42,6 +42,7 @@ import 'package:mynewapp/features/quran/presentation/widgets/mushaf_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_surah_header.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/qiraat_sheet.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/reading_options_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/recitation_bar.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/tafsir_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/translation_block.dart';
@@ -238,6 +239,52 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         ),
       ),
     );
+  }
+
+  /// Two buttons, whatever is switched on: to listen, and how the text is shown.
+  List<Widget> _actions(BuildContext context) {
+    final features = context.watch<QuranCubit>().features;
+    return [
+      if (_audioCubit != null && features.quranAudio)
+        IconButton(
+          tooltip: context.l10n.quranRecitation,
+          icon: const AppIcon(Icons.headphones),
+          onPressed: () => _openReciterPicker(context),
+        ),
+      IconButton(
+        tooltip: context.l10n.quranReadingOptions,
+        icon: const AppIcon(Icons.tune),
+        onPressed: () => _openOptions(context),
+      ),
+      const SizedBox(width: AppSpacing.sm),
+    ];
+  }
+
+  Future<void> _openOptions(BuildContext context) async {
+    final settings = context.read<SettingsCubit>();
+    final features = context.read<QuranCubit>().features;
+    final chosen = await showReadingOptions(
+      context,
+      settings: settings.state,
+      // Pages of the mushaf have no room for one.
+      translations:
+          _contentCubit != null &&
+          features.quranTranslations &&
+          settings.state.quranReadingMode == QuranReadingMode.verseByVerse,
+      tafsir: _contentCubit != null && features.quranTafsir,
+    );
+    if (!context.mounted) return;
+    switch (chosen) {
+      case ReadingOption.mushaf:
+        await settings.setQuranReadingMode(QuranReadingMode.mushaf);
+      case ReadingOption.verseByVerse:
+        await settings.setQuranReadingMode(QuranReadingMode.verseByVerse);
+      case ReadingOption.translation:
+        _openTranslationPicker(context);
+      case ReadingOption.tafsir:
+        _openTafsirPicker(context);
+      case null:
+    }
   }
 
   Future<void> _openReciterPicker(BuildContext context) async {
@@ -629,7 +676,6 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final appDirection = Directionality.of(context);
     final first = _verses(_pages[_index]).first;
     final juz = _structure.juzOf(VerseRef(first.sura, first.number));
-    final features = context.watch<QuranCubit>().features;
     final top = MediaQuery.paddingOf(context).top;
     return AnimatedBuilder(
       animation: _full,
@@ -642,33 +688,8 @@ class _SuraReaderPageState extends State<SuraReaderPage>
                 top: top,
                 child: AppBar(
                   backgroundColor: colors.readingSurface,
-                  title: Text(suraName(context, first.sura)),
-                  actions: [
-                    if (_contentCubit != null && features.quranTafsir)
-                      IconButton(
-                        tooltip: context.l10n.quranTafsir,
-                        icon: const AppIcon(Icons.menu_book_outlined),
-                        onPressed: () => _openTafsirPicker(context),
-                      ),
-                    if (_audioCubit != null && features.quranAudio)
-                      IconButton(
-                        tooltip: context.l10n.quranRecitation,
-                        icon: const AppIcon(Icons.headphones),
-                        onPressed: () => _openReciterPicker(context),
-                      ),
-                    const _ReadingModeToggle(mode: QuranReadingMode.mushaf),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: AppSpacing.lg,
-                      ),
-                      child: Center(
-                        child: Text(
-                          context.l10n.quranJuz(context.digits.format(juz)),
-                          style: AppTypography.of(context).meta,
-                        ),
-                      ),
-                    ),
-                  ],
+                  title: _ReaderTitle(sura: first.sura, juz: juz),
+                  actions: _actions(context),
                 ),
               ),
         body: body,
@@ -724,41 +745,8 @@ class _SuraReaderPageState extends State<SuraReaderPage>
       backgroundColor: colors.readingSurface,
       appBar: AppBar(
         backgroundColor: colors.readingSurface,
-        title: Text(suraName(context, widget.sura)),
-        actions: [
-          if (_contentCubit != null && features.quranTafsir)
-            IconButton(
-              tooltip: context.l10n.quranTafsir,
-              icon: const AppIcon(Icons.menu_book_outlined),
-              onPressed: () => _openTafsirPicker(context),
-            ),
-          if (translationsOn)
-            IconButton(
-              tooltip: context.l10n.quranTranslation,
-              icon: AppIcon(
-                translationEditionId == null
-                    ? Icons.translate_outlined
-                    : Icons.translate,
-              ),
-              onPressed: () => _openTranslationPicker(context),
-            ),
-          if (_audioCubit != null && features.quranAudio)
-            IconButton(
-              tooltip: context.l10n.quranRecitation,
-              icon: const AppIcon(Icons.headphones),
-              onPressed: () => _openReciterPicker(context),
-            ),
-          const _ReadingModeToggle(mode: QuranReadingMode.verseByVerse),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg),
-            child: Center(
-              child: Text(
-                context.l10n.quranJuz(context.digits.format(juz)),
-                style: AppTypography.of(context).meta,
-              ),
-            ),
-          ),
-        ],
+        title: _ReaderTitle(sura: widget.sura, juz: juz),
+        actions: _actions(context),
       ),
       body: ContentWidth(
         child: _VerseByVerseView(
@@ -775,38 +763,33 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   }
 }
 
-/// The two-way choice between [QuranReadingMode]s, as a pair of icon buttons in the reader's app
-/// bar. Selecting the mode already showing does nothing.
-class _ReadingModeToggle extends StatelessWidget {
-  const _ReadingModeToggle({required this.mode});
+/// The sura, and the juz under it.
+class _ReaderTitle extends StatelessWidget {
+  const _ReaderTitle({required this.sura, required this.juz});
 
-  final QuranReadingMode mode;
+  final int sura;
+  final int juz;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-      child: SegmentedButton<QuranReadingMode>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(
-            value: QuranReadingMode.mushaf,
-            icon: const AppIcon(Icons.menu_book_outlined),
-            tooltip: l10n.quranReadingModeMushaf,
-          ),
-          ButtonSegment(
-            value: QuranReadingMode.verseByVerse,
-            icon: const AppIcon(Icons.view_agenda_outlined),
-            tooltip: l10n.quranReadingModeVerseByVerse,
+  Widget build(BuildContext context) => SizedBox(
+    // The bar stays as tall as it is when the text is large.
+    height: kToolbarHeight,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(suraName(context, sura)),
+          Text(
+            context.l10n.quranJuz(context.digits.format(juz)),
+            style: AppTypography.of(context).meta,
           ),
         ],
-        selected: {mode},
-        onSelectionChanged: (selection) =>
-            context.read<SettingsCubit>().setQuranReadingMode(selection.first),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// The verses of one sura, one block per verse, scrolled instead of paged, for study rather than

@@ -529,6 +529,7 @@
   "quranPage": "صفحة {number}",
   "quranBookmarkAdd": "وضع علامة على هذه الآية",
   "quranBookmarkRemove": "إزالة العلامة",
+  "quranReadingOptions": "خيارات القراءة",
   "quranReadingMode": "وضع القراءة",
   "quranReadingModeMushaf": "المصحف",
   "quranReadingModeVerseByVerse": "آية بآية",

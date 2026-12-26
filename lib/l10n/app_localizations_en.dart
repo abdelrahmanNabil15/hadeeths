@@ -1252,6 +1252,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranBookmarkRemove => 'Remove the bookmark';
 
   @override
+  String get quranReadingOptions => 'Reading options';
+
+  @override
   String get quranReadingMode => 'Reading mode';
 
   @override
