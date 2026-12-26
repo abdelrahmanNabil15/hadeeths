@@ -5,15 +5,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/state/load_status.dart';
+import 'package:mynewapp/core/text/arabic_search.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
+import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
+import 'package:mynewapp/features/quran/domain/reciter_names.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/presentation/pages/recitation_downloads_page.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
@@ -25,7 +30,8 @@ import 'package:mynewapp/l10n/l10n.dart';
 
 /// Every reciter the API has (owner's decision, 2026-10-17: none excluded), each a card of their
 /// own to swipe through, by the name they are known by in Arabic and in English. The page takes a
-/// breath of the colour of the card in the middle. Below, all of them at once.
+/// breath of the colour of the card in the middle. Below, all of them: the well-known first, the
+/// others by name, and a field to find one by either name.
 class ReciterPickerPage extends StatefulWidget {
   const ReciterPickerPage({super.key});
 
@@ -35,6 +41,12 @@ class ReciterPickerPage extends StatefulWidget {
 
 class _ReciterPickerPageState extends State<ReciterPickerPage> {
   final _scroll = ScrollController();
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+
+  /// The reciters in the order shown, and what they were made from.
+  List<ReciterVoice> _voices = const [];
+  (List<Reciter>, String)? _madeFrom;
 
   /// The card in the middle; null until one was moved there, and it is the reciter in use.
   int? _at;
@@ -54,6 +66,8 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
   @override
   void dispose() {
     _scroll.dispose();
+    _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -75,9 +89,55 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
     );
   }
 
+  List<ReciterVoice> _ordered(List<Reciter> reciters) {
+    final language = context.apiLanguage;
+    if (_madeFrom case (
+      final of,
+      final by,
+    ) when identical(of, reciters) && by == language) {
+      return _voices;
+    }
+    String name(ReciterVoice voice) => normalizeForSearch(
+      language == 'ar'
+          ? ReciterNames.arabic(voice.name)
+          : ReciterNames.latin(voice.name),
+    );
+    final voices = ReciterVoice.of(reciters);
+    _madeFrom = (reciters, language);
+    // A card stays the reciter it was when the order changes.
+    _at = null;
+    _recording.clear();
+    return _voices = [
+      ...voices.where((v) => v.wellKnown),
+      ...voices.where((v) => !v.wellKnown).toList()
+        ..sort((a, b) => name(a).compareTo(name(b))),
+    ];
+  }
+
+  /// The places of those with what is typed in either of their names.
+  List<int> _found(List<ReciterVoice> voices) {
+    // عبدالله and عبد الله are the same name.
+    String bare(String text) =>
+        normalizeForSearch(text).replaceAll(RegExp('[ -]'), '');
+    final wanted = [
+      for (final word in _search.text.trim().split(RegExp(r'\s+'))) bare(word),
+    ];
+    return [
+      for (final (i, voice) in voices.indexed)
+        if (bare(
+              '${ReciterNames.arabic(voice.name)}'
+              ' ${ReciterNames.latin(voice.name)}',
+            )
+            case final names when wanted.every(names.contains))
+          i,
+    ];
+  }
+
   void _bring(int place) {
     const SystemHaptics().selection();
+    _searchFocus.unfocus();
     setState(() {
+      _search.clear();
       _at = place;
       _jumps++;
     });
@@ -94,7 +154,8 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
     final selectedId = context.watch<SettingsCubit>().state.quranReciterId;
     final top = MediaQuery.paddingOf(context).top + GlassTopBar.height;
 
-    final voices = ReciterVoice.of(state.reciters);
+    final voices = _ordered(state.reciters);
+    final searching = _search.text.trim().isNotEmpty;
     final inUse = voices.indexWhere(
       (v) => v.recordings.any((r) => r.id == selectedId),
     );
@@ -133,108 +194,131 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
                 ),
               ),
               LoadStatus.success => LayoutBuilder(
-                builder: (context, box) => ListView(
-                  controller: _scroll,
-                  padding: EdgeInsets.only(
-                    top: top,
-                    bottom: AppSpacing.lg,
-                  ).withBottomInset(context),
-                  children: [
-                    if (voices.isNotEmpty) ...[
-                      SizedBox(
-                        // As tall as the card is at its full width, on a screen with room for it.
-                        height: math.min(
-                          (box.maxHeight * 0.5).clamp(260, 460),
-                          box.maxWidth * 0.72 / ReciterCard.aspectRatio + 10,
-                        ),
-                        child: CardCarousel(
-                          key: ValueKey(_jumps),
-                          count: voices.length,
-                          initial: at,
-                          aspectRatio: (_) => ReciterCard.aspectRatio,
-                          label: _spoken(context, voices[at]),
-                          onChanged: (place) {
-                            const SystemHaptics().selection();
-                            setState(() => _at = place);
-                          },
-                          itemBuilder: (context, place) {
-                            final voice = voices[place];
-                            final (first, second) = reciterNames(
-                              context,
-                              voice.name,
-                            );
-                            return ReciterCard(
-                              name: voice.name,
-                              first: first,
-                              second: second,
-                              look: voice.look,
-                            );
-                          },
-                        ),
-                      ),
-                      ContentWidth(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                          ),
-                          child: _Choice(
-                            voice: voices[at],
-                            selectedId: selectedId,
-                            picked: _recording[at],
-                            onPicked: (i) => setState(() => _recording[at] = i),
-                            onChosen: _choose,
-                            onDownload: downloads == null
-                                ? null
-                                : (reciter) => _open(
-                                    ReciterDownloadsPage(
-                                      reciter: reciter,
-                                      look: voices[at].look,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                    ],
-                    ContentWidth(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                l10n.quranRecitersAll,
-                                style: TextStyle(
-                                  fontFamily: AppFonts.ui,
-                                  fontSize: AppTextSize.title,
-                                  fontWeight: FontWeight.w800,
-                                  color: scheme.onSurface,
-                                ),
-                              ),
+                builder: (context, box) {
+                  final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+                  final room =
+                      math.min(box.maxWidth, AppSizes.contentMaxWidth) -
+                      AppSpacing.lg * 2;
+                  final across = large ? 2 : (room ~/ 116).clamp(3, 5);
+                  SliverList rows(List<int> places) => SliverList.builder(
+                    itemCount: (places.length / across).ceil(),
+                    itemBuilder: (context, row) => ContentWidth(
+                      child: ReciterRow(
+                        across: across,
+                        voices: [
+                          for (final place
+                              in places.skip(row * across).take(across))
+                            (
+                              voice: voices[place],
+                              current: place == inUse,
+                              onTap: () => _bring(place),
                             ),
-                            const SizedBox(height: AppSpacing.md),
-                            _Everyone(
-                              voices: voices,
-                              inUse: inUse,
-                              onTap: _bring,
-                            ),
-                            if (selectedId != null)
-                              Center(
-                                child: TextButton(
-                                  onPressed: () => _choose(null),
-                                  child: Text(l10n.quranReciterNone),
-                                ),
-                              ),
-                          ],
-                        ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  );
+                  final known = voices.where((v) => v.wellKnown).length;
+                  final found = searching ? _found(voices) : const <int>[];
+                  return CustomScrollView(
+                    controller: _scroll,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      SliverPadding(padding: EdgeInsets.only(top: top)),
+                      if (voices.isNotEmpty && !searching)
+                        SliverToBoxAdapter(
+                          child: _carousel(context, box, voices, at),
+                        ),
+                      if (voices.isNotEmpty && !searching)
+                        SliverToBoxAdapter(
+                          child: _Inset(
+                            child: _Choice(
+                              voice: voices[at],
+                              selectedId: selectedId,
+                              picked: _recording[at],
+                              onPicked: (i) =>
+                                  setState(() => _recording[at] = i),
+                              onChosen: _choose,
+                              onDownload: downloads == null
+                                  ? null
+                                  : (reciter) => _open(
+                                      ReciterDownloadsPage(
+                                        reciter: reciter,
+                                        look: voices[at].look,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      SliverToBoxAdapter(
+                        // Kept as the cards above it come and go, and the keyboard with it.
+                        key: const ValueKey('search'),
+                        child: _Inset(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.lg),
+                            child: _searchField(context),
+                          ),
+                        ),
+                      ),
+                      if (searching && found.isEmpty)
+                        SliverToBoxAdapter(
+                          child: _Inset(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.xl,
+                              ),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  l10n.quranReciterSearchNone,
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.of(context).meta,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (searching) ...[
+                        const SliverPadding(
+                          padding: EdgeInsets.only(top: AppSpacing.lg),
+                        ),
+                        rows(found),
+                      ] else ...[
+                        if (known > 0 && known < voices.length) ...[
+                          SliverToBoxAdapter(
+                            child: _Heading(l10n.quranRecitersKnown),
+                          ),
+                          rows([for (var i = 0; i < known; i++) i]),
+                        ],
+                        SliverToBoxAdapter(
+                          child: _Heading(l10n.quranRecitersAll),
+                        ),
+                        rows([
+                          for (
+                            var i = known < voices.length ? known : 0;
+                            i < voices.length;
+                            i++
+                          )
+                            i,
+                        ]),
+                        if (selectedId != null)
+                          SliverToBoxAdapter(
+                            child: Center(
+                              child: TextButton(
+                                onPressed: () => _choose(null),
+                                child: Text(l10n.quranReciterNone),
+                              ),
+                            ),
+                          ),
+                      ],
+                      SliverPadding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSpacing.lg,
+                        ).withBottomInset(context),
+                      ),
+                    ],
+                  );
+                },
               ),
             },
             Positioned(
@@ -255,6 +339,69 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _carousel(
+    BuildContext context,
+    BoxConstraints box,
+    List<ReciterVoice> voices,
+    int at,
+  ) => SizedBox(
+    // As tall as the card is at its full width, on a screen with room for it.
+    height: math.min(
+      (box.maxHeight * 0.5).clamp(260, 460),
+      box.maxWidth * 0.72 / ReciterCard.aspectRatio + 10,
+    ),
+    child: CardCarousel(
+      key: ValueKey(_jumps),
+      count: voices.length,
+      initial: at,
+      aspectRatio: (_) => ReciterCard.aspectRatio,
+      label: _spoken(context, voices[at]),
+      onChanged: (place) {
+        const SystemHaptics().selection();
+        setState(() => _at = place);
+      },
+      itemBuilder: (context, place) {
+        final voice = voices[place];
+        final (first, second) = reciterNames(context, voice.name);
+        return ReciterCard(
+          name: voice.name,
+          first: first,
+          second: second,
+          look: voice.look,
+        );
+      },
+    ),
+  );
+
+  Widget _searchField(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      borderSide: BorderSide(color: color),
+    );
+    return TextField(
+      controller: _search,
+      focusNode: _searchFocus,
+      textInputAction: TextInputAction.search,
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        hintText: context.l10n.quranReciterSearch,
+        prefixIcon: const AppIcon(Icons.search),
+        suffixIcon: _search.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: context.l10n.searchClear,
+                icon: const AppIcon(Icons.close),
+                onPressed: () => setState(_search.clear),
+              ),
+        filled: true,
+        fillColor: scheme.surfaceContainerLowest,
+        enabledBorder: border(scheme.outline),
+        focusedBorder: border(scheme.primary),
       ),
     );
   }
@@ -285,6 +432,14 @@ class _Choice extends StatelessWidget {
   /// Null where recitations cannot be downloaded.
   final ValueChanged<Reciter>? onDownload;
 
+  /// How it is recited; and how much of the mushaf it is, when that is not nearly all.
+  static String _way(BuildContext context, Reciter recording) {
+    final way = recitationStyle(context, recording.style ?? 'murattal');
+    final suras =
+        RecitationSizes.suras - SuraRecitations.missing(recording.id).length;
+    return suras > _nearlyAll ? way : '$way · ${suraCount(context, suras)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -305,7 +460,7 @@ class _Choice extends StatelessWidget {
             for (final (i, recording) in recordings.indexed)
               _Way(
                 // The source names no way for a plain recording.
-                name: recitationStyle(context, recording.style ?? 'murattal'),
+                name: _way(context, recording),
                 selected: i == at,
                 color: voice.look.light,
                 onTap: recordings.length > 1 ? () => onPicked(i) : null,
@@ -446,39 +601,81 @@ class _Way extends StatelessWidget {
   }
 }
 
-/// All the reciters at once; a tap brings one's card to the middle.
-class _Everyone extends StatelessWidget {
-  const _Everyone({
-    required this.voices,
-    required this.inUse,
-    required this.onTap,
-  });
+/// With more suras than this, what is missing is said only where it is downloaded.
+const _nearlyAll = 107;
 
-  final List<ReciterVoice> voices;
-  final int inUse;
-  final ValueChanged<int> onTap;
+class _Inset extends StatelessWidget {
+  const _Inset({required this.child});
+
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final large = MediaQuery.textScalerOf(context).scale(10) > 13;
-      final across = large ? 2 : (box.maxWidth / 116).floor().clamp(3, 5);
-      final width = (box.maxWidth / across).floorToDouble();
-      return Wrap(
-        runSpacing: AppSpacing.lg,
-        children: [
-          for (final (place, voice) in voices.indexed)
-            SizedBox(
-              width: width,
-              child: _Portrait(
-                voice: voice,
-                current: place == inUse,
-                onTap: () => onTap(place),
-              ),
-            ),
-        ],
-      );
-    },
+  Widget build(BuildContext context) => ContentWidth(
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: child,
+    ),
+  );
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => _Inset(
+    child: Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.md),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontFamily: AppFonts.ui,
+            fontSize: AppTextSize.title,
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Some of the reciters, side by side; a tap brings one's card to the middle. Built only as it is
+/// scrolled to: there are over 200.
+class ReciterRow extends StatelessWidget {
+  const ReciterRow({super.key, required this.across, required this.voices});
+
+  /// How many a full row has.
+  final int across;
+  final List<({ReciterVoice voice, bool current, VoidCallback onTap})> voices;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.lg,
+      0,
+      AppSpacing.lg,
+      AppSpacing.lg,
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < across; i++)
+          Expanded(
+            child: i < voices.length
+                ? _Portrait(
+                    voice: voices[i].voice,
+                    current: voices[i].current,
+                    onTap: voices[i].onTap,
+                  )
+                : const SizedBox.shrink(),
+          ),
+      ],
+    ),
   );
 }
 
@@ -546,6 +743,18 @@ class _Portrait extends StatelessWidget {
                         fontFamily: AppFonts.ui,
                         fontSize: 12,
                         height: 1.4,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  if (voice.suras <= _nearlyAll)
+                    Text(
+                      suraCount(context, voice.suras),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: AppFonts.ui,
+                        fontSize: 12,
+                        height: 1.4,
+                        fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),

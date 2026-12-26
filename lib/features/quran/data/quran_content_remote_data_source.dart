@@ -49,9 +49,20 @@ abstract interface class QuranContentRemoteDataSource {
 }
 
 class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
-  HttpQuranContentRemoteDataSource(this._client, this._fetcher);
+  HttpQuranContentRemoteDataSource(
+    this._client,
+    this._fetcher, {
+    QuranContentClient? verseTimes,
+  }) : _verseTimes =
+           verseTimes ??
+           QuranContentClient(
+             dio: QuranContentClient.createDio(baseUrl: mp3QuranBaseUrl),
+           );
 
   final QuranContentClient _client;
+
+  /// Asks MP3Quran.net.
+  final QuranContentClient _verseTimes;
   final CachedFetcher _fetcher;
 
   /// Edition lists change rarely (a new translation or reciter added); a month is generous
@@ -92,45 +103,38 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
   @override
   Future<List<ReciterDto>> fetchReciters() async {
     const query = <String, dynamic>{};
-    final suraReciters = _fetchSuraReciters();
     final reciters = await _fetcher.fetch(
       key: CachedFetcher.keyFor(recitationEditionsPath, query),
       policy: editionsPolicy,
       load: () => _client.get(recitationEditionsPath, query),
       parse: (data) => parseResponse(() => recitersFromJson(data)),
     );
-    return [...reciters, ...await suraReciters];
-  }
-
-  /// None when they cannot be had: the others are still worth showing.
-  Future<List<ReciterDto>> _fetchSuraReciters() async {
-    const query = <String, dynamic>{};
-    try {
-      return await _fetcher.fetch(
-        key: CachedFetcher.keyFor(suraReciterEditionsPath, query),
-        policy: editionsPolicy,
-        load: () => _client.get(suraReciterEditionsPath, query),
-        parse: (data) => parseResponse(() => suraRecitersFromJson(data)),
-      );
-    } on Failure {
-      return const [];
-    }
+    return [
+      ...reciters,
+      for (final recitation in SuraRecitations.all)
+        ReciterDto(
+          id: recitation.id,
+          name: recitation.latin,
+          style: recitation.style,
+        ),
+    ];
   }
 
   Future<Map<String, Uri>> _fetchSuraRecitation(int reciterId, int sura) async {
-    if (SuraRecitations.missing(reciterId).contains(sura)) {
+    final recitation = SuraRecitations.of(reciterId);
+    if (recitation == null || recitation.missing.contains(sura)) {
       throw const Failure(FailureKind.notFound);
     }
-    final path = suraRecitationPath(reciterId, sura);
+    final path = verseTimesPath(recitation.code, sura);
     const query = <String, dynamic>{};
     return _fetcher.fetch(
       key: CachedFetcher.keyFor(path, query),
-      policy: contentPolicy,
-      load: () => _client.get(path, query),
+      policy: editionsPolicy,
+      load: () => _verseTimes.get(path, query),
       parse: (data) => parseResponse(
         () => suraRecitationFromJson(
           data,
-          shift: SuraRecitations.shift(reciterId, sura),
+          suraRecordingUrl(recitation.code, sura),
         ),
       ),
     );

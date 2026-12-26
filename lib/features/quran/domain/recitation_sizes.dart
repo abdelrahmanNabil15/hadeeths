@@ -255,8 +255,6 @@ abstract final class RecitationSizes {
     10: 1002,
     11: 1615,
     12: 2727,
-    97: 1460,
-    161: 753,
   };
 
   static const suras = 114;
@@ -271,12 +269,17 @@ abstract final class RecitationSizes {
 
   /// In bytes; null for a reciter who was not measured.
   static int? mushaf(int reciterId) {
-    final megabytes = _megabytes[reciterId];
+    final megabytes =
+        _megabytes[reciterId] ?? SuraRecitations.of(reciterId)?.megabytes;
     return megabytes == null ? null : megabytes * 1000000;
   }
 
   static int? sura(int reciterId, int sura) {
     final all = mushaf(reciterId);
-    return all == null ? null : all * _letters[sura - 1] ~/ _allLetters;
+    if (all == null) return null;
+    final letters = SuraRecitations.missing(
+      reciterId,
+    ).fold(_allLetters, (sum, other) => sum - _letters[other - 1]);
+    return all * _letters[sura - 1] ~/ letters;
   }
 }

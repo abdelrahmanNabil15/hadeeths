@@ -2375,13 +2375,13 @@ abstract class AppLocalizations {
   /// No description provided for @quranDownloadMushafBody.
   ///
   /// In ar, this message translates to:
-  /// **'ستُحفظ تلاوة {reciter} كاملة داخل التطبيق. الحجم التقريبي {size}. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
+  /// **'ستُحفظ تلاوة {reciter} داخل التطبيق. الحجم التقريبي {size}. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
   String quranDownloadMushafBody(String reciter, String size);
 
   /// No description provided for @quranDownloadMushafBodyPlain.
   ///
   /// In ar, this message translates to:
-  /// **'ستُحفظ تلاوة {reciter} كاملة داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
+  /// **'ستُحفظ تلاوة {reciter} داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
   String quranDownloadMushafBodyPlain(String reciter);
 
   /// No description provided for @quranDownloadStart.
@@ -2543,7 +2543,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranDownloadsCredit.
   ///
   /// In ar, this message translates to:
-  /// **'التلاوات من Quran Foundation، ولكل قارئ حقه في تلاوته.'**
+  /// **'التلاوات من Quran Foundation وMP3Quran.net، ولكل قارئ حقه في تلاوته.'**
   String get quranDownloadsCredit;
 
   /// No description provided for @sizeGigabytes.
@@ -2563,6 +2563,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل القراء'**
   String get quranRecitersAll;
+
+  /// No description provided for @quranRecitersKnown.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراء مشهورون'**
+  String get quranRecitersKnown;
+
+  /// No description provided for @quranReciterSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم القارئ'**
+  String get quranReciterSearch;
+
+  /// No description provided for @quranReciterSearchNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد قارئ بهذا الاسم.'**
+  String get quranReciterSearchNone;
+
+  /// No description provided for @quranSuraCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سورة واحدة} =2{سورتان} few{{count} سور} other{{count} سورة}}'**
+  String quranSuraCount(num count);
+
+  /// No description provided for @quranReciterOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح بصوت هذا القارئ: {suras}'**
+  String quranReciterOnly(String suras);
+
+  /// No description provided for @quranDownloadAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل كل السور المتاحة'**
+  String get quranDownloadAvailable;
 
   /// No description provided for @quranReciterChoose.
   ///

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/features/quran/domain/reciter_names.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
 import 'package:mynewapp/l10n/l10n.dart';
@@ -18,6 +19,11 @@ String suraName(BuildContext context, int sura) => context.apiLanguage == 'ar'
       : (latin, arabic);
   return (first, first == second ? null : second);
 }
+
+/// "84 suras", in the digits of the interface.
+String suraCount(BuildContext context, int count) => context.l10n
+    .quranSuraCount(count)
+    .replaceAll('$count', context.digits.format(count));
 
 /// How a reciter recites, in the interface language; the source's own word for one not known.
 String recitationStyle(BuildContext context, String style) =>

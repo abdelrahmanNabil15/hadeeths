@@ -1345,12 +1345,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quranDownloadMushafBody(String reciter, String size) {
-    return 'All of $reciter\'s recitation will be kept in the app, about $size. Keep the app open while it downloads; if you close it, it goes on from where it stopped.';
+    return '$reciter\'s recitation will be kept in the app, about $size. Keep the app open while it downloads; if you close it, it goes on from where it stopped.';
   }
 
   @override
   String quranDownloadMushafBodyPlain(String reciter) {
-    return 'All of $reciter\'s recitation will be kept in the app. Keep the app open while it downloads; if you close it, it goes on from where it stopped.';
+    return '$reciter\'s recitation will be kept in the app. Keep the app open while it downloads; if you close it, it goes on from where it stopped.';
   }
 
   @override
@@ -1448,7 +1448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranDownloadsCredit =>
-      'Recitations from Quran Foundation, by the reciters named.';
+      'Recitations from Quran Foundation and MP3Quran.net, by the reciters named.';
 
   @override
   String sizeGigabytes(String size) {
@@ -1462,6 +1462,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranRecitersAll => 'All reciters';
+
+  @override
+  String get quranRecitersKnown => 'Well-known reciters';
+
+  @override
+  String get quranReciterSearch => 'Search by reciter\'s name';
+
+  @override
+  String get quranReciterSearchNone => 'No reciter by this name.';
+
+  @override
+  String quranSuraCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suras',
+      one: '1 sura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quranReciterOnly(String suras) {
+    return 'Available from this reciter: $suras';
+  }
+
+  @override
+  String get quranDownloadAvailable => 'Download all available suras';
 
   @override
   String get quranReciterChoose => 'Choose this reciter';

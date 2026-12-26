@@ -1349,12 +1349,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranDownloadMushafBody(String reciter, String size) {
-    return 'ستُحفظ تلاوة $reciter كاملة داخل التطبيق. الحجم التقريبي $size. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
+    return 'ستُحفظ تلاوة $reciter داخل التطبيق. الحجم التقريبي $size. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
   }
 
   @override
   String quranDownloadMushafBodyPlain(String reciter) {
-    return 'ستُحفظ تلاوة $reciter كاملة داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
+    return 'ستُحفظ تلاوة $reciter داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
   }
 
   @override
@@ -1453,7 +1453,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranDownloadsCredit =>
-      'التلاوات من Quran Foundation، ولكل قارئ حقه في تلاوته.';
+      'التلاوات من Quran Foundation وMP3Quran.net، ولكل قارئ حقه في تلاوته.';
 
   @override
   String sizeGigabytes(String size) {
@@ -1467,6 +1467,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranRecitersAll => 'كل القراء';
+
+  @override
+  String get quranRecitersKnown => 'قراء مشهورون';
+
+  @override
+  String get quranReciterSearch => 'ابحث باسم القارئ';
+
+  @override
+  String get quranReciterSearchNone => 'لا يوجد قارئ بهذا الاسم.';
+
+  @override
+  String quranSuraCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سورة',
+      few: '$count سور',
+      two: 'سورتان',
+      one: 'سورة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quranReciterOnly(String suras) {
+    return 'المتاح بصوت هذا القارئ: $suras';
+  }
+
+  @override
+  String get quranDownloadAvailable => 'تحميل كل السور المتاحة';
 
   @override
   String get quranReciterChoose => 'اختر هذا القارئ';

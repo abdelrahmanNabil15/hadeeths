@@ -408,13 +408,16 @@ listened to when the user turned that on.
   the user asks for it, in private storage only, with credit, and kept current: once a week what is kept is compared with the source.
   Other content is kept for a week at most (`contentPolicy`).
 - Without the "Download over mobile data" switch, a metered connection makes it wait.
-- The proxy's `recitations/:id/chapter/:sura` route lists 50 verses in one request. Until it is deployed the app asks for each
-  verse, which is 6,236 requests for a mushaf against the Worker's free 100,000 a day: deploy it before the feature is released.
-- Some reciters (`SuraRecitations`) are recorded a sura at a time. The source says when each verse starts and ends; the address of a
+- The proxy's `recitations/:id/chapter/:sura` route lists 50 verses in one request (deployed 2026-12-26): about 200 requests for a
+  mushaf instead of 6,236, against the Worker's free 100,000 a day.
+- Over 200 more reciters (`SuraRecitations`) come from [MP3Quran.net](https://docs.mp3quran.net), which the app asks directly: it needs
+  no key, and its [privacy page](https://www.mp3quran.net/eng/privacy) lets any developer use what it has. They are recorded a sura at a
+  time. The source says when each verse starts and ends; the address of a
   verse is then the file's with `#t=<from>-<to>` in milliseconds (`AudioPiece`), and `FileRecitationLibrary` asks the server for that
   part only (`Mp3Layout`, one bitrate throughout) and keeps or borrows it as a file of its own. So playing, downloading and deleting work
-  as for the others. Their times were compared with the sound on 2026-12-25, and suras where the two disagree are left out: do the same
-  before adding a reciter. They show up only once the proxy's `editions/sura-recitations` route is deployed.
+  as for the others. The list is part of the app (`sura_recitation_list.dart`), Hafs only, as the mushaf is. Each recording's times were
+  compared with the sound on 2026-12-26, and what did not pass is left out: do the same before adding a reciter.
+- The files are the 64 kbit/s ones (`<code>/<sura>-64k.mp3`): the originals are often of many bitrates, which cannot be cut.
 - "Delete all my data" removes the files, the queue and the choices.
 
 ## Share as image (Phase 3G-1)

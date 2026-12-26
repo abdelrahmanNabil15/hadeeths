@@ -5,7 +5,9 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/still_paint.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
+import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
 import 'package:mynewapp/features/quran/domain/reciter_names.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 /// A reciter's own colours and rosette, so each is known at a glance. There are no portraits: the
 /// source gives none.
@@ -43,6 +45,16 @@ class ReciterVoice {
   final recordings = <Reciter>[];
 
   String get name => recordings.first.name;
+
+  /// Whether to show them among the first.
+  bool get wellKnown => recordings.any(
+    (r) => SuraRecitations.of(r.id)?.wellKnown ?? !SuraRecitations.has(r.id),
+  );
+
+  /// How many suras the fullest of the recordings has.
+  int get suras => recordings
+      .map((r) => RecitationSizes.suras - SuraRecitations.missing(r.id).length)
+      .reduce(math.max);
 
   static List<ReciterVoice> of(List<Reciter> reciters) {
     final voices = <String, ReciterVoice>{};

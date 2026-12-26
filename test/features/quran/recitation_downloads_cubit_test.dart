@@ -83,10 +83,10 @@ void main() {
   test('suras a reciter does not have are not asked for', () async {
     await cubit.start();
     library.gate = Completer();
-    cubit.downloadMushaf(97);
+    cubit.downloadMushaf(100184);
     expect(cubit.state.queue, hasLength(112));
-    expect(cubit.state.isQueued(97, 50), isFalse);
-    cubit.cancel(97);
+    expect(cubit.state.isQueued(100184, 16), isFalse);
+    cubit.cancel(100184);
     library.gate!.complete();
   });
 

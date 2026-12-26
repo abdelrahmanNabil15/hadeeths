@@ -1,4 +1,6 @@
-/// The source names its reciters in English only; these are the names they are known by in both
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+
+/// Quran Foundation names its reciters in English only; these are the names they are known by in both
 /// languages.
 abstract final class ReciterNames {
   static const _known = <String, (String, String)>{
@@ -14,12 +16,20 @@ abstract final class ReciterNames {
     ),
     'saudashshuraym': ('سعود الشريم', 'Saud ash-Shuraym'),
     'mohamedaltablawi': ('محمد الطبلاوي', 'Mohamed al-Tablawi'),
-    'yasseraddussary': ('ياسر الدوسري', 'Yasser ad-Dussary'),
-    'khalifahaltunaiji': ('خليفة الطنيجي', 'Khalifah al-Tunaiji'),
   };
 
-  static (String, String)? _find(String name) =>
-      _known[name.toLowerCase().replaceAll(RegExp('[^a-z]'), '')];
+  static final _listed = {
+    for (final recitation in SuraRecitations.all)
+      _key(recitation.latin): (recitation.arabic, recitation.latin),
+  };
+
+  static String _key(String name) =>
+      name.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+
+  static (String, String)? _find(String name) {
+    final key = _key(name);
+    return _known[key] ?? _listed[key];
+  }
 
   /// [name], as the source gives it, in Arabic; the source's own when it is not a known one.
   static String arabic(String name) => _find(name)?.$1 ?? name;

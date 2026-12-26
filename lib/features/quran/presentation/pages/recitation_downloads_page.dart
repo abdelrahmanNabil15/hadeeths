@@ -139,6 +139,9 @@ class ReciterDownloadsPage extends StatelessWidget {
   final Reciter reciter;
   final ReciterLook look;
 
+  /// With more suras missing than this, the ones there are counted instead.
+  static const _namedAtMost = 6;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -204,9 +207,15 @@ class ReciterDownloadsPage extends StatelessWidget {
                   if (missing.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      l10n.quranReciterMissing(
-                        missing.join(context.apiLanguage == 'ar' ? '، ' : ', '),
-                      ),
+                      missing.length > _namedAtMost
+                          ? l10n.quranReciterOnly(
+                              suraCount(context, suras.length),
+                            )
+                          : l10n.quranReciterMissing(
+                              missing.join(
+                                context.apiLanguage == 'ar' ? '، ' : ', ',
+                              ),
+                            ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: AppFonts.ui,
@@ -307,13 +316,18 @@ class _Mushaf extends StatelessWidget {
   final RecitationDownloadsState state;
   final RecitationDownloadsCubit downloads;
 
+  String _title(BuildContext context) =>
+      SuraRecitations.missing(reciter.id).isEmpty
+      ? context.l10n.quranDownloadMushaf
+      : context.l10n.quranDownloadAvailable;
+
   Future<void> _start(BuildContext context) async {
     final l10n = context.l10n;
     final (name, _) = reciterNames(context, reciter.name);
     final all = RecitationSizes.mushaf(reciter.id);
     final yes = await _confirm(
       context,
-      title: l10n.quranDownloadMushaf,
+      title: _title(context),
       body: all == null
           ? l10n.quranDownloadMushafBodyPlain(name)
           : l10n.quranDownloadMushafBody(name, fileSize(context, all)),
@@ -362,7 +376,7 @@ class _Mushaf extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              l10n.quranDownloadMushaf,
+              _title(context),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: AppFonts.ui,

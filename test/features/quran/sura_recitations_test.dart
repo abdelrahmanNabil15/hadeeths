@@ -9,6 +9,8 @@ import 'package:mynewapp/features/quran/data/mp3_layout.dart';
 import 'package:mynewapp/features/quran/data/quran_content_dtos.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
+import 'package:mynewapp/features/quran/domain/reciter_names.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitation_list.dart';
 import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 /// 128 kilobits a second at 48 kHz: 384 bytes and 24 ms a frame. Each says which one it is.
@@ -69,8 +71,45 @@ void main() {
 
   test('the suras left out are left out of the count', () {
     expect(RecitationSizes.versesOf(7), RecitationSizes.allVerses);
-    expect(RecitationSizes.versesOf(97), RecitationSizes.allVerses - 45 - 21);
+    final some = SuraRecitations.all.firstWhere((r) => r.missing.length == 2);
+    expect(
+      RecitationSizes.versesOf(some.id),
+      some.missing.fold(
+        RecitationSizes.allVerses,
+        (sum, sura) => sum - RecitationSizes.versesIn(sura),
+      ),
+    );
     expect(SuraRecitations.has(7), isFalse);
+  });
+
+  test('the sizes of the suras add up to the whole, with some missing too', () {
+    for (final recitation in SuraRecitations.all) {
+      final id = recitation.id;
+      final sum = [
+        for (var sura = 1; sura <= RecitationSizes.suras; sura++)
+          if (!recitation.missing.contains(sura))
+            RecitationSizes.sura(id, sura)!,
+      ].reduce((a, b) => a + b);
+      expect(sum, closeTo(RecitationSizes.mushaf(id)!, 200));
+    }
+  });
+
+  test('every line of the list can be read, and says something new', () {
+    final all = SuraRecitations.all.toList();
+    expect(all.length, suraRecitationList.trim().split('\n').length);
+    expect(all.length, greaterThan(200));
+    final ways = <String>{};
+    for (final r in all) {
+      expect(r.id, greaterThan(SuraRecitations.firstId));
+      expect(r.code, matches(RegExp(r'^[a-z-]+/r\d+$')));
+      expect(r.arabic, matches(RegExp('^[\u0600-\u06FF ]+\$')));
+      expect(r.latin, matches(RegExp(r'^[A-Za-z -]+$')));
+      expect(r.style, isIn(['murattal', 'mujawwad', 'muallim']));
+      expect(r.missing.every((s) => s >= 1 && s <= 114), isTrue);
+      expect(r.missing.length, lessThan(114));
+      expect(ways.add('${r.latin} ${r.style}'), isTrue, reason: r.code);
+      expect(ReciterNames.arabic(r.latin), r.arabic, reason: r.code);
+    }
   });
 
   group('the layout of an MP3', () {
@@ -126,15 +165,15 @@ void main() {
     tearDown(() => root.deleteSync(recursive: true));
 
     test('only its part is fetched, and the layout asked for once', () async {
-      final kept = File.fromUri(await library.keep(97, verse, source));
+      final kept = File.fromUri(await library.keep(100184, verse, source));
       final bytes = kept.readAsBytesSync();
       expect(bytes.length, inInclusiveRange(384 * 9, 384 * 10));
       // One frame on, for the one about the file.
       expect(bytes[100], 11);
-      expect(library.isFrom(97, verse, source), isTrue);
-      expect(library.isFrom(97, verse, file), isFalse);
+      expect(library.isFrom(100184, verse, source), isTrue);
+      expect(library.isFrom(100184, verse, file), isFalse);
       await library.keep(
-        97,
+        100184,
         const VerseRef(2, 4),
         AudioPiece(file, 480, 900).address,
       );
@@ -144,7 +183,7 @@ void main() {
     test('borrowed, it is not kept, and does not pile up', () async {
       final files = [
         for (var i = 1; i <= 6; i++)
-          File.fromUri(await library.borrow(97, VerseRef(2, i), source)),
+          File.fromUri(await library.borrow(100184, VerseRef(2, i), source)),
       ];
       expect(library.kept, isEmpty);
       expect(files.map((f) => f.existsSync()), [
@@ -163,7 +202,7 @@ void main() {
       server = _Server(Uint8List.fromList([..._tag(15000), ..._frames(200)]));
       library.dio.httpClientAdapter = server;
       final bytes = File.fromUri(
-        await library.borrow(97, verse, source),
+        await library.borrow(100184, verse, source),
       ).readAsBytesSync();
       expect(bytes[100], 10);
     });
@@ -171,67 +210,62 @@ void main() {
     test('a server that would send everything is refused', () async {
       server.ignoresRanges = true;
       await expectLater(
-        library.borrow(97, verse, source),
+        library.borrow(100184, verse, source),
         throwsA(isA<Failure>()),
       );
     });
   });
 
   group("the source's answer", () {
-    Map<String, dynamic> answer(List<(int, int)> times) => {
-      'audio_file': {
-        'audio_url': '$file',
-        'timestamps': [
-          for (final (i, (from, to)) in times.indexed)
-            {
-              'verse_key': '2:${i + 1}',
-              'timestamp_from': from,
-              'timestamp_to': to,
-            },
-        ],
-      },
-    };
+    Iterable<String> pieces(List<List<int>> ayahs) => suraRecitationFromJson({
+      'data': {'surah': 2, 'ayahs': ayahs},
+    }, file).entries.map((e) => '${e.key} ${e.value.fragment}');
 
-    test('a verse goes on until the next, but not through a long silence', () {
-      final verses = suraRecitationFromJson(
-        answer([(280, 3080), (3300, 9010), (12000, 15000)]),
+    test('a verse goes on until just before the next, but not through a long '
+        'silence', () {
+      expect(
+        pieces([
+          [0, 0, 2000],
+          [1, 2100, 3000],
+          [2, 3400, 9000],
+          [3, 12000, 15000],
+        ]),
+        ['2:1 t=2050-3250', '2:2 t=3250-10000', '2:3 t=11850-15000'],
       );
-      expect(verses.values.map((v) => v.fragment), [
-        't=280-3300',
-        't=3300-10010',
-        't=12000-15000',
-      ]);
     });
 
-    test('late times are moved, but never before the start', () {
-      final verses = suraRecitationFromJson(
-        answer([(0, 5620), (5620, 9000)]),
-        shift: -250,
+    test('a verse said again right away is one piece', () {
+      expect(
+        pieces([
+          [1, 0, 1000],
+          [2, 1000, 4000],
+          [2, 5000, 6000],
+          [3, 6000, 7000],
+        ]),
+        ['2:1 t=0-1000', '2:2 t=1000-6000', '2:3 t=6000-7000'],
       );
-      expect(verses.values.map((v) => v.fragment), ['t=0-5370', 't=5370-9000']);
+    });
+
+    test('one gone back to later is heard whole, not its last words', () {
+      expect(
+        pieces([
+          [1, 0, 5000],
+          [2, 5000, 8000],
+          [1, 8000, 9000],
+          [2, 9000, 13000],
+        ]),
+        ['2:1 t=0-5000', '2:2 t=9000-13000'],
+      );
     });
 
     test('times that make no sense are an error, not a wrong verse', () {
       expect(
-        () => suraRecitationFromJson(answer([(5000, 9000), (0, 4000)])),
+        () => pieces([
+          [1, 5000, 4000],
+        ]),
         throwsFormatException,
       );
-      expect(() => suraRecitationFromJson(answer([])), throwsFormatException);
-    });
-
-    test('only reciters whose times were checked are listed', () {
-      final reciters = suraRecitersFromJson({
-        'reciters': [
-          {
-            'id': 97,
-            'name': 'Yasser ad-Dussary',
-            'style': {'name': 'Murattal'},
-          },
-          {'id': 168, 'name': 'Someone', 'style': null},
-        ],
-      });
-      expect(reciters.single.id, 97);
-      expect(reciters.single.style, 'Murattal');
+      expect(() => pieces([]), throwsFormatException);
     });
   });
 }

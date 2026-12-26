@@ -115,52 +115,51 @@ List<ReciterDto> recitersFromJson(Object? data) {
   ];
 }
 
-/// Parses `{"reciters": [{"id", "name", "style": {"name"}}]}` (`/resources/chapter_reciters`),
-/// leaving out the ones whose verses cannot be told apart (see [SuraRecitations]).
-List<ReciterDto> suraRecitersFromJson(Object? data) {
-  final map = asMap(data, 'sura reciters');
-  return [
-    for (final entry in asList(map['reciters'], 'reciters'))
-      if (asMap(entry, 'reciter') case final json
-          when SuraRecitations.has(asInt(json['id'], 0)))
-        ReciterDto(
-          id: asInt(json['id'], 0),
-          name: asString(json['name']),
-          style: json['style'] == null
-              ? null
-              : _asNullableString(asMap(json['style'], 'style')['name']),
-        ),
-  ];
-}
-
-/// Parses `{"audio_file": {"audio_url", "timestamps": [{"verse_key", "timestamp_from",
-/// "timestamp_to"}]}}` (`/chapter_recitations/:id/:sura`): where each verse is in the sura's file,
-/// by verse key. A verse goes on until the next begins, so the pause after it is heard too.
-Map<String, Uri> suraRecitationFromJson(Object? data, {int shift = 0}) {
+/// Parses `{"data": {"surah": 112, "ayahs": [[1, 0, 2028], ...]}}`
+/// (`/recitations/:code/surahs/:n/ayah-timings`): where each verse is in [recording], by verse key.
+/// The entries are in the order they are heard; 0 is what comes before the first verse. A verse
+/// said again right away is one piece; one gone back to later is heard the longest time it was
+/// said. A piece goes on until the next begins, so the pause after it is heard too.
+Map<String, Uri> suraRecitationFromJson(Object? data, Uri recording) {
   const longestPause = 1000;
-  final file = asMap(asMap(data, 'recitation')['audio_file'], 'audio file');
-  final url = _audioUrl(asString(file['audio_url']));
-  final verses = [
-    for (final entry in asList(file['timestamps'], 'timestamps'))
-      if (asMap(entry, 'timestamp') case final json)
-        (
-          key: asString(json['verse_key']),
-          from: asInt(json['timestamp_from'], -1),
-          to: asInt(json['timestamp_to'], -1),
-        ),
-  ];
-  if (verses.isEmpty) throw const FormatException('a recitation with no times');
+  // The first sound of a word can come a little before the time given for it.
+  const lead = 150;
+  final answer = asMap(asMap(data, 'verse times')['data'], 'data');
+  final sura = asInt(answer['surah'], 0);
+  final runs = <({int verse, int from, int to})>[];
+  for (final entry in asList(answer['ayahs'], 'ayahs')) {
+    final times = asList(entry, 'verse');
+    if (times.length < 3) throw const FormatException('a verse with no times');
+    final verse = asInt(times[0], -1);
+    final from = asInt(times[1], -1);
+    final to = asInt(times[2], -1);
+    if (verse < 0 || from < 0 || to <= from) {
+      throw FormatException('no time for $sura:$verse');
+    }
+    if (runs.lastOrNull case final last? when last.verse == verse) {
+      runs.last = (verse: verse, from: last.from, to: math.max(last.to, to));
+    } else {
+      runs.add((verse: verse, from: from, to: to));
+    }
+  }
+  if (runs.isEmpty) throw const FormatException('a recitation with no times');
+
+  int start(int i) {
+    final before = i == 0 ? 0 : runs[i - 1].to;
+    final pause = math.max(0, runs[i].from - before);
+    return runs[i].from - math.min(lead, pause ~/ 2);
+  }
+
+  final longest = <int, int>{};
   final pieces = <String, Uri>{};
-  for (final (i, verse) in verses.indexed) {
-    var to = verse.to;
-    if (i + 1 < verses.length) {
-      to = verses[i + 1].from.clamp(0, verse.to + longestPause) + shift;
-    }
-    final from = math.max(0, verse.from + shift);
-    if (verse.from < 0 || to <= from) {
-      throw FormatException('no time for ${verse.key}');
-    }
-    pieces[verse.key] = AudioPiece(url, from, to).address;
+  for (final (i, run) in runs.indexed) {
+    final length = run.to - run.from;
+    if (run.verse == 0 || length <= (longest[run.verse] ?? 0)) continue;
+    longest[run.verse] = length;
+    final to = i + 1 < runs.length
+        ? math.min(math.max(run.to, start(i + 1)), run.to + longestPause)
+        : run.to;
+    pieces['$sura:${run.verse}'] = AudioPiece(recording, start(i), to).address;
   }
   return pieces;
 }

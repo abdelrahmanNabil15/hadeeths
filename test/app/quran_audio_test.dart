@@ -60,7 +60,7 @@ const _chosenReciter = AppSettings(
 Future<void> chooseReciter(WidgetTester tester, String name) async {
   final l10n = lookupAppLocalizations(const Locale('en'));
   final picture = find.descendant(
-    of: find.byType(Wrap),
+    of: find.byType(ReciterRow),
     matching: find.text(name),
   );
   await tester.scrollUntilVisible(

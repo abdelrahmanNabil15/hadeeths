@@ -1,25 +1,86 @@
 import 'package:equatable/equatable.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitation_list.dart';
 
-/// Reciters whose recordings are a file for each sura, with the time every verse starts and ends.
-/// Only the ones listed here are offered: on 2026-12-25 their times were compared with the sound
-/// itself, and the suras where the two disagree are left out, so no verse is ever cut in the
-/// middle or shown over another.
+/// One reciter's recording of the mushaf, or of part of it, as a file for each sura.
+class SuraRecitation {
+  const SuraRecitation._({
+    required this.id,
+    required this.code,
+    required this.arabic,
+    required this.latin,
+    required this.style,
+    required this.megabytes,
+    required this.missing,
+    required this.wellKnown,
+  });
+
+  /// Reads a line of [suraRecitationList].
+  factory SuraRecitation._read(String line) {
+    final [id, code, arabic, latin, style, megabytes, missing] = line.split(
+      '|',
+    );
+    return SuraRecitation._(
+      id: SuraRecitations.firstId + int.parse(id.replaceFirst('*', '')),
+      code: code,
+      arabic: arabic,
+      latin: latin,
+      style: style,
+      megabytes: int.parse(megabytes),
+      wellKnown: id.startsWith('*'),
+      missing: {
+        for (final part in missing.split(','))
+          if (part.split('-') case [
+            final first,
+            ...final rest,
+          ] when first.isNotEmpty)
+            for (
+              var sura = int.parse(first);
+              sura <= int.parse(rest.firstOrNull ?? first);
+              sura++
+            )
+              sura,
+      },
+    );
+  }
+
+  final int id;
+
+  /// Where the source keeps it.
+  final String code;
+  final String arabic;
+  final String latin;
+  final String style;
+
+  /// All of it, on the device.
+  final int megabytes;
+
+  /// The suras not to be had, in order.
+  final Set<int> missing;
+
+  /// Shown among the first.
+  final bool wellKnown;
+}
+
+/// The recordings of MP3Quran.net, in files of a sura each, with the time every verse starts and
+/// ends. The list is part of the app, not asked for: each recording in it was compared with its times.
 abstract final class SuraRecitations {
-  static const _missing = {
-    // Yasser ad-Dussary: these two files were replaced after they were timed.
-    97: {50, 92},
-    // Khalifah al-Tunaiji: the times are of other recordings.
-    161: {10, 13, 14, 72},
+  /// Quran Foundation's own reciters have ids below this.
+  static const firstId = 100000;
+
+  static final Map<int, SuraRecitation> _all = {
+    for (final line in suraRecitationList.trim().split('\n'))
+      if (SuraRecitation._read(line) case final recitation)
+        recitation.id: recitation,
   };
 
-  static bool has(int reciterId) => _missing.containsKey(reciterId);
+  static Iterable<SuraRecitation> get all => _all.values;
+
+  static SuraRecitation? of(int reciterId) => _all[reciterId];
+
+  static bool has(int reciterId) => reciterId >= firstId;
 
   /// The suras not to be had from [reciterId], in order.
-  static Set<int> missing(int reciterId) => _missing[reciterId] ?? const {};
-
-  /// How far the source's times are from the sound; its al-Fatihah by al-Tunaiji is a little late.
-  static int shift(int reciterId, int sura) =>
-      reciterId == 161 && sura == 1 ? -250 : 0;
+  static Set<int> missing(int reciterId) => of(reciterId)?.missing ?? const {};
 }
 
 /// A part of a longer recording, in milliseconds: written in the address after the `#`, so that
