@@ -1,9 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/errors/failure.dart';
+import 'package:mynewapp/core/share/image_sharer.dart';
+import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
@@ -24,13 +28,21 @@ import '../support/test_app.dart';
 /// Placeholder words, **not Quran text**, in the places of [placeholderQuran]. In sura 2 the first
 /// two places are one verse of this reading.
 class _FakeRiwayaSource implements RiwayaSource {
-  _FakeRiwayaSource({this.fail = false, this.differ = false});
+  _FakeRiwayaSource({
+    this.fail = false,
+    this.differ = false,
+    this.joined = false,
+  });
 
   final bool fail;
 
   /// Whether each place has two words more, the first of which is not as in Hafs in the places
   /// (2:1), as another word, and (2:2), as another sound.
   final bool differ;
+
+  /// Whether the word that is not as in Hafs is instead the last of (2:2), and begins with an alif
+  /// that is not said after the word before.
+  final bool joined;
 
   @override
   Future<RiwayaText> load(QuranRiwaya riwaya) async {
@@ -41,18 +53,33 @@ class _FakeRiwayaSource implements RiwayaSource {
       for (var v = s == 1 ? 2 : 1; v <= placeholderVerseCounts[s - 1]; v++) {
         final end = s == 2 && v == 1 ? '' : ' #${v - merged}';
         lines.writeln(
-          '$s|$v|${riwaya.name} $s $v${differ ? ' لفظ$v آخر' : ''}$end',
+          '$s|$v|${riwaya.name} $s $v${differ ? ' لفظ$v ${joined ? 'اخر$v' : 'آخر'}' : ''}$end',
         );
       }
     }
     return RiwayaText.parse(
       riwaya,
       '$lines',
-      differences: differ ? '2|1|0r\n2|2|0b@0+1\n' : '',
+      differences: !differ
+          ? ''
+          : joined
+          ? '2|2|1b\n'
+          : '2|1|0r\n2|2|0b@0+1\n',
       expectedPlaces: 23,
       expectedVerses: 22,
     );
   }
+}
+
+class _Sharer implements ImageSharer {
+  final texts = <String>[];
+
+  @override
+  Future<void> shareText(String text) async => texts.add(text);
+
+  @override
+  Future<void> sharePngs(List<Uint8List> pngs, {required String text}) async =>
+      texts.add(text);
 }
 
 SuraRecitation _reciterOf(QuranRiwaya riwaya, String code) => SuraRecitations
@@ -68,11 +95,13 @@ Future<InMemorySettingsRepository> _open(
   bool on = true,
   bool fail = false,
   bool differ = false,
+  bool joined = false,
   FakeQuranContentRepository? content,
   FakeQuranAudioPlayer? player,
   AppSettings settings = const AppSettings(quranReciterId: 1),
   InMemoryQuranUserData? userData,
   bool openSura = true,
+  ImageSharer? sharer,
 }) async {
   tester.view.physicalSize = const Size(700, 2600);
   tester.view.devicePixelRatio = 1;
@@ -84,9 +113,15 @@ Future<InMemorySettingsRepository> _open(
     locale: 'en',
     settings: settings,
     repository: repository,
-    features: FeatureFlags(quran: true, quranAudio: true, quranRiwayat: on),
+    features: FeatureFlags(
+      quran: true,
+      quranAudio: true,
+      quranRiwayat: on,
+      shareCards: sharer != null,
+    ),
+    imageSharer: sharer,
     quran: FakeQuranSource(),
-    quranRiwayat: _FakeRiwayaSource(fail: fail, differ: differ),
+    quranRiwayat: _FakeRiwayaSource(fail: fail, differ: differ, joined: joined),
     quranUserData: userData ?? InMemoryQuranUserData(),
     quranContent:
         content ??
@@ -227,13 +262,41 @@ void main() {
     expect(find.byType(VerseParagraph), findsNWidgets(11));
     await longPressVerse(tester, 'qalun 2 2');
     expect(find.textContaining(_l10n.quranVerseLabel('1')), findsWidgets);
-    expect(find.text(_l10n.verseShare), findsNothing);
     await tester.tap(find.text(_l10n.quranBookmarkAdd));
     await tester.pumpAndSettle();
     // The same words are marked in Hafs, where they are verse 2.
     await _choose(tester, _l10n.quranRiwayaHafs);
     await longPressVerse(tester, placeholderVerse(2, 2));
     expect(find.text(_l10n.quranBookmarkRemove), findsOneWidget);
+  });
+
+  testWidgets('a verse is shared as this reading has it, and says so', (
+    tester,
+  ) async {
+    final sharer = _Sharer();
+    await _open(
+      tester,
+      sharer: sharer,
+      settings: const AppSettings(
+        quranRiwaya: QuranRiwaya.warsh,
+        quranRiwayaTipSeen: true,
+        quranReadingMode: QuranReadingMode.verseByVerse,
+      ),
+    );
+    await longPressVerse(tester, 'warsh 2 5');
+    await tester.tap(find.text(_l10n.verseShare));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // The printed page is of Hafs.
+    expect(find.text(_l10n.verseSharePage), findsNothing);
+    await tester.tap(find.text(_l10n.verseShareText));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GlassShareButton));
+    await tester.pumpAndSettle();
+    final [words, _, reference, reading] = sharer.texts.single.split('\n');
+    expect(words, 'warsh 2 5 ﴿٤﴾');
+    expect(reference, _l10n.verseReference('4', SuraNames.latin(2)));
+    expect(reading, _l10n.quranRiwayaWarsh);
   });
 
   group('outside the reader', () {
@@ -448,6 +511,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(player.playedUrls, hasLength(3));
       expect(content.wordsAsked, hasLength(2));
+    });
+
+    testWidgets('are with the word before where they are said as one', (
+      tester,
+    ) async {
+      final content = FakeQuranContentRepository();
+      await _open(
+        tester,
+        differ: true,
+        joined: true,
+        settings: settings,
+        content: content,
+      );
+      await tapWord(tester, 'اخر2');
+      expect(find.text('لفظ2 اخر2', findRichText: true), findsOneWidget);
+      expect(find.text('سطر تجريبي', findRichText: true), findsOneWidget);
+      await tester.tap(find.text(_l10n.quranWordListen));
+      await tester.pumpAndSettle();
+      expect(content.wordsAsked, const [
+        (QuranRiwaya.warsh, VerseRef(2, 1), WordSpan(3, 1)),
+        (QuranRiwaya.hafs, VerseRef(2, 2), WordSpan(1, 1)),
+      ]);
     });
 
     testWidgets('say when they cannot be heard, and can be tried again', (

@@ -94,6 +94,17 @@ class QuranText {
     );
   }
 
+  /// The verses of another reading by its own count, sura by sura.
+  factory QuranText.ofVerses(List<List<String>> suras) => QuranText._(
+    List.unmodifiable([
+      for (final (s, verses) in suras.indexed)
+        List<Verse>.unmodifiable([
+          for (final (i, text) in verses.indexed)
+            Verse(sura: s + 1, number: i + 1, text: text),
+        ]),
+    ]),
+  );
+
   static String _next(List<List<Verse>> suras) => suras.isEmpty
       ? '1:1'
       : '${suras.length}:${suras.last.length + 1} or ${suras.length + 1}:1';

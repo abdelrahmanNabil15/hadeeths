@@ -45,6 +45,35 @@ void main() {
     expect(text.placeOf(2, 2), isNull);
   });
 
+  test('its own verses are whole, by its own count', () {
+    final own = _parse('1|2|ا ب #1 ج #2\n2|1|د\n2|2|ه #1\n').ownVerses;
+    expect([for (final v in own.sura(1)) v.text], ['ا ب', 'ج']);
+    expect([for (final v in own.sura(2)) v.text], ['د ه']);
+    expect(own.verse(2, 1).number, 1);
+  });
+
+  for (final riwaya in [QuranRiwaya.warsh, QuranRiwaya.qalun]) {
+    test('no word of ${riwaya.name} is lost in its own verses', () {
+      final source = File(
+        'assets/quran/quran-${riwaya.name}.txt',
+      ).readAsStringSync();
+      final own = RiwayaText.parse(riwaya, source).ownVerses;
+      expect(own.totalVerses, RiwayaText.verseCount);
+      final words = [
+        for (final line in source.split('\n'))
+          if (line.isNotEmpty && !line.startsWith('#'))
+            line.split('|').last.replaceAll(RegExp(r' ?#\d+'), '').trim(),
+      ].where((line) => line.isNotEmpty).join(' ');
+      expect(
+        [
+          for (var s = 1; s <= own.suraTotal; s++)
+            for (final verse in own.sura(s)) verse.text,
+        ].join(' '),
+        words,
+      );
+    });
+  }
+
   test('a damaged file is refused', () {
     for (final (source, places, verses) in [
       ('1|2|ا #1\n1|4|ب #2\n', 2, 2), // a place missing

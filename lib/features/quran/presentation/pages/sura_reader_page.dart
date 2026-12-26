@@ -456,7 +456,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         .read<SettingsCubit>()
         .state
         .quranTafsirEditionName;
-    // What is compared and put on a card is Hafs.
+    // What is compared is Hafs.
     final riwaya = _riwaya;
     final hafs = riwaya == QuranRiwaya.hafs;
     // The same words by the number their reading gives them, which its recordings go by.
@@ -467,7 +467,8 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         ? context.read<SettingsCubit>().state.reciterOf(riwaya)
         : null;
     final downloads = context.read<RecitationDownloadsCubit?>();
-    final sharer = hafs ? context.read<ImageSharer?>() : null;
+    final sharer = number == null ? null : context.read<ImageSharer?>();
+    final reading = hafs ? null : _riwayaText;
     final qiraatOn = _qiraatCubit != null && features.quranQiraat && hafs;
     final title =
         '${suraName(context, verse.sura)} · '
@@ -524,9 +525,11 @@ class _SuraReaderPageState extends State<SuraReaderPage>
           await openCardStudio(
             context,
             (_) => VerseCardPage(
-              text: _text,
-              lines: _lines,
-              verse: place,
+              text: reading?.ownVerses ?? _text,
+              lines: reading == null ? _lines : null,
+              verse: recited,
+              riwaya: riwaya,
+              opening: _basmalaOver(_text, place.sura, reading),
               sharer: sharer!,
             ),
           );

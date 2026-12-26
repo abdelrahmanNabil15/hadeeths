@@ -62,6 +62,32 @@ class RiwayaText {
     return null;
   }
 
+  /// The verses as this reading counts them.
+  late final QuranText ownVerses = _ownVerses();
+
+  QuranText _ownVerses() {
+    final suras = <List<StringBuffer>>[];
+    // The places are in the order of the text.
+    for (final MapEntry(key: place, value: parts) in _parts.entries) {
+      while (suras.length < place.sura) {
+        suras.add([]);
+      }
+      final verses = suras[place.sura - 1];
+      for (final part in parts) {
+        if (part.words.isEmpty) continue;
+        while (verses.length < part.ofVerse!) {
+          verses.add(StringBuffer());
+        }
+        final verse = verses[part.ofVerse! - 1];
+        if (verse.isNotEmpty) verse.write(' ');
+        verse.write(part.words);
+      }
+    }
+    return QuranText.ofVerses([
+      for (final verses in suras) [for (final verse in verses) '$verse'],
+    ]);
+  }
+
   /// The words in the place of [verse] that are not as in Hafs, in order.
   List<WordDifference> differencesOf(VerseRef verse) =>
       _differences[verse] ?? const [];

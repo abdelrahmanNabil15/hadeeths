@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
+import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_flow.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// Verses laid out for one card or a few.
 abstract interface class VerseCardBody {
@@ -27,6 +29,7 @@ class VerseCardText implements VerseCardBody {
     required this.widths,
     required this.fontSize,
     required this.basmala,
+    required this.riwaya,
   });
 
   /// Each card's words, in order. Joined by single spaces they are the verses with their numbers.
@@ -38,6 +41,9 @@ class VerseCardText implements VerseCardBody {
 
   /// The sura's opening line, on a line of its own as in the reader; only over a first verse.
   final String? basmala;
+
+  /// The reading the words are of, each in its own font.
+  final QuranRiwaya riwaya;
 
   /// Larger than this and short verses look lost in their lines; smaller and the marks blur.
   static const largest = 34.0;
@@ -62,51 +68,68 @@ class VerseCardText implements VerseCardBody {
   );
 
   /// Lays out verses [from] to [to] of [sura] in a space of [room], as large as fits one card.
+  /// [opening] is the line over the sura in a reading other than Hafs, whose first verses do not have
+  /// it in them.
   factory VerseCardText.of(
     QuranText text, {
     required int sura,
     required int from,
     required int to,
     required Size room,
+    QuranRiwaya riwaya = QuranRiwaya.hafs,
+    String? opening,
   }) {
-    final basmala = from == 1 ? leadingBasmala(text, sura) : null;
+    final inVerse = from == 1 && riwaya == QuranRiwaya.hafs
+        ? leadingBasmala(text, sura)
+        : null;
+    final basmala = inVerse ?? (from == 1 ? opening : null);
     final words = [
       for (var n = from; n <= to; n++)
-        '${_own(text.verse(sura, n).text, n == 1 ? basmala : null)}'
+        '${_own(text.verse(sura, n).text, n == 1 ? inVerse : null)}'
             '$_tie$_end${Digits.arabicIndicDigits.format(n)}',
     ].join(' ').split(' ');
     for (var size = largest; size >= smallest; size -= _step) {
-      if (_fits(words, 0, words.length, basmala, size, room) &&
-          _evenWidth(words.join(' '), basmala, size, room) != null) {
-        return VerseCardText._set([words.join(' ')], size, basmala, room);
+      if (_fits(words, 0, words.length, basmala, riwaya, size, room) &&
+          _evenWidth(words.join(' '), basmala, riwaya, size, room) != null) {
+        return VerseCardText._set(
+          [words.join(' ')],
+          size,
+          basmala,
+          riwaya,
+          room,
+        );
       }
     }
     // The fewest cards, then as even as they can be, so the last is not left with a word or two.
-    var pages = _split(words, basmala, room);
+    var pages = _split(words, basmala, riwaya, room);
     for (var share = 0.95; share > 0.4; share -= 0.05) {
       final tighter = _split(
         words,
         basmala,
+        riwaya,
         Size(room.width, room.height * share),
       );
       if (tighter.length > pages.length) break;
       pages = tighter;
     }
-    return VerseCardText._set(pages, smallest, basmala, room);
+    return VerseCardText._set(pages, smallest, basmala, riwaya, room);
   }
 
   factory VerseCardText._set(
     List<String> pages,
     double size,
     String? basmala,
+    QuranRiwaya riwaya,
     Size room,
   ) => VerseCardText._(
     pages: pages,
     fontSize: size,
     basmala: basmala,
+    riwaya: riwaya,
     widths: [
       for (final (i, words) in pages.indexed)
-        _evenWidth(words, i == 0 ? basmala : null, size, room) ?? room.width,
+        _evenWidth(words, i == 0 ? basmala : null, riwaya, size, room) ??
+            room.width,
     ],
   );
 
@@ -116,13 +139,22 @@ class VerseCardText implements VerseCardBody {
   static double? _evenWidth(
     String words,
     String? basmala,
+    QuranRiwaya riwaya,
     double size,
     Size room,
   ) {
     double? best;
     int? lines;
     for (var width = room.width; width > room.width * 0.5; width -= 6) {
-      final painter = _layout(words, basmala, size, width, _plain, _plain);
+      final painter = _layout(
+        words,
+        basmala,
+        riwaya,
+        size,
+        width,
+        _plain,
+        _plain,
+      );
       final count = painter.computeLineMetrics().length;
       final clean = !_startsWithMark(painter);
       final tall = painter.height > room.height;
@@ -155,7 +187,12 @@ class VerseCardText implements VerseCardBody {
   static String _own(String verse, String? basmala) =>
       basmala == null ? verse : verse.substring(basmala.length + 1);
 
-  static List<String> _split(List<String> words, String? basmala, Size room) {
+  static List<String> _split(
+    List<String> words,
+    String? basmala,
+    QuranRiwaya riwaya,
+    Size room,
+  ) {
     final pages = <String>[];
     var start = 0;
     while (start < words.length) {
@@ -164,7 +201,7 @@ class VerseCardText implements VerseCardBody {
       var low = start + 1, high = words.length;
       while (low < high) {
         final mid = (low + high + 1) ~/ 2;
-        _fits(words, start, mid, opening, smallest, room)
+        _fits(words, start, mid, opening, riwaya, smallest, room)
             ? low = mid
             : high = mid - 1;
       }
@@ -185,12 +222,14 @@ class VerseCardText implements VerseCardBody {
     int start,
     int end,
     String? basmala,
+    QuranRiwaya riwaya,
     double size,
     Size room,
   ) {
     final painter = _layout(
       words.sublist(start, end).join(' '),
       basmala,
+      riwaya,
       size,
       room.width,
       _plain,
@@ -225,6 +264,7 @@ class VerseCardText implements VerseCardBody {
       _layout(
         pages[page],
         page == 0 ? basmala : null,
+        riwaya,
         fontSize,
         widths[page],
         ink,
@@ -234,19 +274,28 @@ class VerseCardText implements VerseCardBody {
   static TextPainter _layout(
     String words,
     String? basmala,
+    QuranRiwaya riwaya,
     double size,
     double width,
     Color ink,
     Color number,
   ) {
-    final spans = <TextSpan>[if (basmala != null) TextSpan(text: '$basmala\n')];
+    final spans = <TextSpan>[
+      if (basmala != null)
+        TextSpan(
+          text: '$basmala\n',
+          // It is from the text of Hafs, and the other fonts do not have all its letters.
+          style: const TextStyle(fontFamily: AppFonts.quran),
+        ),
+    ];
     words.splitMapJoin(
       numbers,
       onMatch: (m) {
         spans.add(
           TextSpan(
             text: m[0],
-            style: TextStyle(color: number),
+            // The other readings' fonts have no such sign.
+            style: TextStyle(color: number, fontFamily: AppFonts.quran),
           ),
         );
         return '';
@@ -257,7 +306,10 @@ class VerseCardText implements VerseCardBody {
       },
     );
     return TextPainter(
-      text: TextSpan(style: style(size, ink), children: spans),
+      text: TextSpan(
+        style: style(size, ink).forRiwaya(riwaya),
+        children: spans,
+      ),
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.center,
     )..layout(maxWidth: width);
@@ -268,9 +320,11 @@ class VerseCardText implements VerseCardBody {
       other is VerseCardText &&
       other.fontSize == fontSize &&
       other.basmala == basmala &&
+      other.riwaya == riwaya &&
       listEquals(other.widths, widths) &&
       other.pages.join('\n') == pages.join('\n');
 
   @override
-  int get hashCode => Object.hash(fontSize, basmala, Object.hashAll(pages));
+  int get hashCode =>
+      Object.hash(fontSize, basmala, riwaya, Object.hashAll(pages));
 }

@@ -403,8 +403,9 @@ read by `BundledRiwayaSource` only when first chosen, with a recorded size and f
 one line per verse of the **Hafs count**: bookmarks, the khatma, pages, tafsir and translations keep one numbering, and only what is drawn
 changes. `#n` in a line is where the reading's own verse n ends (Madani count, 6214); one of its verses can cover two places (2:1-2) and a
 place can hold two (1:7). Each text is drawn only in its own font (`TextStyle.forRiwaya`), as a paragraph per page: the 15-line print is Hafs.
-Sharing and the qira'at comparison are Hafs, so the reader does not offer them in another reading. Lists outside the reader
-(bookmarks, continue reading) still show Hafs numbers. Rebuild with `tool/build_riwayat.py`.
+The qira'at comparison is of Hafs, so the reader does not offer it in another reading. A verse is shared by the reading's own count
+(`RiwayaText.ownVerses`), in its font and with its name on the card; the whole mushaf page is of Hafs only. Lists outside the reader
+(bookmarks, search, continue reading) show the numbers and words of the reading in use (`RiwayaInUse`). Rebuild with `tool/build_riwayat.py`.
 
 Each reading has its own reciters (`SuraRecitation.riwaya`), and the settings keep the one chosen in each. Their recordings are timed, kept
 and played by the **reading's own verse numbers** (`RecitationSizes.versesBy`, not `versesIn`): `QuranAudioCubit` and `PlayingVerse` carry

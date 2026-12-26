@@ -42,6 +42,8 @@ class VerseCardPage extends StatefulWidget {
     required this.verse,
     required this.sharer,
     this.lines,
+    this.riwaya = QuranRiwaya.hafs,
+    this.opening,
     this.haptics = const SystemHaptics(),
   });
 
@@ -51,6 +53,12 @@ class VerseCardPage extends StatefulWidget {
 
   /// The mushaf's lines; without them the verses are set as a paragraph.
   final MushafLines? lines;
+
+  /// The reading [text] is in and [verse] is counted by.
+  final QuranRiwaya riwaya;
+
+  /// The line over the sura in a reading other than Hafs.
+  final String? opening;
   final Haptics haptics;
 
   @override
@@ -194,7 +202,11 @@ class _VerseCardPageState extends State<VerseCardPage> {
 
   /// The verses' own words, their numbers, and where they are from.
   String get _words {
-    final opening = _first == 1 ? leadingBasmala(widget.text, _sura) : null;
+    final hafs = widget.riwaya == QuranRiwaya.hafs;
+    final inVerse = _first == 1 && hafs
+        ? leadingBasmala(widget.text, _sura)
+        : null;
+    final opening = inVerse ?? (_first == 1 ? widget.opening : null);
     final verses = [
       for (var n = _first; n <= _last; n++)
         '${widget.text.verse(_sura, n).text} ﴿${arabicIndicDigits(n)}﴾',
@@ -202,12 +214,12 @@ class _VerseCardPageState extends State<VerseCardPage> {
     return [
       if (opening != null) ...[
         opening,
-        verses.substring(opening.length + 1),
+        inVerse == null ? verses : verses.substring(opening.length + 1),
       ] else
         verses,
       '',
       _labels(0, 1).reference,
-      'tanzil.net',
+      if (hafs) 'tanzil.net' else riwayaName(context.l10n, widget.riwaya),
     ].join('\n');
   }
 
@@ -236,6 +248,8 @@ class _VerseCardPageState extends State<VerseCardPage> {
           from: first ?? _first,
           to: last,
           room: room,
+          riwaya: widget.riwaya,
+          opening: widget.opening,
         );
   }
 
@@ -333,7 +347,11 @@ class _VerseCardPageState extends State<VerseCardPage> {
       sura: _sura,
       invitation: l10n.cardInvitation(l10n.appName),
       suraNames: _fonts?.loadedSuraNamesFamily,
-      credit: widget.lines == null ? 'tanzil.net' : null,
+      credit: widget.riwaya != QuranRiwaya.hafs
+          ? riwayaName(l10n, widget.riwaya)
+          : widget.lines == null
+          ? 'tanzil.net'
+          : null,
       page: pages == 1
           ? null
           : '${digits.format(page + 1)}/${digits.format(pages)}',

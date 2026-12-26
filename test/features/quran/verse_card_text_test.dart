@@ -1,14 +1,21 @@
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/share/card_format.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_painter.dart';
 import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_text.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 const _black = Color(0xFF000000);
+
+/// Where the app has the font of [family].
+String pubspecFont(String family) => RegExp(
+  'family: $family\\s+fonts:\\s+- asset: (\\S+)',
+).firstMatch(File('pubspec.yaml').readAsStringSync())![1]!;
 
 /// The source's own words on the cards: everything but the drawn numbers.
 String _words(VerseCardText card) => [
@@ -94,6 +101,58 @@ void main() {
       }
     }
   });
+
+  for (final (riwaya, family) in [
+    (QuranRiwaya.warsh, 'KFGQPCWarsh'),
+    (QuranRiwaya.qalun, 'KFGQPCQalun'),
+  ]) {
+    test('a verse of ${riwaya.name} is whole, in its font and count', () async {
+      final own = RiwayaText.parse(
+        riwaya,
+        File('assets/quran/quran-${riwaya.name}.txt').readAsStringSync(),
+      ).ownVerses;
+      final font = pubspecFont(family);
+      await (FontLoader(family)..addFont(rootBundle.load(font))).load();
+      final room = VerseCardLayout.of(
+        VerseCardDesign.mihrab,
+        CardFormat.post,
+      ).room;
+      final opening = text.verse(1, 1).text;
+      for (final (sura, verse) in [(1, 1), (1, 7), (2, 1), (2, 281), (9, 1)]) {
+        final card = VerseCardText.of(
+          own,
+          sura: sura,
+          from: verse,
+          to: verse,
+          room: room,
+          riwaya: riwaya,
+          opening: sura == 9 ? null : opening,
+        );
+        final over = verse == 1 && sura != 9;
+        expect(card.basmala, over ? opening : null);
+        check(
+          card,
+          room,
+          [if (over) opening, own.verse(sura, verse).text].join(' '),
+          '$sura:$verse',
+        );
+        final painter = card.painter(0, ink: _black, number: _black);
+        final TextSpan(:style, :children) = painter.text! as TextSpan;
+        expect(style!.fontFamily, family);
+        // The font of the reading does not have every letter of the opening line.
+        for (final span in children!.cast<TextSpan>()) {
+          expect(
+            span.style?.fontFamily,
+            span.text!.contains(opening) ||
+                    VerseCardText.numbers.hasMatch(span.text!)
+                ? 'AmiriQuran'
+                : null,
+          );
+        }
+        painter.dispose();
+      }
+    });
+  }
 
   test('the opening line stands alone, as the reader shows it', () {
     final basmala = text.verse(1, 1).text;
