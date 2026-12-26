@@ -48,8 +48,7 @@ class FeatureFlags {
       ramadanPrep = true;
 
   /// What the App Store build ships: everything except the qira'at comparison, whose proxy
-  /// route answers 502 in production (turn it on here once that route works), the other readings and
-  /// the Ramadan preparation set.
+  /// route answers 502 in production (turn it on here once that route works), and the other readings.
   const FeatureFlags.store()
     : quran = true,
       prayer = true,
@@ -66,7 +65,7 @@ class FeatureFlags {
       quranRiwayat = false,
       khatma = true,
       ramadanMode = true,
-      ramadanPrep = false;
+      ramadanPrep = true;
 
   /// Every iOS and Android release build gets [FeatureFlags.store], however it was started (Flutter,
   /// an Xcode archive or the release workflow). Debug and profile builds have everything off unless
@@ -141,8 +140,8 @@ class FeatureFlags {
   /// Ramadan mode on Home and the Ramadan decor, switched on automatically from the Hijri date.
   final bool ramadanMode;
 
-  /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. Off in `store` until
-  /// Release A is reviewed on a device.
+  /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. On Home and under More all
+  /// year, not only before Ramadan.
   final bool ramadanPrep;
 
   /// The bottom navigation appears once there is more than the hadith home to switch to.

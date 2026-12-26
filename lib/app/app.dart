@@ -107,7 +107,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       ? null
       : (_) => BagPage(
           repository: deps.bagIfEnabled!,
-          daysToRamadan: nextRamadanDaysFor(deps.prayer),
+          daysToRamadan: comingRamadanDaysFor(deps.prayer),
         );
 
   WidgetBuilder? _qadaPage(AppDependencies deps) => deps.qadaIfEnabled == null

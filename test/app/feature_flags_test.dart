@@ -16,11 +16,11 @@ void main() {
     expect(flags.ramadanPrep, isTrue);
   });
 
-  test('store() has the khatma and Ramadan mode, and not what waits', () {
+  test('store() has the Ramadan features, and not what waits', () {
     const flags = FeatureFlags.store();
     expect(flags.khatma, isTrue);
     expect(flags.ramadanMode, isTrue);
-    expect(flags.ramadanPrep, isFalse);
+    expect(flags.ramadanPrep, isTrue);
     // Until a scholar has reviewed them.
     expect(flags.quranRiwayat, isFalse);
   });

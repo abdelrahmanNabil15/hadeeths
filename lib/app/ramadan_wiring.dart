@@ -45,12 +45,24 @@ KhatmaSeasonOf khatmaSeasonFor(PrayerServices? prayer) => (today) async {
   );
 };
 
-/// What the preparation screens need to know about the date: days to the next Ramadan and
+/// As [nextRamadanDaysFor], but null in Ramadan and the days of Eid, when a count to the one after
+/// has no place on the screen.
+NextRamadanDays comingRamadanDaysFor(PrayerServices? prayer) =>
+    (today) async => _daysToComing(await ramadanCalendar(prayer), today);
+
+int? _daysToComing(RamadanCalendar calendar, DateTime today) {
+  final season = calendar.seasonFor(today);
+  return season == null || season.daysUntilStart(today) <= 0
+      ? null
+      : season.daysUntilStart(today);
+}
+
+/// What the preparation screens need to know about the date: days to the coming Ramadan and
 /// whether it is Shaban now.
 RamadanFacts ramadanFactsFor(PrayerServices? prayer) => (today) async {
   final calendar = await ramadanCalendar(prayer);
   return (
-    daysToRamadan: calendar.daysUntilNext(today),
+    daysToRamadan: _daysToComing(calendar, today),
     inShaban: calendar.inShaban(today),
   );
 };
