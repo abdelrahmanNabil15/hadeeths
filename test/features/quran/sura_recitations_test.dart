@@ -12,6 +12,7 @@ import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
 import 'package:mynewapp/features/quran/domain/reciter_names.dart';
 import 'package:mynewapp/features/quran/domain/sura_recitation_list.dart';
 import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// 128 kilobits a second at 48 kHz: 384 bytes and 24 ms a frame. Each says which one it is.
 Uint8List _frames(int count, {int rate = 0x94, String? info}) {
@@ -82,6 +83,19 @@ void main() {
     expect(SuraRecitations.has(7), isFalse);
   });
 
+  test('a reciter of Warsh or Qalun recites by the Madani count', () {
+    for (final riwaya in QuranRiwaya.values) {
+      final whole = SuraRecitations.all.firstWhere(
+        (r) => r.riwaya == riwaya && r.missing.isEmpty,
+      );
+      final hafs = riwaya == QuranRiwaya.hafs;
+      expect(SuraRecitations.riwayaOf(whole.id), riwaya);
+      expect(RecitationSizes.versesOf(whole.id), hafs ? 6236 : 6214);
+      expect(RecitationSizes.versesBy(whole.id, 2), hafs ? 286 : 285);
+    }
+    expect(SuraRecitations.riwayaOf(7), QuranRiwaya.hafs);
+  });
+
   test('the sizes of the suras add up to the whole, with some missing too', () {
     for (final recitation in SuraRecitations.all) {
       final id = recitation.id;
@@ -96,7 +110,13 @@ void main() {
 
   test('every line of the list can be read, and says something new', () {
     final all = SuraRecitations.all.toList();
-    expect(all.length, suraRecitationList.trim().split('\n').length);
+    int lines(String list) => list.trim().split('\n').length;
+    expect(
+      all.length,
+      lines(suraRecitationList) +
+          lines(warshRecitationList) +
+          lines(qalunRecitationList),
+    );
     expect(all.length, greaterThan(200));
     final ways = <String>{};
     for (final r in all) {
@@ -107,7 +127,11 @@ void main() {
       expect(r.style, isIn(['murattal', 'mujawwad', 'muallim']));
       expect(r.missing.every((s) => s >= 1 && s <= 114), isTrue);
       expect(r.missing.length, lessThan(114));
-      expect(ways.add('${r.latin} ${r.style}'), isTrue, reason: r.code);
+      expect(
+        ways.add('${r.riwaya.name} ${r.latin} ${r.style}'),
+        isTrue,
+        reason: r.code,
+      );
       expect(ReciterNames.arabic(r.latin), r.arabic, reason: r.code);
     }
   });

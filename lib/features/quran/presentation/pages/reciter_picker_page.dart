@@ -25,6 +25,7 @@ import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.d
 import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/glass_top_bar.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/reciter_art.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -33,7 +34,10 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// breath of the colour of the card in the middle. Below, all of them: the well-known first, the
 /// others by name, and a field to find one by either name.
 class ReciterPickerPage extends StatefulWidget {
-  const ReciterPickerPage({super.key});
+  const ReciterPickerPage({super.key, this.riwaya = QuranRiwaya.hafs});
+
+  /// Only its own reciters are here.
+  final QuranRiwaya riwaya;
 
   @override
   State<ReciterPickerPage> createState() => _ReciterPickerPageState();
@@ -72,10 +76,12 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
   }
 
   void _choose(Reciter? reciter) {
-    context.read<SettingsCubit>().setQuranReciter(
-      reciter?.id,
-      name: reciter?.name,
-    );
+    final settings = context.read<SettingsCubit>();
+    if (widget.riwaya == QuranRiwaya.hafs) {
+      settings.setQuranReciter(reciter?.id, name: reciter?.name);
+    } else {
+      settings.setRiwayaReciter(widget.riwaya, reciter?.id);
+    }
     Navigator.of(context).pop();
   }
 
@@ -102,7 +108,10 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
           ? ReciterNames.arabic(voice.name)
           : ReciterNames.latin(voice.name),
     );
-    final voices = ReciterVoice.of(reciters);
+    final voices = ReciterVoice.of([
+      for (final reciter in reciters)
+        if (SuraRecitations.riwayaOf(reciter.id) == widget.riwaya) reciter,
+    ]);
     _madeFrom = (reciters, language);
     // A card stays the reciter it was when the order changes.
     _at = null;
@@ -151,7 +160,9 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
     final scheme = Theme.of(context).colorScheme;
     final downloads = context.read<RecitationDownloadsCubit?>();
     final state = context.watch<QuranContentCubit>().state;
-    final selectedId = context.watch<SettingsCubit>().state.quranReciterId;
+    final selectedId = context.watch<SettingsCubit>().state.reciterOf(
+      widget.riwaya,
+    );
     final top = MediaQuery.paddingOf(context).top + GlassTopBar.height;
 
     final voices = _ordered(state.reciters);
@@ -326,7 +337,9 @@ class _ReciterPickerPageState extends State<ReciterPickerPage> {
               left: 0,
               right: 0,
               child: GlassTopBar(
-                title: l10n.quranReciters,
+                title: widget.riwaya == QuranRiwaya.hafs
+                    ? l10n.quranReciters
+                    : l10n.quranRecitersOf(riwayaName(l10n, widget.riwaya)),
                 color: glow,
                 action: downloads == null
                     ? null

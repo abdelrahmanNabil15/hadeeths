@@ -407,6 +407,7 @@
   "quranChooseReciter": "Choose a reciter",
   "quranReciterNone": "No reciter",
   "quranReciters": "Reciters",
+  "quranRecitersOf": "Reciters of {riwaya}",
   "quranVerseDownload": "Download this verse",
   "quranVerseDownloading": "Downloading the verse",
   "quranReciterNoRecording": "This reciter has no recording of this here. Choose another reciter.",

@@ -6,14 +6,20 @@ import 'package:mynewapp/features/settings/domain/app_settings.dart';
 /// Some words of a verse as another reading has them, and the number of that reading's own verse
 /// if one ends after them.
 class RiwayaPart extends Equatable {
-  const RiwayaPart(this.words, this.number);
+  const RiwayaPart(this.words, this.number, {this.verse});
 
   /// Exactly as in the source file; may be empty when a verse ends where the last one did.
   final String words;
   final int? number;
 
+  /// The reading's own verse the words are of, when it goes on after them.
+  final int? verse;
+
+  /// The reading's own verse the words are of.
+  int? get ofVerse => number ?? verse;
+
   @override
-  List<Object?> get props => [words, number];
+  List<Object?> get props => [words, number, verse];
 }
 
 /// The Quran in a reading other than Hafs, looked up by the verses of the Hafs count: every place
@@ -34,13 +40,21 @@ class RiwayaText {
 
   /// The number, in this reading, of the verse the words of [verse] begin.
   int? numberOf(VerseRef verse) {
+    for (final part in partsOf(verse)) {
+      if (part.words.isNotEmpty) return part.ofVerse;
+    }
+    return partsOf(verse).firstOrNull?.ofVerse;
+  }
+
+  /// The place where this reading's own verse [number] of [sura] begins; null when it has none.
+  VerseRef? placeOf(int sura, int number) {
     for (
-      var place = verse;
+      var place = VerseRef(sura, sura == 1 ? 2 : 1);
       _parts.containsKey(place);
-      place = VerseRef(place.sura, place.verse + 1)
+      place = VerseRef(sura, place.verse + 1)
     ) {
       for (final part in partsOf(place)) {
-        if (part.number != null) return part.number;
+        if (part.words.isNotEmpty && part.ofVerse == number) return place;
       }
     }
     return null;
@@ -87,7 +101,9 @@ class RiwayaText {
         words = [];
         total++;
       }
-      if (words.isNotEmpty) found.add(RiwayaPart(words.join(' '), null));
+      if (words.isNotEmpty) {
+        found.add(RiwayaPart(words.join(' '), null, verse: number + 1));
+      }
       parts[last] = List.unmodifiable(found);
     }
     if (parts.length != expectedPlaces || total != expectedVerses) {

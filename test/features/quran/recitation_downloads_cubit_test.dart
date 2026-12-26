@@ -6,7 +6,9 @@ import 'package:mynewapp/features/quran/data/prefs_recitation_downloads_store.da
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
 import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/quran_fakes.dart';
@@ -52,6 +54,18 @@ void main() {
       expect(store.queue, isEmpty);
     },
   );
+
+  test('a sura in another reading is whole with its own verses', () async {
+    final warsh = SuraRecitations.all
+        .firstWhere((r) => r.riwaya == QuranRiwaya.warsh)
+        .id;
+    await cubit.start();
+    cubit.downloadSura(warsh, 101);
+    await until(DownloadStatus.idle);
+    // Eleven verses in Hafs.
+    expect(cubit.state.of(warsh).verses[101], 10);
+    expect(cubit.state.isWhole(warsh, 101), isTrue);
+  });
 
   test('one request is enough where the source lists a whole sura', () async {
     repository.suraUrls = (id, sura) => {

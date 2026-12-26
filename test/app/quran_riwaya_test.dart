@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
+import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_paragraph.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
@@ -40,12 +43,19 @@ class _FakeRiwayaSource implements RiwayaSource {
   }
 }
 
+SuraRecitation _reciterOf(QuranRiwaya riwaya, String code) => SuraRecitations
+    .all
+    .firstWhere((r) => r.riwaya == riwaya && r.code.startsWith(code));
+final _warsh = _reciterOf(QuranRiwaya.warsh, 'omar-');
+final _qalun = _reciterOf(QuranRiwaya.qalun, 'ali-');
+
 final _l10n = lookupAppLocalizations(const Locale('en'));
 
 Future<InMemorySettingsRepository> _open(
   WidgetTester tester, {
   bool on = true,
   bool fail = false,
+  FakeQuranAudioPlayer? player,
   AppSettings settings = const AppSettings(quranReciterId: 1),
 }) async {
   tester.view.physicalSize = const Size(700, 2600);
@@ -62,8 +72,13 @@ Future<InMemorySettingsRepository> _open(
     quran: FakeQuranSource(),
     quranRiwayat: _FakeRiwayaSource(fail: fail),
     quranUserData: InMemoryQuranUserData(),
-    quranContent: FakeQuranContentRepository(),
-    quranAudioPlayerFactory: FakeQuranAudioPlayer.new,
+    quranContent: FakeQuranContentRepository(
+      reciters: [
+        ...placeholderReciters,
+        for (final r in [_warsh, _qalun]) Reciter(id: r.id, name: r.latin),
+      ],
+    ),
+    quranAudioPlayerFactory: () => player ?? FakeQuranAudioPlayer(),
   );
   await tester.tap(
     find.descendant(
@@ -105,8 +120,72 @@ void main() {
       find.byType(VerseParagraph).first,
     );
     expect(paragraph.text.style?.fontFamily, 'KFGQPCWarsh');
-    // The reciters are of Hafs.
-    expect(find.byTooltip(_l10n.quranRecitation), findsNothing);
+  });
+
+  testWidgets('each riwaya has its own reciters, and keeps the one chosen', (
+    tester,
+  ) async {
+    final repository = await _open(tester);
+    await _choose(tester, _l10n.quranRiwayaWarsh);
+    // The reciter chosen in Hafs does not recite Warsh.
+    await longPressVerse(tester, 'warsh 2 3');
+    expect(find.text(_l10n.quranListen), findsNothing);
+    await tester.tapAt(const Offset(350, 20));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(_l10n.quranRecitation));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(_l10n.quranRecitersOf(_l10n.quranRiwayaWarsh)),
+      findsOneWidget,
+    );
+    expect(find.textContaining(_warsh.latin), findsWidgets);
+    expect(find.textContaining(_qalun.latin), findsNothing);
+    expect(find.textContaining('Placeholder Reciter'), findsNothing);
+    await tester.tap(find.text(_l10n.quranReciterChoose));
+    await tester.pumpAndSettle();
+    expect(repository.stored.quranReciterId, 1);
+    expect(repository.stored.quranRiwayaReciters, {
+      QuranRiwaya.warsh: _warsh.id,
+    });
+  });
+
+  testWidgets('a recitation goes by the numbers of its own riwaya', (
+    tester,
+  ) async {
+    final player = FakeQuranAudioPlayer();
+    await _open(
+      tester,
+      player: player,
+      settings: AppSettings(
+        quranRiwaya: QuranRiwaya.warsh,
+        quranRiwayaReciters: {QuranRiwaya.warsh: _warsh.id},
+      ),
+    );
+    await longPressVerse(tester, 'warsh 2 2');
+    await tester.tap(find.text(_l10n.quranListen));
+    await tester.pumpAndSettle();
+    expect(player.playedUrls, [
+      placeholderRecitationUrl(_warsh.id, const VerseRef(2, 1)),
+    ]);
+    // Verse 1 is in the first two places, and both are marked.
+    List<String> marked() => [
+      for (final paragraph in tester.widgetList<VerseParagraph>(
+        find.byType(VerseParagraph),
+      ))
+        for (final span in (paragraph.text as TextSpan).children!)
+          if (span is TextSpan && span.style?.backgroundColor != null)
+            span.text!,
+    ];
+    expect(marked(), ['warsh 2 1', 'warsh 2 2']);
+    player.complete();
+    await tester.pumpAndSettle();
+    expect(marked(), ['warsh 2 3']);
+
+    // Another reading has other reciters.
+    await _choose(tester, _l10n.quranRiwayaHafs);
+    expect(player.stopCalls, 1);
+    expect(marked(), isEmpty);
   });
 
   testWidgets('its own verse numbers are shown, and kept places stay', (
@@ -123,7 +202,6 @@ void main() {
     expect(find.byType(VerseParagraph), findsNWidgets(11));
     await longPressVerse(tester, 'qalun 2 2');
     expect(find.textContaining(_l10n.quranVerseLabel('1')), findsWidgets);
-    expect(find.text(_l10n.quranListen), findsNothing);
     expect(find.text(_l10n.verseShare), findsNothing);
     await tester.tap(find.text(_l10n.quranBookmarkAdd));
     await tester.pumpAndSettle();

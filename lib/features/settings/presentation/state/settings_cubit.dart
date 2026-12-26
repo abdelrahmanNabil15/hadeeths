@@ -55,6 +55,17 @@ class SettingsCubit extends Cubit<AppSettings> {
         : state.copyWith(quranReciterId: reciterId, quranReciterName: name),
   );
 
+  /// The reciter to hear [riwaya] from: each reading has its own.
+  Future<void> setRiwayaReciter(QuranRiwaya riwaya, int? reciterId) => _update(
+    state.copyWith(
+      quranRiwayaReciters: {
+        for (final MapEntry(:key, :value) in state.quranRiwayaReciters.entries)
+          if (key != riwaya) key: value,
+        riwaya: ?reciterId,
+      },
+    ),
+  );
+
   Future<void> setOfflineCopies({required bool enabled}) =>
       _update(state.copyWith(offlineCopies: enabled));
 

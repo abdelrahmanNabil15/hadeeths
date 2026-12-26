@@ -93,12 +93,13 @@ class _VerseFlowState extends State<VerseFlow> {
             ),
           ];
       _recognizers[i].onLongPress = () => widget.onVerseActions(verse);
-      for (final RiwayaPart(:words, :number) in parts) {
+      for (final part in parts) {
+        final RiwayaPart(:words, :number) = part;
         spans.add(
           TextSpan(
             text: words,
             recognizer: _recognizers[i],
-            style: place == playing
+            style: VerseRef(verse.sura, part.ofVerse!) == playing
                 ? TextStyle(backgroundColor: PlayingVerse.tint(context))
                 : marked
                 ? TextStyle(

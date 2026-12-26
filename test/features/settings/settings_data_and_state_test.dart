@@ -153,6 +153,7 @@ void main() {
           verseCardDesign: VerseCardDesign.light,
           verseCardStory: false,
           quranRiwaya: QuranRiwaya.warsh,
+          quranRiwayaReciters: {QuranRiwaya.warsh: 100115},
         ),
       );
       final settings = await repo.load();
@@ -163,6 +164,8 @@ void main() {
       expect(settings.verseCardDesign, VerseCardDesign.light);
       expect(settings.verseCardStory, isFalse);
       expect(settings.quranRiwaya, QuranRiwaya.warsh);
+      expect(settings.reciterOf(QuranRiwaya.warsh), 100115);
+      expect(settings.reciterOf(QuranRiwaya.qalun), isNull);
     });
 
     test('an unknown stored page layout falls back to 15 lines', () async {

@@ -114,6 +114,7 @@ class AppSettings extends Equatable {
     this.quranTafsirEditionId,
     this.quranTafsirEditionName,
     this.quranReciterId,
+    this.quranRiwayaReciters = const {},
     this.quranReciterName,
   });
 
@@ -177,6 +178,13 @@ class AppSettings extends Equatable {
   final int? quranReciterId;
   final String? quranReciterName;
 
+  /// The reciters chosen in the readings other than Hafs, which have reciters of their own.
+  final Map<QuranRiwaya, int> quranRiwayaReciters;
+
+  /// The reciter to hear [riwaya] from, if one was chosen.
+  int? reciterOf(QuranRiwaya riwaya) =>
+      riwaya == QuranRiwaya.hafs ? quranReciterId : quranRiwayaReciters[riwaya];
+
   /// Index of [readingScale] in [readingScales].
   int get readingScaleIndex => readingScales.indexOf(readingScale);
 
@@ -216,6 +224,7 @@ class AppSettings extends Equatable {
     bool clearQuranTafsirEditionId = false,
     int? quranReciterId,
     String? quranReciterName,
+    Map<QuranRiwaya, int>? quranRiwayaReciters,
     bool clearQuranReciterId = false,
   }) => AppSettings(
     language: language ?? this.language,
@@ -250,6 +259,7 @@ class AppSettings extends Equatable {
     quranReciterName: clearQuranReciterId
         ? null
         : (quranReciterName ?? this.quranReciterName),
+    quranRiwayaReciters: quranRiwayaReciters ?? this.quranRiwayaReciters,
   );
 
   @override
@@ -274,5 +284,6 @@ class AppSettings extends Equatable {
     quranTafsirEditionName,
     quranReciterId,
     quranReciterName,
+    quranRiwayaReciters,
   ];
 }

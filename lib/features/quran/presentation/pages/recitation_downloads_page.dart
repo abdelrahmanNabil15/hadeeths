@@ -186,10 +186,7 @@ class ReciterDownloadsPage extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    [
-                      ?second,
-                      recitationStyle(context, reciter.style ?? 'murattal'),
-                    ].join(' · '),
+                    [?second, recitationWay(context, reciter)].join(' · '),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: AppFonts.ui,
@@ -404,7 +401,7 @@ class _Mushaf extends StatelessWidget {
     for (var sura = 1; sura <= RecitationSizes.suras; sura++) {
       final here = kept.verses[sura] ?? 0;
       if (state.isQueued(reciter.id, sura)) {
-        asked += RecitationSizes.versesIn(sura);
+        asked += RecitationSizes.versesBy(reciter.id, sura);
         done += here;
       } else if (state.isWhole(reciter.id, sura)) {
         asked += here;
@@ -815,7 +812,7 @@ class _KeptReciter extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${recitationStyle(context, reciter.style ?? 'murattal')}'
+                        '${recitationWay(context, reciter)}'
                         ' · ${fileSize(context, bytes)}',
                         style: TextStyle(
                           fontFamily: AppFonts.ui,

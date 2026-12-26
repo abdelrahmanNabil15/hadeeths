@@ -24,6 +24,7 @@ import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_structure.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
 import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/presentation/pages/reciter_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/tafsir_edition_picker_page.dart';
@@ -124,7 +125,8 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   QuranAudioCubit? _audioCubit;
   StreamSubscription<QuranAudioState>? _audioSub;
 
-  /// The verse being recited; its bar is there as long as there is one.
+  /// The verse being recited, by the numbers of the reading it is in; its bar is there as long as
+  /// there is one.
   VerseRef? _playingVerse;
   bool get _playing => _playingVerse != null;
 
@@ -220,13 +222,20 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     }
   }
 
+  /// Where the reader's pages have a verse being recited.
+  VerseRef _placeOf(VerseRef playing) =>
+      _riwayaText?.placeOf(playing.sura, playing.verse) ?? playing;
+
   int _pageOf(VerseRef verse) =>
       _lines?.pageOf(verse) ?? _structure.pageOf(verse);
 
   /// Turns the page with the recitation, unless the reader has turned to another one.
   void _follow(VerseRef before, VerseRef now) {
-    if (!_controller.hasClients || _pageOf(before) != _pages[_index]) return;
-    final index = _pages.indexOf(_pageOf(now));
+    if (!_controller.hasClients ||
+        _pageOf(_placeOf(before)) != _pages[_index]) {
+      return;
+    }
+    final index = _pages.indexOf(_pageOf(_placeOf(now)));
     if (index < 0 || index == _index) return;
     if (context.reduceMotion) return _controller.jumpToPage(index);
     _controller.animateToPage(
@@ -277,9 +286,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   List<Widget> _actions(BuildContext context) {
     final features = context.watch<QuranCubit>().features;
     return [
-      if (_audioCubit != null &&
-          features.quranAudio &&
-          _riwaya == QuranRiwaya.hafs)
+      if (_audioCubit != null && features.quranAudio)
         IconButton(
           tooltip: context.l10n.quranRecitation,
           icon: const AppIcon(Icons.headphones),
@@ -321,8 +328,10 @@ class _SuraReaderPageState extends State<SuraReaderPage>
           current: settings.state.quranRiwaya,
         );
         if (riwaya == null) return;
-        // The reciters are of Hafs.
-        if (riwaya != QuranRiwaya.hafs) unawaited(_audioCubit?.stop());
+        // Each reading has its own reciters.
+        if (riwaya != settings.state.quranRiwaya) {
+          unawaited(_audioCubit?.stop());
+        }
         await settings.setQuranRiwaya(riwaya);
       case ReadingOption.translation:
         _openTranslationPicker(context);
@@ -335,15 +344,18 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   Future<void> _openReciterPicker(BuildContext context) async {
     final cubit = _contentCubit;
     if (cubit == null) return;
+    final riwaya = _riwaya;
     await Navigator.of(context).push(
       appRoute<void>(
-        builder: (_) =>
-            BlocProvider.value(value: cubit, child: const ReciterPickerPage()),
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: ReciterPickerPage(riwaya: riwaya),
+        ),
       ),
     );
     if (!mounted) return;
     await _audioCubit?.changeReciter(
-      this.context.read<SettingsCubit>().state.quranReciterId,
+      this.context.read<SettingsCubit>().state.reciterOf(riwaya),
     );
   }
 
@@ -369,17 +381,22 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         .read<SettingsCubit>()
         .state
         .quranTafsirEditionName;
-    // What is recited, compared and put on a card is Hafs.
-    final hafs = _riwaya == QuranRiwaya.hafs;
-    final reciterId = _audioCubit != null && features.quranAudio && hafs
-        ? context.read<SettingsCubit>().state.quranReciterId
+    // What is compared and put on a card is Hafs.
+    final riwaya = _riwaya;
+    final hafs = riwaya == QuranRiwaya.hafs;
+    // The same words by the number their reading gives them, which its recordings go by.
+    final number = hafs ? verse.number : _riwayaText?.numberOf(place);
+    final recited = VerseRef(verse.sura, number ?? verse.number);
+    final reciterId =
+        _audioCubit != null && features.quranAudio && number != null
+        ? context.read<SettingsCubit>().state.reciterOf(riwaya)
         : null;
     final downloads = context.read<RecitationDownloadsCubit?>();
     final sharer = hafs ? context.read<ImageSharer?>() : null;
     final qiraatOn = _qiraatCubit != null && features.quranQiraat && hafs;
     final title =
         '${suraName(context, verse.sura)} · '
-        '${l10n.quranVerseLabel(context.digits.format(_riwayaText?.numberOf(place) ?? verse.number))}';
+        '${l10n.quranVerseLabel(context.digits.format(recited.verse))}';
     // The same options sheet as the rest of the app, titled with the verse it acts on.
     final action = await showOptionsSheet<_VerseSheetAction>(
       context,
@@ -410,7 +427,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
           ),
         if (reciterId != null &&
             downloads != null &&
-            downloads.library.find(reciterId, place) == null)
+            downloads.library.find(reciterId, recited) == null)
           SheetOption(
             value: _VerseSheetAction.download,
             label: l10n.quranVerseDownload,
@@ -442,12 +459,12 @@ class _SuraReaderPageState extends State<SuraReaderPage>
       case _VerseSheetAction.listen:
         await _audioCubit!.play(
           reciterId: reciterId!,
-          verse: place,
+          verse: recited,
           firstVerse: 1,
-          lastVerse: _text.versesIn(verse.sura),
+          lastVerse: RecitationSizes.versesIn(verse.sura, riwaya),
         );
       case _VerseSheetAction.download:
-        downloads!.downloadVerse(reciterId!, place);
+        downloads!.downloadVerse(reciterId!, recited);
         if (mounted) {
           ScaffoldMessenger.of(
             context,
@@ -944,7 +961,9 @@ class _VerseByVerseViewState extends State<_VerseByVerseView> {
     if (before == null || now == null || now == before) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Only a verse near the screen is built, so a reader who has scrolled away stays there.
-      final target = mounted ? _verseKeys[now.verse]?.currentContext : null;
+      final place =
+          widget.riwaya?.placeOf(now.sura, now.verse)?.verse ?? now.verse;
+      final target = mounted ? _verseKeys[place]?.currentContext : null;
       if (target == null) return;
       Scrollable.ensureVisible(
         target,

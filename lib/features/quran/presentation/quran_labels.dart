@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/reciter_names.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -34,6 +36,15 @@ String recitationStyle(BuildContext context, String style) =>
       'muallim' => context.l10n.quranStyleMuallim,
       _ => style,
     };
+
+/// How [reciter] recites, after the reading when it is not Hafs.
+String recitationWay(BuildContext context, Reciter reciter) {
+  final style = recitationStyle(context, reciter.style ?? 'murattal');
+  final riwaya = SuraRecitations.riwayaOf(reciter.id);
+  return riwaya == QuranRiwaya.hafs
+      ? style
+      : '${riwayaName(context.l10n, riwaya)} · $style';
+}
 
 /// Style for Quran text: the reading font, right to left whatever the interface language, with
 /// generous line height for the marks. Size follows the reading-size setting.

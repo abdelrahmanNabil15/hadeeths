@@ -9,6 +9,7 @@ import 'package:mynewapp/features/quran/data/bundled_riwaya_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
 import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
@@ -32,11 +33,16 @@ void main() {
       RiwayaPart('ا ب', 1),
       RiwayaPart('ج', 2),
     ]);
-    expect(text.partsOf(const VerseRef(2, 1)), const [RiwayaPart('د', null)]);
+    expect(text.partsOf(const VerseRef(2, 1)), const [
+      RiwayaPart('د', null, verse: 1),
+    ]);
     expect(text.numberOf(const VerseRef(1, 2)), 1);
     expect(text.numberOf(const VerseRef(2, 1)), 1);
     expect(text.numberOf(const VerseRef(2, 2)), 1);
     expect(text.numberOf(const VerseRef(9, 9)), isNull);
+    expect(text.placeOf(1, 2), const VerseRef(1, 2));
+    expect(text.placeOf(2, 1), const VerseRef(2, 1));
+    expect(text.placeOf(2, 2), isNull);
   });
 
   test('a damaged file is refused', () {
@@ -114,6 +120,19 @@ void main() {
           );
         }
         expect(ends, RiwayaText.verseCount);
+      });
+
+      test('its recordings have the verses of its text, each with a place', () {
+        for (var sura = 1; sura <= 114; sura++) {
+          final verses = RecitationSizes.versesIn(sura, riwaya);
+          expect(text.placeOf(sura, verses + 1), isNull, reason: '$sura');
+          var before = 0;
+          for (var number = 1; number <= verses; number++) {
+            final place = text.placeOf(sura, number)!;
+            expect(place.verse, greaterThanOrEqualTo(before));
+            before = place.verse;
+          }
+        }
       });
 
       test('is shown as it is in the file', () {

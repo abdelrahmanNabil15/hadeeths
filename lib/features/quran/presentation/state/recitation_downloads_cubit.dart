@@ -52,11 +52,13 @@ class RecitationDownloadsState extends Equatable {
   int get bytes => kept.values.fold(0, (sum, k) => sum + k.bytes);
 
   bool isWhole(int reciterId, int sura) =>
-      (of(reciterId).verses[sura] ?? 0) >= RecitationSizes.versesIn(sura);
+      (of(reciterId).verses[sura] ?? 0) >=
+      RecitationSizes.versesBy(reciterId, sura);
 
   /// How much of [sura] is on the device, 0 to 1.
   double progress(int reciterId, int sura) =>
-      ((of(reciterId).verses[sura] ?? 0) / RecitationSizes.versesIn(sura))
+      ((of(reciterId).verses[sura] ?? 0) /
+              RecitationSizes.versesBy(reciterId, sura))
           .clamp(0, 1);
 
   bool isQueued(int reciterId, [int? sura]) => queue.any(
@@ -277,7 +279,7 @@ class RecitationDownloadsCubit extends Cubit<RecitationDownloadsState> {
       if (job.verse case final verse?)
         VerseRef(job.sura, verse)
       else
-        for (var v = 1; v <= RecitationSizes.versesIn(job.sura); v++)
+        for (var v = 1; v <= RecitationSizes.versesBy(id, job.sura); v++)
           VerseRef(job.sura, v),
     ].where((v) => library.find(id, v) == null).toList();
     if (verses.isEmpty) return null;
@@ -364,7 +366,7 @@ class RecitationDownloadsCubit extends Cubit<RecitationDownloadsState> {
         if (result is! Success<Map<VerseRef, Uri>>) return;
         final whole = state.isWhole(id, sura);
         var changed = false;
-        for (var v = 1; v <= RecitationSizes.versesIn(sura); v++) {
+        for (var v = 1; v <= RecitationSizes.versesBy(id, sura); v++) {
           final verse = VerseRef(sura, v);
           final url = result.value[verse];
           if (library.find(id, verse) == null ||

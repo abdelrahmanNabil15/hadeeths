@@ -2366,6 +2366,12 @@ abstract class AppLocalizations {
   /// **'القراء'**
   String get quranReciters;
 
+  /// No description provided for @quranRecitersOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراء {riwaya}'**
+  String quranRecitersOf(String riwaya);
+
   /// No description provided for @quranVerseDownload.
   ///
   /// In ar, this message translates to:

@@ -1343,6 +1343,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranReciters => 'القراء';
 
   @override
+  String quranRecitersOf(String riwaya) {
+    return 'قراء $riwaya';
+  }
+
+  @override
   String get quranVerseDownload => 'تحميل الآية';
 
   @override

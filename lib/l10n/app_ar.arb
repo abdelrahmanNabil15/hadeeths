@@ -556,6 +556,14 @@
   "quranChooseReciter": "اختر قارئًا",
   "quranReciterNone": "بدون قارئ",
   "quranReciters": "القراء",
+  "quranRecitersOf": "قراء {riwaya}",
+  "@quranRecitersOf": {
+    "placeholders": {
+      "riwaya": {
+        "type": "String"
+      }
+    }
+  },
   "quranVerseDownload": "تحميل الآية",
   "quranVerseDownloading": "جارٍ تحميل الآية",
   "quranReciterNoRecording": "لا يوجد تسجيل لهذا الموضع بصوت هذا القارئ. اختر قارئًا آخر.",

@@ -3,7 +3,8 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 
-/// The verse being recited, for the pages below to mark; null while nothing plays.
+/// The verse being recited, for the pages below to mark; null while nothing plays. Its number is
+/// the one of the reading on the page.
 class PlayingVerse extends InheritedWidget {
   const PlayingVerse({super.key, required this.verse, required super.child});
 

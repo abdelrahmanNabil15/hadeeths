@@ -1,10 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:mynewapp/features/quran/domain/sura_recitation_list.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// One reciter's recording of the mushaf, or of part of it, as a file for each sura.
 class SuraRecitation {
   const SuraRecitation._({
     required this.id,
+    required this.riwaya,
     required this.code,
     required this.arabic,
     required this.latin,
@@ -14,13 +16,14 @@ class SuraRecitation {
     required this.wellKnown,
   });
 
-  /// Reads a line of [suraRecitationList].
-  factory SuraRecitation._read(String line) {
+  /// Reads a line of the list of [riwaya].
+  factory SuraRecitation._read(QuranRiwaya riwaya, String line) {
     final [id, code, arabic, latin, style, megabytes, missing] = line.split(
       '|',
     );
     return SuraRecitation._(
       id: SuraRecitations.firstId + int.parse(id.replaceFirst('*', '')),
+      riwaya: riwaya,
       code: code,
       arabic: arabic,
       latin: latin,
@@ -45,6 +48,9 @@ class SuraRecitation {
 
   final int id;
 
+  /// The reading it is in.
+  final QuranRiwaya riwaya;
+
   /// Where the source keeps it.
   final String code;
   final String arabic;
@@ -68,9 +74,14 @@ abstract final class SuraRecitations {
   static const firstId = 100000;
 
   static final Map<int, SuraRecitation> _all = {
-    for (final line in suraRecitationList.trim().split('\n'))
-      if (SuraRecitation._read(line) case final recitation)
-        recitation.id: recitation,
+    for (final (riwaya, list) in [
+      (QuranRiwaya.hafs, suraRecitationList),
+      (QuranRiwaya.warsh, warshRecitationList),
+      (QuranRiwaya.qalun, qalunRecitationList),
+    ])
+      for (final line in list.trim().split('\n'))
+        if (SuraRecitation._read(riwaya, line) case final recitation)
+          recitation.id: recitation,
   };
 
   static Iterable<SuraRecitation> get all => _all.values;
@@ -78,6 +89,10 @@ abstract final class SuraRecitations {
   static SuraRecitation? of(int reciterId) => _all[reciterId];
 
   static bool has(int reciterId) => reciterId >= firstId;
+
+  /// The reading [reciterId] recites in: Quran Foundation's are all of Hafs.
+  static QuranRiwaya riwayaOf(int reciterId) =>
+      of(reciterId)?.riwaya ?? QuranRiwaya.hafs;
 
   /// The suras not to be had from [reciterId], in order.
   static Set<int> missing(int reciterId) => of(reciterId)?.missing ?? const {};

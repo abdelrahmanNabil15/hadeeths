@@ -29,6 +29,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const quranTafsirEditionIdKey = 'settings.quranTafsirEditionId';
   static const quranTafsirEditionNameKey = 'settings.quranTafsirEditionName';
   static const quranReciterIdKey = 'settings.quranReciterId';
+  static String riwayaReciterKey(QuranRiwaya riwaya) =>
+      '$quranReciterIdKey.${riwaya.name}';
   static const quranReciterNameKey = 'settings.quranReciterName';
 
   @override
@@ -108,6 +110,11 @@ class SettingsRepositoryImpl implements SettingsRepository {
       ),
       quranReciterId: _read(() => _prefs.getInt(quranReciterIdKey)),
       quranReciterName: _read(() => _prefs.getString(quranReciterNameKey)),
+      quranRiwayaReciters: {
+        for (final riwaya in QuranRiwaya.values)
+          if (riwaya != QuranRiwaya.hafs)
+            riwaya: ?_read(() => _prefs.getInt(riwayaReciterKey(riwaya))),
+      },
     );
   }
 
@@ -162,6 +169,15 @@ class SettingsRepositoryImpl implements SettingsRepository {
         quranReciterNameKey,
         settings.quranReciterName ?? '',
       );
+    }
+    for (final riwaya in QuranRiwaya.values) {
+      if (riwaya == QuranRiwaya.hafs) continue;
+      final chosen = settings.quranRiwayaReciters[riwaya];
+      if (chosen == null) {
+        await _prefs.remove(riwayaReciterKey(riwaya));
+      } else {
+        await _prefs.setInt(riwayaReciterKey(riwaya), chosen);
+      }
     }
   }
 

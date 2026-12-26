@@ -1,4 +1,5 @@
 import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// How large the recordings are, before they are downloaded: an estimate, to choose by.
 abstract final class RecitationSizes {
@@ -111,6 +112,124 @@ abstract final class RecitationSizes {
     5,
     4,
     7,
+    3,
+    6,
+    3,
+    5,
+    4,
+    5,
+    6,
+  ];
+
+  /// The same in the Madani count, which Warsh and Qalun follow.
+  static const _madani = [
+    7,
+    285,
+    200,
+    175,
+    122,
+    167,
+    206,
+    76,
+    130,
+    109,
+    121,
+    111,
+    44,
+    54,
+    99,
+    128,
+    110,
+    105,
+    99,
+    134,
+    111,
+    76,
+    119,
+    62,
+    77,
+    226,
+    95,
+    88,
+    69,
+    59,
+    33,
+    30,
+    73,
+    54,
+    46,
+    82,
+    182,
+    86,
+    72,
+    84,
+    53,
+    50,
+    89,
+    56,
+    36,
+    34,
+    39,
+    29,
+    18,
+    45,
+    60,
+    47,
+    61,
+    55,
+    77,
+    99,
+    28,
+    21,
+    24,
+    13,
+    14,
+    11,
+    11,
+    18,
+    12,
+    12,
+    31,
+    52,
+    52,
+    44,
+    30,
+    28,
+    18,
+    55,
+    39,
+    31,
+    50,
+    40,
+    45,
+    42,
+    29,
+    19,
+    36,
+    25,
+    22,
+    17,
+    19,
+    26,
+    32,
+    20,
+    15,
+    21,
+    11,
+    8,
+    8,
+    20,
+    5,
+    8,
+    9,
+    11,
+    10,
+    8,
+    3,
+    9,
+    5,
+    5,
+    6,
     3,
     6,
     3,
@@ -260,12 +379,22 @@ abstract final class RecitationSizes {
   static const suras = 114;
   static const allVerses = 6236;
 
-  static int versesIn(int sura) => _verses[sura - 1];
+  /// In the count of [riwaya].
+  static int versesIn(int sura, [QuranRiwaya riwaya = QuranRiwaya.hafs]) =>
+      (riwaya == QuranRiwaya.hafs ? _verses : _madani)[sura - 1];
+
+  /// In the count [reciterId] recites by, which numbers that reciter's recordings.
+  static int versesBy(int reciterId, int sura) =>
+      versesIn(sura, SuraRecitations.riwayaOf(reciterId));
 
   /// All the verses to be had from [reciterId].
-  static int versesOf(int reciterId) => SuraRecitations.missing(
-    reciterId,
-  ).fold(allVerses, (sum, sura) => sum - versesIn(sura));
+  static int versesOf(int reciterId) {
+    final missing = SuraRecitations.missing(reciterId);
+    return [
+      for (var sura = 1; sura <= suras; sura++)
+        if (!missing.contains(sura)) versesBy(reciterId, sura),
+    ].fold(0, (sum, verses) => sum + verses);
+  }
 
   /// In bytes; null for a reciter who was not measured.
   static int? mushaf(int reciterId) {

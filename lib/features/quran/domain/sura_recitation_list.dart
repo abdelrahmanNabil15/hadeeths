@@ -224,3 +224,33 @@ const suraRecitationList = '''
 293|yousef-aidarous/r1|يوسف العيدروس|Yusuf ALaidroos|murattal|792|1
 161|yousef-ahmad/r1|يوسف بن نوح أحمد|Yousef Bin Noah Ahmad|murattal|649|
 ''';
+
+/// Those in the readings of Warsh and Qalun from Nafi, listed the same way. Their verses are the ones
+/// of the Madani count, as in the app's text of each.
+///
+/// Checked on 2026-12-26 like the others, at 24 to 80 verse ends of each. Left out are Warsh by way of
+/// al-Asbahani, which is not the text here, recordings of part of the mushaf, and those that go on
+/// from most verses to the next without a pause or whose times are often off.
+const warshRecitationList = '''
+*115|mahmoud-husary/r3|محمود خليل الحصري|Mahmoud Khalil al-Husary|murattal|1282|
+*50|abdulbasit-abdulsamad/r2|عبد الباسط عبد الصمد|Abdul Basit Abdul Samad|murattal|997|
+*148|ibrahim-dosari/r1|إبراهيم الدوسري|Ibrahim Aldosari|murattal|1096|
+*16|laayoun-kouchi/r1|العيون الكوشي|Aloyoon Al-Koshi|murattal|767|
+*77|omar-kazabri/r1|عمر القزابري|Omar Al-Qazabri|murattal|911|
+14|yassen-jazairi/r1|القارئ ياسين|Al-Qaria Yassen|murattal|819|
+27|rachid-belalia/r1|رشيد بلعالية|Rachid Belalya|murattal|731|31
+252|ahmad-deeban/r7|أحمد ديبان|Ahmad Deban|murattal|889|
+307|abdelmoujib-benkirane/r1|عبد المجيب بنكيران|Abdelmoujib Benkirane|murattal|730|13
+''';
+
+const qalunRecitationList = '''
+*221|mahmoud-husary/r5|محمود خليل الحصري|Mahmoud Khalil al-Husary|murattal|1121|
+*73|ali-hudhaifi/r2|علي بن عبدالرحمن الحذيفي|Ali Alhuthaifi|murattal|766|56
+*167|ahmad-tarabulsi/r1|أحمد خضر الطرابلسي|Ahmad Khader Al-Tarabulsi|murattal|935|
+274|saber-abdulhakam/r3|صابر عبدالحكم|Saber Abdulhakm|murattal|805|
+280|saber-abdulhakam/r9|صابر عبدالحكم|Saber Abdulhakm|mujawwad|1469|
+231|ahmad-deeban/r5|أحمد ديبان|Ahmad Deban|murattal|762|
+88|waleed-naehi/r1|وليد النائحي|Waleed Alnaehi|murattal|691|
+226|muhammad-qeniwa/r1|محمد الأمين قنيوة|Mohammed Al-Amin Qeniwa|murattal|827|
+242|ibrahim-kshidan/r1|إبراهيم كشيدان|Ibrahim Kshidan|murattal|706|
+''';

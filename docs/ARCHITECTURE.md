@@ -403,8 +403,12 @@ read by `BundledRiwayaSource` only when first chosen, with a recorded size and f
 one line per verse of the **Hafs count**: bookmarks, the khatma, pages, tafsir and translations keep one numbering, and only what is drawn
 changes. `#n` in a line is where the reading's own verse n ends (Madani count, 6214); one of its verses can cover two places (2:1-2) and a
 place can hold two (1:7). Each text is drawn only in its own font (`TextStyle.forRiwaya`), as a paragraph per page: the 15-line print is Hafs.
-Recitation, sharing and the qira'at comparison are Hafs, so the reader does not offer them in another reading. Lists outside the reader
+Sharing and the qira'at comparison are Hafs, so the reader does not offer them in another reading. Lists outside the reader
 (bookmarks, continue reading) still show Hafs numbers. Rebuild with `tool/build_riwayat.py`.
+
+Each reading has its own reciters (`SuraRecitation.riwaya`), and the settings keep the one chosen in each. Their recordings are timed, kept
+and played by the **reading's own verse numbers** (`RecitationSizes.versesBy`, not `versesIn`): `QuranAudioCubit` and `PlayingVerse` carry
+those, `RiwayaText.numberOf` gives the one for a place, `placeOf` the place it begins at, and `RiwayaPart.ofVerse` which words to mark.
 
 ### Recitations on the device
 
@@ -425,7 +429,7 @@ listened to when the user turned that on.
   time. The source says when each verse starts and ends; the address of a
   verse is then the file's with `#t=<from>-<to>` in milliseconds (`AudioPiece`), and `FileRecitationLibrary` asks the server for that
   part only (`Mp3Layout`, one bitrate throughout) and keeps or borrows it as a file of its own. So playing, downloading and deleting work
-  as for the others. The list is part of the app (`sura_recitation_list.dart`), Hafs only, as the mushaf is. Each recording's times were
+  as for the others. The list is part of the app (`sura_recitation_list.dart`), by reading. Each recording's times were
   compared with the sound on 2026-12-26, and what did not pass is left out: do the same before adding a reciter.
 - The files are the 64 kbit/s ones (`<code>/<sura>-64k.mp3`): the originals are often of many bitrates, which cannot be cut.
 - "Delete all my data" removes the files, the queue and the choices.
