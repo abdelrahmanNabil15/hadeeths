@@ -16,6 +16,7 @@ import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.d
 import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/glass_top_bar.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/reciter_art.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// [bytes] in words: "1.7 GB", "38 MB".
@@ -812,8 +813,17 @@ class _KeptReciter extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${recitationWay(context, reciter)}'
-                        ' · ${fileSize(context, bytes)}',
+                        // The size gets its own line under a reading's name: a dot between them
+                        // would be left hanging where the line breaks.
+                        [
+                          recitationWay(context, reciter),
+                          fileSize(context, bytes),
+                        ].join(
+                          SuraRecitations.riwayaOf(reciter.id) ==
+                                  QuranRiwaya.hafs
+                              ? ' · '
+                              : '\n',
+                        ),
                         style: TextStyle(
                           fontFamily: AppFonts.ui,
                           fontSize: AppTextSize.meta,
