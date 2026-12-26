@@ -61,9 +61,9 @@ group `group.com.hadeeths.eg`. Both need that group, so a signed build fails unt
    (press + to create it the first time). Xcode registers the new bundle ID and updates both profiles.
 3. Run on an iPhone, set a place in the app, and add the widget from the home screen.
 
-iOS lists every widget in the bundle whatever `FeatureFlags` say. The prayer widget is therefore in every release. The khatma
-widget is compiled into Debug and Profile only; when `khatma` goes on in `FeatureFlags.store()`, add
-`SWIFT_ACTIVE_COMPILATION_CONDITIONS = KHATMA_WIDGET` to the Release configuration of `SakinaWidget`.
+iOS lists every widget in the bundle whatever `FeatureFlags` say. The prayer and khatma widgets are therefore in every
+release. If `khatma` goes off in `FeatureFlags.store()`, take `KHATMA_WIDGET` out of `SWIFT_ACTIVE_COMPILATION_CONDITIONS` in the Release
+configuration of `SakinaWidget` too.
 
 ## CI
 

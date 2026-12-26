@@ -764,6 +764,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.hadeeths.eg.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = KHATMA_WIDGET;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

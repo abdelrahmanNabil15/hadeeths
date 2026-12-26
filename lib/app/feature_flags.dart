@@ -48,7 +48,8 @@ class FeatureFlags {
       ramadanPrep = true;
 
   /// What the App Store build ships: everything except the qira'at comparison, whose proxy
-  /// route answers 502 in production. Turn it on here once that route works.
+  /// route answers 502 in production (turn it on here once that route works), the other readings and
+  /// the Ramadan preparation set.
   const FeatureFlags.store()
     : quran = true,
       prayer = true,
@@ -63,8 +64,8 @@ class FeatureFlags {
       quranAudio = true,
       quranQiraat = false,
       quranRiwayat = false,
-      khatma = false,
-      ramadanMode = false,
+      khatma = true,
+      ramadanMode = true,
       ramadanPrep = false;
 
   /// Every iOS and Android release build gets [FeatureFlags.store], however it was started (Flutter,
@@ -133,11 +134,11 @@ class FeatureFlags {
   /// Reading the Quran in Warsh or Qalun. Off in `store` until a scholar has reviewed them.
   final bool quranRiwayat;
 
-  /// Khatma (completion plan) with its daily wird. Off until Release B is reviewed on a device.
+  /// Khatma (completion plan) with its daily wird. Its iOS widget is in the bundle whatever this says
+  /// (`docs/RELEASE.md`).
   final bool khatma;
 
   /// Ramadan mode on Home and the Ramadan decor, switched on automatically from the Hijri date.
-  /// Off until Release C is reviewed.
   final bool ramadanMode;
 
   /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. Off in `store` until

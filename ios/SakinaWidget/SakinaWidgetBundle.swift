@@ -10,9 +10,9 @@ import WidgetKit
     }
   }
 #else
-  // iOS lists every widget in the bundle, whatever the app's own flags say. The khatma's is left out
-  // of release builds until `khatma` is on in FeatureFlags.store(); then add KHATMA_WIDGET to the
-  // Release configuration of this target.
+  // iOS lists every widget in the bundle, whatever the app's own flags say. Without
+  // `khatma` in FeatureFlags.store(), KHATMA_WIDGET must not be in the Release configuration of this
+  // target, so that the khatma's is left out.
   @main
   struct SakinaWidgetBundle: WidgetBundle {
     var body: some Widget {
