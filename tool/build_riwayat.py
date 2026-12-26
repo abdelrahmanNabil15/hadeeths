@@ -8,7 +8,8 @@
              for hafs_an_asim, warsh_an_nafi and qalun_an_nafi. Used only to tell which Hafs verse a word
              belongs to, and where verses end.
 
-Fails unless the words, put back together, are the Complex's file character for character. Record the
+Fails unless the words, put back together, are the Complex's file character for character. Then the one
+verse number its file has stuck to a word (Warsh 16:123) is taken off: the app draws the numbers. Record the
 new size and fingerprint in lib/app/quran_wiring.dart (dart run tool/quran_fingerprint.dart <file>).
 """
 import collections
@@ -21,6 +22,7 @@ fonts, words_dir, out_dir = map(pathlib.Path, sys.argv[1:])
 READINGS = (('UthmanicWarsh_V21', 'warsh_an_nafi', 'warsh', 'Warsh', 'Warsh'),
             ('UthmanicQaloun_V21', 'qalun_an_nafi', 'qalun', 'Qalun', 'Qaloun'))
 LETTER = re.compile('[ء-ي]')
+DIGITS = re.compile('[\u0660-\u0669]+')
 
 
 def verses(riwayah, sura):
@@ -58,6 +60,10 @@ for source, riwayah, name, who, font in READINGS:
     back = [w for words in places.values() for w in words if w[0] != '#']
     assert back == [w for r in rows for w in r] and row == len(rows)
     assert sorted(places) == list(places) and len(places) == 6235
+    stuck = [(at, i) for at, words in places.items() for i, w in enumerate(words) if DIGITS.search(w)]
+    assert stuck == ([((16, 123), len(places[16, 123]) - 2)] if name == 'warsh' else []), stuck
+    for at, i in stuck:
+        places[at][i] = DIGITS.sub('', places[at][i])
     head = f'''# The Quran in the reading of {who} from Nafi, in the words and spelling of the King Fahd Glorious
 # Quran Printing Complex (KFGQPC {font} Uthmanic Script 2.1, github.com/nuqayah/qpc-fonts), unchanged.
 # One line per verse of the Hafs count, so that places in the app stay the same in every reading:

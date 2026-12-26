@@ -37,8 +37,8 @@ QuranSource buildQuranSource() =>
 const bundledRiwayaFiles = {
   QuranRiwaya.warsh: QuranFile(
     assetPath: 'assets/quran/quran-warsh.txt',
-    byteLength: 1445391,
-    fingerprint: '84155f0bbb0e348d',
+    byteLength: 1445385,
+    fingerprint: '25cee13d1df15890',
   ),
   QuranRiwaya.qalun: QuranFile(
     assetPath: 'assets/quran/quran-qalun.txt',

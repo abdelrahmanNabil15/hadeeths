@@ -153,6 +153,12 @@ void main() {
             ].join(' '),
             words,
           );
+          // The numbers are drawn from the verse ends, never from a word.
+          expect(
+            parts.map((p) => p.words).join(),
+            isNot(matches(RegExp('[\u0660-\u0669]'))),
+            reason: '$sura:$verse',
+          );
         }
       });
     });
