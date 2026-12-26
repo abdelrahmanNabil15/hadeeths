@@ -109,6 +109,8 @@ class AppSettings extends Equatable {
     this.verseCardStory = true,
     this.quranReadingMode = QuranReadingMode.mushaf,
     this.quranRiwaya = QuranRiwaya.hafs,
+    this.quranRiwayaColours = true,
+    this.quranRiwayaTipSeen = false,
     this.quranTranslationEditionId,
     this.quranTranslationEditionName,
     this.quranTafsirEditionId,
@@ -159,6 +161,12 @@ class AppSettings extends Equatable {
 
   /// Has no effect in a build without the other readings.
   final QuranRiwaya quranRiwaya;
+
+  /// Whether the words of another reading that differ from Hafs are in colour.
+  final bool quranRiwayaColours;
+
+  /// Whether what the colours mean has been told.
+  final bool quranRiwayaTipSeen;
 
   /// The translation edition shown under each verse in verse-by-verse mode (an id from the Quran
   /// Foundation API, via `QuranContentRepository`); `null` shows no translation.
@@ -216,6 +224,8 @@ class AppSettings extends Equatable {
     bool? verseCardStory,
     QuranReadingMode? quranReadingMode,
     QuranRiwaya? quranRiwaya,
+    bool? quranRiwayaColours,
+    bool? quranRiwayaTipSeen,
     int? quranTranslationEditionId,
     String? quranTranslationEditionName,
     bool clearQuranTranslationEditionId = false,
@@ -241,6 +251,8 @@ class AppSettings extends Equatable {
     verseCardStory: verseCardStory ?? this.verseCardStory,
     quranReadingMode: quranReadingMode ?? this.quranReadingMode,
     quranRiwaya: quranRiwaya ?? this.quranRiwaya,
+    quranRiwayaColours: quranRiwayaColours ?? this.quranRiwayaColours,
+    quranRiwayaTipSeen: quranRiwayaTipSeen ?? this.quranRiwayaTipSeen,
     quranTranslationEditionId: clearQuranTranslationEditionId
         ? null
         : (quranTranslationEditionId ?? this.quranTranslationEditionId),
@@ -278,6 +290,8 @@ class AppSettings extends Equatable {
     verseCardStory,
     quranReadingMode,
     quranRiwaya,
+    quranRiwayaColours,
+    quranRiwayaTipSeen,
     quranTranslationEditionId,
     quranTranslationEditionName,
     quranTafsirEditionId,

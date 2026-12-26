@@ -556,6 +556,13 @@
   "quranChooseReciter": "اختر قارئًا",
   "quranReciterNone": "بدون قارئ",
   "quranReciters": "القراء",
+  "quranWordOther": "الكلمة مختلفة",
+  "quranSoundOther": "النطق مختلف",
+  "quranWordTip": "اضغط على أي كلمة ملوّنة لتسمع الفرق عن حفص.",
+  "quranWordTipDone": "فهمت",
+  "quranWordListen": "استمع للفرق",
+  "quranWordColours": "تلوين الفروق عن حفص",
+  "quranWordColoursNote": "لا يشمل التلوين كل الفروق، كمقادير المدود.",
   "quranRecitersOf": "قراء {riwaya}",
   "@quranRecitersOf": {
     "placeholders": {

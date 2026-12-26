@@ -11,6 +11,9 @@ import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+import 'package:mynewapp/features/quran/domain/word_difference.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// A small made-up text in the Tanzil layout: three "suras" of 7, 12 and 5 lines. These are
 /// placeholder words, **not Quran text**; tests never contain typed-in verses.
@@ -264,6 +267,28 @@ class FakeQuranContentRepository implements QuranContentRepository {
     return failRecitation
         ? const Err(Failure(FailureKind.server))
         : Success((verseUrl ?? placeholderRecitationUrl)(reciterId, verse));
+  }
+
+  /// Every word asked for, in order.
+  final wordsAsked = <(QuranRiwaya, VerseRef, WordSpan)>[];
+  bool failWords = false;
+
+  @override
+  Future<Result<Uri>> wordAudioUrl({
+    required QuranRiwaya riwaya,
+    required VerseRef verse,
+    required WordSpan words,
+  }) async {
+    wordsAsked.add((riwaya, verse, words));
+    return failWords
+        ? const Err(Failure(FailureKind.noConnection))
+        : Success(
+            AudioPiece(
+              Uri.parse('https://example.org/${riwaya.name}.mp3'),
+              words.first,
+              words.first + 1,
+            ).address,
+          );
   }
 
   /// Where a verse is, when it is not a file of its own.

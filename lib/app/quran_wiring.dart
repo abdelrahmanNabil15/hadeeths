@@ -47,8 +47,26 @@ const bundledRiwayaFiles = {
   ),
 };
 
-RiwayaSource buildRiwayaSource() =>
-    BundledRiwayaSource(files: bundledRiwayaFiles, loadAsset: rootBundle.load);
+/// The words of each that are not as in Hafs. Built by
+/// `python -I tool/build_riwaya_differences.py` from the texts above; no scholar has reviewed them yet, which the readings wait for.
+const bundledRiwayaDifferences = {
+  QuranRiwaya.warsh: QuranFile(
+    assetPath: 'assets/quran/differences-warsh.txt',
+    byteLength: 54678,
+    fingerprint: '7b9dd84ba4eb4c59',
+  ),
+  QuranRiwaya.qalun: QuranFile(
+    assetPath: 'assets/quran/differences-qalun.txt',
+    byteLength: 11958,
+    fingerprint: '6796dd938ad46560',
+  ),
+};
+
+RiwayaSource buildRiwayaSource() => BundledRiwayaSource(
+  files: bundledRiwayaFiles,
+  differences: bundledRiwayaDifferences,
+  loadAsset: rootBundle.load,
+);
 
 /// The 15-line Madinah mushaf's lines, in the King Fahd Complex's Uthmani Hafs text. Built by
 /// `dart run tool/build_mushaf_lines.dart <cache-dir>` (from the Quran.com API, 2026-11-21); to

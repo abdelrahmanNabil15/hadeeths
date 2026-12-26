@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/core/design_system/app_colors.dart';
+import 'package:mynewapp/core/errors/failure.dart';
+import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
 import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+import 'package:mynewapp/features/quran/domain/word_difference.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_paragraph.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
@@ -19,9 +24,13 @@ import '../support/test_app.dart';
 /// Placeholder words, **not Quran text**, in the places of [placeholderQuran]. In sura 2 the first
 /// two places are one verse of this reading.
 class _FakeRiwayaSource implements RiwayaSource {
-  _FakeRiwayaSource({this.fail = false});
+  _FakeRiwayaSource({this.fail = false, this.differ = false});
 
   final bool fail;
+
+  /// Whether each place has two words more, the first of which is not as in Hafs in the places
+  /// (2:1), as another word, and (2:2), as another sound.
+  final bool differ;
 
   @override
   Future<RiwayaText> load(QuranRiwaya riwaya) async {
@@ -31,12 +40,15 @@ class _FakeRiwayaSource implements RiwayaSource {
       final merged = s == 2 || s == 1 ? 1 : 0;
       for (var v = s == 1 ? 2 : 1; v <= placeholderVerseCounts[s - 1]; v++) {
         final end = s == 2 && v == 1 ? '' : ' #${v - merged}';
-        lines.writeln('$s|$v|${riwaya.name} $s $v$end');
+        lines.writeln(
+          '$s|$v|${riwaya.name} $s $v${differ ? ' لفظ$v آخر' : ''}$end',
+        );
       }
     }
     return RiwayaText.parse(
       riwaya,
       '$lines',
+      differences: differ ? '2|1|0r\n2|2|0b@0+1\n' : '',
       expectedPlaces: 23,
       expectedVerses: 22,
     );
@@ -55,6 +67,8 @@ Future<InMemorySettingsRepository> _open(
   WidgetTester tester, {
   bool on = true,
   bool fail = false,
+  bool differ = false,
+  FakeQuranContentRepository? content,
   FakeQuranAudioPlayer? player,
   AppSettings settings = const AppSettings(quranReciterId: 1),
 }) async {
@@ -70,14 +84,18 @@ Future<InMemorySettingsRepository> _open(
     repository: repository,
     features: FeatureFlags(quran: true, quranAudio: true, quranRiwayat: on),
     quran: FakeQuranSource(),
-    quranRiwayat: _FakeRiwayaSource(fail: fail),
+    quranRiwayat: _FakeRiwayaSource(fail: fail, differ: differ),
     quranUserData: InMemoryQuranUserData(),
-    quranContent: FakeQuranContentRepository(
-      reciters: [
-        ...placeholderReciters,
-        for (final r in [_warsh, _qalun]) Reciter(id: r.id, name: r.latin),
-      ],
-    ),
+    quranContent:
+        content ??
+        FakeQuranContentRepository(
+          reciters: [
+            ...placeholderReciters,
+            for (final r in [_warsh, _qalun]) Reciter(id: r.id, name: r.latin),
+          ],
+        ),
+    recitations: FakeRecitationLibrary(),
+    recitationDownloads: InMemoryRecitationDownloadsStore(),
     quranAudioPlayerFactory: () => player ?? FakeQuranAudioPlayer(),
   );
   await tester.tap(
@@ -159,6 +177,7 @@ void main() {
       player: player,
       settings: AppSettings(
         quranRiwaya: QuranRiwaya.warsh,
+        quranRiwayaTipSeen: true,
         quranRiwayaReciters: {QuranRiwaya.warsh: _warsh.id},
       ),
     );
@@ -178,6 +197,8 @@ void main() {
             span.text!,
     ];
     expect(marked(), ['warsh 2 1', 'warsh 2 2']);
+    // The bar names who is heard, not the reciter of Hafs.
+    expect(find.textContaining(_warsh.latin), findsOneWidget);
     player.complete();
     await tester.pumpAndSettle();
     expect(marked(), ['warsh 2 3']);
@@ -195,6 +216,7 @@ void main() {
       tester,
       settings: const AppSettings(
         quranRiwaya: QuranRiwaya.qalun,
+        quranRiwayaTipSeen: true,
         quranReadingMode: QuranReadingMode.verseByVerse,
       ),
     );
@@ -209,6 +231,165 @@ void main() {
     await _choose(tester, _l10n.quranRiwayaHafs);
     await longPressVerse(tester, placeholderVerse(2, 2));
     expect(find.text(_l10n.quranBookmarkRemove), findsOneWidget);
+  });
+
+  group('the words that differ from Hafs', () {
+    const settings = AppSettings(
+      quranRiwaya: QuranRiwaya.warsh,
+      quranRiwayaTipSeen: true,
+    );
+
+    Map<String, Color?> coloured(WidgetTester tester) {
+      final found = <String, Color?>{};
+      for (final paragraph in tester.widgetList<VerseParagraph>(
+        find.byType(VerseParagraph),
+      )) {
+        paragraph.text.visitChildren((span) {
+          if (span case TextSpan(
+            :final text?,
+            :final style?,
+          ) when text.startsWith('لفظ')) {
+            found[text] = style.color;
+          }
+          return true;
+        });
+      }
+      return found;
+    }
+
+    Offset wordAt(WidgetTester tester, String word) {
+      final paragraph = tester
+          .renderObjectList<RenderParagraph>(find.byType(VerseParagraph))
+          .firstWhere((p) => p.text.toPlainText().contains(word));
+      final start = paragraph.text.toPlainText().indexOf(word);
+      final box = paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: start, extentOffset: start + word.length),
+          )
+          .first;
+      return paragraph.localToGlobal(box.toRect().center);
+    }
+
+    Future<void> tapWord(WidgetTester tester, String word) async {
+      await tester.tapAt(wordAt(tester, word));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('are in two colours, which are told once', (tester) async {
+      final repository = await _open(tester, differ: true);
+      expect(coloured(tester), isEmpty);
+      await _choose(tester, _l10n.quranRiwayaWarsh);
+      expect(coloured(tester), {
+        'لفظ1': AppColors.light.otherWord,
+        'لفظ2': AppColors.light.otherSound,
+      });
+      expect(find.text(_l10n.quranWordOther), findsOneWidget);
+      expect(find.text(_l10n.quranSoundOther), findsOneWidget);
+      await tester.tap(find.text(_l10n.quranWordTipDone));
+      await tester.pumpAndSettle();
+      expect(repository.stored.quranRiwayaTipSeen, isTrue);
+      await _choose(tester, _l10n.quranRiwayaQalun);
+      expect(find.text(_l10n.quranWordTipDone), findsNothing);
+    });
+
+    testWidgets('are put out of colour where the riwaya is chosen', (
+      tester,
+    ) async {
+      final repository = await _open(tester, differ: true, settings: settings);
+      await chooseReadingOption(tester, _l10n, _l10n.quranRiwaya);
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.quranWordColoursNote), findsOneWidget);
+      await tester.tap(find.text(_l10n.quranWordColours));
+      await tester.pumpAndSettle();
+      expect(repository.stored.quranRiwayaColours, isFalse);
+      expect(coloured(tester), isEmpty);
+      await tester.tapAt(const Offset(350, 20));
+      await tester.pumpAndSettle();
+      await tapWord(tester, 'لفظ1');
+      expect(find.text(_l10n.quranWordListen), findsNothing);
+    });
+
+    testWidgets('open beside Hafs, to hear one then the other', (tester) async {
+      final player = FakeQuranAudioPlayer();
+      final content = FakeQuranContentRepository();
+      await _open(
+        tester,
+        differ: true,
+        settings: settings,
+        player: player,
+        content: content,
+      );
+      await tapWord(tester, 'لفظ2');
+      expect(find.text(_l10n.quranSoundOther), findsOneWidget);
+      expect(find.text('لفظ2', findRichText: true), findsOneWidget);
+      // Two words of Hafs are in its place.
+      expect(find.text('سطر تجريبي', findRichText: true), findsOneWidget);
+
+      await tester.tap(find.text(_l10n.quranWordListen));
+      await tester.pump();
+      await tester.pump();
+      expect(content.wordsAsked, const [
+        // The places (2:1) and (2:2) are one verse here, and two words were before it.
+        (QuranRiwaya.warsh, VerseRef(2, 1), WordSpan(3)),
+        (QuranRiwaya.hafs, VerseRef(2, 2), WordSpan(1, 1)),
+      ]);
+      String heard() => player.playedUrls.last.path;
+      expect(
+        heard(),
+        contains('${SuraRecitations.sameVoice(QuranRiwaya.warsh).$1}'),
+      );
+      player.complete();
+      await tester.pumpAndSettle();
+      expect(
+        heard(),
+        contains('${SuraRecitations.sameVoice(QuranRiwaya.hafs).$1}'),
+      );
+      player.complete();
+      await tester.pumpAndSettle();
+      expect(player.playedUrls, hasLength(2));
+      // Heard again without being fetched again.
+      await tester.tap(find.text(_l10n.quranWordListen));
+      await tester.pumpAndSettle();
+      expect(player.playedUrls, hasLength(3));
+      expect(content.wordsAsked, hasLength(2));
+    });
+
+    testWidgets('say when they cannot be heard, and can be tried again', (
+      tester,
+    ) async {
+      final content = FakeQuranContentRepository()..failWords = true;
+      final player = FakeQuranAudioPlayer();
+      await _open(
+        tester,
+        differ: true,
+        settings: settings,
+        player: player,
+        content: content,
+      );
+      await tapWord(tester, 'لفظ1');
+      await tester.tap(find.text(_l10n.quranWordListen));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          failureMessage(_l10n, const Failure(FailureKind.noConnection)),
+        ),
+        findsOneWidget,
+      );
+      expect(player.playedUrls, isEmpty);
+      content.failWords = false;
+      await tester.tap(find.text(_l10n.quranWordListen));
+      await tester.pumpAndSettle();
+      expect(player.playedUrls, hasLength(1));
+    });
+
+    testWidgets('leave the long press to the verse', (tester) async {
+      await _open(tester, differ: true, settings: settings);
+      final word = wordAt(tester, 'لفظ1');
+      await tester.longPressAt(word);
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.quranBookmarkAdd), findsOneWidget);
+      expect(find.text(_l10n.quranWordListen), findsNothing);
+    });
   });
 
   testWidgets('a riwaya that cannot be read says so and leaves Hafs', (

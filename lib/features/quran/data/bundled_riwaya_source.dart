@@ -11,9 +11,16 @@ import 'package:mynewapp/features/settings/domain/app_settings.dart';
 /// Reads the bundled readings, each only when it is first chosen, and refuses any file that is not
 /// exactly the recorded one.
 class BundledRiwayaSource implements RiwayaSource {
-  BundledRiwayaSource({required this.files, required this.loadAsset});
+  BundledRiwayaSource({
+    required this.files,
+    required this.loadAsset,
+    this.differences = const {},
+  });
 
   final Map<QuranRiwaya, QuranFile> files;
+
+  /// The words of each that are not as in Hafs; those of one not here are not marked.
+  final Map<QuranRiwaya, QuranFile> differences;
   final Future<ByteData> Function(String path) loadAsset;
 
   final _loaded = <QuranRiwaya, Future<RiwayaText>>{};
@@ -28,6 +35,21 @@ class BundledRiwayaSource implements RiwayaSource {
   Future<RiwayaText> _load(QuranRiwaya riwaya) async {
     final file = files[riwaya];
     if (file == null) throw QuranUnavailable('no file for ${riwaya.name}');
+    final changed = differences[riwaya];
+    final [bytes, ...rest] = await Future.wait([
+      _read(file),
+      if (changed != null) _read(changed),
+    ]);
+    try {
+      return await Isolate.run(
+        () => _parse(riwaya, bytes, rest.firstOrNull ?? Uint8List(0)),
+      );
+    } on FormatException catch (e) {
+      throw QuranUnavailable('the bundled file does not read: ${e.message}');
+    }
+  }
+
+  Future<Uint8List> _read(QuranFile file) async {
     final ByteData data;
     try {
       data = await loadAsset(file.assetPath);
@@ -41,13 +63,16 @@ class BundledRiwayaSource implements RiwayaSource {
         fingerprint(bytes) != file.fingerprint) {
       throw const QuranUnavailable('the bundled file is not the verified one');
     }
-    try {
-      return await Isolate.run(() => _parse(riwaya, bytes));
-    } on FormatException catch (e) {
-      throw QuranUnavailable('the bundled file does not read: ${e.message}');
-    }
+    return bytes;
   }
 
-  static RiwayaText _parse(QuranRiwaya riwaya, Uint8List bytes) =>
-      RiwayaText.parse(riwaya, utf8.decode(bytes));
+  static RiwayaText _parse(
+    QuranRiwaya riwaya,
+    Uint8List bytes,
+    Uint8List differences,
+  ) => RiwayaText.parse(
+    riwaya,
+    utf8.decode(bytes),
+    differences: utf8.decode(differences),
+  );
 }

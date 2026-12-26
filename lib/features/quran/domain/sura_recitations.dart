@@ -94,6 +94,16 @@ abstract final class SuraRecitations {
   static QuranRiwaya riwayaOf(int reciterId) =>
       of(reciterId)?.riwaya ?? QuranRiwaya.hafs;
 
+  /// One voice in every reading, to hear a word said each way: Mahmoud Khalil al-Husary's
+  /// recordings, by reading, with their ids. That of Hafs is not in the list, where Quran
+  /// Foundation has him already.
+  static (int id, String code) sameVoice(QuranRiwaya riwaya) =>
+      switch (riwaya) {
+        QuranRiwaya.hafs => (firstId + 113, 'mahmoud-husary/r1'),
+        QuranRiwaya.warsh => (firstId + 115, 'mahmoud-husary/r3'),
+        QuranRiwaya.qalun => (firstId + 221, 'mahmoud-husary/r5'),
+      };
+
   /// The suras not to be had from [reciterId], in order.
   static Set<int> missing(int reciterId) => of(reciterId)?.missing ?? const {};
 }

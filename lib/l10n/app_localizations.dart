@@ -2366,6 +2366,48 @@ abstract class AppLocalizations {
   /// **'القراء'**
   String get quranReciters;
 
+  /// No description provided for @quranWordOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمة مختلفة'**
+  String get quranWordOther;
+
+  /// No description provided for @quranSoundOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطق مختلف'**
+  String get quranSoundOther;
+
+  /// No description provided for @quranWordTip.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي كلمة ملوّنة لتسمع الفرق عن حفص.'**
+  String get quranWordTip;
+
+  /// No description provided for @quranWordTipDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمت'**
+  String get quranWordTipDone;
+
+  /// No description provided for @quranWordListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع للفرق'**
+  String get quranWordListen;
+
+  /// No description provided for @quranWordColours.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوين الفروق عن حفص'**
+  String get quranWordColours;
+
+  /// No description provided for @quranWordColoursNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يشمل التلوين كل الفروق، كمقادير المدود.'**
+  String get quranWordColoursNote;
+
   /// No description provided for @quranRecitersOf.
   ///
   /// In ar, this message translates to:

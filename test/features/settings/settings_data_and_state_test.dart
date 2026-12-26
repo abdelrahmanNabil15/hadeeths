@@ -153,6 +153,8 @@ void main() {
           verseCardDesign: VerseCardDesign.light,
           verseCardStory: false,
           quranRiwaya: QuranRiwaya.warsh,
+          quranRiwayaColours: false,
+          quranRiwayaTipSeen: true,
           quranRiwayaReciters: {QuranRiwaya.warsh: 100115},
         ),
       );
@@ -164,6 +166,8 @@ void main() {
       expect(settings.verseCardDesign, VerseCardDesign.light);
       expect(settings.verseCardStory, isFalse);
       expect(settings.quranRiwaya, QuranRiwaya.warsh);
+      expect(settings.quranRiwayaColours, isFalse);
+      expect(settings.quranRiwayaTipSeen, isTrue);
       expect(settings.reciterOf(QuranRiwaya.warsh), 100115);
       expect(settings.reciterOf(QuranRiwaya.qalun), isNull);
     });

@@ -1343,6 +1343,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranReciters => 'القراء';
 
   @override
+  String get quranWordOther => 'الكلمة مختلفة';
+
+  @override
+  String get quranSoundOther => 'النطق مختلف';
+
+  @override
+  String get quranWordTip => 'اضغط على أي كلمة ملوّنة لتسمع الفرق عن حفص.';
+
+  @override
+  String get quranWordTipDone => 'فهمت';
+
+  @override
+  String get quranWordListen => 'استمع للفرق';
+
+  @override
+  String get quranWordColours => 'تلوين الفروق عن حفص';
+
+  @override
+  String get quranWordColoursNote =>
+      'لا يشمل التلوين كل الفروق، كمقادير المدود.';
+
+  @override
   String quranRecitersOf(String riwaya) {
     return 'قراء $riwaya';
   }

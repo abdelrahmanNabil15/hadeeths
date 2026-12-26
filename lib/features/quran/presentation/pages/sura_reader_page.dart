@@ -26,6 +26,7 @@ import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_sizes.dart';
 import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
+import 'package:mynewapp/features/quran/domain/word_difference.dart';
 import 'package:mynewapp/features/quran/presentation/pages/reciter_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/tafsir_edition_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/translation_edition_picker_page.dart';
@@ -36,6 +37,7 @@ import 'package:mynewapp/features/quran/presentation/state/quran_audio_cubit.dar
 import 'package:mynewapp/features/quran/presentation/state/quran_content_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
+import 'package:mynewapp/features/quran/presentation/state/word_compare_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_line_page.dart';
@@ -45,9 +47,11 @@ import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart'
 import 'package:mynewapp/features/quran/presentation/widgets/qiraat_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/reading_options_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/recitation_bar.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/riwaya_words.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/tafsir_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/translation_block.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_flow.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/word_difference_sheet.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
@@ -144,6 +148,69 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     return cubit.features.quranRiwayat && cubit.riwayat != null
         ? context.read<SettingsCubit>().state.quranRiwaya
         : QuranRiwaya.hafs;
+  }
+
+  /// The coloured word that is open.
+  (VerseRef, int)? _word;
+
+  /// Whether the page is a reading with its words that differ from Hafs in colour.
+  bool get _coloured =>
+      _riwayaText != null &&
+      context.read<SettingsCubit>().state.quranRiwayaColours;
+
+  bool _tipShown = false;
+
+  /// What the colours are, the first time they are seen.
+  Future<void> _tellColours() async {
+    final settings = context.read<SettingsCubit>();
+    if (_tipShown || settings.state.quranRiwayaTipSeen || !_coloured) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _tipShown = true;
+    await showRiwayaTip(context);
+    await settings.riwayaTipSeen();
+  }
+
+  /// The word beside what Hafs has there, to hear both.
+  Future<void> _openWord(VerseRef place, WordDifference word) async {
+    final riwaya = _riwayaText;
+    if (riwaya == null) return;
+    final quran = context.read<QuranCubit>();
+    final content = quran.content;
+    final player = quran.features.quranAudio ? quran.audioPlayerFactory : null;
+    final library = context.read<RecitationDownloadsCubit?>()?.library;
+    final (verse, words) = riwaya.heardAt(place, word);
+    final hafs = _text.verse(place.sura, place.verse).text;
+    final basmala = place.verse == 1
+        ? leadingBasmala(_text, place.sura) ?? ''
+        : '';
+    final WordSpan(:first, :more) = word.hafs;
+    setState(() => _word = (place, word.word));
+    await showWordDifference(
+      context,
+      riwaya: riwaya.riwaya,
+      change: word.change,
+      word: WordDifference.wordsOf(
+        [for (final part in riwaya.partsOf(place)) part.words].join(' '),
+      )[word.word],
+      hafs: WordDifference.wordsOf(
+        hafs.substring(basmala.length),
+      ).skip(first).take(more + 1).join(' '),
+      listen: content == null || player == null || library == null
+          ? null
+          : () {
+              // One voice at a time.
+              unawaited(_audioCubit?.pause());
+              return WordCompareCubit(content, player(), library, [
+                (riwaya: riwaya.riwaya, verse: verse, words: words),
+                (
+                  riwaya: QuranRiwaya.hafs,
+                  verse: place,
+                  words: word.hafsHeard ?? WordSpan(first + 1, more),
+                ),
+              ]);
+            },
+    );
+    if (mounted) setState(() => _word = null);
   }
 
   Future<void> _readRiwaya(QuranRiwaya riwaya) async {
@@ -707,6 +774,13 @@ class _SuraReaderPageState extends State<SuraReaderPage>
             companion: ReaderCompanionScope.maybeOf(context),
           );
     body = PlayingVerse(verse: _playingVerse, child: body);
+    context.select((SettingsCubit c) => c.state.quranRiwayaColours);
+    if (_coloured) {
+      body = RiwayaWords(onWord: _openWord, chosen: _word, child: body);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_tellColours());
+      });
+    }
     final audioCubit = _audioCubit;
     if (audioCubit != null) {
       body = BlocProvider.value(value: audioCubit, child: body);

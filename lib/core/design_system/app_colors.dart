@@ -24,6 +24,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onHero,
     required this.onHeroMuted,
     required this.heroAccent,
+    required this.otherWord,
+    required this.otherSound,
   });
 
   /// Where hadith text is read (same as cards, named for what it is for).
@@ -55,6 +57,11 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onHeroMuted;
   final Color heroAccent;
 
+  /// Reading text in a reading other than Hafs: a word that is another word there, and one that is
+  /// only said another way.
+  final Color otherWord;
+  final Color otherSound;
+
   static const light = AppColors(
     readingSurface: Color(0xFFFFFDF8),
     success: Color(0xFF1B6B3A),
@@ -71,6 +78,8 @@ class AppColors extends ThemeExtension<AppColors> {
     onHero: Color(0xFFF7F2E6),
     onHeroMuted: Color(0xFFC4D6CC),
     heroAccent: Color(0xFFD6B568),
+    otherWord: Color(0xFFB3261E),
+    otherSound: Color(0xFF0B5CAD),
   );
 
   static const dark = AppColors(
@@ -89,6 +98,8 @@ class AppColors extends ThemeExtension<AppColors> {
     onHero: Color(0xFFEDE8DA),
     onHeroMuted: Color(0xFFA8C3B6),
     heroAccent: Color(0xFFCFAE62),
+    otherWord: Color(0xFFFF9E8A),
+    otherSound: Color(0xFF7FC4FF),
   );
 
   /// The roles of the current theme; the light ones if the theme was built without them.
@@ -112,6 +123,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? onHero,
     Color? onHeroMuted,
     Color? heroAccent,
+    Color? otherWord,
+    Color? otherSound,
   }) => AppColors(
     readingSurface: readingSurface ?? this.readingSurface,
     success: success ?? this.success,
@@ -128,6 +141,8 @@ class AppColors extends ThemeExtension<AppColors> {
     onHero: onHero ?? this.onHero,
     onHeroMuted: onHeroMuted ?? this.onHeroMuted,
     heroAccent: heroAccent ?? this.heroAccent,
+    otherWord: otherWord ?? this.otherWord,
+    otherSound: otherSound ?? this.otherSound,
   );
 
   @override
@@ -150,6 +165,8 @@ class AppColors extends ThemeExtension<AppColors> {
       onHero: mix(onHero, other.onHero),
       onHeroMuted: mix(onHeroMuted, other.onHeroMuted),
       heroAccent: mix(heroAccent, other.heroAccent),
+      otherWord: mix(otherWord, other.otherWord),
+      otherSound: mix(otherSound, other.otherSound),
     );
   }
 }

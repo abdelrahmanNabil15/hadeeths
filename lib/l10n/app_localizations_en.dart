@@ -1339,6 +1339,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranReciters => 'Reciters';
 
   @override
+  String get quranWordOther => 'Another word';
+
+  @override
+  String get quranSoundOther => 'Said another way';
+
+  @override
+  String get quranWordTip =>
+      'Tap any coloured word to hear how it differs from Hafs.';
+
+  @override
+  String get quranWordTipDone => 'Got it';
+
+  @override
+  String get quranWordListen => 'Hear the difference';
+
+  @override
+  String get quranWordColours => 'Colour what differs from Hafs';
+
+  @override
+  String get quranWordColoursNote =>
+      'The colours do not show every difference, such as how long a madd is held.';
+
+  @override
   String quranRecitersOf(String riwaya) {
     return 'Reciters of $riwaya';
   }

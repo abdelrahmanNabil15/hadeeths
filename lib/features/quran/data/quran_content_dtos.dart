@@ -188,6 +188,27 @@ String tafsirTextFromJson(Object? data) {
   return asString(tafsir['text']);
 }
 
+/// Parses `{"data": {"surah": 112, "words": [[1, 1, 8810, 9548, 1], ...]}}`
+/// (`/recitations/:code/surahs/:n/word-timings`): from when to when each word is heard, by verse and
+/// word, both from 1. Of a word said again, the longest time.
+Map<(int, int), (int, int)> wordTimesFromJson(Object? data) {
+  final answer = asMap(asMap(data, 'word times')['data'], 'data');
+  final words = <(int, int), (int, int)>{};
+  for (final entry in asList(answer['words'], 'words')) {
+    final times = [for (final n in asList(entry, 'word')) asInt(n, -1)];
+    if (times.length < 4 || times[2] < 0 || times[3] <= times[2]) {
+      throw const FormatException('a word with no times');
+    }
+    final [verse, word, from, to, ...] = times;
+    final other = words[(verse, word)];
+    if (other == null || other.$2 - other.$1 < to - from) {
+      words[(verse, word)] = (from, to);
+    }
+  }
+  if (words.isEmpty) throw const FormatException('a recitation with no times');
+  return words;
+}
+
 /// The Content API's audio CDN, for `recitationAudioUrlFromJson`'s plain-relative-path case
 /// (confirmed live, 2026-10-22: `GET /recitations/:id/ayah/:verseKey` on the deployed proxy
 /// returned `"url": "Minshawi/Murattal/mp3/001002.mp3"`, no scheme and no leading `//` -- not the

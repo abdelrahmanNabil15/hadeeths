@@ -55,6 +55,12 @@ class SettingsCubit extends Cubit<AppSettings> {
         : state.copyWith(quranReciterId: reciterId, quranReciterName: name),
   );
 
+  Future<void> setRiwayaColours({required bool shown}) =>
+      _update(state.copyWith(quranRiwayaColours: shown));
+
+  Future<void> riwayaTipSeen() =>
+      _update(state.copyWith(quranRiwayaTipSeen: true));
+
   /// The reciter to hear [riwaya] from: each reading has its own.
   Future<void> setRiwayaReciter(QuranRiwaya riwaya, int? reciterId) => _update(
     state.copyWith(

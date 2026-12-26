@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
+import 'package:mynewapp/core/widgets/switch_row.dart';
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/word_difference_sheet.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
+import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 enum ReadingOption { mushaf, verseByVerse, riwaya, translation, tafsir }
@@ -81,7 +85,8 @@ Future<ReadingOption?> showReadingOptions(
   },
 );
 
-/// Asks for a reading: each with where it is read. Null when dismissed.
+/// Asks for a reading: each with where it is read. Null when dismissed. In one that is not Hafs,
+/// its colours are put on and off here too.
 Future<QuranRiwaya?> showRiwayaPicker(
   BuildContext context, {
   required QuranRiwaya current,
@@ -99,9 +104,42 @@ Future<QuranRiwaya?> showRiwayaPicker(
           value: riwayaPlaces(context.l10n, riwaya),
           selected: riwaya == current,
         ),
+      if (current != QuranRiwaya.hafs) const _Colours(),
     ],
   ),
 );
+
+/// Whether what differs from Hafs is in colour, what the colours are, and what they leave out.
+class _Colours extends StatelessWidget {
+  const _Colours();
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = context.select(
+      (SettingsCubit c) => c.state.quranRiwayaColours,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SwitchRow(
+            title: context.l10n.quranWordColours,
+            subtitle: context.l10n.quranWordColoursNote,
+            value: shown,
+            onChanged: (on) =>
+                context.read<SettingsCubit>().setRiwayaColours(shown: on),
+          ),
+          if (shown)
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.md),
+              child: WordChangeKey(),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 class _Sheet extends StatelessWidget {
   const _Sheet({required this.title, required this.children});

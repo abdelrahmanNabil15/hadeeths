@@ -22,6 +22,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const ramadanLightsKey = 'settings.ramadanLights';
   static const quranReadingModeKey = 'settings.quranReadingMode';
   static const quranRiwayaKey = 'settings.quranRiwaya';
+  static const quranRiwayaColoursKey = 'settings.quranRiwayaColours';
+  static const quranRiwayaTipSeenKey = 'settings.quranRiwayaTipSeen';
   static const quranTranslationEditionIdKey =
       'settings.quranTranslationEditionId';
   static const quranTranslationEditionNameKey =
@@ -92,6 +94,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
             _read(() => _prefs.getString(quranReadingModeKey)),
           ) ??
           QuranReadingMode.mushaf,
+      quranRiwayaColours:
+          _read(() => _prefs.getBool(quranRiwayaColoursKey)) ?? true,
+      quranRiwayaTipSeen:
+          _read(() => _prefs.getBool(quranRiwayaTipSeenKey)) ?? false,
       quranRiwaya:
           _enumByName(
             QuranRiwaya.values,
@@ -137,6 +143,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await _prefs.setBool(verseCardStoryKey, settings.verseCardStory);
     await _prefs.setString(quranReadingModeKey, settings.quranReadingMode.name);
     await _prefs.setString(quranRiwayaKey, settings.quranRiwaya.name);
+    await _prefs.setBool(quranRiwayaColoursKey, settings.quranRiwayaColours);
+    await _prefs.setBool(quranRiwayaTipSeenKey, settings.quranRiwayaTipSeen);
     final editionId = settings.quranTranslationEditionId;
     if (editionId == null) {
       await _prefs.remove(quranTranslationEditionIdKey);

@@ -410,6 +410,12 @@ Each reading has its own reciters (`SuraRecitation.riwaya`), and the settings ke
 and played by the **reading's own verse numbers** (`RecitationSizes.versesBy`, not `versesIn`): `QuranAudioCubit` and `PlayingVerse` carry
 those, `RiwayaText.numberOf` gives the one for a place, `placeOf` the place it begins at, and `RiwayaPart.ofVerse` which words to mark.
 
+The words that differ from Hafs are in colour (`RiwayaWords`, `WordDifference`): red for another word or form, blue for the same word said
+another way. They come from `assets/quran/differences-*.txt`, built by comparing the bundled texts word by word (`tool/build_riwaya_differences.py`),
+and **no scholar has reviewed them yet**. What the print does not show (madd lengths, the light ra) is not found, and the app says so. A tap opens the
+word beside Hafs (`showWordDifference`); `WordCompareCubit` plays both in one voice, al-Husary's (`SuraRecitations.sameVoice`), cut from his recordings
+by MP3Quran.net's word timings. The colours are told once (`quranRiwayaTipSeen`) and put off in the riwaya sheet (`quranRiwayaColours`).
+
 ### Recitations on the device
 
 `RecitationDownloadsCubit` (built once, by `MyApp`, where `quranAudio` is on) downloads suras one after another while the app is

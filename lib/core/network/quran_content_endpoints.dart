@@ -30,6 +30,10 @@ const mp3QuranBaseUrl = 'https://api.mp3quran.net/v4/';
 String verseTimesPath(String code, int sura) =>
     'recitations/$code/surahs/$sura/ayah-timings';
 
+/// When each word of [sura] is heard in the recording [code].
+String wordTimesPath(String code, int sura) =>
+    'recitations/$code/surahs/$sura/word-timings';
+
 /// The recording itself, at one bitrate throughout, so that a part of it can be asked for.
 Uri suraRecordingUrl(String code, int sura) => Uri.parse(
   'https://cdn.mp3quran.net/audio/$code/${'$sura'.padLeft(3, '0')}-64k.mp3',

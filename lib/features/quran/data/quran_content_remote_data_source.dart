@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:mynewapp/core/cache/cached_fetcher.dart';
 import 'package:mynewapp/core/errors/failure.dart';
 import 'package:mynewapp/core/network/hadeeth_client.dart' show parseResponse;
@@ -7,6 +9,7 @@ import 'package:mynewapp/features/quran/data/quran_content_dtos.dart';
 import 'package:mynewapp/features/quran/domain/qiraat.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+import 'package:mynewapp/features/quran/domain/word_difference.dart';
 
 abstract interface class QuranContentRemoteDataSource {
   /// All methods throw a `Failure` on any error.
@@ -37,6 +40,14 @@ abstract interface class QuranContentRemoteDataSource {
   Future<Map<String, Uri>> fetchSuraAudioUrls({
     required int reciterId,
     required int sura,
+  });
+
+  /// Only [words] of [verse], from the recording [code].
+  Future<Uri> fetchWordAudioUrl({
+    required String code,
+    required int sura,
+    required int verse,
+    required WordSpan words,
   });
 
   Future<TranslationSearchResults> searchTranslation({
@@ -209,6 +220,37 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
       page = next == page ? null : next;
     }
     return all;
+  }
+
+  @override
+  Future<Uri> fetchWordAudioUrl({
+    required String code,
+    required int sura,
+    required int verse,
+    required WordSpan words,
+  }) async {
+    final path = wordTimesPath(code, sura);
+    const query = <String, dynamic>{};
+    final times = await _fetcher.fetch(
+      key: CachedFetcher.keyFor(path, query),
+      policy: editionsPolicy,
+      load: () => _verseTimes.get(path, query),
+      parse: (data) => parseResponse(() => wordTimesFromJson(data)),
+    );
+    (int, int)? timeOf(int word) => times[(verse, word)];
+    final last = words.first + words.more;
+    // A few words have no time of their own: they are run into the one before.
+    final start = timeOf(words.first) ?? timeOf(words.first - 1);
+    final end = timeOf(last) ?? start;
+    if (start == null || end == null) {
+      throw const Failure(FailureKind.notFound);
+    }
+    // The first sound can come a little before its time, and the last goes on a little after.
+    return AudioPiece(
+      suraRecordingUrl(code, sura),
+      math.max(0, start.$1 - 60),
+      math.max(end.$2 + 120, start.$1 + 500),
+    ).address;
   }
 
   @override
