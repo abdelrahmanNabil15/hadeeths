@@ -10,6 +10,7 @@ import 'package:mynewapp/features/khatma/presentation/widgets/khatma_home_entry.
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_reader_bar.dart';
 import 'package:mynewapp/features/quran/presentation/pages/sura_reader_page.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
+import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../support/fake_backend.dart';
 import '../support/quran_fakes.dart';
@@ -257,7 +258,11 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Verse by verse'));
+    await chooseReadingOption(
+      tester,
+      lookupAppLocalizations(const Locale('en')),
+      'Verse by verse',
+    );
     await tester.pumpAndSettle();
     expect(find.byType(KhatmaReaderBar), findsNothing);
     expect(barThere(tester), isTrue);
