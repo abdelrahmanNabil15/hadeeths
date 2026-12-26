@@ -26,6 +26,34 @@ Uint8List _frames(int count, {int rate = 0x94, String? info}) {
   return frames.toBytes();
 }
 
+/// Where the loudness of each half and channel of a frame of [_frames] is, in bits.
+const _gains = [73, 132, 191, 250];
+
+int _loudness(Uint8List bytes, int frame, int gain) {
+  var value = 0;
+  for (var bit = gain; bit < gain + 8; bit++) {
+    value = value << 1 | bytes[frame * 384 + bit ~/ 8] >> (7 - bit % 8) & 1;
+  }
+  return value;
+}
+
+/// [_frames] as loud as one another, each beginning [reach] bytes back in the ones before it.
+Uint8List _loud(int count, {required int reach}) {
+  final bytes = _frames(count);
+  for (var frame = 0; frame < count; frame++) {
+    bytes[frame * 384 + 4] = reach >> 1;
+    bytes[frame * 384 + 5] = (reach & 1) << 7;
+    for (final gain in _gains) {
+      for (var bit = 0; bit < 8; bit++) {
+        if (200 >> (7 - bit) & 1 == 1) {
+          bytes[frame * 384 + (gain + bit) ~/ 8] |= 128 >> (gain + bit) % 8;
+        }
+      }
+    }
+  }
+  return bytes;
+}
+
 Uint8List _tag(int length) => Uint8List(length)
   ..setAll(0, 'ID3'.codeUnits)
   ..[8] = (length - 10) >> 7
@@ -67,6 +95,9 @@ void main() {
     final piece = AudioPiece(file, 280, 5110);
     expect('${piece.address}', 'https://example.test/a//002.mp3#t=280-5110');
     expect(AudioPiece.of(piece.address), piece);
+    final words = AudioPiece(file, 280, 5110, words: true);
+    expect(words.address, isNot(piece.address));
+    expect(AudioPiece.of(words.address), words);
     expect(AudioPiece.of(file), isNull);
   });
 
@@ -157,6 +188,55 @@ void main() {
       expect(Mp3Layout.read(Uint8List(5000), offset: 0), isNull);
     });
 
+    test('words are whole, with what is around them coming in softly', () {
+      final file = _loud(100, reach: 400);
+      final layout = Mp3Layout.read(file, offset: 0)!;
+      // From the 41st frame to the 50th.
+      const from = 40 * 24, to = 50 * 24;
+      final (first, last) = layout.wordsRange(from, to);
+      expect(last, lessThan(file.length));
+      final cut = layout.words(file.sublist(first, last + 1), first, from, to);
+      expect(cut.length % 384, 0);
+      final frames = {
+        for (var i = 0; i < cut.length ~/ 384; i++)
+          // Heard a frame after its place in the file.
+          cut[i * 384 + 100] - 1: [
+            for (final gain in _gains) _loudness(cut, i, gain),
+          ],
+      };
+      final numbers = frames.keys.toList();
+      expect(numbers, [for (var n = numbers.first; n <= numbers.last; n++) n]);
+      for (final MapEntry(key: n, value: loudness) in frames.entries) {
+        expect(loudness.toSet(), hasLength(1), reason: '$n');
+      }
+      int at(int n) => frames[n]!.first;
+      for (var n = 40; n < 50; n++) {
+        expect(at(n), 200, reason: '$n');
+      }
+      // The two frames the first one begins in are there, and not heard.
+      expect(at(numbers[0]), 0);
+      expect(at(numbers[1]), 0);
+      expect(at(numbers[2]), inInclusiveRange(170, 185));
+      for (var n = numbers[2]; n < 39; n++) {
+        expect(at(n), lessThan(at(n + 1)), reason: '$n');
+      }
+      for (var n = 51; n < numbers.last; n++) {
+        expect(at(n), greaterThan(at(n + 1)), reason: '$n');
+      }
+      expect(at(numbers.last), inInclusiveRange(176, 180));
+    });
+
+    test('words at either end of a file are had', () {
+      final file = _loud(20, reach: 0);
+      final layout = Mp3Layout.read(file, offset: 0)!;
+      for (final (from, to) in [(0, 100), (400, 480)]) {
+        final (first, last) = layout.wordsRange(from, to);
+        final part = file.sublist(first, (last + 1).clamp(0, file.length));
+        expect(layout.words(part, first, from, to), isNotEmpty);
+      }
+      expect(layout.words(Uint8List(900), 0, 0, 100), isEmpty);
+    });
+
     test('only whole frames are kept', () {
       final layout = Mp3Layout.read(_frames(12), offset: 0)!;
       final cut = layout.whole(_frames(12).sublist(100, 384 * 5 + 7));
@@ -202,6 +282,15 @@ void main() {
         AudioPiece(file, 480, 900).address,
       );
       expect(server.ranges, hasLength(3));
+    });
+
+    test('words out of a verse are fetched with what is around them', () async {
+      final words = AudioPiece(file, 240, 480, words: true).address;
+      final bytes = File.fromUri(
+        await library.borrow(100184, verse, words),
+      ).readAsBytesSync();
+      expect(bytes.length % 384, 0);
+      expect(bytes.length ~/ 384, inInclusiveRange(25, 32));
     });
 
     test('borrowed, it is not kept, and does not pile up', () async {

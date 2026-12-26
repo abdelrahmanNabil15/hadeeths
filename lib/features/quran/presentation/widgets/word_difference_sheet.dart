@@ -74,13 +74,14 @@ Future<void> showRiwayaTip(BuildContext context) => _show(
 );
 
 /// A word of [riwaya] beside what Hafs has in its place, to see and to hear. [listen] is null where
-/// nothing can be played.
+/// nothing can be played; [before] is the word before in each, where they are said as one.
 Future<void> showWordDifference(
   BuildContext context, {
   required QuranRiwaya riwaya,
   required WordChange change,
   required String word,
   required String hafs,
+  (String, String)? before,
   required WordCompareCubit Function()? listen,
 }) => _show(context, (context) {
   final sides = _changed(word, hafs);
@@ -91,6 +92,7 @@ Future<void> showWordDifference(
           child: _Side(
             riwaya: riwaya,
             change: change,
+            before: before?.$1,
             word: word,
             changed: sides.$1,
             heard: heard == riwaya,
@@ -105,6 +107,7 @@ Future<void> showWordDifference(
           child: _Side(
             riwaya: QuranRiwaya.hafs,
             change: change,
+            before: before?.$2,
             word: hafs,
             changed: sides.$2,
             heard: heard == QuranRiwaya.hafs,
@@ -190,6 +193,7 @@ class _Side extends StatelessWidget {
   const _Side({
     required this.riwaya,
     required this.change,
+    required this.before,
     required this.word,
     required this.changed,
     required this.heard,
@@ -197,6 +201,7 @@ class _Side extends StatelessWidget {
 
   final QuranRiwaya riwaya;
   final WordChange change;
+  final String? before;
   final String word;
   final TextRange changed;
   final bool heard;
@@ -227,6 +232,11 @@ class _Side extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   children: [
+                    if (before case final before?)
+                      TextSpan(
+                        text: '$before ',
+                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      ),
                     TextSpan(text: changed.textBefore(word)),
                     TextSpan(
                       text: changed.textInside(word),

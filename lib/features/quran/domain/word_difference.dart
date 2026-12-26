@@ -17,6 +17,9 @@ class WordSpan extends Equatable {
   final int first;
   final int more;
 
+  /// These and the word before them.
+  WordSpan get withBefore => WordSpan(first - 1, more + 1);
+
   @override
   List<Object?> get props => [first, more];
 }
@@ -54,6 +57,11 @@ class WordDifference extends Equatable {
   ];
 
   static bool isWord(String token) => _letter.hasMatch(token);
+
+  /// Whether [word] begins with an alif that is not said when going on: its first sound is where the
+  /// word before ends (`qada aflaha`), so it can only be heard with it.
+  static bool isJoined(String word) =>
+      word.startsWith('ا') || word.startsWith('ٱ');
 
   static final _item = RegExp(
     r'^(\d+)([rb])(?:@(\d+)(?:\+(\d+))?)?(?:#(\d+)(?:\+(\d+))?)?(?:~(\d+)(?:\+(\d+))?)?$',

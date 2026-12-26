@@ -178,23 +178,35 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final content = quran.content;
     final player = quran.features.quranAudio ? quran.audioPlayerFactory : null;
     final library = context.read<RecitationDownloadsCubit?>()?.library;
-    final (verse, words) = riwaya.heardAt(place, word);
+    var (verse, words) = riwaya.heardAt(place, word);
     final hafs = _text.verse(place.sura, place.verse).text;
     final basmala = place.verse == 1
         ? leadingBasmala(_text, place.sura) ?? ''
         : '';
     final WordSpan(:first, :more) = word.hafs;
+    var hafsHeard = word.hafsHeard ?? WordSpan(first + 1, more);
+    final here = WordDifference.wordsOf(
+      [for (final part in riwaya.partsOf(place)) part.words].join(' '),
+    );
+    final there = WordDifference.wordsOf(hafs.substring(basmala.length));
+    (String, String)? before;
+    if (WordDifference.isJoined(here[word.word]) &&
+        words.first > 1 &&
+        word.word > 0 &&
+        hafsHeard.first > 1 &&
+        first > 0) {
+      before = (here[word.word - 1], there[first - 1]);
+      words = words.withBefore;
+      hafsHeard = hafsHeard.withBefore;
+    }
     setState(() => _word = (place, word.word));
     await showWordDifference(
       context,
       riwaya: riwaya.riwaya,
       change: word.change,
-      word: WordDifference.wordsOf(
-        [for (final part in riwaya.partsOf(place)) part.words].join(' '),
-      )[word.word],
-      hafs: WordDifference.wordsOf(
-        hafs.substring(basmala.length),
-      ).skip(first).take(more + 1).join(' '),
+      word: here[word.word],
+      hafs: there.skip(first).take(more + 1).join(' '),
+      before: before,
       listen: content == null || player == null || library == null
           ? null
           : () {
@@ -202,11 +214,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
               unawaited(_audioCubit?.pause());
               return WordCompareCubit(content, player(), library, [
                 (riwaya: riwaya.riwaya, verse: verse, words: words),
-                (
-                  riwaya: QuranRiwaya.hafs,
-                  verse: place,
-                  words: word.hafsHeard ?? WordSpan(first + 1, more),
-                ),
+                (riwaya: QuranRiwaya.hafs, verse: place, words: hafsHeard),
               ]);
             },
     );

@@ -414,6 +414,8 @@ The words that differ from Hafs are in colour (`RiwayaWords`, `WordDifference`):
 another way. They come from `assets/quran/differences-*.txt`, built by comparing the bundled texts word by word (`tool/build_riwaya_differences.py`),
 and **no scholar has reviewed them yet**. What the print does not show (madd lengths, the light ra) is not found, and the app says so. A tap opens the
 word beside Hafs (`showWordDifference`); `WordCompareCubit` plays both in one voice, al-Husary's (`SuraRecitations.sameVoice`), cut from his recordings
+(`Mp3Layout.words`: the word as recorded, with 0.16 s before it coming in and 0.24 s after it dying away; a word
+that begins with a joined alif is heard and shown with the one before)
 by MP3Quran.net's word timings. The colours are told once (`quranRiwayaTipSeen`) and put off in the riwaya sheet (`quranRiwayaColours`).
 
 ### Recitations on the device

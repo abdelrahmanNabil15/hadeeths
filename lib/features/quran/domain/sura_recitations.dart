@@ -111,13 +111,17 @@ abstract final class SuraRecitations {
 /// A part of a longer recording, in milliseconds: written in the address after the `#`, so that
 /// it goes wherever an address does.
 class AudioPiece extends Equatable {
-  const AudioPiece(this.file, this.from, this.to);
+  const AudioPiece(this.file, this.from, this.to, {this.words = false});
 
   final Uri file;
   final int from;
   final int to;
 
-  static final _fragment = RegExp(r'^t=(\d+)-(\d+)$');
+  /// Some words out of a verse, which run on from the one before and into the next: their edges are
+  /// softened, where a verse is cut in the pauses around it.
+  final bool words;
+
+  static final _fragment = RegExp(r'^([tw])=(\d+)-(\d+)$');
 
   /// Null when [address] is a whole recording.
   static AudioPiece? of(Uri address) {
@@ -125,13 +129,14 @@ class AudioPiece extends Equatable {
     if (match == null) return null;
     return AudioPiece(
       address.removeFragment(),
-      int.parse(match[1]!),
       int.parse(match[2]!),
+      int.parse(match[3]!),
+      words: match[1] == 'w',
     );
   }
 
-  Uri get address => file.replace(fragment: 't=$from-$to');
+  Uri get address => file.replace(fragment: '${words ? 'w' : 't'}=$from-$to');
 
   @override
-  List<Object?> get props => [file, from, to];
+  List<Object?> get props => [file, from, to, words];
 }

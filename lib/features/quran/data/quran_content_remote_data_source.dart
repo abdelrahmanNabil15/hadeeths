@@ -245,11 +245,11 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
     if (start == null || end == null) {
       throw const Failure(FailureKind.notFound);
     }
-    // The first sound can come a little before its time, and the last goes on a little after.
     return AudioPiece(
       suraRecordingUrl(code, sura),
-      math.max(0, start.$1 - 60),
-      math.max(end.$2 + 120, start.$1 + 500),
+      start.$1,
+      math.max(end.$2, start.$1 + 300),
+      words: true,
     ).address;
   }
 

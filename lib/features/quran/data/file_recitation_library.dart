@@ -166,8 +166,13 @@ class FileRecitationLibrary implements RecitationLibrary {
     final piece = AudioPiece.of(source);
     if (piece == null) return _get(source);
     final layout = await (_layouts[piece.file] ??= _layout(piece.file));
-    final (first, last) = layout.range(piece.from, piece.to);
-    final sound = layout.whole(await _get(piece.file, first, last));
+    final (first, last) = piece.words
+        ? layout.wordsRange(piece.from, piece.to)
+        : layout.range(piece.from, piece.to);
+    final bytes = await _get(piece.file, first, last);
+    final sound = piece.words
+        ? layout.words(bytes, first, piece.from, piece.to)
+        : layout.whole(bytes);
     if (sound.isEmpty) throw const Failure(FailureKind.notFound);
     return sound;
   }
