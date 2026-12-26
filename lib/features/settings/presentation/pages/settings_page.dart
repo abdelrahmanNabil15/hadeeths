@@ -6,6 +6,7 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
@@ -20,7 +21,10 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// then what it keeps on the phone. Every row says what is chosen now; choices with more than
 /// three options open a short list, so the page itself stays short.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, this.onDeleteAll});
+  const SettingsPage({super.key, this.onDeleteAll, this.ramadanLights = false});
+
+  /// Whether this build decorates Home around Ramadan, and so offers to switch that off.
+  final bool ramadanLights;
 
   /// Deletes everything the app keeps about the user; true when all of it went. Only given when
   /// the newer sections are on (the released app keeps no other data), so the section is hidden
@@ -48,6 +52,15 @@ class SettingsPage extends StatelessWidget {
                     onSelected: cubit.setTheme,
                   ),
                   const _TextSize(),
+                  if (ramadanLights)
+                    SettingsSwitchRow(
+                      icon: Icons.light_outlined,
+                      tint: SettingsTint.gold,
+                      title: l10n.ramadanLightsTitle,
+                      subtitle: l10n.ramadanLightsHint,
+                      value: settings.ramadanLights,
+                      onChanged: (on) => cubit.setRamadanLights(on: on),
+                    ),
                 ],
               ),
               SettingsSection(
@@ -133,18 +146,6 @@ class SettingsPage extends StatelessWidget {
                     options: [
                       (SurahHeaderStyle.madinah, l10n.surahHeaderStyleMadinah),
                       (SurahHeaderStyle.banner, l10n.surahHeaderStyleBanner),
-                    ],
-                  ),
-                  _choiceRow(
-                    context,
-                    icon: Icons.border_outer,
-                    tint: SettingsTint.gold,
-                    title: l10n.pageFrameStyleHeading,
-                    selected: settings.pageFrameStyle,
-                    onSelected: cubit.setPageFrameStyle,
-                    options: [
-                      (PageFrameStyle.madinah, l10n.pageFrameStyleMadinah),
-                      (PageFrameStyle.none, l10n.pageFrameStyleNone),
                     ],
                   ),
                 ],
@@ -339,7 +340,7 @@ class _ThemeOption extends StatelessWidget {
                             padding: const EdgeInsetsDirectional.only(
                               end: AppSpacing.xs,
                             ),
-                            child: Icon(
+                            child: AppIcon(
                               Icons.radio_button_checked,
                               size: 18,
                               color: scheme.primary,
@@ -350,7 +351,7 @@ class _ThemeOption extends StatelessWidget {
                             padding: const EdgeInsetsDirectional.only(
                               end: AppSpacing.xs,
                             ),
-                            child: Icon(
+                            child: AppIcon(
                               Icons.radio_button_unchecked,
                               size: 18,
                               color: scheme.outline,

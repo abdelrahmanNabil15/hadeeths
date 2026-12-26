@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 
 enum StatusKind { info, success, warning, error }
 
@@ -67,7 +68,7 @@ class StatusBanner extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
+                AppIcon(
                   icon,
                   size: AppSizes.iconSmall,
                   color: kind == StatusKind.error ? scheme.error : foreground,

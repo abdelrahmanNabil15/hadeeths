@@ -5,8 +5,10 @@ import 'package:mynewapp/core/notifications/planned_notification.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/features/adhan_sounds/domain/adhan_sound.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
+import 'package:mynewapp/features/prayer_times/domain/ramadan_reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_plan_builder.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
+import 'package:mynewapp/features/prayer_times/presentation/countdown_text.dart';
 import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/salawat_wording.dart';
 import 'package:mynewapp/l10n/l10n.dart';
@@ -33,12 +35,24 @@ NotificationContent reminderContent({
       silent: silent,
     );
   }
+  if (notification.kind == NotificationKind.qada) {
+    return qadaContent(l10n: l10n, settings: settings, silent: silent);
+  }
   if (notification.kind == NotificationKind.wakeUp) {
     return wakeUpContent(
       l10n: l10n,
       notification: notification,
       settings: settings,
       digits: digits,
+      use24Hour: use24Hour,
+      zone: zone,
+    );
+  }
+  if (notification.kind == NotificationKind.ramadan) {
+    return ramadanContent(
+      l10n: l10n,
+      notification: notification,
+      settings: settings,
       use24Hour: use24Hour,
       zone: zone,
     );
@@ -119,6 +133,52 @@ NotificationContent wakeUpContent({
     label: l10n.wakeUpChannel,
     alarm: true,
   ),
+);
+
+/// A reminder of Ramadan: how long to iftar or to the end of suhoor, and the time itself, in the
+/// words of the Home countdown and the widget, with the Latin digits they have. No dua and no
+/// religious wording.
+NotificationContent ramadanContent({
+  required AppLocalizations l10n,
+  required PlannedNotification notification,
+  required ReminderSettings settings,
+  required bool use24Hour,
+  required TimeZoneRules zone,
+}) {
+  const digits = Digits.western;
+  final iftar = notification.key == ReminderPlanBuilder.iftarKey;
+  final left = Duration(
+    minutes: iftar
+        ? RamadanReminderSettings.iftarMinutes
+        : settings.ramadan.suhoorMinutes,
+  );
+  final time = formatClock(
+    zone.wallClockAt(notification.fireAt.add(left)),
+    arabic: _isArabic(l10n),
+    use24Hour: use24Hour,
+    digits: digits,
+  );
+  return NotificationContent(
+    title:
+        '${iftar ? l10n.widgetIftarIn : l10n.widgetSuhoorEndsIn} '
+        '${durationSpoken(l10n, left, digits)}',
+    body: '${prayerName(l10n, iftar ? Prayer.maghrib : Prayer.fajr)} $time',
+    sound: settings.sound,
+    vibrate: settings.vibrate,
+  );
+}
+
+/// The weekly make-up fasts reminder. Deliberately generic: it never says fasting, make-up or a
+/// number, because a notification can be read on a locked screen and this is a private matter.
+NotificationContent qadaContent({
+  required AppLocalizations l10n,
+  required ReminderSettings settings,
+  bool silent = false,
+}) => NotificationContent(
+  title: l10n.qadaReminderTitle,
+  body: l10n.qadaReminderBody,
+  sound: silent ? NotificationSound.silent : settings.sound,
+  vibrate: !silent && settings.vibrate,
 );
 
 /// The downloaded adhan chosen in [settings], named in the user's language, or null (system sound).

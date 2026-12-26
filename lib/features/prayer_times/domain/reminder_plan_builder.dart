@@ -2,6 +2,7 @@ import 'package:mynewapp/core/notifications/planned_notification.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
+import 'package:mynewapp/features/prayer_times/domain/ramadan_reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/salawat_settings.dart';
 
@@ -19,8 +20,24 @@ abstract final class ReminderPlanBuilder {
   /// Priority of prayer reminders: kept first when the platform limit forces a choice.
   static const prayerPriority = 10;
 
+  /// Priority of the Ramadan reminders: below prayers, above the optional ones.
+  static const ramadanPriority = 8;
+
+  /// Keys of the Ramadan reminders.
+  static const iftarKey = 'iftar';
+  static const suhoorKey = 'suhoor';
+
   /// Priority of salawat reminders: below prayers, so they can never push a prayer reminder out.
   static const salawatPriority = 5;
+
+  /// Priority of the weekly make-up fasts reminder: the lowest, so it can never push out a prayer
+  /// or a salawat reminder.
+  static const qadaPriority = 3;
+
+  /// Key, weekday and time of the weekly make-up fasts reminder (Friday, 5 pm on the phone's clock).
+  static const qadaKey = 'qada_weekly';
+  static const qadaWeekday = DateTime.friday;
+  static const qadaMinuteOfDay = 17 * 60;
 
   /// Key of a salawat reminder at its time, and of the optional one before it.
   static const salawatKey = 'salawat';
@@ -73,6 +90,40 @@ abstract final class ReminderPlanBuilder {
     ];
   }
 
+  /// The reminders of Ramadan, for the days of [days] that are fasted ([isFast]): before Maghrib,
+  /// and before that day's Fajr. Quiet hours do not hold them back: suhoor is in the night, and the
+  /// user asked for it at that time.
+  static List<NotificationCandidate> ramadanCandidates({
+    required Iterable<PrayerDay> days,
+    required bool Function(DateTime date) isFast,
+    required RamadanReminderSettings settings,
+    required String signature,
+  }) {
+    if (!settings.active) return const [];
+    NotificationCandidate before(String key, DateTime time, int minutes) =>
+        NotificationCandidate(
+          kind: NotificationKind.ramadan,
+          key: key,
+          fireAt: time.subtract(Duration(minutes: minutes)),
+          priority: ramadanPriority,
+          respectsQuietHours: false,
+          signature: signature,
+        );
+    return [
+      for (final day in days)
+        if (isFast(day.date)) ...[
+          if (settings.suhoor)
+            before(suhoorKey, day[Prayer.fajr], settings.suhoorMinutes),
+          if (settings.iftar)
+            before(
+              iftarKey,
+              day[Prayer.maghrib],
+              RamadanReminderSettings.iftarMinutes,
+            ),
+        ],
+    ];
+  }
+
   /// Salawat reminders for today and the next day, at the chosen times on the phone's clock ([zone]),
   /// each with its optional earlier reminder. They respect quiet hours. Times already passed are
   /// left to the planner, which drops them.
@@ -120,4 +171,30 @@ abstract final class ReminderPlanBuilder {
         signature: signature,
       ),
   ];
+
+  /// The weekly make-up fasts reminder: the next two Fridays at [qadaMinuteOfDay] on the phone's
+  /// clock ([zone]); the planner keeps the ones inside its horizon. It respects quiet hours. Nothing
+  /// unless [wanted].
+  static List<NotificationCandidate> qadaCandidates({
+    required bool wanted,
+    required TimeZoneRules zone,
+    required DateTime now,
+    required String signature,
+  }) {
+    if (!wanted) return const [];
+    final today = zone.localDateAt(now);
+    return [
+      for (var day = 0; day < 15; day++)
+        if (today.add(Duration(days: day)).weekday == qadaWeekday)
+          NotificationCandidate(
+            kind: NotificationKind.qada,
+            key: qadaKey,
+            fireAt: zone.utcFromWallClock(
+              today.add(Duration(days: day, minutes: qadaMinuteOfDay)),
+            ),
+            priority: qadaPriority,
+            signature: signature,
+          ),
+    ];
+  }
 }

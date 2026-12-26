@@ -113,3 +113,11 @@ flutter:
     - family: KFGQPCHafs
       fonts:
         - asset: assets/fonts/UthmanicHafs1Ver18.ttf
+    # The Complex's fonts for the readings of Warsh and Qalun, version 2.1, bundled unchanged under
+    # the same terms (assets/licenses/KFGQPC-Warsh.txt and KFGQPC-Qalun.txt).
+    - family: KFGQPCWarsh
+      fonts:
+        - asset: assets/fonts/UthmanicWarsh_V21.ttf
+    - family: KFGQPCQalun
+      fonts:
+        - asset: assets/fonts/UthmanicQaloun_V21.ttf

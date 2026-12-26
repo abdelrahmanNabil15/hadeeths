@@ -248,15 +248,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get surahHeaderStyleBanner => 'لوحة بسيطة';
 
   @override
-  String get pageFrameStyleHeading => 'إطار الصفحة';
-
-  @override
-  String get pageFrameStyleMadinah => 'إطار مصحف المدينة (الافتراضي)';
-
-  @override
-  String get pageFrameStyleNone => 'بلا إطار';
-
-  @override
   String get navHadiths => 'الأحاديث';
 
   @override
@@ -692,6 +683,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا هو الاتجاه على الخريطة (الشمال الحقيقي) وليس قراءة بوصلة. بوصلة الهاتف تشير إلى الشمال المغناطيسي، وقد يختلف عنه بعدة درجات أو أكثر بحسب مكانك.';
 
   @override
+  String get qiblaDetails => 'تفاصيل الاتجاه والبوصلة';
+
+  @override
   String get qiblaNeedsPlace => 'حدّد موقعك أولًا لمعرفة اتجاه القبلة.';
 
   @override
@@ -737,7 +731,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get compassInterference =>
-      'شيء قريب يؤثر في البوصلة (معدن أو مغناطيس أو غطاء للهاتف). ابتعد عنه.';
+      'حرّك الهاتف ببطء على شكل الرقم ٨ لضبط البوصلة. إن لم تنضبط فابتعد عن أي معدن أو مغناطيس أو انزع غطاء الهاتف.';
 
   @override
   String get compassCalibrate =>
@@ -770,7 +764,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تستخدم البوصلة حسّاسات الحركة في الهاتف ما دامت قيد التشغيل فقط. لا يُخزَّن شيء ولا يُرسَل.';
 
   @override
-  String get compassUnreliable => 'البوصلة غير موثوقة هنا الآن';
+  String get compassUnreliable => 'البوصلة تحتاج إلى ضبط';
 
   @override
   String reminderNow(String prayer) {
@@ -1253,6 +1247,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranBookmarkRemove => 'إزالة العلامة';
 
   @override
+  String get quranRiwaya => 'الرواية';
+
+  @override
+  String get quranRiwayaHafs => 'حفص عن عاصم';
+
+  @override
+  String get quranRiwayaWarsh => 'ورش عن نافع';
+
+  @override
+  String get quranRiwayaQalun => 'قالون عن نافع';
+
+  @override
+  String get quranRiwayaHafsWhere => 'الأكثر انتشارًا';
+
+  @override
+  String get quranRiwayaWarshWhere => 'المغرب العربي وغرب أفريقيا';
+
+  @override
+  String get quranRiwayaQalunWhere => 'ليبيا وتونس';
+
+  @override
+  String get quranRiwayaUnavailable =>
+      'تعذّر فتح هذه الرواية، فبقي المصحف برواية حفص.';
+
+  @override
+  String get quranReadingOptions => 'خيارات القراءة';
+
+  @override
   String get quranReadingMode => 'وضع القراءة';
 
   @override
@@ -1318,6 +1340,226 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranReciterNone => 'بدون قارئ';
 
   @override
+  String get quranReciters => 'القراء';
+
+  @override
+  String get quranWordOther => 'الكلمة مختلفة';
+
+  @override
+  String get quranSoundOther => 'النطق مختلف';
+
+  @override
+  String get quranWordTip => 'اضغط على أي كلمة ملوّنة لتسمع الفرق عن حفص.';
+
+  @override
+  String get quranWordTipDone => 'فهمت';
+
+  @override
+  String get quranWordListen => 'استمع للفرق';
+
+  @override
+  String get quranWordColours => 'تلوين الفروق عن حفص';
+
+  @override
+  String get quranWordColoursNote =>
+      'لا يشمل التلوين كل الفروق، كمقادير المدود.';
+
+  @override
+  String quranRecitersOf(String riwaya) {
+    return 'قراء $riwaya';
+  }
+
+  @override
+  String get quranVerseDownload => 'تحميل الآية';
+
+  @override
+  String get quranVerseDownloading => 'جارٍ تحميل الآية';
+
+  @override
+  String get quranReciterNoRecording =>
+      'لا يوجد تسجيل لهذا الموضع بصوت هذا القارئ. اختر قارئًا آخر.';
+
+  @override
+  String quranReciterMissing(String suras) {
+    return 'غير متاح بصوت هذا القارئ: $suras';
+  }
+
+  @override
+  String get quranDownloads => 'التحميلات';
+
+  @override
+  String get quranDownloadReciter => 'تحميل التلاوة';
+
+  @override
+  String get quranDownloadMushaf => 'تحميل المصحف كاملًا';
+
+  @override
+  String quranDownloadMushafBody(String reciter, String size) {
+    return 'ستُحفظ تلاوة $reciter داخل التطبيق. الحجم التقريبي $size. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
+  }
+
+  @override
+  String quranDownloadMushafBodyPlain(String reciter) {
+    return 'ستُحفظ تلاوة $reciter داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.';
+  }
+
+  @override
+  String get quranDownloadStart => 'تحميل';
+
+  @override
+  String get quranDownloadPause => 'إيقاف مؤقت';
+
+  @override
+  String get quranDownloadResume => 'متابعة';
+
+  @override
+  String get quranDownloadCancel => 'إلغاء التحميل';
+
+  @override
+  String get quranDownloadWhole => 'المصحف كامل على جهازك';
+
+  @override
+  String quranDownloadRunning(String done, String total) {
+    return 'جارٍ التحميل: $done من $total آية';
+  }
+
+  @override
+  String get quranDownloadPaused => 'التحميل متوقف مؤقتًا';
+
+  @override
+  String get quranDownloadWifi => 'بانتظار شبكة واي فاي';
+
+  @override
+  String get quranDownloadConnection =>
+      'تعذّر الاتصال، وستُعاد المحاولة تلقائيًا';
+
+  @override
+  String get quranDownloadStorage =>
+      'تعذّر الحفظ. تأكد من وجود مساحة كافية ثم تابع.';
+
+  @override
+  String quranDownloadSura(String sura) {
+    return 'تحميل سورة $sura';
+  }
+
+  @override
+  String quranDownloadSuraRemove(String sura) {
+    return 'حذف تلاوة سورة $sura';
+  }
+
+  @override
+  String quranDownloadSuraWaiting(String sura) {
+    return 'سورة $sura قيد التحميل، اضغط للإلغاء';
+  }
+
+  @override
+  String get quranDownloadSuras => 'السور';
+
+  @override
+  String get quranDownloadOnDevice => 'على الجهاز';
+
+  @override
+  String quranDownloadAbout(String size) {
+    return 'نحو $size';
+  }
+
+  @override
+  String get quranDownloadRemoveAll => 'حذف تلاوات القارئ';
+
+  @override
+  String get quranDownloadRemoveTitle => 'حذف التلاوة؟';
+
+  @override
+  String quranDownloadRemoveBody(String size) {
+    return 'ستُحذف $size من هذا الجهاز، ويمكنك تحميلها مرة أخرى.';
+  }
+
+  @override
+  String get quranDownloadRemove => 'حذف';
+
+  @override
+  String get quranDownloadsEmpty => 'لا توجد تلاوات محفوظة بعد';
+
+  @override
+  String get quranDownloadsTotal => 'المساحة المستخدمة';
+
+  @override
+  String get quranKeepListened => 'حفظ ما أستمع إليه';
+
+  @override
+  String get quranKeepListenedBody =>
+      'كل آية تسمعها تبقى على جهازك، فلا يعاد تحميلها.';
+
+  @override
+  String get quranMobileData => 'التحميل عبر بيانات الهاتف';
+
+  @override
+  String get quranMobileDataBody =>
+      'عند إيقافه يكون التحميل عبر الواي فاي فقط.';
+
+  @override
+  String get quranDownloadsCredit =>
+      'التلاوات من Quran Foundation وMP3Quran.net، ولكل قارئ حقه في تلاوته.';
+
+  @override
+  String sizeGigabytes(String size) {
+    return '$size جيجابايت';
+  }
+
+  @override
+  String sizeMegabytes(String size) {
+    return '$size ميجابايت';
+  }
+
+  @override
+  String get quranRecitersAll => 'كل القراء';
+
+  @override
+  String get quranRecitersKnown => 'قراء مشهورون';
+
+  @override
+  String get quranReciterSearch => 'ابحث باسم القارئ';
+
+  @override
+  String get quranReciterSearchNone => 'لا يوجد قارئ بهذا الاسم.';
+
+  @override
+  String quranSuraCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سورة',
+      few: '$count سور',
+      two: 'سورتان',
+      one: 'سورة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quranReciterOnly(String suras) {
+    return 'المتاح بصوت هذا القارئ: $suras';
+  }
+
+  @override
+  String get quranDownloadAvailable => 'تحميل كل السور المتاحة';
+
+  @override
+  String get quranReciterChoose => 'اختر هذا القارئ';
+
+  @override
+  String get quranReciterCurrent => 'القارئ الحالي';
+
+  @override
+  String get quranStyleMurattal => 'مرتّل';
+
+  @override
+  String get quranStyleMujawwad => 'مجوّد';
+
+  @override
+  String get quranStyleMuallim => 'معلّم';
+
+  @override
   String get quranListen => 'استماع';
 
   @override
@@ -1334,6 +1576,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranAudioStop => 'إيقاف';
+
+  @override
+  String get quranAudioOptions => 'خيارات التلاوة';
+
+  @override
+  String get quranAudioSpeed => 'السرعة';
+
+  @override
+  String get quranAudioRepeat => 'تكرار الآية';
+
+  @override
+  String get quranAudioRepeatOnce => 'مرة';
+
+  @override
+  String get quranAudioSleep => 'مؤقت النوم';
+
+  @override
+  String get quranAudioSleepOff => 'بدون';
+
+  @override
+  String quranAudioSleepMinutes(Object minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String quranAudioSleepAt(Object time) {
+    return 'يتوقف الساعة $time';
+  }
+
+  @override
+  String get quranAudioChangeReciter => 'تغيير القارئ';
 
   @override
   String get quranQiraat => 'اختلافات القراءات';
@@ -1408,6 +1681,73 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get verseShare => 'مشاركة الآيات';
+
+  @override
+  String verseSura(Object sura) {
+    return 'سورة $sura';
+  }
+
+  @override
+  String cardPublished(Object app) {
+    return 'تم النشر بواسطة تطبيق $app';
+  }
+
+  @override
+  String get verseShareImage => 'صورة';
+
+  @override
+  String get verseSharePage => 'صفحة';
+
+  @override
+  String get verseShareText => 'نص';
+
+  @override
+  String get verseCardTitle => 'مشاركة الآيات';
+
+  @override
+  String verseReference(Object number, Object sura) {
+    return 'سورة $sura · الآية $number';
+  }
+
+  @override
+  String verseReferenceRange(Object from, Object sura, Object to) {
+    return 'سورة $sura · الآيات $from–$to';
+  }
+
+  @override
+  String cardInvitation(Object app) {
+    return 'حمّل $app · أندرويد وآيفون';
+  }
+
+  @override
+  String get verseFrom => 'من';
+
+  @override
+  String get verseTo => 'إلى';
+
+  @override
+  String get verseDesignMushaf => 'صفحة مصحف';
+
+  @override
+  String get verseDesignNight => 'ليل';
+
+  @override
+  String get verseDesignMihrab => 'محراب';
+
+  @override
+  String get verseDesignEmerald => 'زمرّد وذهب';
+
+  @override
+  String get verseDesignDawn => 'فجر';
+
+  @override
+  String get verseDesignIvory => 'عاج';
+
+  @override
+  String get verseDesignLight => 'نور';
 
   @override
   String get shareCardFailed =>
@@ -1565,6 +1905,44 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dailyHadithRememberHint =>
       'وإلا فيُختار من التصنيفات الرئيسية كلها. تبقى هذه القائمة على هاتفك فقط.';
+
+  @override
+  String widgetPrayerIn(String prayer) {
+    return '$prayer بعد';
+  }
+
+  @override
+  String get widgetIftarIn => 'الإفطار بعد';
+
+  @override
+  String get widgetSuhoorEndsIn => 'ينتهي السحور بعد';
+
+  @override
+  String get widgetIftarNow => 'حان الإفطار';
+
+  @override
+  String get widgetRamadanIn => 'رمضان بعد';
+
+  @override
+  String widgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetEid => 'عيد مبارك';
+
+  @override
+  String widgetRamadanDay(int day) {
+    return '$day رمضان';
+  }
 
   @override
   String get widgetThen => 'ثم';
@@ -1759,4 +2137,851 @@ class AppLocalizationsAr extends AppLocalizations {
   String onboardingRefused(String prayerTab, String reminders) {
     return 'لم يُسمح بالإشعارات، فلن تصلك التذكيرات. يمكنك تشغيلها لاحقًا من «$prayerTab» ثم «$reminders».';
   }
+
+  @override
+  String get ramadanPrepTitle => 'تجهيزات رمضان';
+
+  @override
+  String get imsakiyaTitle => 'الإمساكية';
+
+  @override
+  String get qadaTitle => 'قضاء الصيام';
+
+  @override
+  String get ramadanBagTitle => 'شنطة رمضان';
+
+  @override
+  String get qadaEmptyTitle => 'لم تحدّد بعد';
+
+  @override
+  String get qadaEmptyBody =>
+      'إن كان عليك أيام من رمضان فاتتك، سجّلها هنا وسنعدّها معك يومًا بيوم.';
+
+  @override
+  String get qadaHowMany => 'كم يومًا عليك؟';
+
+  @override
+  String get qadaOther => 'عدد آخر';
+
+  @override
+  String get qadaNotSure => 'لست متأكدًا؟ اختر تقريبًا، ويمكنك تعديله لاحقًا.';
+
+  @override
+  String qadaSaveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يومًا واحدًا',
+    );
+    return 'احفظ $_temp0';
+  }
+
+  @override
+  String get qadaNothingOwed => 'لا شيء عليّ · أخفِ هذا';
+
+  @override
+  String get qadaOwedLabel => 'ما زال عليك';
+
+  @override
+  String qadaDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String qadaProgress(int done, int total) {
+    return 'تم $done من $total';
+  }
+
+  @override
+  String get qadaMarkToday => 'صمتُ اليوم يوم قضاء';
+
+  @override
+  String get qadaMarkedToday => 'سُجّل اليوم';
+
+  @override
+  String get qadaUndo => 'سجّلتَ بالخطأ؟ أزِل يومًا';
+
+  @override
+  String qadaAdvice(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له $days يوم.',
+      many:
+          'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له $days يومًا.',
+      few: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له $days أيام.',
+      two: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يومان.',
+      one: 'على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يوم واحد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get qadaTotalTitle => 'الأيام التي كانت عليك';
+
+  @override
+  String get qadaTotalHint => 'إن تذكّرت عددًا آخر، عدّله هنا.';
+
+  @override
+  String get qadaIncrease => 'زيادة يوم';
+
+  @override
+  String get qadaDecrease => 'إنقاص يوم';
+
+  @override
+  String get qadaRecentTitle => 'آخر الأيام المسجّلة';
+
+  @override
+  String get qadaFinished => 'أتممتَ أيام القضاء';
+
+  @override
+  String get qadaOtherTitle => 'عدد الأيام';
+
+  @override
+  String get qadaSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get qadaUnavailable => 'عدّاد القضاء غير متاح الآن.';
+
+  @override
+  String get greetingTitle => 'كروت التهنئة';
+
+  @override
+  String get greetingHubHint => 'كارت باسمك لأهلك وأصحابك.';
+
+  @override
+  String get greetingEntryRamadan => 'هنّئ أحبابك برمضان';
+
+  @override
+  String get greetingEntryEid => 'هنّئ أحبابك بالعيد';
+
+  @override
+  String get greetingEntryHint => 'اختر كارتًا واكتب اسمك وشاركه.';
+
+  @override
+  String get greetingRamadanKareem => 'رمضان كريم';
+
+  @override
+  String get greetingRamadanMubarak => 'رمضان مبارك';
+
+  @override
+  String get greetingEveryYear => 'كل عام وأنتم بخير';
+
+  @override
+  String get greetingEidMubarak => 'عيد مبارك';
+
+  @override
+  String get greetingEidSaid => 'عيد سعيد';
+
+  @override
+  String get greetingLineRamadan => 'كل عام وأنتم بخير';
+
+  @override
+  String get greetingLineEid => 'كل عام وأنتم بخير';
+
+  @override
+  String greetingTo(String name) {
+    return 'إلى $name';
+  }
+
+  @override
+  String greetingFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get greetingToHint => 'إلى (اختياري)';
+
+  @override
+  String get greetingFromHint => 'اسمك';
+
+  @override
+  String get greetingStory => 'ستوري';
+
+  @override
+  String get greetingPost => 'منشور';
+
+  @override
+  String get greetingShare => 'مشاركة';
+
+  @override
+  String greetingDesignLabel(String design, String words) {
+    return 'شكل الكارت: $design، $words';
+  }
+
+  @override
+  String get greetingDesignLanterns => 'فوانيس';
+
+  @override
+  String get greetingDesignArches => 'أقواس الفجر';
+
+  @override
+  String get greetingDesignTent => 'خيامية';
+
+  @override
+  String get greetingDesignCrescent => 'هلال ذهبي';
+
+  @override
+  String get greetingDesignGlass => 'زجاج معشّق';
+
+  @override
+  String get greetingDesignSunset => 'غروب المدينة';
+
+  @override
+  String get greetingDesignIvory => 'خطوط ذهبية';
+
+  @override
+  String get greetingDesignLight => 'دائرة نور';
+
+  @override
+  String get ramadanLightsTitle => 'زينة رمضان';
+
+  @override
+  String get ramadanLightsHint =>
+      'فوانيس وأنوار في الشاشة الرئيسية من قبل رمضان إلى أيام العيد.';
+
+  @override
+  String get ramadanStartTitle => 'متى أول أيام رمضان عندك؟';
+
+  @override
+  String get ramadanStartHint => 'قد يختلف اليوم من بلد إلى بلد.';
+
+  @override
+  String get ramadanStartConfirm => 'تأكيد';
+
+  @override
+  String ramadanStartSaved(String day) {
+    return 'رمضان يبدأ $day. يمكنك تغييره من إعدادات التاريخ الهجري.';
+  }
+
+  @override
+  String get ramadanRemindersTitle => 'تذكيرات رمضان';
+
+  @override
+  String get ramadanIftarSwitch => 'قبل الإفطار';
+
+  @override
+  String ramadanIftarHint(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'قبل المغرب بـ $minutes دقيقة',
+      many: 'قبل المغرب بـ $minutes دقيقة',
+      few: 'قبل المغرب بـ $minutes دقائق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ramadanSuhoorSwitch => 'قبل نهاية السحور';
+
+  @override
+  String get ramadanSuhoorHint => 'في الوقت الذي تختاره قبل الفجر';
+
+  @override
+  String get ramadanRemindersFooter =>
+      'تأتي في أيام رمضان فقط، حسب مواقيت مكانك.';
+
+  @override
+  String ramadanExactHint(String setting) {
+    return 'قد يتأخر التذكير قليلًا. ليصلك في دقيقته، فعّل «$setting» في صفحة التذكيرات.';
+  }
+
+  @override
+  String get qadaReminderTitle => 'تذكير هادئ';
+
+  @override
+  String get qadaReminderBody => 'افتح التطبيق لتحديث عدّادك.';
+
+  @override
+  String get qadaReminderSwitch => 'ذكّرني (اختياري)';
+
+  @override
+  String get qadaReminderHint =>
+      'تذكير هادئ مرة في الأسبوع، يوم الجمعة الساعة 5 مساءً. لا يذكر سبب العدّاد.';
+
+  @override
+  String get qadaReminderProblem =>
+      'تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.';
+
+  @override
+  String qadaDayUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: '$count يومين',
+      one: '$count يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String imsakiyaHeading(String year) {
+    return 'رمضان $year هـ';
+  }
+
+  @override
+  String get imsakiyaApprox => 'مواعيد تقريبية';
+
+  @override
+  String get imsakiyaColDay => 'رمضان';
+
+  @override
+  String get imsakiyaColDate => 'التاريخ';
+
+  @override
+  String get imsakiyaColFajr => 'الفجر';
+
+  @override
+  String get imsakiyaColFajrSub => 'آخر سحور';
+
+  @override
+  String get imsakiyaColMaghrib => 'المغرب';
+
+  @override
+  String get imsakiyaColMaghribSub => 'الإفطار';
+
+  @override
+  String get imsakiyaShare => 'مشاركة كصورة';
+
+  @override
+  String get imsakiyaFooter => 'المواعيد تقريبية، راجع مواعيد مدينتك';
+
+  @override
+  String get imsakiyaNeedsPlace =>
+      'حدّد مدينتك أولًا من قسم مواقيت الصلاة، وبعدها يُحسب الجدول على جهازك.';
+
+  @override
+  String get imsakiyaUnavailable =>
+      'تعذّر حساب الجدول لهذا المكان أو هذه السنة.';
+
+  @override
+  String get imsakiyaShareFailed => 'تعذّرت مشاركة الصورة. حاول مرة أخرى.';
+
+  @override
+  String get imsakiyaCurrentLocation => 'الموقع الحالي';
+
+  @override
+  String get bagPickerTitle => 'ماذا ستضع في شنطتك؟';
+
+  @override
+  String get bagPickerBody =>
+      'اختر من عادة إلى ثلاث عادات. كلما فعلتها امتلأت الشنطة.';
+
+  @override
+  String get bagHabitWird => 'ورد يومي من القرآن';
+
+  @override
+  String get bagHabitWirdHint => 'علّم عندما تنتهي من وردك';
+
+  @override
+  String get bagHabitPrayers => 'الصلوات الخمس';
+
+  @override
+  String get bagHabitPrayersHint => 'تُسجَّل من صفحة الصلاة';
+
+  @override
+  String get bagHabitAdhkar => 'أذكار الصباح والمساء';
+
+  @override
+  String get bagHabitAdhkarHint => 'علّم عندما تنتهي منها';
+
+  @override
+  String bagStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هيا نبدأ · $count عادة',
+      many: 'هيا نبدأ · $count عادة',
+      few: 'هيا نبدأ · $count عادات',
+      two: 'هيا نبدأ · عادتان',
+      one: 'هيا نبدأ · عادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظ · $count عادة',
+      many: 'حفظ · $count عادة',
+      few: 'حفظ · $count عادات',
+      two: 'حفظ · عادتان',
+      one: 'حفظ · عادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagFilled(int percent) {
+    return 'امتلأت الشنطة $percent٪';
+  }
+
+  @override
+  String bagDaysToRamadan(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقٍ $count يوم على رمضان',
+      many: 'باقٍ $count يومًا على رمضان',
+      few: 'باقٍ $count أيام على رمضان',
+      two: 'باقٍ يومان على رمضان',
+      one: 'باقٍ يوم واحد على رمضان',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bagStreakLabel => 'متتالية';
+
+  @override
+  String get bagToday => 'اليوم';
+
+  @override
+  String get bagOneTapEach => 'لمسة واحدة لكل عادة';
+
+  @override
+  String get bagDone => 'تم';
+
+  @override
+  String get bagTapWhenDone => 'المس عند الانتهاء';
+
+  @override
+  String bagPrayersSoFar(int count) {
+    return '$count من 5 حتى الآن';
+  }
+
+  @override
+  String get bagPrayersAll => 'سُجّلت الصلوات الخمس';
+
+  @override
+  String get bagGentle => 'فاتك يوم؟ لا بأس. ما في الشنطة لا يضيع.';
+
+  @override
+  String get bagEdit => 'تغيير العادات';
+
+  @override
+  String get bagSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get bagUnavailable => 'تعذّر فتح الشنطة الآن.';
+
+  @override
+  String get hubSubtitle => 'كل ما هنا اختياري، خذ ما يناسبك.';
+
+  @override
+  String hubDaysIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رمضان بعد $count يوم',
+      many: 'رمضان بعد $count يومًا',
+      few: 'رمضان بعد $count أيام',
+      two: 'رمضان بعد يومين',
+      one: 'رمضان بعد يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hubChipActive => 'نشطة';
+
+  @override
+  String get hubChipStart => 'ابدأ';
+
+  @override
+  String get hubChipReady => 'جاهزة';
+
+  @override
+  String get hubChipDone => 'أُنجز';
+
+  @override
+  String get hubBagIdle => 'اختر عادات صغيرة';
+
+  @override
+  String get hubQadaIdle => 'سجّل أيام القضاء';
+
+  @override
+  String get homeBadge => 'جديد · تجهيزات رمضان';
+
+  @override
+  String get homeTagline => 'ثلاث عادات صغيرة من الآن، تصل رمضان وأنت مستعد.';
+
+  @override
+  String get homeCta => 'جهّز شنطتك';
+
+  @override
+  String get khatmaTitle => 'الختمة';
+
+  @override
+  String get khatmaStart => 'ابدأ ختمة';
+
+  @override
+  String get khatmaStartHint => 'حدّد المدة، ونقسّم لك الورد على الأيام';
+
+  @override
+  String get khatmaNew => 'ختمة جديدة';
+
+  @override
+  String get khatmaList => 'الختمات';
+
+  @override
+  String get khatmaName => 'الاسم';
+
+  @override
+  String get khatmaNameHint => 'اكتب اسمًا للختمة';
+
+  @override
+  String get khatmaNameRamadan => 'ختمة رمضان';
+
+  @override
+  String get khatmaNameMine => 'ختمتي';
+
+  @override
+  String get khatmaNameFamily => 'ختمة العائلة';
+
+  @override
+  String get khatmaDailyWird => 'وردك كل يوم';
+
+  @override
+  String khatmaPageUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صفحة',
+      few: 'صفحات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة',
+      few: '$count صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaAboutJuz(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نحو $count أجزاء',
+      two: 'نحو جزأين',
+      one: 'نحو جزء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmaPlanRamadan => 'رمضان';
+
+  @override
+  String get khatmaPlanTwice => 'مرتان في رمضان';
+
+  @override
+  String get khatmaPlanOther => 'مدة أخرى';
+
+  @override
+  String get khatmaWhen => 'الموعد';
+
+  @override
+  String get khatmaStarts => 'تبدأ';
+
+  @override
+  String get khatmaEnds => 'تنتهي';
+
+  @override
+  String khatmaDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بعد $count يوم',
+      many: 'بعد $count يومًا',
+      few: 'بعد $count أيام',
+      two: 'بعد يومين',
+      one: 'بعد يوم',
+      zero: 'آخر يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmaFrom => 'البداية';
+
+  @override
+  String get khatmaFromStart => 'من الفاتحة';
+
+  @override
+  String get khatmaFromLast => 'من آخر قراءة';
+
+  @override
+  String khatmaPageAt(int page) {
+    return 'ص $page';
+  }
+
+  @override
+  String get khatmaByPrayer => 'قسّم الورد على الصلوات';
+
+  @override
+  String khatmaAfterPrayer(String pages) {
+    return '$pages بعد كل صلاة';
+  }
+
+  @override
+  String get khatmaToday => 'ورد اليوم';
+
+  @override
+  String khatmaReadOf(int read, int total) {
+    return '$read من $total';
+  }
+
+  @override
+  String khatmaJuzOf(int count) {
+    return '$count من 30 جزءًا';
+  }
+
+  @override
+  String khatmaContinue(int page) {
+    return 'تابع القراءة · ص $page';
+  }
+
+  @override
+  String get khatmaContinueShort => 'تابع القراءة';
+
+  @override
+  String khatmaStartsWhen(String when) {
+    return 'تبدأ $when';
+  }
+
+  @override
+  String get khatmaWirdDone => 'أتممت ورد اليوم';
+
+  @override
+  String get khatmaOthers => 'ختمات أخرى';
+
+  @override
+  String get khatmaOngoing => 'جارية';
+
+  @override
+  String get khatmaCompleted => 'مكتملة';
+
+  @override
+  String get khatmaActive => 'النشطة';
+
+  @override
+  String get khatmaListFooter =>
+      'النشطة هي التي تظهر في الرئيسية. يمكنك متابعة 5 ختمات في وقت واحد.';
+
+  @override
+  String get khatmaNoneCompleted => 'لم تكتمل ختمة بعد';
+
+  @override
+  String get khatmaMakeActive => 'اجعلها النشطة';
+
+  @override
+  String get khatmaOptions => 'خيارات الختمة';
+
+  @override
+  String get khatmaRename => 'غيّر الاسم';
+
+  @override
+  String get khatmaChangeEnd => 'غيّر الموعد';
+
+  @override
+  String get khatmaReached => 'وصلت إلى صفحة…';
+
+  @override
+  String get khatmaReachedHint => 'كل الصفحات حتى هذه الصفحة تُحسب مقروءة';
+
+  @override
+  String get khatmaPageRange => 'اكتب رقمًا من 1 إلى 604';
+
+  @override
+  String get khatmaDelete => 'احذف الختمة';
+
+  @override
+  String khatmaDeleteTitle(String name) {
+    return 'حذف «$name»؟';
+  }
+
+  @override
+  String get khatmaDeleteBody => 'يُحذف تقدّمك فيها، ولا يمكن التراجع عنه.';
+
+  @override
+  String get khatmaSave => 'احفظ';
+
+  @override
+  String khatmaMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاتك $count يوم',
+      many: 'فاتك $count يومًا',
+      few: 'فاتك $count أيام',
+      two: 'فاتك يومان',
+      one: 'فاتك يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmaOverdue => 'انتهى الموعد وما زالت هناك صفحات';
+
+  @override
+  String get khatmaAdjustTitle => 'هل نضبط الورد؟';
+
+  @override
+  String get khatmaAdjustBody => 'لا بأس، اختر ما يناسبك.';
+
+  @override
+  String get khatmaSpread => 'وزّع الباقي على الأيام';
+
+  @override
+  String khatmaSpreadHint(String pages) {
+    return '$pages في اليوم · الموعد نفسه';
+  }
+
+  @override
+  String khatmaExtend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مدّ الموعد $count يوم',
+      many: 'مدّ الموعد $count يومًا',
+      few: 'مدّ الموعد $count أيام',
+      two: 'مدّ الموعد يومين',
+      one: 'مدّ الموعد يومًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaExtendHint(String pages) {
+    return '$pages في اليوم';
+  }
+
+  @override
+  String get khatmaDone => 'تمّت الختمة';
+
+  @override
+  String khatmaTook(String days) {
+    return 'في $days';
+  }
+
+  @override
+  String get khatmaBackHome => 'ارجع إلى الرئيسية';
+
+  @override
+  String get khatmaLimit =>
+      'يمكنك متابعة 5 ختمات في وقت واحد. أكمل واحدة أو احذفها أولًا.';
+
+  @override
+  String get khatmaSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get khatmaUnavailable => 'تعذّر فتح ختماتك الآن.';
+
+  @override
+  String get khatmaWeekLetters => 'س,ح,ن,ث,ر,خ,ج';
+
+  @override
+  String khatmaLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقيت $count صفحة',
+      few: 'بقيت $count صفحات',
+      two: 'بقيت صفحتان',
+      one: 'بقيت صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaYourPlace(int page) {
+    return 'وردك عند ص $page';
+  }
+
+  @override
+  String get khatmaReachedHere => 'وصلت إلى هنا في ختمتي';
+
+  @override
+  String khatmaGoToPlace(int page) {
+    return 'اذهب إلى ص $page';
+  }
+
+  @override
+  String get khatmaFocus => 'قراءة بلا أزرار';
+
+  @override
+  String get khatmaShowBar => 'أظهر الأزرار';
+
+  @override
+  String get khatmaOk => 'تم';
+
+  @override
+  String get khatmaAnas =>
+      'عن ثابت قال: كَانَ أَنَسٌ إِذَا خَتَمَ الْقُرْآنَ جَمَعَ وَلَدَهُ وَأَهْلَ بَيْتِهِ فَدَعَا لَهُمْ';
+
+  @override
+  String get khatmaAnasSource =>
+      'رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر.';
+
+  @override
+  String khatmaJumpTitle(int page) {
+    return 'وصلت إلى ص $page؟';
+  }
+
+  @override
+  String khatmaJumpBody(String pages) {
+    return 'تُضاف $pages إلى ما قرأته اليوم.';
+  }
+
+  @override
+  String get khatmaJumpEnds => 'وبها تكتمل الختمة، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get khatmaJumpYes => 'نعم، أضفها';
+
+  @override
+  String get khatmaGo => 'تابع';
 }

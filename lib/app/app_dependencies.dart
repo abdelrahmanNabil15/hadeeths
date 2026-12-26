@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/app/qada_reminders.dart';
 import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/app/user_data_eraser.dart';
 import 'package:mynewapp/core/cache/cached_fetcher.dart';
@@ -7,11 +8,14 @@ import 'package:mynewapp/core/cache/response_cache.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/network/hadeeth_client.dart';
 import 'package:mynewapp/core/network/quran_content_client.dart';
+import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/app_update/domain/update_gateway.dart';
+import 'package:mynewapp/features/bag/data/bag_repository_impl.dart';
+import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/categories/data/categories_remote_data_source.dart';
 import 'package:mynewapp/features/categories/data/categories_repository_impl.dart';
 import 'package:mynewapp/features/categories/domain/categories_repository.dart';
@@ -20,11 +24,20 @@ import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart'
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/data/favorites_repository_impl.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/greetings/data/greeting_store_impl.dart';
+import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_remote_data_source.dart';
 import 'package:mynewapp/features/hadiths/data/hadiths_repository_impl.dart';
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
+import 'package:mynewapp/features/khatma/data/khatma_repository_impl.dart';
+import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/qada/data/prefs_qada_reminder_store.dart';
+import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
+import 'package:mynewapp/features/qada/domain/qada_repository.dart';
 import 'package:mynewapp/features/quran/data/just_audio_quran_player.dart';
+import 'package:mynewapp/features/quran/data/prefs_recitation_downloads_store.dart';
 import 'package:mynewapp/features/quran/data/quran_content_remote_data_source.dart';
 import 'package:mynewapp/features/quran/data/quran_content_repository_impl.dart';
 import 'package:mynewapp/features/quran/data/quran_user_data_impl.dart';
@@ -34,6 +47,9 @@ import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
+import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
 import 'package:mynewapp/features/search/data/search_remote_data_source.dart';
 import 'package:mynewapp/features/search/data/search_repository_impl.dart';
 import 'package:mynewapp/features/search/domain/search_repository.dart';
@@ -59,14 +75,24 @@ class AppDependencies {
     this.prayer,
     this.prayerLog,
     this.tasbeeh,
+    this.qada,
+    this.bag,
+    this.khatma,
+    this.qadaReminderStore,
+    this.greetingStore,
+    this.qadaReminders,
     this.adhkar,
     this.favorites,
     this.quran,
     this.quranLines,
+    this.quranRiwayat,
     this.quranFonts,
     this.quranUserData,
     this.quranContent,
     this.quranAudioPlayerFactory,
+    this.recitations,
+    this.recitationDownloads,
+    this.device,
     this.imageSharer = const SystemImageSharer(),
     this.dailyHadith,
     this.homeWidget,
@@ -88,7 +114,9 @@ class AppDependencies {
     HomeWidgetBridge? homeWidget,
     QuranSource? quran,
     MushafLinesSource? quranLines,
+    RiwayaSource? quranRiwayat,
     MushafPageFonts? quranFonts,
+    RecitationLibrary? recitations,
     ReviewCoordinator? review,
     UpdateGateway? updateGate,
   }) {
@@ -114,6 +142,17 @@ class AppDependencies {
           ? null
           : SqlitePrayerLogRepository(userData.db),
       tasbeeh: userData == null ? null : SqliteTasbeehRepository(userData.db),
+      qada: userData == null ? null : SqliteQadaRepository(userData.db),
+      bag: userData == null ? null : SqliteBagRepository(userData.db),
+      khatma: userData == null ? null : SqliteKhatmaRepository(userData.db),
+      qadaReminderStore: PrefsQadaReminderStore(preferences),
+      greetingStore: GreetingStoreImpl(preferences),
+      qadaReminders: prayer == null || !features.ramadanPrep
+          ? null
+          : SystemQadaReminders(
+              store: PrefsQadaReminderStore(preferences),
+              services: prayer,
+            ),
       adhkar: AssetAdhkarRepository(loadString: rootBundle.loadString),
       favorites: userData == null
           ? null
@@ -122,12 +161,16 @@ class AppDependencies {
       homeWidget: homeWidget,
       quran: quran,
       quranLines: quranLines,
+      quranRiwayat: quranRiwayat,
       quranFonts: quranFonts,
       quranUserData: userData == null ? null : SqliteQuranUserData(userData.db),
       quranContent: QuranContentRepositoryImpl(
         HttpQuranContentRemoteDataSource(quranContentHttp, fetcher),
       ),
       quranAudioPlayerFactory: JustAudioQuranPlayer.new,
+      recitations: recitations,
+      recitationDownloads: PrefsRecitationDownloadsStore(preferences),
+      device: const MethodChannelDeviceStorage(),
       review: review,
       updateGate: updateGate,
       firstRun: true,
@@ -159,6 +202,23 @@ class AppDependencies {
   /// The tasbeeh counter's storage; `null` when the user database could not be opened.
   final TasbeehRepository? tasbeeh;
 
+  /// The make-up fasts counter's storage; `null` when the user database could not be opened.
+  final QadaRepository? qada;
+  final BagRepository? bag;
+
+  /// The khatmas' storage; `null` when the user database could not be opened.
+  final KhatmaRepository? khatma;
+
+  /// The weekly make-up fasts reminder choice; cleared by "Delete all my data".
+  final QadaReminderStore? qadaReminderStore;
+
+  /// The last greeting card's look and signature; cleared by "Delete all my data".
+  final GreetingStore? greetingStore;
+
+  /// The weekly reminder as the make-up fasts screen uses it; null without the prayer section's
+  /// reminder service or while the preparation set is off.
+  final QadaReminders? qadaReminders;
+
   /// The bundled adhkar; `null` in tests that do not use them.
   final AdhkarRepository? adhkar;
 
@@ -170,6 +230,7 @@ class AppDependencies {
 
   /// The 15-line Madinah mushaf's lines; without them the reader runs each page as one paragraph.
   final MushafLinesSource? quranLines;
+  final RiwayaSource? quranRiwayat;
 
   /// The printed mushaf's QCF V2 page fonts, fetched when first needed; without them (tests, or
   /// offline before a page was ever opened) the 15-line pages are set in the bundled Hafs font.
@@ -187,6 +248,11 @@ class AppDependencies {
   /// use it.
   final QuranAudioPlayer Function()? quranAudioPlayerFactory;
 
+  /// The recitations kept on the device, and what is chosen and left to download.
+  final RecitationLibrary? recitations;
+  final RecitationDownloadsStore? recitationDownloads;
+  final DeviceStorage? device;
+
   /// Opens the system share sheet with images.
   final ImageSharer imageSharer;
 
@@ -194,7 +260,7 @@ class AppDependencies {
   /// not use it.
   final DailyHadithStore? dailyHadith;
 
-  /// The Android home-screen widget; `null` elsewhere and while the prayer section is off.
+  /// The home-screen widgets (Android and iOS); `null` elsewhere and while the prayer section is off.
   final HomeWidgetBridge? homeWidget;
 
   /// Rating: the rules and memory behind the system's rating sheet; `null` in tests that do not use it.
@@ -252,6 +318,25 @@ class AppDependencies {
   QuranAudioPlayer Function()? get quranAudioPlayerFactoryIfEnabled =>
       features.quranAudio ? quranAudioPlayerFactory : null;
 
+  /// Downloads of recitations, where recitation is on and there is somewhere to keep them.
+  RecitationDownloadsCubit? buildRecitationDownloads() {
+    final library = recitations;
+    final store = recitationDownloads;
+    final content = quranContent;
+    if (!features.quranAudio ||
+        library == null ||
+        store == null ||
+        content == null) {
+      return null;
+    }
+    return RecitationDownloadsCubit(
+      library: library,
+      repository: content,
+      store: store,
+      metered: () async => device?.metered(),
+    );
+  }
+
   /// Favourites as the screens should see them: only when their section is on and the bottom
   /// navigation exists.
   /// Deletes everything the app keeps about the user.
@@ -262,7 +347,16 @@ class AppDependencies {
     prayer: prayer,
     dailyHadith: dailyHadith,
     review: review,
+    qadaReminder: qadaReminderStore,
+    greeting: greetingStore,
   );
+
+  /// The make-up fasts counter, when the preparation set is on.
+  QadaRepository? get qadaIfEnabled => features.ramadanPrep ? qada : null;
+
+  BagRepository? get bagIfEnabled => features.ramadanPrep ? bag : null;
+
+  KhatmaRepository? get khatmaIfEnabled => features.khatma ? khatma : null;
 
   FavoritesRepository? get favoritesIfEnabled =>
       features.favorites && features.usesShell ? favorites : null;

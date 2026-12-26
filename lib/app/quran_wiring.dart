@@ -2,12 +2,18 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/features/quran/data/bundled_mushaf_lines_source.dart';
 import 'package:mynewapp/features/quran/data/bundled_quran_source.dart';
+import 'package:mynewapp/features/quran/data/bundled_riwaya_source.dart';
 import 'package:mynewapp/features/quran/data/file_qcf_fonts.dart';
+import 'package:mynewapp/features/quran/data/file_recitation_library.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// The verified Quran file shipped with the app. The app reads only this exact file.
 ///
@@ -26,6 +32,41 @@ const bundledQuranFile = QuranFile(
 
 QuranSource buildQuranSource() =>
     BundledQuranSource(file: bundledQuranFile, loadAsset: rootBundle.load);
+
+/// The other readings, each with the font its text is made for (see the files' own notices).
+const bundledRiwayaFiles = {
+  QuranRiwaya.warsh: QuranFile(
+    assetPath: 'assets/quran/quran-warsh.txt',
+    byteLength: 1445385,
+    fingerprint: '25cee13d1df15890',
+  ),
+  QuranRiwaya.qalun: QuranFile(
+    assetPath: 'assets/quran/quran-qalun.txt',
+    byteLength: 1440513,
+    fingerprint: '0dadf12d024e3e24',
+  ),
+};
+
+/// The words of each that are not as in Hafs. Built by
+/// `python -I tool/build_riwaya_differences.py` from the texts above; no scholar has reviewed them yet, which the readings wait for.
+const bundledRiwayaDifferences = {
+  QuranRiwaya.warsh: QuranFile(
+    assetPath: 'assets/quran/differences-warsh.txt',
+    byteLength: 54678,
+    fingerprint: '7b9dd84ba4eb4c59',
+  ),
+  QuranRiwaya.qalun: QuranFile(
+    assetPath: 'assets/quran/differences-qalun.txt',
+    byteLength: 11958,
+    fingerprint: '6796dd938ad46560',
+  ),
+};
+
+RiwayaSource buildRiwayaSource() => BundledRiwayaSource(
+  files: bundledRiwayaFiles,
+  differences: bundledRiwayaDifferences,
+  loadAsset: rootBundle.load,
+);
 
 /// The 15-line Madinah mushaf's lines, in the King Fahd Complex's Uthmani Hafs text. Built by
 /// `dart run tool/build_mushaf_lines.dart <cache-dir>` (from the Quran.com API, 2026-11-21); to
@@ -68,4 +109,25 @@ MushafPageFonts buildQcfFonts(Directory support) => FileQcfFonts(
   register: (family, bytes) => (FontLoader(
     family,
   )..addFont(Future.value(ByteData.sublistView(bytes)))).load(),
+);
+
+/// The recitations kept on the device, out of its backups: a mushaf is gigabytes, and can be
+/// downloaded again. [support] is used where the device has no such folder.
+RecitationLibrary buildRecitationLibrary(
+  Directory support,
+  DeviceStorage device,
+) => FileRecitationLibrary(
+  directory: () async => Directory(
+    '${await device.unbackedFolder() ?? support.path}'
+    '${Platform.pathSeparator}recitations',
+  ),
+  temporary: () async => Directory(
+    '${Directory.systemTemp.path}${Platform.pathSeparator}recitations',
+  ),
+  dio: Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 60),
+    ),
+  ),
 );

@@ -7,12 +7,17 @@ import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/shell/app_shell.dart';
 import 'package:mynewapp/app/widget_snapshot.dart';
 import 'package:mynewapp/app/widget_updating_reminders.dart';
+import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
+import 'package:mynewapp/features/khatma/data/khatma_repository_impl.dart';
 import 'package:mynewapp/features/prayer_times/data/adhan_prayer_times_calculator.dart';
+import 'package:mynewapp/features/prayer_times/data/hijri_core_converter.dart';
+import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_service.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/prayer_page.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../support/fake_backend.dart';
@@ -28,6 +33,7 @@ PrayerPreferences _cairo() {
 
 class _Bridge implements HomeWidgetBridge {
   final updates = <String>[];
+  final khatmas = <String?>[];
   int clears = 0;
   bool? enabled;
   bool fail = false;
@@ -47,6 +53,9 @@ class _Bridge implements HomeWidgetBridge {
     if (fail) throw StateError('no widget host');
     clears++;
   }
+
+  @override
+  Future<void> updateKhatma(String? snapshot) async => khatmas.add(snapshot);
 
   @override
   Future<void> setEnabled(bool on) async => enabled = on;
@@ -93,22 +102,28 @@ String? _snapshot({
   digits: Digits(arabicIndic: arabicDigits),
   use24Hour: false,
   now: _now,
+  calendar: RamadanCalendar(
+    converter: const HijriCoreConverter(),
+    settings: HijriSettings(),
+  ),
 );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('what the widget is sent', () {
-    test('a header, two labels and seven days of times, in order', () {
+    test('a header, two labels and two weeks of times, in order', () {
       final lines = _snapshot()!.split('\n');
       expect(lines[0], widgetSnapshotHeader);
       expect(lines[1], 'الصلاة التالية');
       expect(lines[2], 'ثم');
-      final times = lines.skip(3).toList();
+      final times = [
+        for (final l in lines.skip(3))
+          if (l.split('\t').length == 3) l,
+      ];
       expect(times, hasLength(widgetSnapshotDays * 6));
       final instants = [for (final l in times) int.parse(l.split('\t')[0])];
       expect(instants, [...instants]..sort());
-      expect(times.every((l) => l.split('\t').length == 3), isTrue);
     });
 
     test('names and times follow the language and digits', () {
@@ -198,11 +213,12 @@ void main() {
       final bridge = MethodChannelHomeWidgetBridge();
       await bridge.update('x');
       await bridge.clear();
+      await bridge.updateKhatma('k');
       await bridge.setEnabled(true);
       expect(await bridge.takeLaunchRoute(), 'prayer');
       expect(
         [for (final c in calls) c.method],
-        ['update', 'clear', 'setEnabled', 'takeLaunchRoute'],
+        ['update', 'clear', 'updateKhatma', 'setEnabled', 'takeLaunchRoute'],
       );
       expect(calls.first.arguments, 'x');
 
@@ -216,6 +232,43 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(routes, ['prayer']);
       await sub.cancel();
+    });
+  });
+
+  group('the khatma widget', () {
+    testWidgets('is withdrawn while khatmas are off', (tester) async {
+      final bridge = _Bridge();
+      await pumpApp(
+        tester,
+        FakeBackend(),
+        features: const FeatureFlags(prayer: true),
+        prayer: PrayerFixture(now: _now, saved: _cairo()).services,
+        homeWidget: bridge,
+      );
+      expect(bridge.khatmas, [null]);
+    });
+
+    testWidgets('is written again when the app is left', (tester) async {
+      final bridge = _Bridge();
+      final database = UserDatabase.inMemory();
+      addTearDown(database.close);
+      await pumpApp(
+        tester,
+        FakeBackend(),
+        features: const FeatureFlags(prayer: true, khatma: true),
+        prayer: PrayerFixture(now: _now, saved: _cairo()).services,
+        khatma: SqliteKhatmaRepository(database.db),
+        homeWidget: bridge,
+      );
+      expect(bridge.khatmas.single, startsWith('hadeeths-khatma 1'));
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      expect(bridge.khatmas, hasLength(2));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
     });
   });
 

@@ -7,6 +7,7 @@ import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
@@ -17,6 +18,7 @@ import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/domain/sura_lookup.dart';
 import 'package:mynewapp/features/quran/presentation/pages/quran_bookmarks_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/quran_search_page.dart';
@@ -24,6 +26,9 @@ import 'package:mynewapp/features/quran/presentation/pages/sura_reader_page.dart
 import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
 import 'package:mynewapp/features/quran/presentation/state/quran_cubit.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/riwaya_in_use.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
+import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// The Quran section: continue reading, bookmarks, search, go to a verse, and the list of suras.
@@ -33,6 +38,7 @@ class QuranPage extends StatelessWidget {
     super.key,
     required this.source,
     this.lines,
+    this.riwayat,
     this.userData,
     this.content,
     this.features = const FeatureFlags(),
@@ -44,6 +50,9 @@ class QuranPage extends StatelessWidget {
 
   /// The 15-line mushaf's lines; without them the reader runs each page as one paragraph.
   final MushafLinesSource? lines;
+
+  /// The readings other than Hafs; offered with `features.quranRiwayat`.
+  final RiwayaSource? riwayat;
   final QuranUserData? userData;
 
   /// Translation, tafsir and recitation-audio content; `null` when none of its flags is on.
@@ -66,6 +75,7 @@ class QuranPage extends StatelessWidget {
       create: (_) => QuranCubit(
         source: source,
         lines: lines,
+        riwayat: riwayat,
         userData: userData,
         content: content,
         features: features,
@@ -182,16 +192,26 @@ class _Index extends StatefulWidget {
 
 class _IndexState extends State<_Index> {
   final _filter = TextEditingController();
+  final _filterFocus = FocusNode();
 
   @override
   void dispose() {
     _filter.dispose();
+    _filterFocus.dispose();
     super.dispose();
   }
 
   QuranState get state => widget.state;
 
+  /// Leaves the search field before a page opens over it: a field still in focus would bring the
+  /// keyboard back up on return.
+  void _openSura(BuildContext context, int sura, {int verse = 1}) {
+    _filterFocus.unfocus();
+    openSura(context, sura, verse: verse);
+  }
+
   void _push(BuildContext context, Widget page) {
+    _filterFocus.unfocus();
     final cubit = context.read<QuranCubit>();
     Navigator.of(context).push(
       appRoute<void>(
@@ -201,7 +221,12 @@ class _IndexState extends State<_Index> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => RiwayaInUseBuilder(
+    source: riwayatOf(context.read<QuranCubit>()),
+    builder: _list,
+  );
+
+  Widget _list(BuildContext context, RiwayaInUse inUse) {
     final l10n = context.l10n;
     final digits = context.digits;
     final text = state.text!;
@@ -216,11 +241,8 @@ class _IndexState extends State<_Index> {
               emphasized: true,
               pressFeedback: true,
               title: l10n.quranContinue,
-              trailingText: l10n.quranContinueAt(
-                suraName(context, last.sura),
-                digits.format(last.verse),
-              ),
-              onTap: () => openSura(context, last.sura, verse: last.verse),
+              trailingText: continueAt(context, last, inUse),
+              onTap: () => _openSura(context, last.sura, verse: last.verse),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -240,22 +262,26 @@ class _IndexState extends State<_Index> {
           AppTile(
             pressFeedback: true,
             title: l10n.quranJump,
-            onTap: () => showGoToVerse(context),
+            onTap: () {
+              _filterFocus.unfocus();
+              showGoToVerse(context);
+            },
           ),
           const SizedBox(height: AppSpacing.xl),
           SectionHeading(l10n.quranSurasHeading),
           const SizedBox(height: AppSpacing.sm),
           TextField(
             controller: _filter,
+            focusNode: _filterFocus,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: l10n.quranFilterHint,
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const AppIcon(Icons.search),
               suffixIcon: _filter.text.isEmpty
                   ? null
                   : IconButton(
                       tooltip: l10n.searchClear,
-                      icon: const Icon(Icons.close),
+                      icon: const AppIcon(Icons.close),
                       onPressed: () => setState(_filter.clear),
                     ),
             ),
@@ -278,12 +304,16 @@ class _IndexState extends State<_Index> {
             AppTile(
               title: '${digits.format(s)}. ${suraName(context, s)}',
               trailingText: l10n
-                  .quranVerses(text.versesIn(s))
+                  .quranVerses(
+                    inUse.riwaya == QuranRiwaya.hafs
+                        ? text.versesIn(s)
+                        : inUse.versesIn(s),
+                  )
                   .replaceAllMapped(
                     RegExp(r'\d+'),
                     (m) => digits.format(int.parse(m[0]!)),
                   ),
-              onTap: () => openSura(context, s),
+              onTap: () => _openSura(context, s),
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
@@ -295,16 +325,30 @@ class _IndexState extends State<_Index> {
   }
 }
 
-/// Asks for a sura and a verse, then opens the reader there.
+/// Asks for a sura and a verse, by the count of the reading in use, then opens the reader there.
 Future<void> showGoToVerse(BuildContext context) async {
-  final text = context.read<QuranCubit>().state.text!;
+  final cubit = context.read<QuranCubit>();
+  final text = cubit.state.text!;
+  final source = riwayatOf(cubit);
+  final inUse = await loadRiwayaInUse(
+    source,
+    source == null
+        ? QuranRiwaya.hafs
+        : context.read<SettingsCubit>().state.quranRiwaya,
+  );
+  if (!context.mounted) return;
   final place = await showDialog<VerseRef>(
     context: context,
-    builder: (_) =>
-        _GoToVerseDialog(suraTotal: text.suraTotal, versesIn: text.versesIn),
+    builder: (_) => _GoToVerseDialog(
+      suraTotal: text.suraTotal,
+      versesIn: inUse.riwaya == QuranRiwaya.hafs
+          ? text.versesIn
+          : inUse.versesIn,
+    ),
   );
   if (place != null && context.mounted) {
-    openSura(context, place.sura, verse: place.verse);
+    final at = inUse.placeOf(place.sura, place.verse);
+    openSura(context, at.sura, verse: at.verse);
   }
 }
 

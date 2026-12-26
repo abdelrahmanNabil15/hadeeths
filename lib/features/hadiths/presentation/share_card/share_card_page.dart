@@ -7,6 +7,7 @@ import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 import 'package:mynewapp/features/hadiths/domain/hadith_details.dart';
@@ -166,7 +167,7 @@ class _ShareCardPageState extends State<ShareCardPage> {
               ],
               FilledButton.icon(
                 onPressed: _busy ? null : _share,
-                icon: const Icon(Icons.share),
+                icon: const AppIcon(Icons.share),
                 label: Text(
                   pages.length == 1
                       ? l10n.shareCardShareOne

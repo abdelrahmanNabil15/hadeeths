@@ -149,6 +149,24 @@ void main() {
       },
     );
 
+    test('a field at the limit does not flicker', () async {
+      final c = cubit();
+      await c.start();
+      Future<bool> settledAt(double scale) async {
+        for (var i = 0; i < 40; i++) {
+          f.compass.emit(sampleFacing(100, fieldScale: scale));
+        }
+        await Future<void>.delayed(Duration.zero);
+        return c.state.interference;
+      }
+
+      expect(await settledAt(0.65), isFalse);
+      expect(await settledAt(0.55), isTrue);
+      expect(await settledAt(0.65), isTrue);
+      expect(await settledAt(0.75), isFalse);
+      await c.close();
+    });
+
     test('a field far weaker is flagged too', () async {
       final c = cubit();
       await c.start();
@@ -223,6 +241,30 @@ void main() {
       expect(f.compass.running, isFalse);
       await c.close();
     });
+
+    test(
+      'a phone still calibrating is waited for, past the time limit',
+      () async {
+        const empty = CompassSample(
+          acceleration: Vector3(0, 0, 9.81),
+          magneticField: Vector3(0, 0, 0),
+        );
+        final c = cubit(timeout: const Duration(milliseconds: 40));
+        await c.start();
+        f.compass.emit(empty);
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+        expect(c.state.status, CompassStatus.starting);
+        expect(c.state.calibrating, isTrue);
+        f.compass.emit(sampleFacing(100));
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.status, CompassStatus.active);
+        expect(c.state.calibrating, isFalse);
+        // The empty readings left no trace in the average.
+        expect(c.state.trueHeading, closeTo(100, 0.01));
+        expect(c.state.interference, isFalse);
+        await c.close();
+      },
+    );
 
     test('readings that cannot give a heading are ignored', () async {
       final c = cubit();

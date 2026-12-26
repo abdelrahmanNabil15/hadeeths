@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:mynewapp/core/widgets/still_paint.dart';
 import 'package:mynewapp/features/home/domain/sky_timeline.dart';
 
 /// The colours of the sky at each [SkyStage], from the top of the sky to the horizon. Each keeps
@@ -116,8 +117,9 @@ class HomeSky extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return ExcludeSemantics(
       child: RepaintBoundary(
-        child: CustomPaint(
-          painter: _SkyPainter(
+        // Its clouds are wide blurs, too costly to draw for every frame.
+        child: StillPaint(
+          painter: SkyPainter(
             moment: moment,
             moon: moon,
             rtl: rtl,
@@ -130,8 +132,9 @@ class HomeSky extends StatelessWidget {
   }
 }
 
-class _SkyPainter extends CustomPainter {
-  _SkyPainter({
+/// Paints [HomeSky]; also the sky of some greeting cards.
+class SkyPainter extends CustomPainter {
+  SkyPainter({
     required this.moment,
     required this.moon,
     required this.rtl,
@@ -533,7 +536,7 @@ class _SkyPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SkyPainter old) =>
+  bool shouldRepaint(SkyPainter old) =>
       old.moment.stage != moment.stage ||
       old.moment.night != moment.night ||
       old.moment.sun?.across != moment.sun?.across ||

@@ -209,6 +209,16 @@ void main() {
       }
     });
 
+    test('a quick turn is caught up within a quarter of a second', () {
+      final filter = CompassFilter()..add(simulate(heading: 0));
+      late CompassSample out;
+      // Five readings, 50 ms apart.
+      for (var i = 0; i < 5; i++) {
+        out = filter.add(simulate(heading: 90));
+      }
+      expect(_diff(HeadingCalculator.magneticHeading(out)!, 90), lessThan(10));
+    });
+
     test('reset forgets the past', () {
       final filter = CompassFilter();
       filter.add(simulate(heading: 10));

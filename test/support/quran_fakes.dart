@@ -10,6 +10,10 @@ import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+import 'package:mynewapp/features/quran/domain/word_difference.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// A small made-up text in the Tanzil layout: three "suras" of 7, 12 and 5 lines. These are
 /// placeholder words, **not Quran text**; tests never contain typed-in verses.
@@ -262,8 +266,44 @@ class FakeQuranContentRepository implements QuranContentRepository {
     recitationCalls++;
     return failRecitation
         ? const Err(Failure(FailureKind.server))
-        : Success(placeholderRecitationUrl(reciterId, verse));
+        : Success((verseUrl ?? placeholderRecitationUrl)(reciterId, verse));
   }
+
+  /// Every word asked for, in order.
+  final wordsAsked = <(QuranRiwaya, VerseRef, WordSpan)>[];
+  bool failWords = false;
+
+  @override
+  Future<Result<Uri>> wordAudioUrl({
+    required QuranRiwaya riwaya,
+    required VerseRef verse,
+    required WordSpan words,
+  }) async {
+    wordsAsked.add((riwaya, verse, words));
+    return failWords
+        ? const Err(Failure(FailureKind.noConnection))
+        : Success(
+            AudioPiece(
+              Uri.parse('https://example.org/${riwaya.name}.mp3'),
+              words.first,
+              words.first + 1,
+            ).address,
+          );
+  }
+
+  /// Where a verse is, when it is not a file of its own.
+  Uri Function(int reciterId, VerseRef verse)? verseUrl;
+
+  /// Null as long as the proxy has no route for a whole sura.
+  Map<VerseRef, Uri> Function(int reciterId, int sura)? suraUrls;
+
+  @override
+  Future<Result<Map<VerseRef, Uri>>> suraAudioUrls({
+    required int reciterId,
+    required int sura,
+  }) async => suraUrls == null
+      ? const Err(Failure(FailureKind.notFound))
+      : Success(suraUrls!(reciterId, sura));
 
   @override
   Future<Result<TranslationSearchResults>> searchTranslation({
@@ -313,6 +353,9 @@ class FakeQuranAudioPlayer implements QuranAudioPlayer {
   int resumeCalls = 0;
   int stopCalls = 0;
   int disposeCalls = 0;
+  double speed = 1;
+  final seeks = <Duration>[];
+  final prepared = <Uri>[];
   bool failPlay = false;
 
   final _stateController = StreamController<QuranAudioEngineState>.broadcast();
@@ -326,6 +369,15 @@ class FakeQuranAudioPlayer implements QuranAudioPlayer {
     _stateController.add(QuranAudioEngineState.playing);
     _durationController.add(const Duration(seconds: 10));
   }
+
+  @override
+  Future<void> prepare(Uri url) async => prepared.add(url);
+
+  @override
+  Future<void> seek(Duration position) async => seeks.add(position);
+
+  @override
+  Future<void> setSpeed(double speed) async => this.speed = speed;
 
   @override
   Future<void> pause() async {
@@ -365,5 +417,103 @@ class FakeQuranAudioPlayer implements QuranAudioPlayer {
     await _stateController.close();
     await _positionController.close();
     await _durationController.close();
+  }
+}
+
+/// Recordings "kept" in memory, 230 KB for each verse.
+class FakeRecitationLibrary implements RecitationLibrary {
+  final files = <(int, VerseRef), Uri>{};
+
+  /// Thrown by the next downloads while set.
+  Exception? failure;
+
+  /// When set, a download waits for it.
+  Completer<void>? gate;
+
+  @override
+  Future<void> open() async {}
+
+  @override
+  Map<int, KeptRecitation> get kept {
+    final verses = <int, Map<int, int>>{};
+    for (final (id, verse) in files.keys) {
+      (verses[id] ??= {}).update(verse.sura, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return {
+      for (final MapEntry(:key, :value) in verses.entries)
+        key: KeptRecitation(
+          verses: value,
+          bytes: value.values.fold(0, (sum, n) => sum + n * 230000),
+        ),
+    };
+  }
+
+  static Uri file(int reciterId, VerseRef verse) =>
+      Uri.file('/kept/$reciterId/$verse.mp3', windows: false);
+
+  @override
+  Uri? find(int reciterId, VerseRef verse) =>
+      files.containsKey((reciterId, verse)) ? file(reciterId, verse) : null;
+
+  @override
+  bool isFrom(int reciterId, VerseRef verse, Uri source) =>
+      files[(reciterId, verse)] == source;
+
+  @override
+  Future<Uri> keep(int reciterId, VerseRef verse, Uri source) async {
+    await gate?.future;
+    if (failure case final failure?) throw failure;
+    files[(reciterId, verse)] = source;
+    return file(reciterId, verse);
+  }
+
+  /// What was asked for only to be heard.
+  final borrowed = <Uri>[];
+
+  @override
+  Future<Uri> borrow(int reciterId, VerseRef verse, Uri source) async {
+    if (failure case final failure?) throw failure;
+    borrowed.add(source);
+    return Uri.file('/borrowed/$reciterId/$verse.mp3', windows: false);
+  }
+
+  @override
+  Future<void> removeVerse(int reciterId, VerseRef verse) async =>
+      files.remove((reciterId, verse));
+
+  @override
+  Future<void> remove(int reciterId, {int? sura}) async => files.removeWhere(
+    (key, _) => key.$1 == reciterId && (sura == null || key.$2.sura == sura),
+  );
+
+  @override
+  Future<void> clear() async => files.clear();
+}
+
+class InMemoryRecitationDownloadsStore implements RecitationDownloadsStore {
+  @override
+  bool keepListened = false;
+  @override
+  bool mobileData = false;
+  @override
+  List<RecitationJob> queue = const [];
+  @override
+  DateTime? checkedAt;
+
+  @override
+  Future<void> setKeepListened(bool on) async => keepListened = on;
+  @override
+  Future<void> setMobileData(bool on) async => mobileData = on;
+  @override
+  Future<void> setQueue(List<RecitationJob> queue) async =>
+      this.queue = List.of(queue);
+  @override
+  Future<void> setCheckedAt(DateTime at) async => checkedAt = at;
+
+  @override
+  Future<void> clear() async {
+    keepListened = mobileData = false;
+    queue = const [];
+    checkedAt = null;
   }
 }

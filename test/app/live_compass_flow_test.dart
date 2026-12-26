@@ -35,9 +35,9 @@ CompassSample facing(double trueHeading, {double fieldScale = 1}) {
   );
 }
 
-final _bearing = Qibla.bearing(GeoPoint(30.06, 31.25))!;
+final bearing = Qibla.bearing(GeoPoint(30.06, 31.25))!;
 
-Future<PrayerFixture> _openQibla(
+Future<PrayerFixture> openQibla(
   WidgetTester tester, {
   String locale = 'ar',
   AppSettings settings = const AppSettings(),
@@ -74,7 +74,7 @@ Future<PrayerFixture> _openQibla(
 
 void main() {
   testWidgets('the sensors are off until the user asks', (tester) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     expect(f.compass.starts, 0);
     expect(find.text('استخدم البوصلة'), findsOneWidget);
     expect(find.textContaining('حسّاسات الحركة'), findsOneWidget);
@@ -83,24 +83,26 @@ void main() {
   testWidgets('starting shows progress, then the instruction to turn right', (
     tester,
   ) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
     expect(f.compass.starts, 1);
     expect(find.text('جارٍ قراءة البوصلة…'), findsOneWidget);
-    f.compass.emit(facing(_bearing - 40));
+    f.compass.emit(facing(bearing - 40));
     await tester.pump();
     await tester.pump();
     expect(find.text('استدر يمينًا ٤٠°'), findsOneWidget);
     expect(find.text('إيقاف البوصلة'), findsOneWidget);
+    await tester.tap(find.text('تفاصيل الاتجاه والبوصلة'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('التصحيح من الشمال المغناطيسي'), findsOneWidget);
   });
 
   testWidgets('turn left, in English with Western digits', (tester) async {
-    final f = await _openQibla(tester, locale: 'en');
+    final f = await openQibla(tester, locale: 'en');
     await tester.tap(find.text('Use the compass'));
     await tester.pump();
-    f.compass.emit(facing(_bearing + 60));
+    f.compass.emit(facing(bearing + 60));
     await tester.pump();
     await tester.pump();
     expect(find.text('Turn left 60°'), findsOneWidget);
@@ -109,10 +111,10 @@ void main() {
   testWidgets('facing the Qibla says so, with an icon as well as colour', (
     tester,
   ) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
-    f.compass.emit(facing(_bearing + 2));
+    f.compass.emit(facing(bearing + 2));
     await tester.pump();
     await tester.pump();
     expect(find.text('أنت متجه نحو القبلة'), findsOneWidget);
@@ -138,22 +140,22 @@ void main() {
           null,
         ),
       );
-      final f = await _openQibla(tester);
+      final f = await openQibla(tester);
       await tester.tap(find.text('استخدم البوصلة'));
       await tester.pump();
-      f.compass.emit(facing(_bearing - 40));
+      f.compass.emit(facing(bearing - 40));
       await tester.pump();
       await tester.pump();
       expect(vibrations, isEmpty);
       // The readings are averaged, so it takes a few steady ones to settle on the Qibla.
       for (var i = 0; i < 25; i++) {
-        f.compass.emit(facing(_bearing + 1));
+        f.compass.emit(facing(bearing + 1));
         await tester.pump();
       }
       await tester.pump();
       expect(vibrations, ['HapticFeedbackType.mediumImpact']);
       for (var i = 0; i < 5; i++) {
-        f.compass.emit(facing(_bearing + 2));
+        f.compass.emit(facing(bearing + 2));
         await tester.pump();
       }
       expect(vibrations, hasLength(1));
@@ -163,14 +165,14 @@ void main() {
   testWidgets('the interference warning is a labelled, announced message', (
     tester,
   ) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
-    f.compass.emit(facing(_bearing - 40, fieldScale: 3));
+    f.compass.emit(facing(bearing - 40, fieldScale: 3));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
     for (var i = 0; i < 25; i++) {
-      f.compass.emit(facing(_bearing - 40));
+      f.compass.emit(facing(bearing - 40));
       await tester.pump();
     }
     await tester.pumpAndSettle();
@@ -178,15 +180,15 @@ void main() {
   });
 
   testWidgets('interference is reported in words', (tester) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
-    f.compass.emit(facing(_bearing - 40, fieldScale: 3));
+    f.compass.emit(facing(bearing - 40, fieldScale: 3));
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('شيء قريب يؤثر في البوصلة'), findsOneWidget);
+    expect(find.textContaining('على شكل الرقم ٨ لضبط البوصلة'), findsOneWidget);
     // While it is disturbed there is no instruction and no claim of facing the Qibla.
-    expect(find.text('البوصلة غير موثوقة هنا الآن'), findsOneWidget);
+    expect(find.text('البوصلة تحتاج إلى ضبط'), findsOneWidget);
     expect(find.textContaining('استدر'), findsNothing);
     expect(find.text('أنت متجه نحو القبلة'), findsNothing);
   });
@@ -194,10 +196,10 @@ void main() {
   testWidgets('a disturbed reading never says you are facing the Qibla', (
     tester,
   ) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
-    f.compass.emit(facing(_bearing, fieldScale: 3));
+    f.compass.emit(facing(bearing, fieldScale: 3));
     await tester.pump();
     await tester.pump();
     expect(find.text('أنت متجه نحو القبلة'), findsNothing);
@@ -207,10 +209,10 @@ void main() {
   testWidgets('stopping releases the sensors and brings the numbers back', (
     tester,
   ) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
-    f.compass.emit(facing(_bearing - 40));
+    f.compass.emit(facing(bearing - 40));
     await tester.pump();
     await tester.pump();
     await tester.tap(find.text('إيقاف البوصلة'));
@@ -221,10 +223,10 @@ void main() {
   });
 
   testWidgets('leaving the screen releases the sensors', (tester) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
-    f.compass.emit(facing(_bearing - 40));
+    f.compass.emit(facing(bearing - 40));
     await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -235,10 +237,10 @@ void main() {
   testWidgets('sending the app to the background releases the sensors', (
     tester,
   ) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
-    f.compass.emit(facing(_bearing - 40));
+    f.compass.emit(facing(bearing - 40));
     await tester.pump();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
@@ -254,7 +256,7 @@ void main() {
   testWidgets('no sensor: an honest message, and the direction still shows', (
     tester,
   ) async {
-    final f = await _openQibla(tester);
+    final f = await openQibla(tester);
     f.compass.failWith = StateError('none');
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
@@ -269,7 +271,7 @@ void main() {
   testWidgets('out-of-date magnetic data: the compass is not offered', (
     tester,
   ) async {
-    final f = await _openQibla(tester, now: DateTime.utc(2031, 1, 1));
+    final f = await openQibla(tester, now: DateTime.utc(2031, 1, 1));
     await tester.tap(find.text('استخدم البوصلة'));
     await tester.pump();
     await tester.pump();
@@ -285,14 +287,34 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    final f = await _openQibla(tester, locale: 'en');
+    final f = await openQibla(tester, locale: 'en');
     await tester.tap(find.text('Use the compass'));
     await tester.pump();
-    f.compass.emit(facing(_bearing - 40));
+    f.compass.emit(facing(bearing - 40));
     await tester.pump();
     await tester.pump();
     expect(find.bySemanticsLabel('Turn right 40°'), findsWidgets);
     handle.dispose();
+  });
+
+  testWidgets('a turning phone redraws the dial, not the page', (tester) async {
+    final f = await openQibla(tester);
+    await tester.tap(find.text('استخدم البوصلة'));
+    await tester.pump();
+    f.compass.emit(facing(bearing - 60));
+    await tester.pump();
+    await tester.pump();
+    var rebuilt = 0;
+    debugOnRebuildDirtyWidget = (element, builtOnce) => rebuilt++;
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    for (var i = 0; i < 20; i++) {
+      f.compass.emit(facing(bearing - 60 + i * 2.0));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 18));
+    }
+    debugOnRebuildDirtyWidget = null;
+    expect(rebuilt / 20, lessThan(30));
   });
 
   group('accessibility and layout while the compass runs', () {
@@ -302,7 +324,7 @@ void main() {
           tester,
         ) async {
           final handle = tester.ensureSemantics();
-          final f = await _openQibla(
+          final f = await openQibla(
             tester,
             locale: locale,
             settings: AppSettings(theme: theme),
@@ -311,7 +333,7 @@ void main() {
             find.text(locale == 'ar' ? 'استخدم البوصلة' : 'Use the compass'),
           );
           await tester.pump();
-          f.compass.emit(facing(_bearing - 40, fieldScale: 3));
+          f.compass.emit(facing(bearing - 40, fieldScale: 3));
           await tester.pump();
           await tester.pump();
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -327,11 +349,11 @@ void main() {
         tester,
       ) async {
         useSmallPhone(tester, textScale: scale);
-        final f = await _openQibla(tester, tall: false);
+        final f = await openQibla(tester, tall: false);
         await tester.scrollUntilVisible(find.text('استخدم البوصلة'), 300);
         await tester.tap(find.text('استخدم البوصلة'));
         await tester.pump();
-        f.compass.emit(facing(_bearing - 40, fieldScale: 3));
+        f.compass.emit(facing(bearing - 40, fieldScale: 3));
         await tester.pump();
         await tester.pump();
         expect(tester.takeException(), isNull);

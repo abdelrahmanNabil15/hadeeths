@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:dio/dio.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:mynewapp/app/composite_permission_gateway.dart';
 import 'package:mynewapp/app/full_adhan_coordinator.dart';
@@ -22,12 +23,14 @@ import 'package:mynewapp/features/adhan_sounds/data/just_audio_adhan_player.dart
 import 'package:mynewapp/features/prayer_times/data/adhan_prayer_times_calculator.dart';
 import 'package:mynewapp/features/prayer_times/data/geolocator_location_service.dart';
 import 'package:mynewapp/features/prayer_times/data/hijri_core_converter.dart';
+import 'package:mynewapp/features/prayer_times/data/ios_compass_source.dart';
 import 'package:mynewapp/features/prayer_times/data/prayer_preferences_repository_impl.dart';
 import 'package:mynewapp/features/prayer_times/data/sensors_plus_compass_source.dart';
 import 'package:mynewapp/features/prayer_times/domain/city.dart';
 import 'package:mynewapp/features/prayer_times/domain/country_lookup.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/prayer_times/domain/world_magnetic_model.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
@@ -40,6 +43,8 @@ PrayerServices buildPrayerServices({
   required Future<AppSettings> Function() loadAppSettings,
   HomeWidgetBridge? homeWidget,
   bool adhanSounds = false,
+  bool ramadanMode = false,
+  Future<bool> Function()? qadaReminderWanted,
 }) {
   Future<Map<String, dynamic>> asset(String path) async =>
       jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
@@ -87,6 +92,8 @@ PrayerServices buildPrayerServices({
     calculator: calculator,
     gateway: notifications,
     loadAppSettings: loadAppSettings,
+    qadaWanted: qadaReminderWanted,
+    ramadanHijri: ramadanMode ? const HijriCoreConverter() : null,
   );
   return PrayerServices(
     preferences: prayerPreferences,
@@ -100,16 +107,23 @@ PrayerServices buildPrayerServices({
               final app = await loadAppSettings();
               final env = ReminderEnvironment.current();
               final language = ReminderCoordinator.languageFor(app, env);
+              final saved = await prayerPreferences.load();
               return buildWidgetSnapshot(
-                preferences: await prayerPreferences.load(),
+                preferences: saved,
                 calculator: calculator,
                 l10n: lookupAppLocalizations(Locale(language)),
                 digits: ReminderCoordinator.digitsFor(app, language),
                 use24Hour: env.use24Hour,
                 now: const SystemClock().now(),
+                calendar: RamadanCalendar(
+                  converter: const HijriCoreConverter(),
+                  settings: saved.hijri,
+                ),
+                ramadan: ramadanMode,
               );
             },
           ),
+    ramadanReminders: ramadanMode,
     adhan: adhan,
     adhanPlayer: adhan == null ? null : () => JustAudioAdhanPlayer(),
     hijri: const HijriCoreConverter(),
@@ -122,7 +136,9 @@ PrayerServices buildPrayerServices({
     loadCountries: () => countries ??= asset(
       'assets/data/countries_110m.json',
     ).then(CountryLookup.fromJson),
-    compass: const SensorsPlusCompassSource(),
+    compass: defaultTargetPlatform == TargetPlatform.iOS
+        ? const IosCompassSource()
+        : const SensorsPlusCompassSource(),
     loadMagneticModel: () => magnetic ??= rootBundle
         .loadString('assets/data/wmm2025.cof')
         .then(WorldMagneticModel.parse),

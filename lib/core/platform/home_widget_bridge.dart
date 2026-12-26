@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-/// Talks to the Android home-screen widget. The widget never runs Dart: it shows what was last
+/// Talks to the home-screen widgets. A widget never runs Dart: it shows what was last
 /// written here, so the app writes a fresh copy whenever prayer times or their wording change.
 abstract interface class HomeWidgetBridge {
   /// Replaces what the widget shows (see `lib/app/widget_snapshot.dart` for the format).
@@ -11,17 +11,23 @@ abstract interface class HomeWidgetBridge {
   /// Forgets everything; the widget then asks the user to open the app.
   Future<void> clear();
 
-  /// Offers the widget in the launcher's widget list, or withdraws it.
+  /// Replaces what the khatma widget shows (see `lib/app/khatma_widget_snapshot.dart`) and offers
+  /// it in the launcher's widget list; null forgets it and withdraws the widget.
+  Future<void> updateKhatma(String? snapshot);
+
+  /// Offers the widget in the launcher's widget list, or withdraws it. Android only: iOS lists
+  /// every widget that is in the app.
   Future<void> setEnabled(bool enabled);
 
-  /// The page the app was opened for from the widget (`prayer`), once; null otherwise.
+  /// The page the app was opened for from a widget (`prayer` or `khatma`), once; null otherwise.
   Future<String?> takeLaunchRoute();
 
   /// Pages asked for by taps on the widget while the app is already running.
   Stream<String> get routes;
 }
 
-/// [HomeWidgetBridge] over the `hadeeths/home_widget` channel (Android only; `MainActivity`).
+/// [HomeWidgetBridge] over the `hadeeths/home_widget` channel (`MainActivity` on Android,
+/// `HomeWidgetChannel.swift` on iOS).
 class MethodChannelHomeWidgetBridge implements HomeWidgetBridge {
   MethodChannelHomeWidgetBridge([
     this._channel = const MethodChannel('hadeeths/home_widget'),
@@ -42,6 +48,10 @@ class MethodChannelHomeWidgetBridge implements HomeWidgetBridge {
 
   @override
   Future<void> clear() => _channel.invokeMethod<void>('clear');
+
+  @override
+  Future<void> updateKhatma(String? snapshot) =>
+      _channel.invokeMethod<void>('updateKhatma', snapshot);
 
   @override
   Future<void> setEnabled(bool enabled) =>

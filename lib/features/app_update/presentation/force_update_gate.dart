@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/platform/review_gateway.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/features/app_update/domain/update_gateway.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -81,7 +82,7 @@ class _ForceUpdatePage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                AppIcon(
                   Icons.system_update_rounded,
                   size: 56,
                   color: theme.colorScheme.primary,

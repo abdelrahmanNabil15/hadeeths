@@ -2,21 +2,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
+import 'package:mynewapp/core/widgets/glass_capsule.dart';
 
 /// One section button in [GlassNavigationBar].
 class GlassDestination {
-  const GlassDestination({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-  });
+  const GlassDestination({required this.glyph, required this.label});
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final ArtGlyph glyph;
   final String label;
 }
 
@@ -26,17 +22,16 @@ class GlassDestination {
 /// - The capsule refracts the page scrolling under it (a shader lens on Impeller; frosted "lite"
 ///   glass where there is no shader). The scaffold hands the space it takes to the pages as
 ///   bottom padding.
-/// - The selection moves the way iOS 26's tab bar does: the soft highlight lifts off into a glass
-///   lens that bends the icons under it, stretches as it sets off and squashes as it stops, then
-///   settles back into the highlight. A finger can also slide it across the bar; it lands on the
-///   section under it.
+/// - Sizes and behaviour follow iOS 26's own tab bar. The soft highlight lifts off into a glass
+///   lens the moment a finger lands, runs to the section under it and follows it along the bar;
+///   the icon under the lens grows and takes the accent colour. Letting go chooses that section
+///   and the lens settles back into the highlight.
 /// - "Increase contrast" draws a solid capsule with no glass; "remove animations" moves the
 ///   highlight at once, with no lift and no stretch.
 /// - The buttons are a Material [NavigationBar], so screen readers hear "tab, 2 of 5, selected"
 ///   and labels always show next to the icons. Like the system's own tab bar, the labels grow with
 ///   the text size only a little ([labelMaxScale]), so they stay inside the highlight.
-/// - The highlight is a rounded rectangle centred on its section (icon and label), the first and
-///   the last included.
+/// - The highlight is a capsule, the same distance from the bar's edge on every side.
 class GlassNavigationBar extends StatefulWidget {
   const GlassNavigationBar({
     super.key,
@@ -53,23 +48,20 @@ class GlassNavigationBar extends StatefulWidget {
   /// A light tick when a slide lands on another section.
   final Haptics haptics;
 
-  /// The capsule's own height, without the space around it.
-  static const height = 56.0;
+  /// The capsule's own height, without the space around it (iOS 26's, as are the numbers below).
+  static const height = 62.0;
+
+  /// The space between the capsule and the screen's sides and bottom.
+  static const margin = 21.0;
 
   /// The gap between the highlight and the capsule's edge.
-  static const inset = 3.0;
+  static const inset = 4.0;
+
+  static const iconSize = 26.0;
+  static const labelSize = 10.0;
 
   /// The most the labels grow with the system text size.
   static const labelMaxScale = 1.1;
-
-  /// The highlight's corner radius: a rounded rectangle, not a full pill, so a wide label stays
-  /// inside its lower corners instead of poking out past the narrowing curve.
-  static const highlightRadius = 28.0;
-
-  /// The gap between the highlight and its section's sides. The highlight is centred on the
-  /// section (icon and label) wherever it is, the first and the last included, and as wide as the
-  /// section allows so a long label sits inside it.
-  static const sideGap = 0.0;
 
   /// The resting highlight, for tests.
   @visibleForTesting
@@ -80,7 +72,7 @@ class GlassNavigationBar extends StatefulWidget {
 }
 
 class _GlassNavigationBarState extends State<GlassNavigationBar>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   /// The highlight's centre, as a fraction of the bar's width measured from the reading start
   /// (the right in Arabic): 0.5 / n is the first section.
   late final AnimationController _position =
@@ -89,14 +81,65 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
           value: _slot(widget.selectedIndex),
         )
         ..addStatusListener(_settled)
-        ..addListener(_arriving);
+        ..addListener(_moved);
 
-  /// Whether the highlight is lifted into glass: while it travels or is held.
+  /// How far the highlight is lifted into glass: 0 at rest, 1 while it travels or is held.
+  late final AnimationController _lift = AnimationController.unbounded(
+    vsync: this,
+  );
   bool _lifted = false;
+
+  /// How near the highlight is to each section, 0 to 1. A section redraws only when its own
+  /// value changes, so a slide costs two sections a frame instead of all of them.
+  late List<ValueNotifier<double>> _near = _nearNotifiers();
+
+  List<ValueNotifier<double>> _nearNotifiers() => [
+    for (var i = 0; i < _count; i++) ValueNotifier(_nearness(i)),
+  ];
+
+  double _nearness(int index) =>
+      1 - ((_position.value - _slot(index)).abs() * _count).clamp(0.0, 1.0);
+
+  void _setLifted(bool lifted) {
+    if (_lifted == lifted) return;
+    _lifted = lifted;
+    if (context.reduceMotion) {
+      _lift.value = lifted ? 1 : 0;
+      return;
+    }
+    _lift.animateWith(
+      SpringSimulation(
+        lifted ? _liftSpring : _setDownSpring,
+        _lift.value,
+        lifted ? 1 : 0,
+        _lift.velocity,
+        snapToEnd: true,
+      ),
+    );
+  }
+
+  /// Up with a small bounce, down without one.
+  static final _liftSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 300,
+    ratio: 0.65,
+  );
+  static final _setDownSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 400,
+    ratio: 0.9,
+  );
 
   /// Where the current glide ends, or null when nothing is gliding.
   double? _target;
   bool _dragging = false;
+
+  /// A finger is on the bar, so the lens stays up.
+  bool _held = false;
+
+  /// Where the finger is, as a fraction like [_position]; the lens trails it by a hair.
+  double _finger = 0;
+  bool _following = false;
   double _width = 0;
   final double _height = GlassNavigationBar.height;
 
@@ -114,6 +157,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   @override
   void didUpdateWidget(GlassNavigationBar old) {
     super.didUpdateWidget(old);
+    if (old.destinations.length != _count) {
+      final stale = _near;
+      _near = _nearNotifiers();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final near in stale) {
+          near.dispose();
+        }
+      });
+    }
     if (old.selectedIndex != widget.selectedIndex && !_dragging) {
       _glideTo(_slot(widget.selectedIndex));
     }
@@ -122,20 +174,25 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   @override
   void dispose() {
     _position.dispose();
+    _lift.dispose();
+    for (final near in _near) {
+      near.dispose();
+    }
     super.dispose();
   }
 
   void _glideTo(double target) {
+    _following = false;
     if (context.reduceMotion) {
       _position.value = target;
-      if (_lifted) setState(() => _lifted = false);
+      _setLifted(false);
       return;
     }
-    if ((_position.value - target).abs() < 0.001) {
-      if (_lifted) setState(() => _lifted = false);
+    if (!_position.isAnimating && (_position.value - target).abs() < 0.001) {
+      _setLifted(_held);
       return;
     }
-    setState(() => _lifted = true);
+    _setLifted(true);
     _target = target;
     _position.animateWith(
       SpringSimulation(_spring, _position.value, target, _position.velocity),
@@ -145,12 +202,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   /// The glass sets down as soon as it reaches the section (about a fifth of a second), while
   /// the spring's last small settle carries on under the solid highlight. Waiting for the spring
   /// to rest fully kept the section under glass for over half a second.
-  void _arriving() {
+  void _moved() {
+    for (final (index, near) in _near.indexed) {
+      near.value = _nearness(index);
+    }
     final target = _target;
-    if (target == null || _dragging || !_lifted) return;
+    if (target == null || _dragging || _held || !_lifted) return;
     if ((_position.value - target).abs() < _landingDistance / _count) {
       _target = null;
-      setState(() => _lifted = false);
+      _setLifted(false);
     }
   }
 
@@ -158,9 +218,12 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   static const _landingDistance = 0.05;
 
   void _settled(AnimationStatus status) {
-    if (status == AnimationStatus.completed && !_dragging && _lifted) {
+    if (status == AnimationStatus.completed &&
+        !_dragging &&
+        !_held &&
+        _lifted) {
       _target = null;
-      setState(() => _lifted = false);
+      _setLifted(false);
     }
   }
 
@@ -178,24 +241,55 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   int _indexAt(double fraction) =>
       (fraction * _count).floor().clamp(0, _count - 1);
 
+  /// Touching the bar picks the lens up and sends it to the section under the finger, before
+  /// anything is chosen.
+  void _press(PointerDownEvent event) {
+    if (context.reduceMotion || _held) return;
+    _held = true;
+    _setLifted(true);
+    _glideTo(_slot(_indexAt(_fractionAt(event.localPosition))));
+  }
+
+  /// Sets the lens down on the chosen section. A tap that chooses another one follows in the
+  /// same event and sends it there instead.
+  void _release(PointerEvent _) {
+    if (!_held) return;
+    _held = false;
+    if (!_dragging) _glideTo(_slot(widget.selectedIndex));
+  }
+
+  /// The system took the touch away (a back gesture, a call): nothing is chosen.
+  void _cancel(PointerCancelEvent event) {
+    _dragging = false;
+    _release(event);
+  }
+
   void _dragStart(DragStartDetails details) {
-    if (context.reduceMotion) return;
+    if (!_held) return;
     _dragging = true;
     _target = null;
-    _position.stop();
-    setState(() => _lifted = true);
-    _position.value = _fractionAt(details.localPosition);
+    _following = false;
+    _setLifted(true);
+    _follow(details.localPosition);
   }
 
   void _dragUpdate(DragUpdateDetails details) {
-    if (!_dragging) return;
-    _position.value = _fractionAt(details.localPosition);
+    if (_dragging) _follow(details.localPosition);
+  }
+
+  void _follow(Offset local) {
+    _finger = _fractionAt(local);
+    // One run for the whole slide: starting a new one on every move would never let it get past
+    // its first, still, frame.
+    if (_following) return;
+    _following = true;
+    _position.animateWith(_Follow(_position.value, () => _finger));
   }
 
   void _dragEnd([DragEndDetails? _]) {
     if (!_dragging) return;
     _dragging = false;
-    final index = _indexAt(_position.value);
+    final index = _indexAt(_finger);
     if (index != widget.selectedIndex) {
       widget.haptics.selection();
       widget.onDestinationSelected(index);
@@ -206,19 +300,20 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final light = scheme.brightness == Brightness.light;
     final solid = MediaQuery.highContrastOf(context);
     final padding = MediaQuery.paddingOf(context);
     final android = Theme.of(context).platform == TargetPlatform.android;
-    final glass = _capsuleStyle(scheme, light: light, android: android);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        padding.left + AppSpacing.sm,
+        padding.left + GlassNavigationBar.margin,
         AppSpacing.sm,
-        padding.right + AppSpacing.sm,
-        // Floats clear of the system's gesture line, which Android may report as no inset.
-        math.max(padding.bottom, AppSpacing.xl),
+        padding.right + GlassNavigationBar.margin,
+        // iOS sets its bar this far up whatever the home indicator's inset; Android's buttons
+        // need their whole inset.
+        android
+            ? math.max(padding.bottom, GlassNavigationBar.margin)
+            : GlassNavigationBar.margin,
       ),
       child: Center(
         heightFactor: 1,
@@ -226,75 +321,69 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
           constraints: const BoxConstraints(maxWidth: 480),
           child: SizedBox(
             height: _height,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                _width = constraints.maxWidth;
-                return GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onHorizontalDragStart: _dragStart,
-                  onHorizontalDragUpdate: _dragUpdate,
-                  onHorizontalDragEnd: _dragEnd,
-                  onHorizontalDragCancel: _dragEnd,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: solid
-                            ? _SolidCapsule(scheme: scheme)
-                            : LiquidGlassLens(style: glass),
-                      ),
-                      // The highlight at rest, under the icons; it gives way to the glass while
-                      // the selection travels.
-                      Positioned.fill(
-                        child: ExcludeSemantics(
-                          child: AnimatedBuilder(
-                            animation: _position,
-                            builder: (context, _) => _RestHighlight(
-                              fraction: _position.value,
-                              count: _count,
-                              color: scheme.onSurface.withValues(alpha: 0.12),
-                              visible: !_lifted || solid,
-                            ),
-                          ),
-                        ),
-                      ),
-                      // The lifted glass travels under the icons and labels, so the section being
-                      // chosen is never hidden behind the lens, whatever the renderer.
-                      if (!solid)
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: ExcludeSemantics(
-                              child: AnimatedBuilder(
-                                animation: _position,
-                                builder: (context, _) => _glassPill(context),
-                              ),
-                            ),
-                          ),
-                        ),
-                      // NavigationBar adds the system's bottom inset itself; the capsule already
-                      // sits above it.
-                      MediaQuery.removePadding(
-                        context: context,
-                        removeBottom: true,
-                        removeLeft: true,
-                        removeRight: true,
-                        // The icon and label sit a little low in a Material tab; lifted so they
-                        // are centred in the highlight.
-                        child: Transform.translate(
-                          offset: const Offset(0, -2),
-                          child: _buttons(scheme),
-                        ),
-                      ),
-                    ],
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(child: const GlassCapsule()),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: GlassNavigationBar.inset,
                   ),
-                );
-              },
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      _width = constraints.maxWidth;
+                      return Listener(
+                        onPointerDown: _press,
+                        onPointerUp: _release,
+                        onPointerCancel: _cancel,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onHorizontalDragStart: _dragStart,
+                          onHorizontalDragUpdate: _dragUpdate,
+                          onHorizontalDragEnd: _dragEnd,
+                          onHorizontalDragCancel: _dragEnd,
+                          child: _sections(context, scheme, solid: solid),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _sections(
+    BuildContext context,
+    ColorScheme scheme, {
+    required bool solid,
+  }) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      // Under the icons and labels, so the section being chosen is never hidden behind the glass.
+      ExcludeSemantics(
+        child: IgnorePointer(
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_position, _lift]),
+              builder: (context, _) => _highlight(context, scheme, solid),
+            ),
+          ),
+        ),
+      ),
+      // NavigationBar adds the system's bottom inset itself; the capsule already sits above it.
+      MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        removeLeft: true,
+        removeRight: true,
+        child: _buttons(scheme),
+      ),
+    ],
+  );
 
   Widget _buttons(ColorScheme scheme) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: GlassNavigationBar.labelMaxScale,
@@ -304,167 +393,186 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       backgroundColor: Colors.transparent,
       indicatorColor: Colors.transparent,
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-      height: _height,
+      height: GlassNavigationBar.height,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => TextStyle(
-          fontSize: AppTextSize.meta - 2,
-          height: 1.2,
-          fontWeight: FontWeight.w600,
-          color: states.contains(WidgetState.selected)
-              ? scheme.primary
-              : scheme.onSurface,
-        ),
-      ),
+      labelPadding: EdgeInsets.zero,
       destinations: [
-        for (final destination in widget.destinations)
-          NavigationDestination(
-            icon: Icon(
-              destination.icon,
-              size: 24,
-              color: scheme.onSurface.withValues(alpha: 0.6),
-            ),
-            selectedIcon: Icon(
-              destination.selectedIcon,
-              size: 24,
-              color: scheme.primary,
-            ),
-            label: destination.label,
+        for (final (index, destination) in widget.destinations.indexed)
+          AnimatedBuilder(
+            animation: Listenable.merge([_near[index], _lift]),
+            builder: (context, _) =>
+                _section(scheme, _near[index].value, destination),
           ),
       ],
     ),
   );
 
-  /// The lifted selection: a clear lens under the icons, a little larger than the bar's own
-  /// highlight, so it reads as picked up.
-  Widget _glassPill(BuildContext context) {
-    final slotWidth = _width / _count;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final fraction = _position.value;
-    final pillWidth = slotWidth - 2 * GlassNavigationBar.sideGap;
-    final x = (rtl ? 1 - fraction : fraction) * _width;
-    final rest = Size(
-      math.max(0, pillWidth),
-      _height - 2 * GlassNavigationBar.inset,
+  /// A section's icon and label: the nearer the highlight, the closer to the accent colour, and
+  /// a little larger under the lifted lens.
+  Widget _section(
+    ColorScheme scheme,
+    double near,
+    GlassDestination destination,
+  ) {
+    final color = Color.lerp(scheme.onSurface, scheme.primary, near)!;
+    final icon = Transform.scale(
+      scale: 1 + 0.16 * near * _lift.value,
+      child: ArtIcon(
+        destination.glyph,
+        size: GlassNavigationBar.iconSize,
+        mono: color,
+      ),
     );
-    return LiquidGlassMotionPill(
-      center: Offset(x, _height / 2),
-      active: _lifted,
-      restSize: rest,
-      activeSize: Size(rest.width + 14, _height + 6),
-      // Sets down in about a quarter of a second (the package's default takes over half a
-      // second, which read as the bar lagging behind the tap).
-      contractStiffness: 400,
-      contractDamping: 34,
-      style: const LiquidGlassStyle(
-        shape: LiquidGlassShape(
-          cornerStyle: LiquidGlassCornerStyle.continuousRoundedRectangle,
-          cornerRadius: GlassNavigationBar.highlightRadius,
+    return NavigationBarTheme(
+      data: NavigationBarThemeData(
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: GlassNavigationBar.labelSize,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
         ),
-        specular: LiquidGlassLight.specular(),
-        color: Color(0x1CFFFFFF),
-        blur: 1.5,
-        refractionIndex: 1.021,
-        refractionWidth: 18,
-        magnification: 1.08,
+      ),
+      child: NavigationDestination(
+        icon: icon,
+        label: destination.label,
+        // Holding a section keeps the lens on it, as on iOS, instead of showing its name again.
+        tooltip: '',
       ),
     );
   }
 
-  /// The capsule's glass, tinted with the app's ivory (or night green) so the bar belongs to the
-  /// palette instead of looking like a system grey.
-  static LiquidGlassStyle _capsuleStyle(
-    ColorScheme scheme, {
-    required bool light,
-    bool android = false,
-  }) => LiquidGlassStyle(
-    shape: const LiquidGlassShape(
-      cornerStyle: LiquidGlassCornerStyle.continuousRoundedRectangle,
-      cornerRadius: 100,
-    ),
-    specular: const LiquidGlassLight.specular(),
-    // Clear glass: a soft, strong blur of the page behind and a light tint, without boosting the
-    // colours under the lens (a boosted, barely blurred backdrop read as muddy on Android).
-    color: scheme.surfaceContainerLowest.withValues(
-      alpha: android ? (light ? 0.6 : 0.45) : (light ? 0.62 : 0.55),
-    ),
-    saturation: android ? 1.15 : (light ? 1.8 : 1.2),
-    blur: android ? 9 : 2.5,
-    refractionIndex: android ? 1.1 : 1.2,
-    refractionWidth: 16,
-    shadow: LiquidGlassShadow(
-      blur: 24,
-      opacity: light ? (android ? 0.16 : 0.12) : 0.3,
-    ),
-  );
-}
-
-/// The flat highlight under the selected section, following [fraction].
-class _RestHighlight extends StatelessWidget {
-  const _RestHighlight({
-    required this.fraction,
-    required this.count,
-    required this.color,
-    required this.visible,
-  });
-
-  final double fraction;
-  final int count;
-  final Color color;
-  final bool visible;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final width = box.maxWidth;
-      final pill = width / count - 2 * GlassNavigationBar.sideGap;
-      final start = fraction * width - pill / 2;
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          PositionedDirectional(
-            start: start,
-            width: pill,
-            top: 0,
-            bottom: 0,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: GlassNavigationBar.inset,
-              ),
-              child: AnimatedOpacity(
-                opacity: visible ? 1 : 0,
-                duration: context.motion(AppMotion.short),
-                child: DecoratedBox(
-                  key: GlassNavigationBar.highlightKey,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(
-                      GlassNavigationBar.highlightRadius,
-                    ),
-                  ),
-                ),
-              ),
+  /// The highlight, and the glass it lifts into: taller than the bar, so it reads as picked up,
+  /// and longer the faster it moves. It is painted, not a second lens: another pass over the
+  /// screen behind it took more than a frame on a mid-range phone.
+  Widget _highlight(BuildContext context, ColorScheme scheme, bool solid) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final fraction = rtl ? 1 - _position.value : _position.value;
+    final lift = solid ? 0.0 : _lift.value;
+    final stretch = lift * math.min(0.16, _position.velocity.abs() * 0.035);
+    final width = (_width / _count + 16 * lift) * (1 + stretch);
+    final height =
+        (GlassNavigationBar.height - 2 * GlassNavigationBar.inset + 18 * lift) *
+        (1 - stretch * 0.6);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: fraction * _width - width / 2,
+          top: (GlassNavigationBar.height - height) / 2,
+          width: width,
+          height: height,
+          child: CustomPaint(
+            key: GlassNavigationBar.highlightKey,
+            painter: _HighlightPainter(
+              lift: lift.clamp(0.0, 1.0),
+              fill: scheme.onSurface.withValues(alpha: 0.1),
+              light: scheme.brightness == Brightness.light,
             ),
           ),
-        ],
-      );
-    },
-  );
+        ),
+      ],
+    );
+  }
 }
 
-/// The capsule with "increase contrast" on: opaque, with a clear edge.
-class _SolidCapsule extends StatelessWidget {
-  const _SolidCapsule({required this.scheme});
+/// Runs after a target that keeps moving, closing most of the gap within two or three frames.
+class _Follow extends Simulation {
+  _Follow(this._x, this._target);
 
-  final ColorScheme scheme;
+  final double Function() _target;
+  double _x;
+  double _velocity = 0;
+  double _time = 0;
+
+  static const _rate = 45.0;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: scheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      border: Border.all(color: scheme.outline, width: AppBorders.hairline),
-      boxShadow: AppShadows.soft(scheme),
-    ),
-  );
+  double x(double time) {
+    final dt = time - _time;
+    if (dt > 0) {
+      final target = _target();
+      final next = target + (_x - target) * math.exp(-_rate * dt);
+      _velocity = (next - _x) / dt;
+      _x = next;
+      _time = time;
+    }
+    return _x;
+  }
+
+  @override
+  double dx(double time) => _velocity;
+
+  /// Lasts as long as the finger is down.
+  @override
+  bool isDone(double time) => false;
+}
+
+/// A flat tint at rest that clears into a bright-rimmed drop of glass as it lifts.
+class _HighlightPainter extends CustomPainter {
+  const _HighlightPainter({
+    required this.lift,
+    required this.fill,
+    required this.light,
+  });
+
+  final double lift;
+  final Color fill;
+  final bool light;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    final shape = RRect.fromRectAndRadius(
+      box,
+      Radius.circular(size.shortestSide / 2),
+    );
+    if (lift < 1) {
+      canvas.drawRRect(
+        shape,
+        Paint()..color = fill.withValues(alpha: fill.a * (1 - lift)),
+      );
+    }
+    if (lift <= 0) return;
+    Color white(double alpha) => Color.fromRGBO(255, 255, 255, alpha * lift);
+    canvas
+      // The shade it casts, just outside its edge.
+      ..drawRRect(
+        shape.inflate(0.8),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = Color.fromRGBO(0, 0, 0, (light ? 0.09 : 0.3) * lift),
+      )
+      ..drawRRect(
+        shape,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: light
+                ? [white(0.5), white(0.22), white(0.42)]
+                : [white(0.16), white(0.06), white(0.12)],
+          ).createShader(box),
+      )
+      // The rim catches the light at the top left and the bottom right.
+      ..drawRRect(
+        shape.deflate(0.6),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: light
+                ? [white(1), white(0.45), white(0.95)]
+                : [white(0.6), white(0.14), white(0.45)],
+          ).createShader(box),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_HighlightPainter old) =>
+      old.lift != lift || old.fill != fill || old.light != light;
 }

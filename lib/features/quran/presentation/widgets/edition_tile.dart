@@ -3,6 +3,7 @@ import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 
 /// One row in a translation/tafsir/reciter edition picker: title, optional subtitle (author), a
 /// gold border and a check mark when selected.
@@ -57,7 +58,7 @@ class EditionTile extends StatelessWidget {
               ),
               if (selected) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Icon(Icons.check, color: scheme.primary),
+                AppIcon(Icons.check, color: scheme.primary),
               ],
             ],
           ),

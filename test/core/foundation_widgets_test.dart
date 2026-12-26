@@ -7,6 +7,7 @@ import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 
@@ -48,7 +49,7 @@ void main() {
       final icons = <IconData>{};
       for (final kind in StatusKind.values) {
         await tester.pumpWidget(host(StatusBanner(message: 'x', kind: kind)));
-        icons.add(tester.widget<Icon>(find.byType(Icon)).icon!);
+        icons.add(tester.widget<Icon>(find.byType(AppIcon)).icon!);
       }
       expect(icons, hasLength(StatusKind.values.length));
     });

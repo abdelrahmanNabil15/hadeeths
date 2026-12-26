@@ -43,16 +43,20 @@ Future<(AppLocalizations, InMemorySettingsRepository)> _openSura1(
 }
 
 void main() {
-  testWidgets('mushaf is the default layout, with its toggle selected', (
+  testWidgets('mushaf is the default layout, and marked as chosen', (
     tester,
   ) async {
     final (l10n, _) = await _openSura1(tester);
     expect(find.byType(PageView), findsOneWidget);
-    final toggle = tester.widget<SegmentedButton<QuranReadingMode>>(
-      find.byType(SegmentedButton<QuranReadingMode>),
+    await expectReadingMode(tester, l10n, QuranReadingMode.mushaf);
+    expect(
+      await offersReadingOption(
+        tester,
+        l10n,
+        l10n.quranReadingModeVerseByVerse,
+      ),
+      isTrue,
     );
-    expect(toggle.selected, {QuranReadingMode.mushaf});
-    expect(find.byTooltip(l10n.quranReadingModeVerseByVerse), findsOneWidget);
   });
 
   testWidgets('the fitted page sits at the top, not pushed down', (
@@ -74,7 +78,11 @@ void main() {
     'switching to verse by verse shows every verse of the sura at once, unpaged',
     (tester) async {
       final (l10n, repository) = await _openSura1(tester);
-      await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+      await chooseReadingOption(
+        tester,
+        l10n,
+        l10n.quranReadingModeVerseByVerse,
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(PageView), findsNothing);
@@ -92,7 +100,11 @@ void main() {
     'verse-by-verse text stays right to left in the English interface',
     (tester) async {
       final (l10n, _) = await _openSura1(tester);
-      await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+      await chooseReadingOption(
+        tester,
+        l10n,
+        l10n.quranReadingModeVerseByVerse,
+      );
       await tester.pumpAndSettle();
       final verseText = find
           .byWidgetPredicate(
@@ -121,7 +133,7 @@ void main() {
     tester,
   ) async {
     final (l10n, _) = await _openSura1(tester);
-    await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+    await chooseReadingOption(tester, l10n, l10n.quranReadingModeVerseByVerse);
     await tester.pumpAndSettle();
 
     expect(
@@ -151,20 +163,15 @@ void main() {
     },
   );
 
-  testWidgets('switching back to mushaf returns the toggle to that selection', (
-    tester,
-  ) async {
+  testWidgets('switching back to mushaf marks it as chosen', (tester) async {
     final (l10n, _) = await _openSura1(tester);
-    await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+    await chooseReadingOption(tester, l10n, l10n.quranReadingModeVerseByVerse);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(l10n.quranReadingModeMushaf));
+    await chooseReadingOption(tester, l10n, l10n.quranReadingModeMushaf);
     await tester.pumpAndSettle();
 
     expect(find.byType(PageView), findsOneWidget);
-    final toggle = tester.widget<SegmentedButton<QuranReadingMode>>(
-      find.byType(SegmentedButton<QuranReadingMode>),
-    );
-    expect(toggle.selected, {QuranReadingMode.mushaf});
+    await expectReadingMode(tester, l10n, QuranReadingMode.mushaf);
   });
 
   group('the bar slides away while reading', () {
@@ -177,7 +184,11 @@ void main() {
 
     Future<void> openShort(WidgetTester tester) async {
       final (l10n, _) = await _openSura1(tester);
-      await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+      await chooseReadingOption(
+        tester,
+        l10n,
+        l10n.quranReadingModeVerseByVerse,
+      );
       await tester.pumpAndSettle();
       // A short screen, so the sura scrolls.
       tester.view.physicalSize = const Size(420, 640);
@@ -241,7 +252,7 @@ void main() {
     await tester.pumpAndSettle();
     await scrollAndTap(tester, find.text('1. ${SuraNames.latin(1)}'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+    await chooseReadingOption(tester, l10n, l10n.quranReadingModeVerseByVerse);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

@@ -9,6 +9,7 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/state/load_status.dart';
 import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
@@ -76,7 +77,7 @@ class HomePage extends StatelessWidget {
           : IconButton(
               tooltip: l10n.settings,
               color: colors.onHero,
-              icon: const Icon(AppIcons.settings),
+              icon: const AppIcon(AppIcons.settings),
               onPressed: () => Navigator.of(
                 context,
               ).push(appRoute<void>(builder: (_) => const SettingsPage())),
@@ -173,7 +174,7 @@ class HomePage extends StatelessWidget {
                             onPressed: () => Navigator.of(context).push(
                               appRoute<void>(builder: (_) => const AboutPage()),
                             ),
-                            icon: const Icon(AppIcons.info),
+                            icon: const AppIcon(AppIcons.info),
                             label: Text(l10n.aboutTitle),
                           ),
                         ),

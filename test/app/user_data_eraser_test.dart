@@ -6,11 +6,14 @@ import 'package:mynewapp/core/database/schema.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/features/app_review/domain/review_state.dart';
+import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 
+import '../support/greeting_fakes.dart';
 import '../support/prayer_fakes.dart';
 import '../support/review_fakes.dart';
 
@@ -50,6 +53,18 @@ void _fill(UserDatabase database) {
     'INSERT INTO tasbeeh_counter (id, count, target) VALUES (1, 40, 33)',
   );
   db.execute("INSERT INTO favorites (hadith_id, added_at) VALUES ('100', 1)");
+  db.execute('INSERT INTO qada (id, owed, updated_at) VALUES (1, 5, 1)');
+  db.execute("INSERT INTO qada_log (day, delta) VALUES ('2026-10-09', 1)");
+  db.execute(
+    "INSERT INTO bag_habit (habit, enabled, updated_at) VALUES ('wird', 1, 1)",
+  );
+  db.execute("INSERT INTO bag_log (day, habit) VALUES ('2026-10-09', 'wird')");
+  db.execute(
+    "INSERT INTO khatma (id, name, template, start_day, end_day, by_prayer, is_active, created_at, updated_at) VALUES ('k', 'x', 'days', '2026-10-09', '2026-11-09', 0, 1, 1, 1)",
+  );
+  db.execute(
+    "INSERT INTO khatma_page (khatma_id, page, read_day) VALUES ('k', 1, '2026-10-09')",
+  );
 }
 
 int _rows(UserDatabase database, String table) =>
@@ -61,7 +76,17 @@ void main() {
       final database = UserDatabase.inMemory();
       _fill(database);
       database.clearUserTables();
-      for (final table in ['prayer_log', 'tasbeeh_counter', 'favorites']) {
+      for (final table in [
+        'prayer_log',
+        'tasbeeh_counter',
+        'favorites',
+        'qada',
+        'qada_log',
+        'bag_habit',
+        'bag_log',
+        'khatma',
+        'khatma_page',
+      ]) {
         expect(_rows(database, table), 0, reason: table);
       }
       expect(_rows(database, 'app_meta'), 1);
@@ -88,6 +113,12 @@ void main() {
         'favorites',
         'quran_last_read',
         'quran_bookmarks',
+        'qada',
+        'qada_log',
+        'bag_habit',
+        'bag_log',
+        'khatma',
+        'khatma_page',
       });
       database.close();
     });
@@ -131,6 +162,10 @@ void main() {
       expect(_rows(database, 'prayer_log'), 0);
       expect(_rows(database, 'tasbeeh_counter'), 0);
       expect(_rows(database, 'favorites'), 0);
+      expect(_rows(database, 'qada'), 0);
+      expect(_rows(database, 'qada_log'), 0);
+      expect(_rows(database, 'bag_habit'), 0);
+      expect(_rows(database, 'bag_log'), 0);
       expect(cache.clears, 1);
       expect(settings.saved, AppSettings.firstLaunch);
     });
@@ -180,6 +215,10 @@ void main() {
       );
       expect(await erase.eraseAll(), isFalse);
       expect(_rows(database, 'favorites'), 0);
+      expect(_rows(database, 'qada'), 0);
+      expect(_rows(database, 'qada_log'), 0);
+      expect(_rows(database, 'bag_habit'), 0);
+      expect(_rows(database, 'bag_log'), 0);
       expect(cache.clears, 1);
     });
 
@@ -201,6 +240,27 @@ void main() {
       expect(_rows(database, 'favorites'), 0);
     });
 
+    test('forgets the weekly make-up fasts reminder choice', () async {
+      final store = _QadaStore()..value = true;
+      final ok = await UserDataEraser(
+        settings: settings,
+        cache: cache,
+        qadaReminder: store,
+      ).eraseAll();
+      expect(ok, isTrue);
+      expect(store.value, isFalse);
+    });
+
+    test('forgets the name greeting cards are signed with', () async {
+      final store = FakeGreetingStore(const GreetingChoice(from: 'Mariam'));
+      await UserDataEraser(
+        settings: settings,
+        cache: cache,
+        greeting: store,
+      ).eraseAll();
+      expect(store.choice.from, isEmpty);
+    });
+
     test('works without the user database or the prayer section', () async {
       final result = await UserDataEraser(
         settings: settings,
@@ -210,6 +270,19 @@ void main() {
       expect(settings.saved, AppSettings.firstLaunch);
     });
   });
+}
+
+class _QadaStore implements QadaReminderStore {
+  bool value = false;
+
+  @override
+  Future<bool> load() async => value;
+
+  @override
+  Future<void> save({required bool on}) async => value = on;
+
+  @override
+  Future<void> clear() async => value = false;
 }
 
 class _FailingReview extends ReviewCoordinator {

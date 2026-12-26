@@ -8,6 +8,7 @@ import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_location.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences_repository.dart';
+import 'package:mynewapp/features/prayer_times/domain/ramadan_reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/salawat_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,6 +59,7 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
       },
       'hijriReference': p.hijri.reference.name,
       'hijriAdjustment': p.hijri.adjustmentDays,
+      'ramadanConfirmed': p.hijri.confirmedRamadan,
       'reminders': {
         'enabled': p.reminders.enabled,
         'prayers': [
@@ -88,6 +90,11 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
           'end': p.reminders.salawat.windowEndMinute,
           'lead': p.reminders.salawat.leadMinutes,
           'tone': p.reminders.salawat.tone,
+        },
+        'ramadan': {
+          'iftar': p.reminders.ramadan.iftar,
+          'suhoor': p.reminders.ramadan.suhoor,
+          'suhoorMinutes': p.reminders.ramadan.suhoorMinutes,
         },
       },
       'location': place == null
@@ -143,6 +150,9 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
               adjustment.abs() <= HijriSettings.maxAdjustmentDays
           ? adjustment
           : 0,
+      confirmedRamadan: json['ramadanConfirmed'] is int
+          ? json['ramadanConfirmed'] as int
+          : null,
     );
     return PrayerPreferences(
       location: location,
@@ -194,6 +204,22 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
       quietEndMinute: _minute(quiet['end']) ?? 6 * 60,
       quietForPrayers: quiet['prayersSilent'] == true,
       salawat: _decodeSalawat(json['salawat']),
+      ramadan: _decodeRamadan(json['ramadan']),
+    );
+  }
+
+  /// The Ramadan reminders; anything missing or unknown means off, at the default time.
+  static RamadanReminderSettings _decodeRamadan(Object? json) {
+    if (json is! Map<String, dynamic>) return RamadanReminderSettings();
+    final minutes = json['suhoorMinutes'];
+    return RamadanReminderSettings(
+      iftar: json['iftar'] == true,
+      suhoor: json['suhoor'] == true,
+      suhoorMinutes:
+          minutes is int &&
+              RamadanReminderSettings.suhoorOptions.contains(minutes)
+          ? minutes
+          : RamadanReminderSettings().suhoorMinutes,
     );
   }
 

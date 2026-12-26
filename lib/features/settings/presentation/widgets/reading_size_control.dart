@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -27,7 +28,7 @@ class ReadingSizeControl extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: l10n.textSizeSmaller,
-                  icon: const Icon(Icons.text_decrease),
+                  icon: const AppIcon(Icons.text_decrease),
                   onPressed: settings.canDecreaseReadingScale
                       ? cubit.decreaseReadingScale
                       : null,
@@ -48,7 +49,7 @@ class ReadingSizeControl extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: l10n.textSizeLarger,
-                  icon: const Icon(Icons.text_increase),
+                  icon: const AppIcon(Icons.text_increase),
                   onPressed: settings.canIncreaseReadingScale
                       ? cubit.increaseReadingScale
                       : null,
@@ -76,7 +77,7 @@ class ReadingSizeButton extends StatelessWidget {
     final l10n = context.l10n;
     return IconButton(
       tooltip: l10n.textSize,
-      icon: const Icon(Icons.text_fields),
+      icon: const AppIcon(Icons.text_fields),
       onPressed: () {
         final cubit = context.read<SettingsCubit>();
         showModalBottomSheet<void>(

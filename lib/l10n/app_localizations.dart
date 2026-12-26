@@ -542,24 +542,6 @@ abstract class AppLocalizations {
   /// **'لوحة بسيطة'**
   String get surahHeaderStyleBanner;
 
-  /// No description provided for @pageFrameStyleHeading.
-  ///
-  /// In ar, this message translates to:
-  /// **'إطار الصفحة'**
-  String get pageFrameStyleHeading;
-
-  /// No description provided for @pageFrameStyleMadinah.
-  ///
-  /// In ar, this message translates to:
-  /// **'إطار مصحف المدينة (الافتراضي)'**
-  String get pageFrameStyleMadinah;
-
-  /// No description provided for @pageFrameStyleNone.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا إطار'**
-  String get pageFrameStyleNone;
-
   /// No description provided for @navHadiths.
   ///
   /// In ar, this message translates to:
@@ -1358,6 +1340,12 @@ abstract class AppLocalizations {
   /// **'هذا هو الاتجاه على الخريطة (الشمال الحقيقي) وليس قراءة بوصلة. بوصلة الهاتف تشير إلى الشمال المغناطيسي، وقد يختلف عنه بعدة درجات أو أكثر بحسب مكانك.'**
   String get qiblaNote;
 
+  /// No description provided for @qiblaDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الاتجاه والبوصلة'**
+  String get qiblaDetails;
+
   /// No description provided for @qiblaNeedsPlace.
   ///
   /// In ar, this message translates to:
@@ -1445,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @compassInterference.
   ///
   /// In ar, this message translates to:
-  /// **'شيء قريب يؤثر في البوصلة (معدن أو مغناطيس أو غطاء للهاتف). ابتعد عنه.'**
+  /// **'حرّك الهاتف ببطء على شكل الرقم ٨ لضبط البوصلة. إن لم تنضبط فابتعد عن أي معدن أو مغناطيس أو انزع غطاء الهاتف.'**
   String get compassInterference;
 
   /// No description provided for @compassCalibrate.
@@ -1493,7 +1481,7 @@ abstract class AppLocalizations {
   /// No description provided for @compassUnreliable.
   ///
   /// In ar, this message translates to:
-  /// **'البوصلة غير موثوقة هنا الآن'**
+  /// **'البوصلة تحتاج إلى ضبط'**
   String get compassUnreliable;
 
   /// No description provided for @reminderNow.
@@ -2198,6 +2186,60 @@ abstract class AppLocalizations {
   /// **'إزالة العلامة'**
   String get quranBookmarkRemove;
 
+  /// No description provided for @quranRiwaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرواية'**
+  String get quranRiwaya;
+
+  /// No description provided for @quranRiwayaHafs.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفص عن عاصم'**
+  String get quranRiwayaHafs;
+
+  /// No description provided for @quranRiwayaWarsh.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورش عن نافع'**
+  String get quranRiwayaWarsh;
+
+  /// No description provided for @quranRiwayaQalun.
+  ///
+  /// In ar, this message translates to:
+  /// **'قالون عن نافع'**
+  String get quranRiwayaQalun;
+
+  /// No description provided for @quranRiwayaHafsWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر انتشارًا'**
+  String get quranRiwayaHafsWhere;
+
+  /// No description provided for @quranRiwayaWarshWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب العربي وغرب أفريقيا'**
+  String get quranRiwayaWarshWhere;
+
+  /// No description provided for @quranRiwayaQalunWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليبيا وتونس'**
+  String get quranRiwayaQalunWhere;
+
+  /// No description provided for @quranRiwayaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح هذه الرواية، فبقي المصحف برواية حفص.'**
+  String get quranRiwayaUnavailable;
+
+  /// No description provided for @quranReadingOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات القراءة'**
+  String get quranReadingOptions;
+
   /// No description provided for @quranReadingMode.
   ///
   /// In ar, this message translates to:
@@ -2318,6 +2360,360 @@ abstract class AppLocalizations {
   /// **'بدون قارئ'**
   String get quranReciterNone;
 
+  /// No description provided for @quranReciters.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراء'**
+  String get quranReciters;
+
+  /// No description provided for @quranWordOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمة مختلفة'**
+  String get quranWordOther;
+
+  /// No description provided for @quranSoundOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطق مختلف'**
+  String get quranSoundOther;
+
+  /// No description provided for @quranWordTip.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي كلمة ملوّنة لتسمع الفرق عن حفص.'**
+  String get quranWordTip;
+
+  /// No description provided for @quranWordTipDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمت'**
+  String get quranWordTipDone;
+
+  /// No description provided for @quranWordListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع للفرق'**
+  String get quranWordListen;
+
+  /// No description provided for @quranWordColours.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوين الفروق عن حفص'**
+  String get quranWordColours;
+
+  /// No description provided for @quranWordColoursNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يشمل التلوين كل الفروق، كمقادير المدود.'**
+  String get quranWordColoursNote;
+
+  /// No description provided for @quranRecitersOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراء {riwaya}'**
+  String quranRecitersOf(String riwaya);
+
+  /// No description provided for @quranVerseDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل الآية'**
+  String get quranVerseDownload;
+
+  /// No description provided for @quranVerseDownloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل الآية'**
+  String get quranVerseDownloading;
+
+  /// No description provided for @quranReciterNoRecording.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد تسجيل لهذا الموضع بصوت هذا القارئ. اختر قارئًا آخر.'**
+  String get quranReciterNoRecording;
+
+  /// No description provided for @quranReciterMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح بصوت هذا القارئ: {suras}'**
+  String quranReciterMissing(String suras);
+
+  /// No description provided for @quranDownloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميلات'**
+  String get quranDownloads;
+
+  /// No description provided for @quranDownloadReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل التلاوة'**
+  String get quranDownloadReciter;
+
+  /// No description provided for @quranDownloadMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل المصحف كاملًا'**
+  String get quranDownloadMushaf;
+
+  /// No description provided for @quranDownloadMushafBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحفظ تلاوة {reciter} داخل التطبيق. الحجم التقريبي {size}. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
+  String quranDownloadMushafBody(String reciter, String size);
+
+  /// No description provided for @quranDownloadMushafBodyPlain.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحفظ تلاوة {reciter} داخل التطبيق. أبقِ التطبيق مفتوحًا أثناء التحميل، وإن أغلقته يُكمل من حيث توقف.'**
+  String quranDownloadMushafBodyPlain(String reciter);
+
+  /// No description provided for @quranDownloadStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل'**
+  String get quranDownloadStart;
+
+  /// No description provided for @quranDownloadPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get quranDownloadPause;
+
+  /// No description provided for @quranDownloadResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get quranDownloadResume;
+
+  /// No description provided for @quranDownloadCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحميل'**
+  String get quranDownloadCancel;
+
+  /// No description provided for @quranDownloadWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف كامل على جهازك'**
+  String get quranDownloadWhole;
+
+  /// No description provided for @quranDownloadRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل: {done} من {total} آية'**
+  String quranDownloadRunning(String done, String total);
+
+  /// No description provided for @quranDownloadPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميل متوقف مؤقتًا'**
+  String get quranDownloadPaused;
+
+  /// No description provided for @quranDownloadWifi.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار شبكة واي فاي'**
+  String get quranDownloadWifi;
+
+  /// No description provided for @quranDownloadConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال، وستُعاد المحاولة تلقائيًا'**
+  String get quranDownloadConnection;
+
+  /// No description provided for @quranDownloadStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. تأكد من وجود مساحة كافية ثم تابع.'**
+  String get quranDownloadStorage;
+
+  /// No description provided for @quranDownloadSura.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل سورة {sura}'**
+  String quranDownloadSura(String sura);
+
+  /// No description provided for @quranDownloadSuraRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تلاوة سورة {sura}'**
+  String quranDownloadSuraRemove(String sura);
+
+  /// No description provided for @quranDownloadSuraWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura} قيد التحميل، اضغط للإلغاء'**
+  String quranDownloadSuraWaiting(String sura);
+
+  /// No description provided for @quranDownloadSuras.
+  ///
+  /// In ar, this message translates to:
+  /// **'السور'**
+  String get quranDownloadSuras;
+
+  /// No description provided for @quranDownloadOnDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الجهاز'**
+  String get quranDownloadOnDevice;
+
+  /// No description provided for @quranDownloadAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو {size}'**
+  String quranDownloadAbout(String size);
+
+  /// No description provided for @quranDownloadRemoveAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تلاوات القارئ'**
+  String get quranDownloadRemoveAll;
+
+  /// No description provided for @quranDownloadRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التلاوة؟'**
+  String get quranDownloadRemoveTitle;
+
+  /// No description provided for @quranDownloadRemoveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف {size} من هذا الجهاز، ويمكنك تحميلها مرة أخرى.'**
+  String quranDownloadRemoveBody(String size);
+
+  /// No description provided for @quranDownloadRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get quranDownloadRemove;
+
+  /// No description provided for @quranDownloadsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تلاوات محفوظة بعد'**
+  String get quranDownloadsEmpty;
+
+  /// No description provided for @quranDownloadsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة المستخدمة'**
+  String get quranDownloadsTotal;
+
+  /// No description provided for @quranKeepListened.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ ما أستمع إليه'**
+  String get quranKeepListened;
+
+  /// No description provided for @quranKeepListenedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل آية تسمعها تبقى على جهازك، فلا يعاد تحميلها.'**
+  String get quranKeepListenedBody;
+
+  /// No description provided for @quranMobileData.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميل عبر بيانات الهاتف'**
+  String get quranMobileData;
+
+  /// No description provided for @quranMobileDataBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند إيقافه يكون التحميل عبر الواي فاي فقط.'**
+  String get quranMobileDataBody;
+
+  /// No description provided for @quranDownloadsCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات من Quran Foundation وMP3Quran.net، ولكل قارئ حقه في تلاوته.'**
+  String get quranDownloadsCredit;
+
+  /// No description provided for @sizeGigabytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} جيجابايت'**
+  String sizeGigabytes(String size);
+
+  /// No description provided for @sizeMegabytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} ميجابايت'**
+  String sizeMegabytes(String size);
+
+  /// No description provided for @quranRecitersAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل القراء'**
+  String get quranRecitersAll;
+
+  /// No description provided for @quranRecitersKnown.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراء مشهورون'**
+  String get quranRecitersKnown;
+
+  /// No description provided for @quranReciterSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم القارئ'**
+  String get quranReciterSearch;
+
+  /// No description provided for @quranReciterSearchNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد قارئ بهذا الاسم.'**
+  String get quranReciterSearchNone;
+
+  /// No description provided for @quranSuraCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{سورة واحدة} =2{سورتان} few{{count} سور} other{{count} سورة}}'**
+  String quranSuraCount(num count);
+
+  /// No description provided for @quranReciterOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح بصوت هذا القارئ: {suras}'**
+  String quranReciterOnly(String suras);
+
+  /// No description provided for @quranDownloadAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل كل السور المتاحة'**
+  String get quranDownloadAvailable;
+
+  /// No description provided for @quranReciterChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر هذا القارئ'**
+  String get quranReciterChoose;
+
+  /// No description provided for @quranReciterCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ الحالي'**
+  String get quranReciterCurrent;
+
+  /// No description provided for @quranStyleMurattal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتّل'**
+  String get quranStyleMurattal;
+
+  /// No description provided for @quranStyleMujawwad.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجوّد'**
+  String get quranStyleMujawwad;
+
+  /// No description provided for @quranStyleMuallim.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلّم'**
+  String get quranStyleMuallim;
+
   /// No description provided for @quranListen.
   ///
   /// In ar, this message translates to:
@@ -2353,6 +2749,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إيقاف'**
   String get quranAudioStop;
+
+  /// No description provided for @quranAudioOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات التلاوة'**
+  String get quranAudioOptions;
+
+  /// No description provided for @quranAudioSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'السرعة'**
+  String get quranAudioSpeed;
+
+  /// No description provided for @quranAudioRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الآية'**
+  String get quranAudioRepeat;
+
+  /// No description provided for @quranAudioRepeatOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة'**
+  String get quranAudioRepeatOnce;
+
+  /// No description provided for @quranAudioSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقت النوم'**
+  String get quranAudioSleep;
+
+  /// No description provided for @quranAudioSleepOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون'**
+  String get quranAudioSleepOff;
+
+  /// No description provided for @quranAudioSleepMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String quranAudioSleepMinutes(Object minutes);
+
+  /// No description provided for @quranAudioSleepAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوقف الساعة {time}'**
+  String quranAudioSleepAt(Object time);
+
+  /// No description provided for @quranAudioChangeReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير القارئ'**
+  String get quranAudioChangeReciter;
 
   /// No description provided for @quranQiraat.
   ///
@@ -2473,6 +2923,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =2{مشاركة الصورتين} few{مشاركة الصور الـ{count}} other{مشاركة الصور الـ{count}}}'**
   String shareCardShareMany(num count);
+
+  /// No description provided for @verseShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الآيات'**
+  String get verseShare;
+
+  /// No description provided for @verseSura.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura}'**
+  String verseSura(Object sura);
+
+  /// No description provided for @cardPublished.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النشر بواسطة تطبيق {app}'**
+  String cardPublished(Object app);
+
+  /// No description provided for @verseShareImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get verseShareImage;
+
+  /// No description provided for @verseSharePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة'**
+  String get verseSharePage;
+
+  /// No description provided for @verseShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص'**
+  String get verseShareText;
+
+  /// No description provided for @verseCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الآيات'**
+  String get verseCardTitle;
+
+  /// No description provided for @verseReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura} · الآية {number}'**
+  String verseReference(Object number, Object sura);
+
+  /// No description provided for @verseReferenceRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {sura} · الآيات {from}–{to}'**
+  String verseReferenceRange(Object from, Object sura, Object to);
+
+  /// No description provided for @cardInvitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمّل {app} · أندرويد وآيفون'**
+  String cardInvitation(Object app);
+
+  /// No description provided for @verseFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get verseFrom;
+
+  /// No description provided for @verseTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get verseTo;
+
+  /// No description provided for @verseDesignMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة مصحف'**
+  String get verseDesignMushaf;
+
+  /// No description provided for @verseDesignNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليل'**
+  String get verseDesignNight;
+
+  /// No description provided for @verseDesignMihrab.
+  ///
+  /// In ar, this message translates to:
+  /// **'محراب'**
+  String get verseDesignMihrab;
+
+  /// No description provided for @verseDesignEmerald.
+  ///
+  /// In ar, this message translates to:
+  /// **'زمرّد وذهب'**
+  String get verseDesignEmerald;
+
+  /// No description provided for @verseDesignDawn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فجر'**
+  String get verseDesignDawn;
+
+  /// No description provided for @verseDesignIvory.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاج'**
+  String get verseDesignIvory;
+
+  /// No description provided for @verseDesignLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'نور'**
+  String get verseDesignLight;
 
   /// No description provided for @shareCardFailed.
   ///
@@ -2683,6 +3247,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وإلا فيُختار من التصنيفات الرئيسية كلها. تبقى هذه القائمة على هاتفك فقط.'**
   String get dailyHadithRememberHint;
+
+  /// Home-screen widget, over a countdown to the next prayer; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'{prayer} بعد'**
+  String widgetPrayerIn(String prayer);
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإفطار بعد'**
+  String get widgetIftarIn;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي السحور بعد'**
+  String get widgetSuhoorEndsIn;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان الإفطار'**
+  String get widgetIftarNow;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان بعد'**
+  String get widgetRamadanIn;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يومًا}}'**
+  String widgetDaysLeft(int count);
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد مبارك'**
+  String get widgetEid;
+
+  /// Ramadan home-screen widget; wording for owner review.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} رمضان'**
+  String widgetRamadanDay(int day);
 
   /// Home-screen widget: before the prayer after the next one. Phase 3 step 4; wording for owner review.
   ///
@@ -2989,6 +3601,1224 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يُسمح بالإشعارات، فلن تصلك التذكيرات. يمكنك تشغيلها لاحقًا من «{prayerTab}» ثم «{reminders}».'**
   String onboardingRefused(String prayerTab, String reminders);
+
+  /// No description provided for @ramadanPrepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيزات رمضان'**
+  String get ramadanPrepTitle;
+
+  /// No description provided for @imsakiyaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإمساكية'**
+  String get imsakiyaTitle;
+
+  /// No description provided for @qadaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قضاء الصيام'**
+  String get qadaTitle;
+
+  /// No description provided for @ramadanBagTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شنطة رمضان'**
+  String get ramadanBagTitle;
+
+  /// No description provided for @qadaEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحدّد بعد'**
+  String get qadaEmptyTitle;
+
+  /// No description provided for @qadaEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن كان عليك أيام من رمضان فاتتك، سجّلها هنا وسنعدّها معك يومًا بيوم.'**
+  String get qadaEmptyBody;
+
+  /// No description provided for @qadaHowMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم يومًا عليك؟'**
+  String get qadaHowMany;
+
+  /// No description provided for @qadaOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد آخر'**
+  String get qadaOther;
+
+  /// No description provided for @qadaNotSure.
+  ///
+  /// In ar, this message translates to:
+  /// **'لست متأكدًا؟ اختر تقريبًا، ويمكنك تعديله لاحقًا.'**
+  String get qadaNotSure;
+
+  /// No description provided for @qadaSaveDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ {count, plural, =1{يومًا واحدًا} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String qadaSaveDays(int count);
+
+  /// No description provided for @qadaNothingOwed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء عليّ · أخفِ هذا'**
+  String get qadaNothingOwed;
+
+  /// No description provided for @qadaOwedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما زال عليك'**
+  String get qadaOwedLabel;
+
+  /// No description provided for @qadaDaysCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String qadaDaysCount(int count);
+
+  /// No description provided for @qadaProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم {done} من {total}'**
+  String qadaProgress(int done, int total);
+
+  /// No description provided for @qadaMarkToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'صمتُ اليوم يوم قضاء'**
+  String get qadaMarkToday;
+
+  /// No description provided for @qadaMarkedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّل اليوم'**
+  String get qadaMarkedToday;
+
+  /// No description provided for @qadaUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلتَ بالخطأ؟ أزِل يومًا'**
+  String get qadaUndo;
+
+  /// No description provided for @qadaAdvice.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يوم واحد.} =2{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له يومان.} few{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له {days} أيام.} many{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له {days} يومًا.} other{على مهلك. الأفضل أن تُتمّها قبل رمضان القادم، وبقي له {days} يوم.}}'**
+  String qadaAdvice(int days);
+
+  /// No description provided for @qadaTotalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام التي كانت عليك'**
+  String get qadaTotalTitle;
+
+  /// No description provided for @qadaTotalHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن تذكّرت عددًا آخر، عدّله هنا.'**
+  String get qadaTotalHint;
+
+  /// No description provided for @qadaIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة يوم'**
+  String get qadaIncrease;
+
+  /// No description provided for @qadaDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص يوم'**
+  String get qadaDecrease;
+
+  /// No description provided for @qadaRecentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الأيام المسجّلة'**
+  String get qadaRecentTitle;
+
+  /// No description provided for @qadaFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممتَ أيام القضاء'**
+  String get qadaFinished;
+
+  /// No description provided for @qadaOtherTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأيام'**
+  String get qadaOtherTitle;
+
+  /// No description provided for @qadaSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. حاول مرة أخرى.'**
+  String get qadaSaveFailed;
+
+  /// No description provided for @qadaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّاد القضاء غير متاح الآن.'**
+  String get qadaUnavailable;
+
+  /// No description provided for @greetingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كروت التهنئة'**
+  String get greetingTitle;
+
+  /// No description provided for @greetingHubHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت باسمك لأهلك وأصحابك.'**
+  String get greetingHubHint;
+
+  /// No description provided for @greetingEntryRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنّئ أحبابك برمضان'**
+  String get greetingEntryRamadan;
+
+  /// No description provided for @greetingEntryEid.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنّئ أحبابك بالعيد'**
+  String get greetingEntryEid;
+
+  /// No description provided for @greetingEntryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر كارتًا واكتب اسمك وشاركه.'**
+  String get greetingEntryHint;
+
+  /// No description provided for @greetingRamadanKareem.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان كريم'**
+  String get greetingRamadanKareem;
+
+  /// No description provided for @greetingRamadanMubarak.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان مبارك'**
+  String get greetingRamadanMubarak;
+
+  /// No description provided for @greetingEveryYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عام وأنتم بخير'**
+  String get greetingEveryYear;
+
+  /// No description provided for @greetingEidMubarak.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد مبارك'**
+  String get greetingEidMubarak;
+
+  /// No description provided for @greetingEidSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد سعيد'**
+  String get greetingEidSaid;
+
+  /// No description provided for @greetingLineRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عام وأنتم بخير'**
+  String get greetingLineRamadan;
+
+  /// No description provided for @greetingLineEid.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عام وأنتم بخير'**
+  String get greetingLineEid;
+
+  /// No description provided for @greetingTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى {name}'**
+  String greetingTo(String name);
+
+  /// No description provided for @greetingFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {name}'**
+  String greetingFrom(String name);
+
+  /// No description provided for @greetingToHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى (اختياري)'**
+  String get greetingToHint;
+
+  /// No description provided for @greetingFromHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك'**
+  String get greetingFromHint;
+
+  /// No description provided for @greetingStory.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستوري'**
+  String get greetingStory;
+
+  /// No description provided for @greetingPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get greetingPost;
+
+  /// No description provided for @greetingShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get greetingShare;
+
+  /// No description provided for @greetingDesignLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل الكارت: {design}، {words}'**
+  String greetingDesignLabel(String design, String words);
+
+  /// No description provided for @greetingDesignLanterns.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوانيس'**
+  String get greetingDesignLanterns;
+
+  /// No description provided for @greetingDesignArches.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقواس الفجر'**
+  String get greetingDesignArches;
+
+  /// No description provided for @greetingDesignTent.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيامية'**
+  String get greetingDesignTent;
+
+  /// No description provided for @greetingDesignCrescent.
+  ///
+  /// In ar, this message translates to:
+  /// **'هلال ذهبي'**
+  String get greetingDesignCrescent;
+
+  /// No description provided for @greetingDesignGlass.
+  ///
+  /// In ar, this message translates to:
+  /// **'زجاج معشّق'**
+  String get greetingDesignGlass;
+
+  /// No description provided for @greetingDesignSunset.
+  ///
+  /// In ar, this message translates to:
+  /// **'غروب المدينة'**
+  String get greetingDesignSunset;
+
+  /// No description provided for @greetingDesignIvory.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوط ذهبية'**
+  String get greetingDesignIvory;
+
+  /// No description provided for @greetingDesignLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'دائرة نور'**
+  String get greetingDesignLight;
+
+  /// No description provided for @ramadanLightsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زينة رمضان'**
+  String get ramadanLightsTitle;
+
+  /// No description provided for @ramadanLightsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوانيس وأنوار في الشاشة الرئيسية من قبل رمضان إلى أيام العيد.'**
+  String get ramadanLightsHint;
+
+  /// No description provided for @ramadanStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى أول أيام رمضان عندك؟'**
+  String get ramadanStartTitle;
+
+  /// No description provided for @ramadanStartHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يختلف اليوم من بلد إلى بلد.'**
+  String get ramadanStartHint;
+
+  /// No description provided for @ramadanStartConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get ramadanStartConfirm;
+
+  /// No description provided for @ramadanStartSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان يبدأ {day}. يمكنك تغييره من إعدادات التاريخ الهجري.'**
+  String ramadanStartSaved(String day);
+
+  /// No description provided for @ramadanRemindersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات رمضان'**
+  String get ramadanRemindersTitle;
+
+  /// No description provided for @ramadanIftarSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الإفطار'**
+  String get ramadanIftarSwitch;
+
+  /// No description provided for @ramadanIftarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes, plural, few{قبل المغرب بـ {minutes} دقائق} many{قبل المغرب بـ {minutes} دقيقة} other{قبل المغرب بـ {minutes} دقيقة}}'**
+  String ramadanIftarHint(int minutes);
+
+  /// No description provided for @ramadanSuhoorSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل نهاية السحور'**
+  String get ramadanSuhoorSwitch;
+
+  /// No description provided for @ramadanSuhoorHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الوقت الذي تختاره قبل الفجر'**
+  String get ramadanSuhoorHint;
+
+  /// No description provided for @ramadanRemindersFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأتي في أيام رمضان فقط، حسب مواقيت مكانك.'**
+  String get ramadanRemindersFooter;
+
+  /// No description provided for @ramadanExactHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يتأخر التذكير قليلًا. ليصلك في دقيقته، فعّل «{setting}» في صفحة التذكيرات.'**
+  String ramadanExactHint(String setting);
+
+  /// No description provided for @qadaReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير هادئ'**
+  String get qadaReminderTitle;
+
+  /// No description provided for @qadaReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التطبيق لتحديث عدّادك.'**
+  String get qadaReminderBody;
+
+  /// No description provided for @qadaReminderSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني (اختياري)'**
+  String get qadaReminderSwitch;
+
+  /// No description provided for @qadaReminderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير هادئ مرة في الأسبوع، يوم الجمعة الساعة 5 مساءً. لا يذكر سبب العدّاد.'**
+  String get qadaReminderHint;
+
+  /// No description provided for @qadaReminderProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تشغيل التذكير. تأكد أن الإشعارات مسموح بها للتطبيق.'**
+  String get qadaReminderProblem;
+
+  /// No description provided for @qadaDayUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{{count} يوم} =2{{count} يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String qadaDayUnit(int count);
+
+  /// No description provided for @imsakiyaHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان {year} هـ'**
+  String imsakiyaHeading(String year);
+
+  /// No description provided for @imsakiyaApprox.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد تقريبية'**
+  String get imsakiyaApprox;
+
+  /// No description provided for @imsakiyaColDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get imsakiyaColDay;
+
+  /// No description provided for @imsakiyaColDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get imsakiyaColDate;
+
+  /// No description provided for @imsakiyaColFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر'**
+  String get imsakiyaColFajr;
+
+  /// No description provided for @imsakiyaColFajrSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر سحور'**
+  String get imsakiyaColFajrSub;
+
+  /// No description provided for @imsakiyaColMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب'**
+  String get imsakiyaColMaghrib;
+
+  /// No description provided for @imsakiyaColMaghribSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإفطار'**
+  String get imsakiyaColMaghribSub;
+
+  /// No description provided for @imsakiyaShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة كصورة'**
+  String get imsakiyaShare;
+
+  /// No description provided for @imsakiyaFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد تقريبية، راجع مواعيد مدينتك'**
+  String get imsakiyaFooter;
+
+  /// No description provided for @imsakiyaNeedsPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد مدينتك أولًا من قسم مواقيت الصلاة، وبعدها يُحسب الجدول على جهازك.'**
+  String get imsakiyaNeedsPlace;
+
+  /// No description provided for @imsakiyaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حساب الجدول لهذا المكان أو هذه السنة.'**
+  String get imsakiyaUnavailable;
+
+  /// No description provided for @imsakiyaShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة الصورة. حاول مرة أخرى.'**
+  String get imsakiyaShareFailed;
+
+  /// No description provided for @imsakiyaCurrentLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع الحالي'**
+  String get imsakiyaCurrentLocation;
+
+  /// No description provided for @bagPickerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا ستضع في شنطتك؟'**
+  String get bagPickerTitle;
+
+  /// No description provided for @bagPickerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من عادة إلى ثلاث عادات. كلما فعلتها امتلأت الشنطة.'**
+  String get bagPickerBody;
+
+  /// No description provided for @bagHabitWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد يومي من القرآن'**
+  String get bagHabitWird;
+
+  /// No description provided for @bagHabitWirdHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم عندما تنتهي من وردك'**
+  String get bagHabitWirdHint;
+
+  /// No description provided for @bagHabitPrayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلوات الخمس'**
+  String get bagHabitPrayers;
+
+  /// No description provided for @bagHabitPrayersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُسجَّل من صفحة الصلاة'**
+  String get bagHabitPrayersHint;
+
+  /// No description provided for @bagHabitAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح والمساء'**
+  String get bagHabitAdhkar;
+
+  /// No description provided for @bagHabitAdhkarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم عندما تنتهي منها'**
+  String get bagHabitAdhkarHint;
+
+  /// No description provided for @bagStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{هيا نبدأ · عادة واحدة} =2{هيا نبدأ · عادتان} few{هيا نبدأ · {count} عادات} many{هيا نبدأ · {count} عادة} other{هيا نبدأ · {count} عادة}}'**
+  String bagStart(int count);
+
+  /// No description provided for @bagSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حفظ · عادة واحدة} =2{حفظ · عادتان} few{حفظ · {count} عادات} many{حفظ · {count} عادة} other{حفظ · {count} عادة}}'**
+  String bagSave(int count);
+
+  /// No description provided for @bagFilled.
+  ///
+  /// In ar, this message translates to:
+  /// **'امتلأت الشنطة {percent}٪'**
+  String bagFilled(int percent);
+
+  /// No description provided for @bagDaysToRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقٍ يوم واحد على رمضان} =2{باقٍ يومان على رمضان} few{باقٍ {count} أيام على رمضان} many{باقٍ {count} يومًا على رمضان} other{باقٍ {count} يوم على رمضان}}'**
+  String bagDaysToRamadan(int count);
+
+  /// No description provided for @bagStreakLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'متتالية'**
+  String get bagStreakLabel;
+
+  /// No description provided for @bagToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get bagToday;
+
+  /// No description provided for @bagOneTapEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمسة واحدة لكل عادة'**
+  String get bagOneTapEach;
+
+  /// No description provided for @bagDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get bagDone;
+
+  /// No description provided for @bagTapWhenDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس عند الانتهاء'**
+  String get bagTapWhenDone;
+
+  /// No description provided for @bagPrayersSoFar.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من 5 حتى الآن'**
+  String bagPrayersSoFar(int count);
+
+  /// No description provided for @bagPrayersAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجّلت الصلوات الخمس'**
+  String get bagPrayersAll;
+
+  /// No description provided for @bagGentle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتك يوم؟ لا بأس. ما في الشنطة لا يضيع.'**
+  String get bagGentle;
+
+  /// No description provided for @bagEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير العادات'**
+  String get bagEdit;
+
+  /// No description provided for @bagSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. حاول مرة أخرى.'**
+  String get bagSaveFailed;
+
+  /// No description provided for @bagUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الشنطة الآن.'**
+  String get bagUnavailable;
+
+  /// No description provided for @hubSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما هنا اختياري، خذ ما يناسبك.'**
+  String get hubSubtitle;
+
+  /// No description provided for @hubDaysIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{رمضان بعد يوم واحد} =2{رمضان بعد يومين} few{رمضان بعد {count} أيام} many{رمضان بعد {count} يومًا} other{رمضان بعد {count} يوم}}'**
+  String hubDaysIn(int count);
+
+  /// No description provided for @hubChipActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get hubChipActive;
+
+  /// No description provided for @hubChipStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get hubChipStart;
+
+  /// No description provided for @hubChipReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزة'**
+  String get hubChipReady;
+
+  /// No description provided for @hubChipDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنجز'**
+  String get hubChipDone;
+
+  /// No description provided for @hubBagIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عادات صغيرة'**
+  String get hubBagIdle;
+
+  /// No description provided for @hubQadaIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أيام القضاء'**
+  String get hubQadaIdle;
+
+  /// No description provided for @homeBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد · تجهيزات رمضان'**
+  String get homeBadge;
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث عادات صغيرة من الآن، تصل رمضان وأنت مستعد.'**
+  String get homeTagline;
+
+  /// No description provided for @homeCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز شنطتك'**
+  String get homeCta;
+
+  /// No description provided for @khatmaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة'**
+  String get khatmaTitle;
+
+  /// No description provided for @khatmaStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ ختمة'**
+  String get khatmaStart;
+
+  /// No description provided for @khatmaStartHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد المدة، ونقسّم لك الورد على الأيام'**
+  String get khatmaStartHint;
+
+  /// No description provided for @khatmaNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة جديدة'**
+  String get khatmaNew;
+
+  /// No description provided for @khatmaList.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمات'**
+  String get khatmaList;
+
+  /// No description provided for @khatmaName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get khatmaName;
+
+  /// No description provided for @khatmaNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمًا للختمة'**
+  String get khatmaNameHint;
+
+  /// No description provided for @khatmaNameRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة رمضان'**
+  String get khatmaNameRamadan;
+
+  /// No description provided for @khatmaNameMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتي'**
+  String get khatmaNameMine;
+
+  /// No description provided for @khatmaNameFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة العائلة'**
+  String get khatmaNameFamily;
+
+  /// No description provided for @khatmaDailyWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك كل يوم'**
+  String get khatmaDailyWird;
+
+  /// No description provided for @khatmaPageUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, few{صفحات} other{صفحة}}'**
+  String khatmaPageUnit(int count);
+
+  /// No description provided for @khatmaPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} other{{count} صفحة}}'**
+  String khatmaPages(int count);
+
+  /// No description provided for @khatmaAboutJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{نحو جزء} =2{نحو جزأين} other{نحو {count} أجزاء}}'**
+  String khatmaAboutJuz(int count);
+
+  /// No description provided for @khatmaPlanRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get khatmaPlanRamadan;
+
+  /// No description provided for @khatmaPlanTwice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتان في رمضان'**
+  String get khatmaPlanTwice;
+
+  /// No description provided for @khatmaPlanOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة أخرى'**
+  String get khatmaPlanOther;
+
+  /// No description provided for @khatmaWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد'**
+  String get khatmaWhen;
+
+  /// No description provided for @khatmaStarts.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ'**
+  String get khatmaStarts;
+
+  /// No description provided for @khatmaEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي'**
+  String get khatmaEnds;
+
+  /// No description provided for @khatmaDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String khatmaDays(int count);
+
+  /// No description provided for @khatmaInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{آخر يوم} =1{بعد يوم} =2{بعد يومين} few{بعد {count} أيام} many{بعد {count} يومًا} other{بعد {count} يوم}}'**
+  String khatmaInDays(int count);
+
+  /// No description provided for @khatmaFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get khatmaFrom;
+
+  /// No description provided for @khatmaFromStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الفاتحة'**
+  String get khatmaFromStart;
+
+  /// No description provided for @khatmaFromLast.
+  ///
+  /// In ar, this message translates to:
+  /// **'من آخر قراءة'**
+  String get khatmaFromLast;
+
+  /// No description provided for @khatmaPageAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص {page}'**
+  String khatmaPageAt(int page);
+
+  /// No description provided for @khatmaByPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسّم الورد على الصلوات'**
+  String get khatmaByPrayer;
+
+  /// No description provided for @khatmaAfterPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} بعد كل صلاة'**
+  String khatmaAfterPrayer(String pages);
+
+  /// No description provided for @khatmaToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get khatmaToday;
+
+  /// No description provided for @khatmaReadOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{read} من {total}'**
+  String khatmaReadOf(int read, int total);
+
+  /// No description provided for @khatmaJuzOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من 30 جزءًا'**
+  String khatmaJuzOf(int count);
+
+  /// No description provided for @khatmaContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع القراءة · ص {page}'**
+  String khatmaContinue(int page);
+
+  /// No description provided for @khatmaContinueShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع القراءة'**
+  String get khatmaContinueShort;
+
+  /// No description provided for @khatmaStartsWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ {when}'**
+  String khatmaStartsWhen(String when);
+
+  /// No description provided for @khatmaWirdDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت ورد اليوم'**
+  String get khatmaWirdDone;
+
+  /// No description provided for @khatmaOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمات أخرى'**
+  String get khatmaOthers;
+
+  /// No description provided for @khatmaOngoing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارية'**
+  String get khatmaOngoing;
+
+  /// No description provided for @khatmaCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get khatmaCompleted;
+
+  /// No description provided for @khatmaActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشطة'**
+  String get khatmaActive;
+
+  /// No description provided for @khatmaListFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشطة هي التي تظهر في الرئيسية. يمكنك متابعة 5 ختمات في وقت واحد.'**
+  String get khatmaListFooter;
+
+  /// No description provided for @khatmaNoneCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تكتمل ختمة بعد'**
+  String get khatmaNoneCompleted;
+
+  /// No description provided for @khatmaMakeActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعلها النشطة'**
+  String get khatmaMakeActive;
+
+  /// No description provided for @khatmaOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الختمة'**
+  String get khatmaOptions;
+
+  /// No description provided for @khatmaRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الاسم'**
+  String get khatmaRename;
+
+  /// No description provided for @khatmaChangeEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الموعد'**
+  String get khatmaChangeEnd;
+
+  /// No description provided for @khatmaReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى صفحة…'**
+  String get khatmaReached;
+
+  /// No description provided for @khatmaReachedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الصفحات حتى هذه الصفحة تُحسب مقروءة'**
+  String get khatmaReachedHint;
+
+  /// No description provided for @khatmaPageRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقمًا من 1 إلى 604'**
+  String get khatmaPageRange;
+
+  /// No description provided for @khatmaDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الختمة'**
+  String get khatmaDelete;
+
+  /// No description provided for @khatmaDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف «{name}»؟'**
+  String khatmaDeleteTitle(String name);
+
+  /// No description provided for @khatmaDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف تقدّمك فيها، ولا يمكن التراجع عنه.'**
+  String get khatmaDeleteBody;
+
+  /// No description provided for @khatmaSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get khatmaSave;
+
+  /// No description provided for @khatmaMissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فاتك يوم واحد} =2{فاتك يومان} few{فاتك {count} أيام} many{فاتك {count} يومًا} other{فاتك {count} يوم}}'**
+  String khatmaMissed(int count);
+
+  /// No description provided for @khatmaOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى الموعد وما زالت هناك صفحات'**
+  String get khatmaOverdue;
+
+  /// No description provided for @khatmaAdjustTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل نضبط الورد؟'**
+  String get khatmaAdjustTitle;
+
+  /// No description provided for @khatmaAdjustBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا بأس، اختر ما يناسبك.'**
+  String get khatmaAdjustBody;
+
+  /// No description provided for @khatmaSpread.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّع الباقي على الأيام'**
+  String get khatmaSpread;
+
+  /// No description provided for @khatmaSpreadHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} في اليوم · الموعد نفسه'**
+  String khatmaSpreadHint(String pages);
+
+  /// No description provided for @khatmaExtend.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مدّ الموعد يومًا} =2{مدّ الموعد يومين} few{مدّ الموعد {count} أيام} many{مدّ الموعد {count} يومًا} other{مدّ الموعد {count} يوم}}'**
+  String khatmaExtend(int count);
+
+  /// No description provided for @khatmaExtendHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} في اليوم'**
+  String khatmaExtendHint(String pages);
+
+  /// No description provided for @khatmaDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت الختمة'**
+  String get khatmaDone;
+
+  /// No description provided for @khatmaTook.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {days}'**
+  String khatmaTook(String days);
+
+  /// No description provided for @khatmaBackHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع إلى الرئيسية'**
+  String get khatmaBackHome;
+
+  /// No description provided for @khatmaLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك متابعة 5 ختمات في وقت واحد. أكمل واحدة أو احذفها أولًا.'**
+  String get khatmaLimit;
+
+  /// No description provided for @khatmaSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ. حاول مرة أخرى.'**
+  String get khatmaSaveFailed;
+
+  /// No description provided for @khatmaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح ختماتك الآن.'**
+  String get khatmaUnavailable;
+
+  /// No description provided for @khatmaWeekLetters.
+  ///
+  /// In ar, this message translates to:
+  /// **'س,ح,ن,ث,ر,خ,ج'**
+  String get khatmaWeekLetters;
+
+  /// No description provided for @khatmaLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بقيت صفحة واحدة} =2{بقيت صفحتان} few{بقيت {count} صفحات} other{بقيت {count} صفحة}}'**
+  String khatmaLeft(int count);
+
+  /// No description provided for @khatmaYourPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك عند ص {page}'**
+  String khatmaYourPlace(int page);
+
+  /// No description provided for @khatmaReachedHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى هنا في ختمتي'**
+  String get khatmaReachedHere;
+
+  /// No description provided for @khatmaGoToPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذهب إلى ص {page}'**
+  String khatmaGoToPlace(int page);
+
+  /// No description provided for @khatmaFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة بلا أزرار'**
+  String get khatmaFocus;
+
+  /// No description provided for @khatmaShowBar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر الأزرار'**
+  String get khatmaShowBar;
+
+  /// No description provided for @khatmaOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get khatmaOk;
+
+  /// No description provided for @khatmaAnas.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن ثابت قال: كَانَ أَنَسٌ إِذَا خَتَمَ الْقُرْآنَ جَمَعَ وَلَدَهُ وَأَهْلَ بَيْتِهِ فَدَعَا لَهُمْ'**
+  String get khatmaAnas;
+
+  /// No description provided for @khatmaAnasSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواه الدارمي (3517) موقوفًا على أنس بن مالك رضي الله عنه، وصححه ابن حجر.'**
+  String get khatmaAnasSource;
+
+  /// No description provided for @khatmaJumpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى ص {page}؟'**
+  String khatmaJumpTitle(int page);
+
+  /// No description provided for @khatmaJumpBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُضاف {pages} إلى ما قرأته اليوم.'**
+  String khatmaJumpBody(String pages);
+
+  /// No description provided for @khatmaJumpEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'وبها تكتمل الختمة، ولا يمكن التراجع عن ذلك.'**
+  String get khatmaJumpEnds;
+
+  /// No description provided for @khatmaJumpYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أضفها'**
+  String get khatmaJumpYes;
+
+  /// No description provided for @khatmaGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع'**
+  String get khatmaGo;
 }
 
 class _AppLocalizationsDelegate

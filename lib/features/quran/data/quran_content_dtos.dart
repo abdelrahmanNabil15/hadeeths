@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:mynewapp/core/json/json_helpers.dart';
 import 'package:mynewapp/features/quran/domain/qiraat.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 String? _asNullableString(Object? value) =>
     value == null ? null : asString(value);
@@ -112,6 +115,55 @@ List<ReciterDto> recitersFromJson(Object? data) {
   ];
 }
 
+/// Parses `{"data": {"surah": 112, "ayahs": [[1, 0, 2028], ...]}}`
+/// (`/recitations/:code/surahs/:n/ayah-timings`): where each verse is in [recording], by verse key.
+/// The entries are in the order they are heard; 0 is what comes before the first verse. A verse
+/// said again right away is one piece; one gone back to later is heard the longest time it was
+/// said. A piece goes on until the next begins, so the pause after it is heard too.
+Map<String, Uri> suraRecitationFromJson(Object? data, Uri recording) {
+  const longestPause = 1000;
+  // The first sound of a word can come a little before the time given for it.
+  const lead = 150;
+  final answer = asMap(asMap(data, 'verse times')['data'], 'data');
+  final sura = asInt(answer['surah'], 0);
+  final runs = <({int verse, int from, int to})>[];
+  for (final entry in asList(answer['ayahs'], 'ayahs')) {
+    final times = asList(entry, 'verse');
+    if (times.length < 3) throw const FormatException('a verse with no times');
+    final verse = asInt(times[0], -1);
+    final from = asInt(times[1], -1);
+    final to = asInt(times[2], -1);
+    if (verse < 0 || from < 0 || to <= from) {
+      throw FormatException('no time for $sura:$verse');
+    }
+    if (runs.lastOrNull case final last? when last.verse == verse) {
+      runs.last = (verse: verse, from: last.from, to: math.max(last.to, to));
+    } else {
+      runs.add((verse: verse, from: from, to: to));
+    }
+  }
+  if (runs.isEmpty) throw const FormatException('a recitation with no times');
+
+  int start(int i) {
+    final before = i == 0 ? 0 : runs[i - 1].to;
+    final pause = math.max(0, runs[i].from - before);
+    return runs[i].from - math.min(lead, pause ~/ 2);
+  }
+
+  final longest = <int, int>{};
+  final pieces = <String, Uri>{};
+  for (final (i, run) in runs.indexed) {
+    final length = run.to - run.from;
+    if (run.verse == 0 || length <= (longest[run.verse] ?? 0)) continue;
+    longest[run.verse] = length;
+    final to = i + 1 < runs.length
+        ? math.min(math.max(run.to, start(i + 1)), run.to + longestPause)
+        : run.to;
+    pieces['$sura:${run.verse}'] = AudioPiece(recording, start(i), to).address;
+  }
+  return pieces;
+}
+
 // --- Per-ayah content ---
 
 /// Parses `{"translations": [{"text": ...}], "pagination": {...}}`
@@ -136,6 +188,27 @@ String tafsirTextFromJson(Object? data) {
   return asString(tafsir['text']);
 }
 
+/// Parses `{"data": {"surah": 112, "words": [[1, 1, 8810, 9548, 1], ...]}}`
+/// (`/recitations/:code/surahs/:n/word-timings`): from when to when each word is heard, by verse and
+/// word, both from 1. Of a word said again, the longest time.
+Map<(int, int), (int, int)> wordTimesFromJson(Object? data) {
+  final answer = asMap(asMap(data, 'word times')['data'], 'data');
+  final words = <(int, int), (int, int)>{};
+  for (final entry in asList(answer['words'], 'words')) {
+    final times = [for (final n in asList(entry, 'word')) asInt(n, -1)];
+    if (times.length < 4 || times[2] < 0 || times[3] <= times[2]) {
+      throw const FormatException('a word with no times');
+    }
+    final [verse, word, from, to, ...] = times;
+    final other = words[(verse, word)];
+    if (other == null || other.$2 - other.$1 < to - from) {
+      words[(verse, word)] = (from, to);
+    }
+  }
+  if (words.isEmpty) throw const FormatException('a recitation with no times');
+  return words;
+}
+
 /// The Content API's audio CDN, for `recitationAudioUrlFromJson`'s plain-relative-path case
 /// (confirmed live, 2026-10-22: `GET /recitations/:id/ayah/:verseKey` on the deployed proxy
 /// returned `"url": "Minshawi/Murattal/mp3/001002.mp3"`, no scheme and no leading `//` -- not the
@@ -155,7 +228,28 @@ Uri recitationAudioUrlFromJson(Object? data) {
   if (list.isEmpty) {
     throw const FormatException('recitation response had no audio files');
   }
-  final url = asString(asMap(list.first, 'audio file')['url']);
+  return _audioUrl(asString(asMap(list.first, 'audio file')['url']));
+}
+
+/// One page of `/recitations/:id/by_chapter/:sura`: each verse's recording by its key, and the
+/// number of the page after it.
+(Map<String, Uri>, int?) recitationChapterFromJson(Object? data) {
+  final map = asMap(data, 'recitation');
+  final files = asList(map['audio_files'], 'audio_files');
+  final pagination = map['pagination'];
+  final next = pagination is Map ? pagination['next_page'] : null;
+  return (
+    {
+      for (final file in files)
+        asString(asMap(file, 'audio file')['verse_key']): _audioUrl(
+          asString(asMap(file, 'audio file')['url']),
+        ),
+    },
+    next is int ? next : null,
+  );
+}
+
+Uri _audioUrl(String url) {
   final normalized = switch (url) {
     _ when url.startsWith('//') => 'https:$url',
     _ when url.startsWith('http://') || url.startsWith('https://') => url,

@@ -40,6 +40,8 @@ void main() {
         colors.warningContainer,
       ),
       'text on sage': (colors.onSage, colors.sage),
+      'another word, in the text': (colors.otherWord, colors.readingSurface),
+      'another sound, in the text': (colors.otherSound, colors.readingSurface),
       'title on the hero': (colors.onHero, colors.hero),
       'muted text on the hero': (colors.onHeroMuted, colors.hero),
     };

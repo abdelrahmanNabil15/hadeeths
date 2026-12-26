@@ -10,6 +10,7 @@ import 'package:mynewapp/app/app.dart';
 import 'package:mynewapp/app/app_dependencies.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/prayer_wiring.dart';
+import 'package:mynewapp/app/qada_reminders.dart';
 import 'package:mynewapp/app/quran_wiring.dart';
 import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/app/review_wiring.dart';
@@ -19,6 +20,7 @@ import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/licences.dart';
 import 'package:mynewapp/core/logging/app_bloc_observer.dart';
 import 'package:mynewapp/core/platform/app_version_source.dart';
+import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/core/platform/review_gateway.dart';
 import 'package:mynewapp/features/app_review/data/prefs_review_store.dart';
@@ -83,8 +85,8 @@ Future<void> main() async {
 
   final preferences = await SharedPreferences.getInstance();
   final features = FeatureFlags.fromEnvironment();
-  // The Android home-screen widget shows the next prayer; it is offered only with the prayer section.
-  final homeWidget = Platform.isAndroid
+  // The home-screen widget shows the next prayer; it is offered only with the prayer section.
+  final homeWidget = Platform.isAndroid || Platform.isIOS
       ? MethodChannelHomeWidgetBridge()
       : null;
   if (homeWidget != null) {
@@ -97,9 +99,14 @@ Future<void> main() async {
     preferences: preferences,
     loadAppSettings: () => dependencies.settings.load(),
     homeWidget: features.prayer ? homeWidget : null,
+    ramadanMode: features.ramadanMode,
     // Android can use a downloaded recording as the reminder's sound; iOS cannot, but can still
     // download one and play it in the app (see docs/ADHAN_SOUNDS.md).
     adhanSounds: features.adhanSounds && (Platform.isAndroid || Platform.isIOS),
+    // The weekly make-up fasts reminder is planned with the prayer reminders, by the same service.
+    qadaReminderWanted: features.ramadanPrep
+        ? qadaReminderWantedFor(preferences: preferences, userData: userData)
+        : null,
   );
   // Asking for a rating (Android and iOS only). It leaves a due prayer and a download alone.
   final review = features.inAppReview && (Platform.isAndroid || Platform.isIOS)
@@ -126,7 +133,12 @@ Future<void> main() async {
     features: features,
     quran: buildQuranSource(),
     quranLines: buildMushafLinesSource(),
+    quranRiwayat: buildRiwayaSource(),
     quranFonts: buildQcfFonts(support),
+    recitations: buildRecitationLibrary(
+      support,
+      const MethodChannelDeviceStorage(),
+    ),
   );
   // Saved language, theme and the offline setting are known before the first frame.
   final settings = await dependencies.settings.load();

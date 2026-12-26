@@ -22,6 +22,10 @@ class FeatureFlags {
     this.quranTranslationSearch = false,
     this.quranAudio = false,
     this.quranQiraat = false,
+    this.quranRiwayat = false,
+    this.khatma = false,
+    this.ramadanMode = false,
+    this.ramadanPrep = false,
   });
 
   /// Everything on (previews and tests).
@@ -37,10 +41,14 @@ class FeatureFlags {
       quranTafsir = true,
       quranTranslationSearch = true,
       quranAudio = true,
-      quranQiraat = true;
+      quranQiraat = true,
+      quranRiwayat = true,
+      khatma = true,
+      ramadanMode = true,
+      ramadanPrep = true;
 
   /// What the App Store build ships: everything except the qira'at comparison, whose proxy
-  /// route answers 502 in production. Turn it on here once that route works.
+  /// route answers 502 in production (turn it on here once that route works), and the other readings.
   const FeatureFlags.store()
     : quran = true,
       prayer = true,
@@ -53,7 +61,11 @@ class FeatureFlags {
       quranTafsir = true,
       quranTranslationSearch = true,
       quranAudio = true,
-      quranQiraat = false;
+      quranQiraat = false,
+      quranRiwayat = false,
+      khatma = true,
+      ramadanMode = true,
+      ramadanPrep = true;
 
   /// Every iOS and Android release build gets [FeatureFlags.store], however it was started (Flutter,
   /// an Xcode archive or the release workflow). Debug and profile builds have everything off unless
@@ -117,6 +129,20 @@ class FeatureFlags {
   /// not offering the action, since whether a verse has variations is itself not obvious to a
   /// reader. Off until reviewed on a device.
   final bool quranQiraat;
+
+  /// Reading the Quran in Warsh or Qalun. Off in `store` until a scholar has reviewed them.
+  final bool quranRiwayat;
+
+  /// Khatma (completion plan) with its daily wird. Its iOS widget is in the bundle whatever this says
+  /// (`docs/RELEASE.md`).
+  final bool khatma;
+
+  /// Ramadan mode on Home and the Ramadan decor, switched on automatically from the Hijri date.
+  final bool ramadanMode;
+
+  /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. On Home and under More all
+  /// year, not only before Ramadan.
+  final bool ramadanPrep;
 
   /// The bottom navigation appears once there is more than the hadith home to switch to.
   bool get usesShell => quran || prayer;

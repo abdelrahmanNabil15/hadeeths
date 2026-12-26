@@ -16,8 +16,14 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const ayahMarkerStyleKey = 'settings.ayahMarkerStyle';
   static const mushafLayoutStyleKey = 'settings.mushafLayoutStyle';
   static const surahHeaderStyleKey = 'settings.surahHeaderStyle';
-  static const pageFrameStyleKey = 'settings.pageFrameStyle';
+  static const verseCardDesignKey = 'settings.verseCardDesign';
+  static const verseCardStoryKey = 'settings.verseCardStory';
+  static const quranFullPageKey = 'settings.quranFullPage';
+  static const ramadanLightsKey = 'settings.ramadanLights';
   static const quranReadingModeKey = 'settings.quranReadingMode';
+  static const quranRiwayaKey = 'settings.quranRiwaya';
+  static const quranRiwayaColoursKey = 'settings.quranRiwayaColours';
+  static const quranRiwayaTipSeenKey = 'settings.quranRiwayaTipSeen';
   static const quranTranslationEditionIdKey =
       'settings.quranTranslationEditionId';
   static const quranTranslationEditionNameKey =
@@ -25,6 +31,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const quranTafsirEditionIdKey = 'settings.quranTafsirEditionId';
   static const quranTafsirEditionNameKey = 'settings.quranTafsirEditionName';
   static const quranReciterIdKey = 'settings.quranReciterId';
+  static String riwayaReciterKey(QuranRiwaya riwaya) =>
+      '$quranReciterIdKey.${riwaya.name}';
   static const quranReciterNameKey = 'settings.quranReciterName';
 
   @override
@@ -71,18 +79,31 @@ class SettingsRepositoryImpl implements SettingsRepository {
             _read(() => _prefs.getString(surahHeaderStyleKey)),
           ) ??
           SurahHeaderStyle.madinah,
-      pageFrameStyle:
+      quranFullPage: _read(() => _prefs.getBool(quranFullPageKey)) ?? false,
+      ramadanLights: _read(() => _prefs.getBool(ramadanLightsKey)) ?? true,
+      verseCardDesign:
           _enumByName(
-            PageFrameStyle.values,
-            _read(() => _prefs.getString(pageFrameStyleKey)),
+            VerseCardDesign.values,
+            _read(() => _prefs.getString(verseCardDesignKey)),
           ) ??
-          PageFrameStyle.madinah,
+          VerseCardDesign.mushaf,
+      verseCardStory: _read(() => _prefs.getBool(verseCardStoryKey)) ?? true,
       quranReadingMode:
           _enumByName(
             QuranReadingMode.values,
             _read(() => _prefs.getString(quranReadingModeKey)),
           ) ??
           QuranReadingMode.mushaf,
+      quranRiwayaColours:
+          _read(() => _prefs.getBool(quranRiwayaColoursKey)) ?? true,
+      quranRiwayaTipSeen:
+          _read(() => _prefs.getBool(quranRiwayaTipSeenKey)) ?? false,
+      quranRiwaya:
+          _enumByName(
+            QuranRiwaya.values,
+            _read(() => _prefs.getString(quranRiwayaKey)),
+          ) ??
+          QuranRiwaya.hafs,
       quranTranslationEditionId: _read(
         () => _prefs.getInt(quranTranslationEditionIdKey),
       ),
@@ -95,6 +116,11 @@ class SettingsRepositoryImpl implements SettingsRepository {
       ),
       quranReciterId: _read(() => _prefs.getInt(quranReciterIdKey)),
       quranReciterName: _read(() => _prefs.getString(quranReciterNameKey)),
+      quranRiwayaReciters: {
+        for (final riwaya in QuranRiwaya.values)
+          if (riwaya != QuranRiwaya.hafs)
+            riwaya: ?_read(() => _prefs.getInt(riwayaReciterKey(riwaya))),
+      },
     );
   }
 
@@ -111,8 +137,14 @@ class SettingsRepositoryImpl implements SettingsRepository {
       settings.mushafLayoutStyle.name,
     );
     await _prefs.setString(surahHeaderStyleKey, settings.surahHeaderStyle.name);
-    await _prefs.setString(pageFrameStyleKey, settings.pageFrameStyle.name);
+    await _prefs.setBool(quranFullPageKey, settings.quranFullPage);
+    await _prefs.setBool(ramadanLightsKey, settings.ramadanLights);
+    await _prefs.setString(verseCardDesignKey, settings.verseCardDesign.name);
+    await _prefs.setBool(verseCardStoryKey, settings.verseCardStory);
     await _prefs.setString(quranReadingModeKey, settings.quranReadingMode.name);
+    await _prefs.setString(quranRiwayaKey, settings.quranRiwaya.name);
+    await _prefs.setBool(quranRiwayaColoursKey, settings.quranRiwayaColours);
+    await _prefs.setBool(quranRiwayaTipSeenKey, settings.quranRiwayaTipSeen);
     final editionId = settings.quranTranslationEditionId;
     if (editionId == null) {
       await _prefs.remove(quranTranslationEditionIdKey);
@@ -145,6 +177,15 @@ class SettingsRepositoryImpl implements SettingsRepository {
         quranReciterNameKey,
         settings.quranReciterName ?? '',
       );
+    }
+    for (final riwaya in QuranRiwaya.values) {
+      if (riwaya == QuranRiwaya.hafs) continue;
+      final chosen = settings.quranRiwayaReciters[riwaya];
+      if (chosen == null) {
+        await _prefs.remove(riwayaReciterKey(riwaya));
+      } else {
+        await _prefs.setInt(riwayaReciterKey(riwaya), chosen);
+      }
     }
   }
 

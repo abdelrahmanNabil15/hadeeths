@@ -23,13 +23,14 @@
 			</array>
 		</dict>
 		<!-- Settings and prayer choices are stored with shared_preferences (UserDefaults), read
-		     only by this app. -->
+		     only by this app; what the widgets show is in the app group they share with it. -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>

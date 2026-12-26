@@ -7,6 +7,7 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
@@ -121,7 +122,7 @@ class _AdhkarSessionPageState extends State<AdhkarSessionPage> {
                 child: IconButton(
                   tooltip: l10n.adhkarRestart,
                   onPressed: state.said[_category] == null ? null : _restart,
-                  icon: const Icon(Icons.restart_alt_rounded),
+                  icon: const AppIcon(Icons.restart_alt_rounded),
                 ),
               ),
             ],
@@ -193,7 +194,7 @@ class _AdhkarSessionPageState extends State<AdhkarSessionPage> {
                               onPressed: _index == 0
                                   ? null
                                   : () => _goTo(_index - 1),
-                              icon: const Icon(Icons.chevron_left_rounded),
+                              icon: const AppIcon(Icons.chevron_left_rounded),
                             ),
                             const SizedBox(width: AppSpacing.xl),
                             _CountButton(
@@ -208,7 +209,7 @@ class _AdhkarSessionPageState extends State<AdhkarSessionPage> {
                               onPressed: _index >= total - 1
                                   ? null
                                   : () => _goTo(_index + 1),
-                              icon: const Icon(Icons.chevron_right_rounded),
+                              icon: const AppIcon(Icons.chevron_right_rounded),
                             ),
                           ],
                         ),
@@ -467,7 +468,7 @@ class _DhikrCardState extends State<_DhikrCard> {
                               child: TextButton.icon(
                                 onPressed: () =>
                                     setState(() => _virtueOpen = !_virtueOpen),
-                                icon: Icon(
+                                icon: AppIcon(
                                   _virtueOpen
                                       ? Icons.expand_less_rounded
                                       : Icons.auto_awesome_outlined,
@@ -532,7 +533,7 @@ class _DhikrCardState extends State<_DhikrCard> {
                         shape: BoxShape.circle,
                         color: accent,
                       ),
-                      child: Icon(
+                      child: AppIcon(
                         Icons.check_rounded,
                         size: AppSizes.iconSmall,
                         color: scheme.surface,
@@ -580,7 +581,7 @@ class _Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: color),
+          AppIcon(icon, size: 16, color: color),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(
@@ -705,7 +706,7 @@ class _CountButton extends StatelessWidget {
                       child: AnimatedSwitcher(
                         duration: context.motion(AppMotion.short),
                         child: done
-                            ? Icon(
+                            ? AppIcon(
                                 Icons.check_rounded,
                                 key: const ValueKey('done'),
                                 size: 44,
@@ -847,7 +848,7 @@ class _Completion extends StatelessWidget {
                               width: 2,
                             ),
                           ),
-                          child: Icon(
+                          child: AppIcon(
                             Icons.check_rounded,
                             size: 48,
                             color: accent,
@@ -876,7 +877,7 @@ class _Completion extends StatelessWidget {
                         width: double.infinity,
                         child: TextButton.icon(
                           onPressed: onRestart,
-                          icon: const Icon(Icons.restart_alt_rounded),
+                          icon: const AppIcon(Icons.restart_alt_rounded),
                           label: Text(l10n.adhkarRestart),
                         ),
                       ),

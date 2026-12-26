@@ -8,6 +8,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -82,7 +83,7 @@ class _TargetMenu extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
       child: PopupMenuButton<int>(
         tooltip: l10n.tasbeehTargetHeading,
-        icon: const Icon(Icons.flag_outlined),
+        icon: const AppIcon(Icons.flag_outlined),
         onSelected: (value) => cubit.setTarget(value == _none ? null : value),
         itemBuilder: (context) => [
           for (final (value, label) in [
@@ -285,7 +286,7 @@ class _CounterState extends State<_Counter> {
                       IconButton.filledTonal(
                         tooltip: l10n.tasbeehUndo,
                         onPressed: empty ? null : cubit.undo,
-                        icon: const Icon(Icons.undo_rounded),
+                        icon: const AppIcon(Icons.undo_rounded),
                       ),
                       const SizedBox(width: AppSpacing.lg),
                       IconButton.filledTonal(
@@ -293,7 +294,7 @@ class _CounterState extends State<_Counter> {
                         onPressed: empty
                             ? null
                             : () => _confirmReset(context, cubit),
-                        icon: const Icon(Icons.restart_alt_rounded),
+                        icon: const AppIcon(Icons.restart_alt_rounded),
                       ),
                     ],
                   ),
@@ -444,7 +445,7 @@ class _RoundPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (reached) ...[
-            Icon(
+            AppIcon(
               Icons.check_circle,
               size: AppSizes.iconSmall,
               color: foreground,

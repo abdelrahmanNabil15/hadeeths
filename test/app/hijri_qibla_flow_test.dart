@@ -133,6 +133,9 @@ void main() {
         expect(find.text('الجنوب الشرقي'), findsOneWidget);
         expect(find.textContaining('٠٠٠'), findsNothing);
         expect(find.textContaining('كم إلى الكعبة'), findsOneWidget);
+        await tester.ensureVisible(find.text('تفاصيل الاتجاه والبوصلة'));
+        await tester.tap(find.text('تفاصيل الاتجاه والبوصلة'));
+        await tester.pumpAndSettle();
         expect(find.textContaining('الشمال الحقيقي'), findsWidgets);
         expect(find.textContaining('الشمال المغناطيسي'), findsOneWidget);
       },
@@ -148,6 +151,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('136°'), findsOneWidget);
       expect(find.text('South-east'), findsOneWidget);
+      final details = find.text('About the direction and the compass');
+      await tester.ensureVisible(details);
+      await tester.tap(details);
+      await tester.pumpAndSettle();
       expect(find.textContaining('magnetic north'), findsOneWidget);
     });
 

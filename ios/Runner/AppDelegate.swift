@@ -1,3 +1,5 @@
+import CoreMotion
+import Network
 import UIKit
 import Flutter
 import UserNotifications
@@ -7,6 +9,38 @@ import UserNotifications
   /// Tells Dart to play the full adhan in the app (see `FullAdhanCoordinator` and
   /// `docs/ADHAN_SOUNDS.md`).
   private var fullAdhanChannel: FlutterMethodChannel?
+  private var homeWidget: HomeWidgetChannel?
+
+  /// Whether the connection in use is paid for by the megabyte, or in Low Data Mode.
+  private static func isMetered(_ answer: @escaping (Bool) -> Void) {
+    let monitor = NWPathMonitor()
+    monitor.pathUpdateHandler = { path in
+      // One answer is enough; the monitor is held until then.
+      monitor.pathUpdateHandler = nil
+      monitor.cancel()
+      let metered = path.isExpensive || path.isConstrained
+      DispatchQueue.main.async { answer(metered) }
+    }
+    monitor.start(queue: DispatchQueue(label: "hadeeths.device.path"))
+  }
+
+  /// A folder left out of iCloud backups, for files that can be downloaded again.
+  private static func unbackedFolder() -> String? {
+    let files = FileManager.default
+    guard
+      var folder = files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+        .appendingPathComponent("unbacked", isDirectory: true)
+    else { return nil }
+    do {
+      try files.createDirectory(at: folder, withIntermediateDirectories: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try folder.setResourceValues(values)
+      return folder.path
+    } catch {
+      return nil
+    }
+  }
 
   override func application(
     _ application: UIApplication,
@@ -30,7 +64,21 @@ import UserNotifications
             result(nil)
           }
         }
+      FlutterMethodChannel(name: "hadeeths/device", binaryMessenger: controller.binaryMessenger)
+        .setMethodCallHandler { call, result in
+          switch call.method {
+          case "metered":
+            AppDelegate.isMetered { metered in result(metered) }
+          case "unbackedFolder":
+            result(AppDelegate.unbackedFolder())
+          default:
+            result(FlutterMethodNotImplemented)
+          }
+        }
+      FlutterEventChannel(name: "hadeeths/compass", binaryMessenger: controller.binaryMessenger)
+        .setStreamHandler(CompassStreamHandler())
       AdhanNotificationSounds.register(with: controller.binaryMessenger)
+      homeWidget = HomeWidgetChannel(messenger: controller.binaryMessenger)
       fullAdhanChannel = FlutterMethodChannel(
         name: "hadeeths/full_adhan", binaryMessenger: controller.binaryMessenger)
     }
@@ -38,6 +86,14 @@ import UserNotifications
     // reminder's sound (see userNotificationCenter below).
     UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// A tap on a home-screen widget; any other address goes on to the plugins.
+  override func application(
+    _ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    if homeWidget?.open(url) == true { return true }
+    return super.application(app, open: url, options: options)
   }
 
   // MARK: - UNUserNotificationCenterDelegate
@@ -96,5 +152,51 @@ private struct PrayerNotificationInfo {
     }
     adhanId = json["adhan"] as? String
     fullAdhan = json["full"] as? Bool ?? false
+  }
+}
+
+/// The compass readings for the Qibla screen: gravity, and the magnetic field with the phone's own
+/// magnetism already removed by iOS. The raw magnetometer (what `sensors_plus` reads) includes that
+/// magnetism, which on an iPhone is many times stronger than the Earth's field.
+///
+/// Each event is `[ax, ay, az, mx, my, mz]` in m/s² and microtesla. The field is all zeros until
+/// iOS has calibrated it. Runs only while Dart listens; needs no permission.
+private final class CompassStreamHandler: NSObject, FlutterStreamHandler {
+  private let motion = CMMotionManager()
+
+  func onListen(
+    withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink
+  ) -> FlutterError? {
+    let frame = CMAttitudeReferenceFrame.xMagneticNorthZVertical
+    guard motion.isDeviceMotionAvailable,
+      CMMotionManager.availableAttitudeReferenceFrames().contains(frame)
+    else {
+      return FlutterError(code: "NO_SENSOR", message: "No compass on this device", details: nil)
+    }
+    motion.deviceMotionUpdateInterval = 1.0 / 30.0
+    // Lets iOS show its own calibration screen when it needs the phone moved.
+    motion.showsDeviceMovementDisplay = true
+    motion.startDeviceMotionUpdates(using: frame, to: .main) { data, error in
+      if let error = error {
+        events(
+          FlutterError(code: "UNAVAILABLE", message: error.localizedDescription, details: nil))
+        return
+      }
+      guard let data = data else { return }
+      let up = data.gravity
+      let field = data.magneticField
+      let known = field.accuracy != .uncalibrated
+      // iOS gives gravity pointing down; Dart expects "up", as an accelerometer at rest reports.
+      events([
+        -up.x * 9.81, -up.y * 9.81, -up.z * 9.81,
+        known ? field.field.x : 0.0, known ? field.field.y : 0.0, known ? field.field.z : 0.0,
+      ])
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    motion.stopDeviceMotionUpdates()
+    return nil
   }
 }

@@ -5,6 +5,9 @@ import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
+import 'package:mynewapp/features/quran/domain/word_difference.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 String _verseKey(VerseRef verse) => '${verse.sura}:${verse.verse}';
 
@@ -61,6 +64,36 @@ class QuranContentRepositoryImpl implements QuranContentRepository {
     () => _remote.fetchRecitationAudioUrl(
       reciterId: reciterId,
       verseKey: _verseKey(verse),
+    ),
+  );
+
+  @override
+  Future<Result<Map<VerseRef, Uri>>> suraAudioUrls({
+    required int reciterId,
+    required int sura,
+  }) => Result.guard(() async {
+    final urls = await _remote.fetchSuraAudioUrls(
+      reciterId: reciterId,
+      sura: sura,
+    );
+    return {
+      for (final MapEntry(:key, :value) in urls.entries)
+        if (int.tryParse(key.split(':').last) case final verse?)
+          VerseRef(sura, verse): value,
+    };
+  });
+
+  @override
+  Future<Result<Uri>> wordAudioUrl({
+    required QuranRiwaya riwaya,
+    required VerseRef verse,
+    required WordSpan words,
+  }) => Result.guard(
+    () => _remote.fetchWordAudioUrl(
+      code: SuraRecitations.sameVoice(riwaya).$2,
+      sura: verse.sura,
+      verse: verse.verse,
+      words: words,
     ),
   );
 

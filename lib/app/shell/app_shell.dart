@@ -9,6 +9,7 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
 import 'package:mynewapp/core/widgets/hides_bar_on_scroll.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
@@ -22,6 +23,7 @@ import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/presentation/pages/quran_page.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
@@ -47,9 +49,14 @@ class AppShell extends StatefulWidget {
     this.adhkar,
     this.favorites,
     this.onDeleteAll,
+    this.ramadanHubPage,
+    this.ramadanEntry,
+    this.greetingPage,
+    this.khatmaEntry,
     this.tabRequests,
     this.quran,
     this.quranLines,
+    this.quranRiwayat,
     this.quranUserData,
     this.quranContent,
     this.quranAudioPlayerFactory,
@@ -77,6 +84,19 @@ class AppShell extends StatefulWidget {
   /// Deletes everything the app keeps about the user.
   final Future<bool> Function()? onDeleteAll;
 
+  /// The Ramadan preparation hub, when the preparation set is on: "More" lists it.
+  final WidgetBuilder? ramadanHubPage;
+
+  /// The preparation entry on Home (card and row), when the preparation set is on.
+  final Widget? ramadanEntry;
+
+  /// The greeting cards; null when they are not offered.
+  final WidgetBuilder? greetingPage;
+
+  /// Builds the khatma's card for Home, given how to open the mushaf at a verse (null while the
+  /// Quran section is off); null when khatmas are off.
+  final Widget Function(ValueChanged<VerseRef>? open)? khatmaEntry;
+
   /// Sections to switch to from outside the app (a tap on the home-screen widget).
   final Stream<ShellTab>? tabRequests;
 
@@ -85,6 +105,7 @@ class AppShell extends StatefulWidget {
 
   /// The mushaf's lines; without them the reader runs each page as one paragraph.
   final MushafLinesSource? quranLines;
+  final RiwayaSource? quranRiwayat;
   final QuranUserData? quranUserData;
 
   /// Translation, tafsir and recitation-audio content; `null` when the flag is off.
@@ -265,7 +286,10 @@ class _AppShellState extends State<AppShell> {
         ),
         // Slid away, not removed: the pages keep the same bottom padding, so nothing jumps.
         bottomNavigationBar: AnimatedSlide(
-          offset: _barHidden ? const Offset(0, 1.3) : Offset.zero,
+          // A screen reader turned on while it was away brings it back.
+          offset: _barHidden && !MediaQuery.accessibleNavigationOf(context)
+              ? const Offset(0, 1.3)
+              : Offset.zero,
           duration: context.motion(AppMotion.medium),
           curve: AppMotion.standard,
           child: Semantics(
@@ -277,8 +301,7 @@ class _AppShellState extends State<AppShell> {
               destinations: [
                 for (final tab in _tabs)
                   GlassDestination(
-                    icon: _icon(tab, selected: false),
-                    selectedIcon: _icon(tab, selected: true),
+                    glyph: _glyph(tab),
                     label: _label(l10n, tab),
                   ),
               ],
@@ -303,7 +326,16 @@ class _AppShellState extends State<AppShell> {
       adhkar: _adhkar,
       tasbeeh: widget.tasbeeh,
       quranUserData: widget.quran == null ? null : widget.quranUserData,
+      riwayat: widget.features.quranRiwayat ? widget.quranRiwayat : null,
       onContinueQuran: _tabs.contains(ShellTab.quran) ? _continueQuran : null,
+      ramadanEntry: widget.ramadanEntry,
+      ramadanMode: widget.features.ramadanMode,
+      greetingPage: widget.greetingPage,
+      khatmaEntry: widget.khatmaEntry?.call(
+        _tabs.contains(ShellTab.quran) && widget.quran != null
+            ? _continueQuran
+            : null,
+      ),
       onChoosePlace: _tabs.contains(ShellTab.prayer)
           ? () => _show(ShellTab.prayer)
           : null,
@@ -318,6 +350,7 @@ class _AppShellState extends State<AppShell> {
           : QuranPage(
               source: widget.quran!,
               lines: widget.quranLines,
+              riwayat: widget.quranRiwayat,
               userData: widget.quranUserData,
               content: widget.quranContent,
               features: widget.features,
@@ -340,6 +373,8 @@ class _AppShellState extends State<AppShell> {
       adhkarProgress: _adhkar,
       favorites: widget.favorites,
       onDeleteAll: widget.onDeleteAll,
+      ramadanHubPage: widget.ramadanHubPage,
+      ramadanLights: widget.features.ramadanMode,
     ),
   };
 
@@ -351,17 +386,13 @@ class _AppShellState extends State<AppShell> {
     ShellTab.more => l10n.navMore,
   };
 
-  static IconData _icon(ShellTab tab, {required bool selected}) =>
-      switch (tab) {
-        ShellTab.home => selected ? Icons.home_rounded : Icons.home_outlined,
-        ShellTab.hadiths =>
-          selected ? Icons.menu_book : Icons.menu_book_outlined,
-        ShellTab.quran =>
-          selected ? Icons.auto_stories : Icons.auto_stories_outlined,
-        ShellTab.prayer => selected ? Icons.mosque : Icons.mosque_outlined,
-        ShellTab.more =>
-          selected ? Icons.grid_view_rounded : Icons.grid_view_outlined,
-      };
+  static ArtGlyph _glyph(ShellTab tab) => switch (tab) {
+    ShellTab.home => ArtGlyph.home,
+    ShellTab.hadiths => ArtGlyph.hadith,
+    ShellTab.quran => ArtGlyph.mushaf,
+    ShellTab.prayer => ArtGlyph.prayer,
+    ShellTab.more => ArtGlyph.more,
+  };
 }
 
 /// Tells the shell when a section's stack changes, so back handling stays correct.

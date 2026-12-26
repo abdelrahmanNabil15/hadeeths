@@ -9,6 +9,7 @@ import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
@@ -105,7 +106,7 @@ class _Hub extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
+                  AppIcon(
                     Icons.menu_book_outlined,
                     size: AppSizes.iconSmall,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -267,7 +268,7 @@ class _NowCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.sm),
-                              Icon(
+                              AppIcon(
                                 complete
                                     ? Icons.restart_alt_rounded
                                     : Icons.play_arrow_rounded,
@@ -393,7 +394,7 @@ class _CategoryTile extends StatelessWidget {
                         ),
                         const Spacer(),
                         if (complete)
-                          Icon(
+                          AppIcon(
                             Icons.check_circle_rounded,
                             color: style.accent,
                             semanticLabel: l10n.adhkarFinish,
@@ -461,7 +462,7 @@ class _Medallion extends StatelessWidget {
         color: color.withValues(alpha: 0.16),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
-      child: Icon(icon, color: color, size: size * 0.5),
+      child: AppIcon(icon, color: color, size: size * 0.5),
     );
   }
 }
@@ -487,7 +488,7 @@ class _Chip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.schedule_rounded, size: 16, color: color),
+          AppIcon(Icons.schedule_rounded, size: 16, color: color),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(

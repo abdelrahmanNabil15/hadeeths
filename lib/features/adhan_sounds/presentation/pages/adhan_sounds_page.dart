@@ -5,6 +5,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -71,7 +72,7 @@ class _AdhanSoundsView extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Row(
                     children: [
-                      const Icon(Icons.volume_down),
+                      const AppIcon(Icons.volume_down),
                       Expanded(
                         child: AppSlider(
                           value: reminders.adhanVolume,
@@ -82,7 +83,7 @@ class _AdhanSoundsView extends StatelessWidget {
                           onChanged: remindersCubit.setAdhanVolume,
                         ),
                       ),
-                      const Icon(Icons.volume_up),
+                      const AppIcon(Icons.volume_up),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -170,7 +171,7 @@ class _AdhanTile extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: FilledButton.tonalIcon(
           onPressed: () => cubit.download(item.sound),
-          icon: const Icon(Icons.download_rounded),
+          icon: const AppIcon(Icons.download_rounded),
           label: Text(l10n.adhanDownload(_size(context))),
         ),
       ),
@@ -196,7 +197,7 @@ class _AdhanTile extends StatelessWidget {
                 : inUse
                 ? Row(
                     children: [
-                      Icon(Icons.check_circle, color: scheme.primary),
+                      AppIcon(Icons.check_circle, color: scheme.primary),
                       const SizedBox(width: AppSpacing.sm),
                       Text(l10n.adhanInUse, style: type.label),
                     ],
@@ -211,14 +212,14 @@ class _AdhanTile extends StatelessWidget {
           ),
           IconButton(
             tooltip: playing ? l10n.adhanStop : l10n.adhanPlay,
-            icon: Icon(
+            icon: AppIcon(
               playing ? Icons.stop_circle_outlined : Icons.play_circle_outline,
             ),
             onPressed: () => cubit.preview(item.sound.id, volume: volume),
           ),
           IconButton(
             tooltip: l10n.adhanDelete,
-            icon: const Icon(Icons.delete_outline),
+            icon: const AppIcon(Icons.delete_outline),
             onPressed: () async {
               if (inUse) await reminders.setAdhan(null);
               await cubit.delete(item.sound.id);

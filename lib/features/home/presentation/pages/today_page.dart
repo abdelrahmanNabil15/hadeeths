@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
@@ -12,7 +13,11 @@ import 'package:mynewapp/core/format/clock_format.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/time/clock.dart';
 import 'package:mynewapp/core/time/zone.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
+import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -23,10 +28,16 @@ import 'package:mynewapp/features/adhkar/presentation/pages/adhkar_session_page.
 import 'package:mynewapp/features/adhkar/presentation/state/adhkar_cubit.dart';
 import 'package:mynewapp/features/adhkar/presentation/widgets/adhkar_style.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_service.dart';
+import 'package:mynewapp/features/greetings/presentation/widgets/greeting_entry.dart';
 import 'package:mynewapp/features/home/domain/sky_timeline.dart';
 import 'package:mynewapp/features/home/presentation/widgets/hadith_calendar_page.dart';
 import 'package:mynewapp/features/home/presentation/widgets/home_sky.dart';
+import 'package:mynewapp/features/home/presentation/widgets/ramadan_lights.dart';
+import 'package:mynewapp/features/home/presentation/widgets/ramadan_start_card.dart';
+import 'package:mynewapp/features/home/presentation/widgets/rolling_clock.dart';
+import 'package:mynewapp/features/home/presentation/widgets/soft_switch.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_date.dart';
+import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_moment.dart';
@@ -36,8 +47,14 @@ import 'package:mynewapp/features/prayer_times/presentation/date_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/qibla_page.dart';
 import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/state/prayer_cubit.dart';
+import 'package:mynewapp/features/prayer_times/presentation/widgets/prayer_countdown.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
-import 'package:mynewapp/features/quran/presentation/quran_labels.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/riwaya_in_use.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_moment.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_start_question.dart';
+import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tasbeeh/presentation/pages/tasbeeh_page.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
@@ -49,6 +66,7 @@ import 'package:mynewapp/l10n/l10n.dart';
 ///
 /// - The sky as it is now at the user's place (the sun where it stands between the prayer times,
 ///   the moon of the Hijri date at night), with the next prayer, its time and how long is left.
+///   In Ramadan the time left to iftar, and at night to the end of suhoor, takes its place.
 /// - Today's five prayers with a mark for each one prayed (shared with the tracker).
 /// - The adhkar for this time of day, and how far they have gone.
 /// - The hadith of the day as a page of a wall calendar.
@@ -64,18 +82,38 @@ class TodayPage extends StatefulWidget {
     this.adhkar,
     this.tasbeeh,
     this.quranUserData,
+    this.riwayat,
     this.onContinueQuran,
     this.onChoosePlace,
+    this.ramadanEntry,
+    this.ramadanMode = false,
+    this.greetingPage,
+    this.khatmaEntry,
     this.haptics = const SystemHaptics(),
   });
 
   final PrayerServices? prayer;
   final PrayerLogRepository? prayerLog;
 
+  /// The Ramadan preparation entry (card and row); null when it is not offered.
+  final Widget? ramadanEntry;
+
+  /// Whether the sky counts to iftar and to the end of suhoor on the days of Ramadan.
+  final bool ramadanMode;
+
+  /// The greeting cards, offered in the days around Ramadan and Eid; null when they are not.
+  final WidgetBuilder? greetingPage;
+
+  /// The khatma's card; null when it is not offered.
+  final Widget? khatmaEntry;
+
   /// The adhkar progress the whole app shares, so a dhikr said here counts in the adhkar page.
   final AdhkarCubit? adhkar;
   final TasbeehRepository? tasbeeh;
   final QuranUserData? quranUserData;
+
+  /// The readings other than Hafs; null when they are not offered.
+  final RiwayaSource? riwayat;
 
   /// Opens the Quran reader at [VerseRef] (in the Quran section).
   final ValueChanged<VerseRef>? onContinueQuran;
@@ -187,6 +225,53 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     });
   }
 
+  /// The Ramadan around the last date asked for: finding it walks through the calendar, and the
+  /// page is drawn again every minute.
+  (DateTime, HijriSettings, RamadanSeason?)? _season;
+
+  RamadanSeason? _seasonAt(PrayerDay today, HijriSettings hijri) {
+    if (!widget.ramadanMode) return null;
+    var season = _season;
+    if (season == null || season.$1 != today.date || season.$2 != hijri) {
+      season = _season = (
+        today.date,
+        hijri,
+        RamadanCalendar(
+          converter: widget.prayer!.hijri,
+          settings: hijri,
+        ).seasonFor(today.date),
+      );
+    }
+    return season.$3;
+  }
+
+  /// Ramadan starts on the day the user says. The countdown, the reminders and the widgets move
+  /// with it.
+  void _ramadanStarts(RamadanStartQuestion question, DateTime first) {
+    widget.haptics.alignment();
+    _prayer?.setHijri(question.answer(first));
+    final l10n = context.l10n;
+    final digits = context.digits;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.ramadanStartSaved(
+              '${weekdayName(l10n, first.weekday)} ${digits.format(first.day)} '
+              '${gregorianMonthName(l10n, first.month)}',
+            ),
+          ),
+        ),
+      );
+  }
+
+  /// A part of the fasting day has ended: on to the next one, and to the next prayer with it.
+  void _ramadanPartEnded() {
+    _prayer?.refresh();
+    setState(() {});
+  }
+
   void _open(Widget page) =>
       Navigator.of(context).push(appRoute<void>(builder: (_) => page));
 
@@ -224,6 +309,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         (zone ?? const DeviceTimeZone()).wallClockAt(now),
       );
     }
+    final hijri = state.preferences.hijri;
+    final season = _seasonAt(today, hijri);
     return _Sky(
       place: state.preferences.location?.name,
       day: today,
@@ -231,6 +318,23 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       moment: moment,
       hijri: state.hijriDate,
       sky: sky,
+      ramadan: season == null
+          ? null
+          : RamadanMoment.at(season: season, day: today, now: now),
+      startQuestion: season == null
+          ? null
+          : RamadanStartQuestion.at(
+              season: season,
+              settings: hijri,
+              today: today.date,
+              maghrib: today[Prayer.maghrib],
+              now: now,
+            ),
+      decorated: season?.inAtmosphereWindow(today.date) ?? false,
+      eid: season?.isEidNear(today.date) ?? false,
+      dark:
+          now.isBefore(today[Prayer.sunrise]) ||
+          !now.isBefore(today[Prayer.maghrib]),
     );
   }
 
@@ -246,6 +350,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final last = _lastRead;
 
     final below = <Widget>[
+      if (widget.khatmaEntry != null) widget.khatmaEntry!,
+      if (widget.ramadanEntry != null) widget.ramadanEntry!,
+      if (info.decorated && widget.greetingPage != null)
+        GreetingHomeEntry(
+          eid: info.eid,
+          onTap: () => openCardStudio(context, widget.greetingPage!),
+        ),
       if (adhkar != null)
         BlocBuilder<AdhkarCubit, AdhkarState>(
           bloc: adhkar,
@@ -264,7 +375,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           hijri: hijri,
         ),
       if (last != null && widget.onContinueQuran != null)
-        _ContinueQuran(place: last, onTap: () => widget.onContinueQuran!(last)),
+        RiwayaInUseBuilder(
+          source: widget.riwayat,
+          builder: (context, inUse) => _ContinueQuran(
+            where: continueAt(context, last, inUse),
+            onTap: () => widget.onContinueQuran!(last),
+          ),
+        ),
       _Tools(
         tools: [
           if (widget.tasbeeh != null)
@@ -315,6 +432,17 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           ),
       children: [
         _Hero(
+          lights:
+              info.decorated &&
+                  context.select<SettingsCubit, bool>(
+                    (settings) => settings.state.ramadanLights,
+                  )
+              ? RamadanLights(
+                  lit: info.dark,
+                  date: _dateLine(context, wallClock, hijri),
+                  haptics: widget.haptics,
+                )
+              : null,
           sky: sky,
           moon: hijri == null ? null : MoonPhase.ofHijriDay(hijri.day),
           headline: _Headline(
@@ -322,6 +450,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             now: now,
             wallClock: wallClock,
             onChoosePlace: widget.onChoosePlace,
+            clock: widget.prayer?.clock ?? const SystemClock(),
+            onRamadanPartEnded: _ramadanPartEnded,
+            onRamadanStarts: _ramadanStarts,
           ),
           card: tracker == null || info.day == null
               ? null
@@ -384,6 +515,11 @@ class _Sky {
     this.moment,
     this.hijri,
     this.sky,
+    this.ramadan,
+    this.startQuestion,
+    this.decorated = false,
+    this.eid = false,
+    this.dark = false,
     this.needsPlace = false,
   });
 
@@ -395,6 +531,11 @@ class _Sky {
       moment = null,
       hijri = null,
       sky = null,
+      ramadan = null,
+      startQuestion = null,
+      decorated = false,
+      eid = false,
+      dark = false,
       needsPlace = false;
 
   final String? place;
@@ -403,18 +544,36 @@ class _Sky {
   final PrayerMoment? moment;
   final HijriDate? hijri;
   final SkyMoment? sky;
+
+  /// The part of the fasting day it is now; null outside Ramadan.
+  final RamadanMoment? ramadan;
+
+  /// Which day Ramadan starts, while that is still to be asked.
+  final RamadanStartQuestion? startQuestion;
+
+  /// Whether these are the days of Ramadan's decorations.
+  final bool decorated;
+
+  /// From the last day of Ramadan, when people send Eid greetings.
+  final bool eid;
+
+  /// From Maghrib to sunrise, when lights are lit.
+  final bool dark;
   final bool needsPlace;
 }
 
 /// The sky, with the headline in it and the day's card rising over its foot.
 class _Hero extends StatelessWidget {
   const _Hero({
+    required this.lights,
     required this.sky,
     required this.moon,
     required this.headline,
     required this.card,
   });
 
+  /// Ramadan's decorations, hung between the sky and the headline.
+  final Widget? lights;
   final SkyMoment sky;
   final MoonPhase? moon;
   final Widget headline;
@@ -429,6 +588,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final garland = lights == null ? 0 : RamadanLights.garland;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -442,19 +602,25 @@ class _Hero extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: card == null ? 0 : -_overlap,
-              child: HomeSky(
-                moment: sky,
-                moon: moon,
-                ground: Theme.of(context).scaffoldBackgroundColor,
+              // Every sky is deep at its top, so the clock over it is light; once it has scrolled
+              // away the clock goes back to the page's own colour.
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle.light,
+                child: HomeSky(
+                  moment: sky,
+                  moon: moon,
+                  ground: Theme.of(context).scaffoldBackgroundColor,
+                ),
               ),
             ),
+            if (lights case final lights?) Positioned.fill(child: lights),
             ConstrainedBox(
-              constraints: BoxConstraints(minHeight: top + 340),
+              constraints: BoxConstraints(minHeight: top + garland + 340),
               child: IntrinsicHeight(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.xl,
-                    top + AppSpacing.lg,
+                    top + garland + AppSpacing.lg,
                     AppSpacing.xl,
                     _skyline,
                   ),
@@ -476,19 +642,36 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// The date and the place over the sky, then the next prayer large, its time and what is left.
+/// The weekday and the Hijri date.
+String _dateLine(BuildContext context, DateTime wallClock, HijriDate? hijri) {
+  final l10n = context.l10n;
+  return [
+    weekdayName(l10n, wallClock.weekday),
+    if (hijri != null) hijriDateText(l10n, context.digits, hijri),
+  ].join(context.apiLanguage == 'ar' ? '، ' : ', ');
+}
+
+/// The date and the place over the sky, then the next prayer large, its time and what is left; in
+/// Ramadan, the time left to iftar or to the end of suhoor.
 class _Headline extends StatelessWidget {
   const _Headline({
     required this.info,
     required this.now,
     required this.wallClock,
     required this.onChoosePlace,
+    required this.clock,
+    required this.onRamadanPartEnded,
+    required this.onRamadanStarts,
   });
 
   final _Sky info;
   final DateTime now;
   final DateTime wallClock;
   final VoidCallback? onChoosePlace;
+  final Clock clock;
+  final VoidCallback onRamadanPartEnded;
+  final void Function(RamadanStartQuestion question, DateTime first)
+  onRamadanStarts;
 
   @override
   Widget build(BuildContext context) {
@@ -506,16 +689,23 @@ class _Headline extends StatelessWidget {
       color: soft,
       shadows: shadow,
     );
-    final hijri = info.hijri;
-    final date = [
-      weekdayName(l10n, wallClock.weekday),
-      if (hijri != null) hijriDateText(l10n, digits, hijri),
-    ].join(context.apiLanguage == 'ar' ? '، ' : ', ');
+    final date = _dateLine(context, wallClock, info.hijri);
 
     final moment = info.moment;
     final zone = info.zone;
     Widget? main;
-    if (moment != null && zone != null) {
+    final ramadan = info.ramadan;
+    if (ramadan != null && moment != null && zone != null) {
+      main = _RamadanCountdown(
+        ramadan: ramadan,
+        day: info.day!,
+        next: moment,
+        zone: zone,
+        clock: clock,
+        style: meta.copyWith(color: ink),
+        onEnded: onRamadanPartEnded,
+      );
+    } else if (moment != null && zone != null) {
       final name = prayerName(l10n, moment.next);
       final time = formatClock(
         zone.wallClockAt(moment.nextAt),
@@ -581,7 +771,7 @@ class _Headline extends StatelessWidget {
                 minimumSize: const Size(0, AppSizes.minTouchTarget),
               ),
               onPressed: onChoosePlace,
-              icon: const Icon(Icons.place_outlined),
+              icon: const AppIcon(Icons.place_outlined),
               label: Text(l10n.homeChoosePlaceAction),
             ),
           ],
@@ -598,7 +788,7 @@ class _Headline extends StatelessWidget {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Row(
               children: [
-                Icon(
+                AppIcon(
                   Icons.place_outlined,
                   size: 16,
                   color: soft,
@@ -619,7 +809,137 @@ class _Headline extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxl),
         const Spacer(),
         ?main,
+        if (info.startQuestion case final question?)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            child: RamadanStartCard(
+              question: question,
+              onAnswer: (first) => onRamadanStarts(question, first),
+            ),
+          ),
       ],
+    );
+  }
+}
+
+/// The headline of a day of Ramadan: how long to iftar while fasting, "time for iftar" just after
+/// Maghrib, and how long suhoor still lasts at night. The next prayer stays under it when it is
+/// not the one being counted to.
+///
+/// Latin digits throughout, as the imsakiya and the home-screen widget have.
+class _RamadanCountdown extends StatelessWidget {
+  const _RamadanCountdown({
+    required this.ramadan,
+    required this.day,
+    required this.next,
+    required this.zone,
+    required this.clock,
+    required this.style,
+    required this.onEnded,
+  });
+
+  final RamadanMoment ramadan;
+  final PrayerDay day;
+  final PrayerMoment next;
+  final TimeZoneRules zone;
+  final Clock clock;
+  final TextStyle style;
+  final VoidCallback onEnded;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final arabic = context.apiLanguage == 'ar';
+    const digits = Digits.western;
+    String at(Prayer prayer, DateTime time) =>
+        '${prayerName(l10n, prayer)} ${formatClock(zone.wallClockAt(time), arabic: arabic, use24Hour: MediaQuery.alwaysUse24HourFormatOf(context), digits: digits)}';
+
+    final iftar = ramadan.phase == RamadanPhase.iftar;
+    final maghrib = at(Prayer.maghrib, day[Prayer.maghrib]);
+    final (heading, target) = switch (ramadan.phase) {
+      RamadanPhase.fasting => (l10n.widgetIftarIn, maghrib),
+      RamadanPhase.iftar => (maghrib, null),
+      RamadanPhase.night => (
+        l10n.widgetSuhoorEndsIn,
+        at(Prayer.fajr, ramadan.until),
+      ),
+    };
+    final small = style.copyWith(
+      fontSize: AppTextSize.body,
+      fontWeight: FontWeight.w700,
+    );
+    final large = style.copyWith(
+      fontSize: 56,
+      height: 1.2,
+      fontWeight: FontWeight.w700,
+    );
+
+    return PrayerCountdown(
+      nextAt: ramadan.until,
+      clock: clock,
+      onReachedZero: onEnded,
+      builder: (context, remaining) {
+        final now = clock.now();
+        final other = next.nextAt == ramadan.until
+            ? null
+            : '${at(next.next, next.nextAt)} · ${countdownSpoken(l10n, next.remaining(now), digits)}';
+        return Semantics(
+          container: true,
+          label: [
+            if (iftar) ...[
+              l10n.widgetIftarNow,
+              heading,
+            ] else
+              '$heading ${durationSpoken(l10n, remaining, digits)}',
+            ?target,
+            ?other,
+          ].join(arabic ? '، ' : ', '),
+          excludeSemantics: true,
+          child: SoftSwitch(
+            // A new part of the day, or the second line coming or going.
+            part: (ramadan.phase, other == null),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(heading, style: small),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: iftar
+                      ? Text(
+                          l10n.widgetIftarNow,
+                          style: large.copyWith(fontFamily: AppFonts.reading),
+                        )
+                      : RollingClock(
+                          countdownClock(remaining, digits),
+                          style: large,
+                        ),
+                ),
+                if (target != null) Text(target, style: small),
+                if (other != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0x40081A2C),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(color: const Color(0x4DFFFFFF)),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs,
+                        ),
+                        child: Text(other, style: style),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -799,7 +1119,7 @@ class _PrayerMark extends StatelessWidget {
         ),
       ),
       child: done
-          ? Icon(Icons.check_rounded, size: 18, color: scheme.onPrimary)
+          ? AppIcon(Icons.check_rounded, size: 18, color: scheme.onPrimary)
           : null,
     );
     final nameText = Text(
@@ -963,7 +1283,7 @@ class _AdhkarNow extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Icon(style.icon, color: colors.onHero),
+                            AppIcon(style.icon, color: colors.onHero),
                           ],
                         ),
                       ),
@@ -994,7 +1314,7 @@ class _AdhkarNow extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(
+                      AppIcon(
                         // Points forward: mirrored in Arabic by the icon itself.
                         Icons.chevron_right_rounded,
                         color: colors.onHeroMuted,
@@ -1013,9 +1333,10 @@ class _AdhkarNow extends StatelessWidget {
 
 /// Where the reading stopped, one tap to carry on.
 class _ContinueQuran extends StatelessWidget {
-  const _ContinueQuran({required this.place, required this.onTap});
+  const _ContinueQuran({required this.where, required this.onTap});
 
-  final VerseRef place;
+  /// Where the reading stopped, in words.
+  final String where;
   final VoidCallback onTap;
 
   @override
@@ -1024,10 +1345,6 @@ class _ContinueQuran extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
-    final where = l10n.quranContinueAt(
-      suraName(context, place.sura),
-      context.digits.format(place.verse),
-    );
     final radius = BorderRadius.circular(AppRadius.card);
     return Semantics(
       button: true,
@@ -1071,7 +1388,7 @@ class _ContinueQuran extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
+                AppIcon(
                   // Points forward: mirrored in Arabic by the icon itself.
                   Icons.chevron_right_rounded,
                   color: scheme.onSurfaceVariant,
@@ -1227,11 +1544,7 @@ class _ToolButton extends StatelessWidget {
                         ],
                 ),
                 alignment: Alignment.center,
-                child: ToolGlyphIcon(
-                  tool.glyph,
-                  color: scheme.primary,
-                  size: 26,
-                ),
+                child: ArtIcon(tool.glyph.art, size: 38),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(

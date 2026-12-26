@@ -11,11 +11,15 @@ import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/favorites/domain/favorites_repository.dart';
+import 'package:mynewapp/features/greetings/domain/greeting.dart';
+import 'package:mynewapp/features/khatma/domain/khatma_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
@@ -52,10 +56,15 @@ AppDependencies testDependencies(
   FavoritesRepository? favorites,
   UserDatabase? userData,
   QuranSource? quran,
+  RiwayaSource? quranRiwayat,
   QuranUserData? quranUserData,
+  KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
+  RecitationLibrary? recitations,
+  RecitationDownloadsStore? recitationDownloads,
   ImageSharer? imageSharer,
+  GreetingStore? greetingStore,
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
@@ -74,10 +83,15 @@ AppDependencies testDependencies(
   favorites: favorites,
   userData: userData,
   quran: quran,
+  quranRiwayat: quranRiwayat,
   quranUserData: quranUserData,
+  khatma: khatma,
   quranContent: quranContent,
   quranAudioPlayerFactory: quranAudioPlayerFactory,
+  recitations: recitations,
+  recitationDownloads: recitationDownloads,
   imageSharer: imageSharer ?? const SystemImageSharer(),
+  greetingStore: greetingStore,
   dailyHadith: dailyHadith,
   homeWidget: homeWidget,
   review: review,
@@ -104,10 +118,15 @@ Future<void> pumpApp(
   FavoritesRepository? favorites,
   UserDatabase? userData,
   QuranSource? quran,
+  RiwayaSource? quranRiwayat,
   QuranUserData? quranUserData,
+  KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
   QuranAudioPlayer Function()? quranAudioPlayerFactory,
+  RecitationLibrary? recitations,
+  RecitationDownloadsStore? recitationDownloads,
   ImageSharer? imageSharer,
+  GreetingStore? greetingStore,
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
@@ -129,10 +148,15 @@ Future<void> pumpApp(
         favorites: favorites,
         userData: userData,
         quran: quran,
+        quranRiwayat: quranRiwayat,
         quranUserData: quranUserData,
+        khatma: khatma,
         quranContent: quranContent,
         quranAudioPlayerFactory: quranAudioPlayerFactory,
+        recitations: recitations,
+        recitationDownloads: recitationDownloads,
         imageSharer: imageSharer,
+        greetingStore: greetingStore,
         dailyHadith: dailyHadith,
         homeWidget: homeWidget,
         review: review,

@@ -110,14 +110,15 @@ page, so Android's back-to-home animation still works). Settings and "Sources an
 The bar (`GlassNavigationBar`) is a liquid-glass capsule floating over the sections: the shell's `Scaffold` has `extendBody`, so
 pages run under it and receive its height as `MediaQuery.padding.bottom`. A scroll view with its own padding adds that inset with
 `EdgeInsets.withBottomInset(context)` (`core/design_system/scroll_insets.dart`); bottom sheets open on the root navigator, over
-the bar. The glass comes from `liquid_glass_easy` (pinned to 5.2.0, approved by the owner for this bar only): the capsule is a
-`LiquidGlassLens` and the selection is a `LiquidGlassMotionPill` that lifts and stretches while it travels on a spring, then
-settles into a tinted rest highlight as soon as it reaches the section. The pill runs under the icons and labels, so the
-section being chosen is never hidden behind the lens. The bar can also be dragged: the pill follows the finger and the section under it is chosen
-on release (start-to-end, so it mirrors in Arabic). On Impeller the glass refracts what is behind it; where the shaders are not
-available (Skia) the package's lite glass is used, so it still reads as frosted. `main.dart` loads the shaders before `runApp`
-and never fails start-up on them. The bar is still a Material `NavigationBar` inside, so semantics, RTL and tests are unchanged;
-the glass layers are decorative and excluded from semantics. With "increase contrast" it is a solid capsule with no glass, and
+the bar. Its sizes follow iOS 26's own tab bar (62 high, 21 from the sides and bottom, a full capsule highlight), and so does its
+behaviour: touching it lifts the highlight into a drop of glass that runs to the section under the finger and follows
+it; the icon under the lens grows and takes the accent colour, and letting go chooses the section (start-to-end, so it mirrors in
+Arabic). The spring values are tuned by eye; Apple does not publish its own. It runs under the icons and labels, so the section
+being chosen is never hidden. For smooth slides the drop is painted rather than a second lens, only the sections it is over are
+rebuilt, and on Android the capsule is one backdrop blur; iOS keeps the `liquid_glass_easy` lens (pinned to 5.2.0; `main.dart`
+loads its shaders before `runApp` and never fails start-up on them). Everything visible is drawn again on each frame of a slide,
+so costly still pictures (the Home sky, the Ramadan entry's cloth) go through `StillPaint`, which keeps them as an image. The bar is still a Material
+`NavigationBar` inside, so semantics and RTL are the system's. With "increase contrast" it is a solid capsule with no glass, and
 with "remove animations" the selection jumps and never lifts.
 In the mushaf (both reading modes) the bar slides out of the way: the reader is wrapped in `HidesBarOnScroll`
 (`core/widgets/hides_bar_on_scroll.dart`), which turns vertical drags into a `BarVisibilityNotification` for the shell. It hides
@@ -394,6 +395,53 @@ translation parity, and the architecture rules. Nothing touches the live API.
 - **Sura header:** `MushafSuraHeader` paints a jewelled gold band (double frame with beads, a lobed cartouche with trefoil finials, a guilloche
   vine with flowers on each side ending in an eight-pointed rosette), theme-coloured, no artwork files. The name is the sura-name font's glyph
   (U+E000 plus the sura's number read as hexadecimal) once loaded, else the name in KFGQPC Hafs.
+
+### Other readings (Warsh and Qalun)
+
+Behind `quranRiwayat`, off in `store` until a scholar has reviewed them. `RiwayaText` (`assets/quran/quran-warsh.txt`, `quran-qalun.txt`,
+read by `BundledRiwayaSource` only when first chosen, with a recorded size and fingerprint) holds the King Fahd Complex's words unchanged,
+one line per verse of the **Hafs count**: bookmarks, the khatma, pages, tafsir and translations keep one numbering, and only what is drawn
+changes. `#n` in a line is where the reading's own verse n ends (Madani count, 6214); one of its verses can cover two places (2:1-2) and a
+place can hold two (1:7). Each text is drawn only in its own font (`TextStyle.forRiwaya`), as a paragraph per page: the 15-line print is Hafs.
+The qira'at comparison is of Hafs, so the reader does not offer it in another reading. A verse is shared by the reading's own count
+(`RiwayaText.ownVerses`), in its font and with its name on the card; the whole mushaf page is of Hafs only. Lists outside the reader
+(bookmarks, search, continue reading) show the numbers and words of the reading in use (`RiwayaInUse`). Rebuild with `tool/build_riwayat.py`.
+
+Each reading has its own reciters (`SuraRecitation.riwaya`), and the settings keep the one chosen in each. Their recordings are timed, kept
+and played by the **reading's own verse numbers** (`RecitationSizes.versesBy`, not `versesIn`): `QuranAudioCubit` and `PlayingVerse` carry
+those, `RiwayaText.numberOf` gives the one for a place, `placeOf` the place it begins at, and `RiwayaPart.ofVerse` which words to mark.
+
+The words that differ from Hafs are in colour (`RiwayaWords`, `WordDifference`): red for another word or form, blue for the same word said
+another way. They come from `assets/quran/differences-*.txt`, built by comparing the bundled texts word by word (`tool/build_riwaya_differences.py`),
+and **no scholar has reviewed them yet**. What the print does not show (madd lengths, the light ra) is not found, and the app says so. A tap opens the
+word beside Hafs (`showWordDifference`); `WordCompareCubit` plays both in one voice, al-Husary's (`SuraRecitations.sameVoice`), cut from his recordings
+(`Mp3Layout.words`: the word as recorded, with 0.16 s before it coming in and 0.24 s after it dying away; a word
+that begins with a joined alif is heard and shown with the one before)
+by MP3Quran.net's word timings. The colours are told once (`quranRiwayaTipSeen`) and put off in the riwaya sheet (`quranRiwayaColours`).
+
+### Recitations on the device
+
+`RecitationDownloadsCubit` (built once, by `MyApp`, where `quranAudio` is on) downloads suras one after another while the app is
+open, four verses at a time, and remembers what is left (`PrefsRecitationDownloadsStore`). `FileRecitationLibrary` keeps a file for
+each verse in `recitations/<reciter>/`, in a folder the device leaves out of its backups (`hadeeths/device` channel); the file's
+name carries the fingerprint of the address it came from. `QuranAudioCubit` plays a kept verse from its file, and keeps the ones
+listened to when the user turned that on.
+
+- Quran Foundation's [developer terms](https://api-docs.quran.foundation/legal/developer-terms/) allow recordings to be kept when
+  the user asks for it, in private storage only, with credit, and kept current: once a week what is kept is compared with the source.
+  Other content is kept for a week at most (`contentPolicy`).
+- Without the "Download over mobile data" switch, a metered connection makes it wait.
+- The proxy's `recitations/:id/chapter/:sura` route lists 50 verses in one request (deployed 2026-12-26): about 200 requests for a
+  mushaf instead of 6,236, against the Worker's free 100,000 a day.
+- Over 200 more reciters (`SuraRecitations`) come from [MP3Quran.net](https://docs.mp3quran.net), which the app asks directly: it needs
+  no key, and its [privacy page](https://www.mp3quran.net/eng/privacy) lets any developer use what it has. They are recorded a sura at a
+  time. The source says when each verse starts and ends; the address of a
+  verse is then the file's with `#t=<from>-<to>` in milliseconds (`AudioPiece`), and `FileRecitationLibrary` asks the server for that
+  part only (`Mp3Layout`, one bitrate throughout) and keeps or borrows it as a file of its own. So playing, downloading and deleting work
+  as for the others. The list is part of the app (`sura_recitation_list.dart`), by reading. Each recording's times were
+  compared with the sound on 2026-12-26, and what did not pass is left out: do the same before adding a reciter.
+- The files are the 64 kbit/s ones (`<code>/<sura>-64k.mp3`): the originals are often of many bitrates, which cannot be cut.
+- "Delete all my data" removes the files, the queue and the choices.
 
 ## Share as image (Phase 3G-1)
 
