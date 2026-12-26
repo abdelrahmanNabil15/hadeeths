@@ -24,6 +24,7 @@ import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_structure.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/presentation/pages/reciter_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/tafsir_edition_picker_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/translation_edition_picker_page.dart';
@@ -131,6 +132,38 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   /// Not null only when `features.quranQiraat` is also on: per-verse recitation-variant
   /// comparisons, see flag F.
   QiraatCubit? _qiraatCubit;
+
+  /// The reading on the page, once it is read from the app; null for Hafs, and while it is read.
+  RiwayaText? _riwayaText;
+  QuranRiwaya? _riwayaAsked;
+
+  /// The reading chosen, in a build that has the others.
+  QuranRiwaya get _riwaya {
+    final cubit = context.read<QuranCubit>();
+    return cubit.features.quranRiwayat && cubit.riwayat != null
+        ? context.read<SettingsCubit>().state.quranRiwaya
+        : QuranRiwaya.hafs;
+  }
+
+  Future<void> _readRiwaya(QuranRiwaya riwaya) async {
+    if (_riwayaAsked == riwaya) return;
+    _riwayaAsked = riwaya;
+    _riwayaText = null;
+    if (riwaya == QuranRiwaya.hafs) return;
+    try {
+      final text = await context.read<QuranCubit>().riwayat!.load(riwaya);
+      if (mounted && _riwayaAsked == riwaya) {
+        setState(() => _riwayaText = text);
+      }
+    } on Object {
+      if (!mounted || _riwayaAsked != riwaya) return;
+      // Never another reading under this one's name.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.quranRiwayaUnavailable)),
+      );
+      await context.read<SettingsCubit>().setQuranRiwaya(QuranRiwaya.hafs);
+    }
+  }
 
   @override
   void initState() {
@@ -245,7 +278,9 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   List<Widget> _actions(BuildContext context) {
     final features = context.watch<QuranCubit>().features;
     return [
-      if (_audioCubit != null && features.quranAudio)
+      if (_audioCubit != null &&
+          features.quranAudio &&
+          _riwaya == QuranRiwaya.hafs)
         IconButton(
           tooltip: context.l10n.quranRecitation,
           icon: const AppIcon(Icons.headphones),
@@ -266,6 +301,8 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final chosen = await showReadingOptions(
       context,
       settings: settings.state,
+      riwayat:
+          features.quranRiwayat && context.read<QuranCubit>().riwayat != null,
       // Pages of the mushaf have no room for one.
       translations:
           _contentCubit != null &&
@@ -279,6 +316,15 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         await settings.setQuranReadingMode(QuranReadingMode.mushaf);
       case ReadingOption.verseByVerse:
         await settings.setQuranReadingMode(QuranReadingMode.verseByVerse);
+      case ReadingOption.riwaya:
+        final riwaya = await showRiwayaPicker(
+          context,
+          current: settings.state.quranRiwaya,
+        );
+        if (riwaya == null) return;
+        // The reciters are of Hafs.
+        if (riwaya != QuranRiwaya.hafs) unawaited(_audioCubit?.stop());
+        await settings.setQuranRiwaya(riwaya);
       case ReadingOption.translation:
         _openTranslationPicker(context);
       case ReadingOption.tafsir:
@@ -324,15 +370,17 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         .read<SettingsCubit>()
         .state
         .quranTafsirEditionName;
-    final reciterId = _audioCubit != null && features.quranAudio
+    // What is recited, compared and put on a card is Hafs.
+    final hafs = _riwaya == QuranRiwaya.hafs;
+    final reciterId = _audioCubit != null && features.quranAudio && hafs
         ? context.read<SettingsCubit>().state.quranReciterId
         : null;
     final downloads = context.read<RecitationDownloadsCubit?>();
-    final sharer = context.read<ImageSharer?>();
-    final qiraatOn = _qiraatCubit != null && features.quranQiraat;
+    final sharer = hafs ? context.read<ImageSharer?>() : null;
+    final qiraatOn = _qiraatCubit != null && features.quranQiraat && hafs;
     final title =
         '${suraName(context, verse.sura)} · '
-        '${l10n.quranVerseLabel(context.digits.format(verse.number))}';
+        '${l10n.quranVerseLabel(context.digits.format(_riwayaText?.numberOf(place) ?? verse.number))}';
     // The same options sheet as the rest of the app, titled with the verse it acts on.
     final action = await showOptionsSheet<_VerseSheetAction>(
       context,
@@ -614,6 +662,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
   @override
   Widget build(BuildContext context) {
     final mode = context.watch<SettingsCubit>().state.quranReadingMode;
+    unawaited(_readRiwaya(_riwaya));
     final previous = _lastBuiltMode;
     _lastBuiltMode = mode;
     if (mode == QuranReadingMode.verseByVerse && _companionShown) {
@@ -688,7 +737,11 @@ class _SuraReaderPageState extends State<SuraReaderPage>
                 top: top,
                 child: AppBar(
                   backgroundColor: colors.readingSurface,
-                  title: _ReaderTitle(sura: first.sura, juz: juz),
+                  title: _ReaderTitle(
+                    sura: first.sura,
+                    juz: juz,
+                    riwaya: _riwaya,
+                  ),
                   actions: _actions(context),
                 ),
               ),
@@ -714,6 +767,8 @@ class _SuraReaderPageState extends State<SuraReaderPage>
                   lines: _lines?.page(_pages[index]),
                   glyphs: _lines?.glyphs,
                   text: _text,
+                  riwaya: _riwaya,
+                  riwayaText: _riwayaText,
                   onVerseActions: _verseActions,
                   full: _full,
                   fullInset: _fullInset(this.context),
@@ -745,30 +800,47 @@ class _SuraReaderPageState extends State<SuraReaderPage>
       backgroundColor: colors.readingSurface,
       appBar: AppBar(
         backgroundColor: colors.readingSurface,
-        title: _ReaderTitle(sura: widget.sura, juz: juz),
+        title: _ReaderTitle(sura: widget.sura, juz: juz, riwaya: _riwaya),
         actions: _actions(context),
       ),
-      body: ContentWidth(
-        child: _VerseByVerseView(
-          key: ValueKey(widget.sura),
-          sura: widget.sura,
-          initialVerse: verseHere,
-          text: _text,
-          onVerseActions: _verseActions,
-          translationEditionId: translationEditionId,
-          translationEditionName: settings.quranTranslationEditionName,
-        ),
-      ),
+      body: _riwaya != QuranRiwaya.hafs && _riwayaText == null
+          ? const Center(child: CircularProgressIndicator())
+          : ContentWidth(
+              child: _VerseByVerseView(
+                key: ValueKey((widget.sura, _riwaya)),
+                riwaya: _riwayaText,
+                sura: widget.sura,
+                initialVerse: verseHere,
+                text: _text,
+                onVerseActions: _verseActions,
+                translationEditionId: translationEditionId,
+                translationEditionName: settings.quranTranslationEditionName,
+              ),
+            ),
     );
   }
 }
 
+/// The basmala set over [sura]. In the other readings that is so for al-Fatihah too, where it is
+/// not counted as a verse.
+String? _basmalaOver(QuranText text, int sura, RiwayaText? riwaya) =>
+    sura == 1 && riwaya != null
+    ? text.sura(1).first.text
+    : leadingBasmala(text, sura);
+
 /// The sura, and the juz under it.
 class _ReaderTitle extends StatelessWidget {
-  const _ReaderTitle({required this.sura, required this.juz});
+  const _ReaderTitle({
+    required this.sura,
+    required this.juz,
+    required this.riwaya,
+  });
 
   final int sura;
   final int juz;
+
+  /// Named unless it is Hafs, so that nobody reads another without knowing.
+  final QuranRiwaya riwaya;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -783,7 +855,10 @@ class _ReaderTitle extends StatelessWidget {
         children: [
           Text(suraName(context, sura)),
           Text(
-            context.l10n.quranJuz(context.digits.format(juz)),
+            [
+              context.l10n.quranJuz(context.digits.format(juz)),
+              if (riwaya != QuranRiwaya.hafs) riwayaName(context.l10n, riwaya),
+            ].join(' · '),
             style: AppTypography.of(context).meta,
           ),
         ],
@@ -803,6 +878,7 @@ class _VerseByVerseView extends StatefulWidget {
     required this.initialVerse,
     required this.text,
     required this.onVerseActions,
+    this.riwaya,
     this.translationEditionId,
     this.translationEditionName,
   });
@@ -811,6 +887,9 @@ class _VerseByVerseView extends StatefulWidget {
   final int initialVerse;
   final QuranText text;
   final void Function(Verse verse) onVerseActions;
+
+  /// The reading shown; Hafs when null.
+  final RiwayaText? riwaya;
 
   /// The chosen translation edition, if any (`null` shows no translation); its name is shown as
   /// a credit under each verse's translation.
@@ -825,7 +904,31 @@ class _VerseByVerseViewState extends State<_VerseByVerseView> {
   final _viewportKey = GlobalKey();
   final _verseKeys = <int, GlobalKey>{};
 
-  GlobalKey _keyFor(int verse) => _verseKeys[verse] ??= GlobalKey();
+  /// Known by the first of its verses, or the one to open at if that is in it.
+  GlobalKey _keyFor(List<Verse> block) {
+    final opened = block.any((v) => v.number == widget.initialVerse);
+    return _verseKeys[opened ? widget.initialVerse : block.first.number] ??=
+        GlobalKey();
+  }
+
+  /// One block per verse; the places that [riwaya] reads as one verse are together.
+  static List<List<Verse>> _blocks(List<Verse> verses, RiwayaText? riwaya) {
+    if (riwaya == null) {
+      return [
+        for (final verse in verses) [verse],
+      ];
+    }
+    final blocks = <List<Verse>>[];
+    var open = false;
+    for (final verse in verses) {
+      final parts = riwaya.partsOf(VerseRef(verse.sura, verse.number));
+      if (parts.isEmpty) continue;
+      if (!open) blocks.add([]);
+      blocks.last.add(verse);
+      open = parts.last.number == null;
+    }
+    return blocks;
+  }
 
   @override
   void initState() {
@@ -890,8 +993,9 @@ class _VerseByVerseViewState extends State<_VerseByVerseView> {
     final scale = context.select((SettingsCubit c) => c.state.readingScale);
     final bookmarks = context.select((QuranCubit c) => c.state.bookmarks);
     final style = quranTextStyle(context, scale: scale);
-    final verses = widget.text.sura(widget.sura);
-    final basmala = leadingBasmala(widget.text, widget.sura);
+    final riwaya = widget.riwaya;
+    final blocks = _blocks(widget.text.sura(widget.sura), riwaya);
+    final basmala = _basmalaOver(widget.text, widget.sura, riwaya);
     return NotificationListener<ScrollEndNotification>(
       onNotification: (_) {
         _onScrollEnd();
@@ -909,10 +1013,10 @@ class _VerseByVerseViewState extends State<_VerseByVerseView> {
                 textDirection: TextDirection.rtl,
                 child: Text(basmala, textAlign: TextAlign.center, style: style),
               ),
-            for (var i = 0; i < verses.length; i++) ...[
+            for (var i = 0; i < blocks.length; i++) ...[
               if (i > 0) const OrnamentDivider(),
               Padding(
-                key: _keyFor(verses[i].number),
+                key: _keyFor(blocks[i]),
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -920,22 +1024,26 @@ class _VerseByVerseViewState extends State<_VerseByVerseView> {
                     Directionality(
                       textDirection: TextDirection.rtl,
                       child: VerseFlow(
-                        verses: [verses[i]],
-                        style: style,
+                        verses: blocks[i],
+                        riwaya: riwaya,
+                        style: riwaya == null
+                            ? style
+                            : style.forRiwaya(riwaya.riwaya),
                         bookmarks: bookmarks,
                         onVerseActions: widget.onVerseActions,
                         skipFromFirst: i == 0 ? (basmala ?? '') : '',
                       ),
                     ),
                     if (widget.translationEditionId != null)
-                      TranslationBlock(
-                        key: ValueKey(
-                          '${widget.translationEditionId}-${verses[i].number}',
+                      for (final verse in blocks[i])
+                        TranslationBlock(
+                          key: ValueKey(
+                            '${widget.translationEditionId}-${verse.number}',
+                          ),
+                          editionId: widget.translationEditionId!,
+                          editionName: widget.translationEditionName ?? '',
+                          verse: VerseRef(verse.sura, verse.number),
                         ),
-                        editionId: widget.translationEditionId!,
-                        editionName: widget.translationEditionName ?? '',
-                        verse: VerseRef(verses[i].sura, verses[i].number),
-                      ),
                   ],
                 ),
               ),
@@ -983,6 +1091,8 @@ class _MushafPageView extends StatelessWidget {
     required this.verses,
     required this.lines,
     required this.text,
+    required this.riwaya,
+    required this.riwayaText,
     required this.onVerseActions,
     required this.full,
     required this.fullInset,
@@ -999,6 +1109,10 @@ class _MushafPageView extends StatelessWidget {
   /// The page's lines in the 15-line mushaf; null when this build does not have them.
   final List<MushafLine>? lines;
   final QuranText text;
+
+  /// The reading chosen, and its text once it is there (never for Hafs).
+  final QuranRiwaya riwaya;
+  final RiwayaText? riwayaText;
   final void Function(Verse verse) onVerseActions;
 
   /// From the page among its bars (0) to the page alone on the screen (1).
@@ -1114,6 +1228,9 @@ class _MushafPageView extends StatelessWidget {
       (SettingsCubit c) => c.state.mushafLayoutStyle,
     );
     final bookmarks = context.select((QuranCubit c) => c.state.bookmarks);
+    if (riwaya != QuranRiwaya.hafs && riwayaText == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     final fitted =
         scale == 1 && MediaQuery.textScalerOf(context).scale(10) == 10;
     Widget framed(Widget page) => frameStyle == PageFrameStyle.madinah
@@ -1123,7 +1240,9 @@ class _MushafPageView extends StatelessWidget {
     // The 15-line page is a sheet of paper scaled whole to the screen, so the system text size
     // does not change it (the page never wraps); only a larger in-app reading size asks for the
     // running paragraph instead.
-    if (scale == 1 &&
+    // It is the print of Hafs; the other readings run as a paragraph.
+    if (riwaya == QuranRiwaya.hafs &&
+        scale == 1 &&
         pageLines != null &&
         layoutStyle == MushafLayoutStyle.madinah15) {
       final linePage = QcfPageFontsBuilder(
@@ -1198,15 +1317,16 @@ class _MushafPageView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (group.first.number == 1 &&
-                    leadingBasmala(text, group.first.sura) != null)
+                    _basmalaOver(text, group.first.sura, riwayaText) != null)
                   Text(
-                    leadingBasmala(text, group.first.sura)!,
+                    _basmalaOver(text, group.first.sura, riwayaText)!,
                     textAlign: TextAlign.center,
                     style: style,
                   ),
                 VerseFlow(
                   verses: group,
-                  style: style,
+                  riwaya: riwayaText,
+                  style: style.forRiwaya(riwaya),
                   bookmarks: bookmarks,
                   onVerseActions: onVerseActions,
                   skipFromFirst: group.first.number == 1
@@ -1232,7 +1352,8 @@ class _MushafPageView extends StatelessWidget {
     final pageGlyphs = glyphs;
     // At another reading size the 15-line page's words run on as a paragraph, still in the printed
     // mushaf's page font; only while that font cannot be had is the page set in the bundled one.
-    if (flowLines != null &&
+    if (riwaya == QuranRiwaya.hafs &&
+        flowLines != null &&
         pageGlyphs != null &&
         layoutStyle == MushafLayoutStyle.madinah15) {
       final fontSize = MediaQuery.textScalerOf(

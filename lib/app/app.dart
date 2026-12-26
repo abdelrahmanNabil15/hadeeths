@@ -460,6 +460,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                   onHomeReturn: _backOnHome,
                                   quran: deps.quran,
                                   quranLines: deps.quranLines,
+                                  quranRiwayat: deps.quranRiwayat,
                                   quranUserData: deps.quranUserData,
                                   quranContent: deps.quranContentIfEnabled,
                                   quranAudioPlayerFactory:

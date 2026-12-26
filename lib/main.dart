@@ -133,6 +133,7 @@ Future<void> main() async {
     features: features,
     quran: buildQuranSource(),
     quranLines: buildMushafLinesSource(),
+    quranRiwayat: buildRiwayaSource(),
     quranFonts: buildQcfFonts(support),
     recitations: buildRecitationLibrary(
       support,

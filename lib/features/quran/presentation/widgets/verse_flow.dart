@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/ayah_marker.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_paragraph.dart';
@@ -32,6 +33,7 @@ class VerseFlow extends StatefulWidget {
     required this.onVerseActions,
     this.skipFromFirst = '',
     this.markerStyle = AyahMarkerStyle.rosette,
+    this.riwaya,
   });
 
   final List<Verse> verses;
@@ -42,6 +44,10 @@ class VerseFlow extends StatefulWidget {
   final AyahMarkerStyle markerStyle;
 
   final void Function(Verse verse) onVerseActions;
+
+  /// Shows the words and the numbers of this reading in the places of [verses]; the verses'
+  /// own when null. [style] must be in its font.
+  final RiwayaText? riwaya;
 
   /// A start of the first verse that is shown elsewhere (the opening line, set above the page).
   final String skipFromFirst;
@@ -76,14 +82,21 @@ class _VerseFlowState extends State<VerseFlow> {
       final verse = widget.verses[i];
       final place = VerseRef(verse.sura, verse.number);
       final marked = widget.bookmarks.contains(place);
-      final text = i == 0 && widget.skipFromFirst.isNotEmpty
-          ? verse.text.substring(widget.skipFromFirst.length).trimLeft()
-          : verse.text;
+      final parts =
+          widget.riwaya?.partsOf(place) ??
+          [
+            RiwayaPart(
+              i == 0 && widget.skipFromFirst.isNotEmpty
+                  ? verse.text.substring(widget.skipFromFirst.length).trimLeft()
+                  : verse.text,
+              verse.number,
+            ),
+          ];
       _recognizers[i].onLongPress = () => widget.onVerseActions(verse);
-      spans
-        ..add(
+      for (final RiwayaPart(:words, :number) in parts) {
+        spans.add(
           TextSpan(
-            text: text,
+            text: words,
             recognizer: _recognizers[i],
             style: place == playing
                 ? TextStyle(backgroundColor: PlayingVerse.tint(context))
@@ -93,32 +106,39 @@ class _VerseFlowState extends State<VerseFlow> {
                   )
                 : null,
           ),
-        )
-        // A non-breaking space keeps the number on the line of the verse's last word.
-        ..add(const TextSpan(text: ' '))
-        ..add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Semantics(
-              label: l10n.quranVerseLabel(context.digits.format(verse.number)),
-              onLongPressHint: marked
-                  ? l10n.quranBookmarkRemove
-                  : l10n.quranBookmarkAdd,
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onLongPress: () => widget.onVerseActions(verse),
-                child: AyahMarker(
-                  style: widget.markerStyle,
-                  number: verse.number,
-                  bookmarked: marked,
-                  size: markerSize,
+        );
+        if (number == null) {
+          // This reading's verse goes on in the next one's place.
+          spans.add(const TextSpan(text: ' '));
+          continue;
+        }
+        spans
+          // A non-breaking space keeps the number on the line of the verse's last word.
+          ..add(const TextSpan(text: ' '))
+          ..add(
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Semantics(
+                label: l10n.quranVerseLabel(context.digits.format(number)),
+                onLongPressHint: marked
+                    ? l10n.quranBookmarkRemove
+                    : l10n.quranBookmarkAdd,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onLongPress: () => widget.onVerseActions(verse),
+                  child: AyahMarker(
+                    style: widget.markerStyle,
+                    number: number,
+                    bookmarked: marked,
+                    size: markerSize,
+                  ),
                 ),
               ),
             ),
-          ),
-        )
-        ..add(const TextSpan(text: ' '));
+          )
+          ..add(const TextSpan(text: ' '));
+      }
     }
     return VerseParagraph(
       text: TextSpan(

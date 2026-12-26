@@ -48,6 +48,7 @@ import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_cubit.dart';
 import 'package:mynewapp/features/search/data/search_remote_data_source.dart';
 import 'package:mynewapp/features/search/data/search_repository_impl.dart';
@@ -84,6 +85,7 @@ class AppDependencies {
     this.favorites,
     this.quran,
     this.quranLines,
+    this.quranRiwayat,
     this.quranFonts,
     this.quranUserData,
     this.quranContent,
@@ -112,6 +114,7 @@ class AppDependencies {
     HomeWidgetBridge? homeWidget,
     QuranSource? quran,
     MushafLinesSource? quranLines,
+    RiwayaSource? quranRiwayat,
     MushafPageFonts? quranFonts,
     RecitationLibrary? recitations,
     ReviewCoordinator? review,
@@ -158,6 +161,7 @@ class AppDependencies {
       homeWidget: homeWidget,
       quran: quran,
       quranLines: quranLines,
+      quranRiwayat: quranRiwayat,
       quranFonts: quranFonts,
       quranUserData: userData == null ? null : SqliteQuranUserData(userData.db),
       quranContent: QuranContentRepositoryImpl(
@@ -226,6 +230,7 @@ class AppDependencies {
 
   /// The 15-line Madinah mushaf's lines; without them the reader runs each page as one paragraph.
   final MushafLinesSource? quranLines;
+  final RiwayaSource? quranRiwayat;
 
   /// The printed mushaf's QCF V2 page fonts, fetched when first needed; without them (tests, or
   /// offline before a page was ever opened) the 15-line pages are set in the bundled Hafs font.

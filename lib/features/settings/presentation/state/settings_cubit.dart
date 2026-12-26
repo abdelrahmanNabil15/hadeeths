@@ -21,6 +21,9 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setQuranReadingMode(QuranReadingMode mode) =>
       _update(state.copyWith(quranReadingMode: mode));
 
+  Future<void> setQuranRiwaya(QuranRiwaya riwaya) =>
+      _update(state.copyWith(quranRiwaya: riwaya));
+
   /// `null` shows no translation. [name] is required when [editionId] is not null, so the
   /// credit line under each verse never needs the edition list reloaded.
   Future<void> setQuranTranslationEdition(int? editionId, {String? name}) =>

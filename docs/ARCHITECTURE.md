@@ -396,6 +396,16 @@ translation parity, and the architecture rules. Nothing touches the live API.
   vine with flowers on each side ending in an eight-pointed rosette), theme-coloured, no artwork files. The name is the sura-name font's glyph
   (U+E000 plus the sura's number read as hexadecimal) once loaded, else the name in KFGQPC Hafs.
 
+### Other readings (Warsh and Qalun)
+
+Behind `quranRiwayat`, off in `store` until a scholar has reviewed them. `RiwayaText` (`assets/quran/quran-warsh.txt`, `quran-qalun.txt`,
+read by `BundledRiwayaSource` only when first chosen, with a recorded size and fingerprint) holds the King Fahd Complex's words unchanged,
+one line per verse of the **Hafs count**: bookmarks, the khatma, pages, tafsir and translations keep one numbering, and only what is drawn
+changes. `#n` in a line is where the reading's own verse n ends (Madani count, 6214); one of its verses can cover two places (2:1-2) and a
+place can hold two (1:7). Each text is drawn only in its own font (`TextStyle.forRiwaya`), as a paragraph per page: the 15-line print is Hafs.
+Recitation, sharing and the qira'at comparison are Hafs, so the reader does not offer them in another reading. Lists outside the reader
+(bookmarks, continue reading) still show Hafs numbers. Rebuild with `tool/build_riwayat.py`.
+
 ### Recitations on the device
 
 `RecitationDownloadsCubit` (built once, by `MyApp`, where `quranAudio` is on) downloads suras one after another while the app is

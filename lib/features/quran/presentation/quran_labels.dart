@@ -3,6 +3,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/features/quran/domain/reciter_names.dart';
 import 'package:mynewapp/features/quran/domain/sura_names.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// The sura's name in the interface language (Arabic name, or its English transliteration).
@@ -43,3 +44,27 @@ TextStyle quranTextStyle(BuildContext context, {required double scale}) =>
       height: AppLineHeight.readingArabic + 0.2,
       color: Theme.of(context).colorScheme.onSurface,
     );
+
+String riwayaName(AppLocalizations l10n, QuranRiwaya riwaya) =>
+    switch (riwaya) {
+      QuranRiwaya.hafs => l10n.quranRiwayaHafs,
+      QuranRiwaya.warsh => l10n.quranRiwayaWarsh,
+      QuranRiwaya.qalun => l10n.quranRiwayaQalun,
+    };
+
+/// Where a reading is the one people read in.
+String riwayaPlaces(AppLocalizations l10n, QuranRiwaya riwaya) =>
+    switch (riwaya) {
+      QuranRiwaya.hafs => l10n.quranRiwayaHafsWhere,
+      QuranRiwaya.warsh => l10n.quranRiwayaWarshWhere,
+      QuranRiwaya.qalun => l10n.quranRiwayaQalunWhere,
+    };
+
+extension RiwayaFont on TextStyle {
+  /// This style in the font the words of [riwaya] are made for; no other font has all its signs.
+  TextStyle forRiwaya(QuranRiwaya riwaya) => switch (riwaya) {
+    QuranRiwaya.hafs => this,
+    QuranRiwaya.warsh => copyWith(fontFamily: 'KFGQPCWarsh'),
+    QuranRiwaya.qalun => copyWith(fontFamily: 'KFGQPCQalun'),
+  };
+}

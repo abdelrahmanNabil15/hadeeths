@@ -2204,6 +2204,54 @@ abstract class AppLocalizations {
   /// **'إزالة العلامة'**
   String get quranBookmarkRemove;
 
+  /// No description provided for @quranRiwaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرواية'**
+  String get quranRiwaya;
+
+  /// No description provided for @quranRiwayaHafs.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفص عن عاصم'**
+  String get quranRiwayaHafs;
+
+  /// No description provided for @quranRiwayaWarsh.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورش عن نافع'**
+  String get quranRiwayaWarsh;
+
+  /// No description provided for @quranRiwayaQalun.
+  ///
+  /// In ar, this message translates to:
+  /// **'قالون عن نافع'**
+  String get quranRiwayaQalun;
+
+  /// No description provided for @quranRiwayaHafsWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر انتشارًا'**
+  String get quranRiwayaHafsWhere;
+
+  /// No description provided for @quranRiwayaWarshWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب العربي وغرب أفريقيا'**
+  String get quranRiwayaWarshWhere;
+
+  /// No description provided for @quranRiwayaQalunWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليبيا وتونس'**
+  String get quranRiwayaQalunWhere;
+
+  /// No description provided for @quranRiwayaUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح هذه الرواية، فبقي المصحف برواية حفص.'**
+  String get quranRiwayaUnavailable;
+
   /// No description provided for @quranReadingOptions.
   ///
   /// In ar, this message translates to:

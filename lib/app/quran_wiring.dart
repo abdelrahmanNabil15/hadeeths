@@ -5,12 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/features/quran/data/bundled_mushaf_lines_source.dart';
 import 'package:mynewapp/features/quran/data/bundled_quran_source.dart';
+import 'package:mynewapp/features/quran/data/bundled_riwaya_source.dart';
 import 'package:mynewapp/features/quran/data/file_qcf_fonts.dart';
 import 'package:mynewapp/features/quran/data/file_recitation_library.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_glyphs.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// The verified Quran file shipped with the app. The app reads only this exact file.
 ///
@@ -29,6 +32,23 @@ const bundledQuranFile = QuranFile(
 
 QuranSource buildQuranSource() =>
     BundledQuranSource(file: bundledQuranFile, loadAsset: rootBundle.load);
+
+/// The other readings, each with the font its text is made for (see the files' own notices).
+const bundledRiwayaFiles = {
+  QuranRiwaya.warsh: QuranFile(
+    assetPath: 'assets/quran/quran-warsh.txt',
+    byteLength: 1445391,
+    fingerprint: '84155f0bbb0e348d',
+  ),
+  QuranRiwaya.qalun: QuranFile(
+    assetPath: 'assets/quran/quran-qalun.txt',
+    byteLength: 1440513,
+    fingerprint: '0dadf12d024e3e24',
+  ),
+};
+
+RiwayaSource buildRiwayaSource() =>
+    BundledRiwayaSource(files: bundledRiwayaFiles, loadAsset: rootBundle.load);
 
 /// The 15-line Madinah mushaf's lines, in the King Fahd Complex's Uthmani Hafs text. Built by
 /// `dart run tool/build_mushaf_lines.dart <cache-dir>` (from the Quran.com API, 2026-11-21); to

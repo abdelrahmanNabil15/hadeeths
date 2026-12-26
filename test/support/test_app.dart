@@ -19,6 +19,7 @@ import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/recitation_library.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
@@ -55,6 +56,7 @@ AppDependencies testDependencies(
   FavoritesRepository? favorites,
   UserDatabase? userData,
   QuranSource? quran,
+  RiwayaSource? quranRiwayat,
   QuranUserData? quranUserData,
   KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
@@ -81,6 +83,7 @@ AppDependencies testDependencies(
   favorites: favorites,
   userData: userData,
   quran: quran,
+  quranRiwayat: quranRiwayat,
   quranUserData: quranUserData,
   khatma: khatma,
   quranContent: quranContent,
@@ -115,6 +118,7 @@ Future<void> pumpApp(
   FavoritesRepository? favorites,
   UserDatabase? userData,
   QuranSource? quran,
+  RiwayaSource? quranRiwayat,
   QuranUserData? quranUserData,
   KhatmaRepository? khatma,
   QuranContentRepository? quranContent,
@@ -144,6 +148,7 @@ Future<void> pumpApp(
         favorites: favorites,
         userData: userData,
         quran: quran,
+        quranRiwayat: quranRiwayat,
         quranUserData: quranUserData,
         khatma: khatma,
         quranContent: quranContent,

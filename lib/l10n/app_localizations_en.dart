@@ -1252,6 +1252,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranBookmarkRemove => 'Remove the bookmark';
 
   @override
+  String get quranRiwaya => 'Riwaya (reading)';
+
+  @override
+  String get quranRiwayaHafs => 'Hafs from Asim';
+
+  @override
+  String get quranRiwayaWarsh => 'Warsh from Nafi';
+
+  @override
+  String get quranRiwayaQalun => 'Qalun from Nafi';
+
+  @override
+  String get quranRiwayaHafsWhere => 'The most widespread';
+
+  @override
+  String get quranRiwayaWarshWhere => 'The Maghreb and West Africa';
+
+  @override
+  String get quranRiwayaQalunWhere => 'Libya and Tunisia';
+
+  @override
+  String get quranRiwayaUnavailable =>
+      'This riwaya could not be opened, so the mushaf stays in Hafs.';
+
+  @override
   String get quranReadingOptions => 'Reading options';
 
   @override

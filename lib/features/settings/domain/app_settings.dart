@@ -76,6 +76,18 @@ enum QuranReadingMode {
   verseByVerse,
 }
 
+/// The reading (riwaya) the Quran is shown in.
+enum QuranRiwaya {
+  /// Hafs from Asim: the app's own text, and the default.
+  hafs,
+
+  /// Warsh from Nafi.
+  warsh,
+
+  /// Qalun from Nafi.
+  qalun,
+}
+
 /// How the app writes its own numbers.
 enum DigitStyle {
   /// Arabic-Indic digits (٠١٢٣) when the interface is Arabic, Western digits (0123) otherwise.
@@ -108,6 +120,7 @@ class AppSettings extends Equatable {
     this.verseCardDesign = VerseCardDesign.mushaf,
     this.verseCardStory = true,
     this.quranReadingMode = QuranReadingMode.mushaf,
+    this.quranRiwaya = QuranRiwaya.hafs,
     this.quranTranslationEditionId,
     this.quranTranslationEditionName,
     this.quranTafsirEditionId,
@@ -158,6 +171,9 @@ class AppSettings extends Equatable {
   /// Which layout the Quran reader opens with.
   final QuranReadingMode quranReadingMode;
 
+  /// Has no effect in a build without the other readings.
+  final QuranRiwaya quranRiwaya;
+
   /// The translation edition shown under each verse in verse-by-verse mode (an id from the Quran
   /// Foundation API, via `QuranContentRepository`); `null` shows no translation.
   final int? quranTranslationEditionId;
@@ -207,6 +223,7 @@ class AppSettings extends Equatable {
     VerseCardDesign? verseCardDesign,
     bool? verseCardStory,
     QuranReadingMode? quranReadingMode,
+    QuranRiwaya? quranRiwaya,
     int? quranTranslationEditionId,
     String? quranTranslationEditionName,
     bool clearQuranTranslationEditionId = false,
@@ -231,6 +248,7 @@ class AppSettings extends Equatable {
     verseCardDesign: verseCardDesign ?? this.verseCardDesign,
     verseCardStory: verseCardStory ?? this.verseCardStory,
     quranReadingMode: quranReadingMode ?? this.quranReadingMode,
+    quranRiwaya: quranRiwaya ?? this.quranRiwaya,
     quranTranslationEditionId: clearQuranTranslationEditionId
         ? null
         : (quranTranslationEditionId ?? this.quranTranslationEditionId),
@@ -267,6 +285,7 @@ class AppSettings extends Equatable {
     verseCardDesign,
     verseCardStory,
     quranReadingMode,
+    quranRiwaya,
     quranTranslationEditionId,
     quranTranslationEditionName,
     quranTafsirEditionId,

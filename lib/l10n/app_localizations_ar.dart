@@ -1256,6 +1256,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranBookmarkRemove => 'إزالة العلامة';
 
   @override
+  String get quranRiwaya => 'الرواية';
+
+  @override
+  String get quranRiwayaHafs => 'حفص عن عاصم';
+
+  @override
+  String get quranRiwayaWarsh => 'ورش عن نافع';
+
+  @override
+  String get quranRiwayaQalun => 'قالون عن نافع';
+
+  @override
+  String get quranRiwayaHafsWhere => 'الأكثر انتشارًا';
+
+  @override
+  String get quranRiwayaWarshWhere => 'المغرب العربي وغرب أفريقيا';
+
+  @override
+  String get quranRiwayaQalunWhere => 'ليبيا وتونس';
+
+  @override
+  String get quranRiwayaUnavailable =>
+      'تعذّر فتح هذه الرواية، فبقي المصحف برواية حفص.';
+
+  @override
   String get quranReadingOptions => 'خيارات القراءة';
 
   @override

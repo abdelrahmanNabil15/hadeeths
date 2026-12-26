@@ -18,6 +18,7 @@ import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_content_repository.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 import 'package:mynewapp/features/quran/domain/sura_lookup.dart';
 import 'package:mynewapp/features/quran/presentation/pages/quran_bookmarks_page.dart';
 import 'package:mynewapp/features/quran/presentation/pages/quran_search_page.dart';
@@ -34,6 +35,7 @@ class QuranPage extends StatelessWidget {
     super.key,
     required this.source,
     this.lines,
+    this.riwayat,
     this.userData,
     this.content,
     this.features = const FeatureFlags(),
@@ -45,6 +47,9 @@ class QuranPage extends StatelessWidget {
 
   /// The 15-line mushaf's lines; without them the reader runs each page as one paragraph.
   final MushafLinesSource? lines;
+
+  /// The readings other than Hafs; offered with `features.quranRiwayat`.
+  final RiwayaSource? riwayat;
   final QuranUserData? userData;
 
   /// Translation, tafsir and recitation-audio content; `null` when none of its flags is on.
@@ -67,6 +72,7 @@ class QuranPage extends StatelessWidget {
       create: (_) => QuranCubit(
         source: source,
         lines: lines,
+        riwayat: riwayat,
         userData: userData,
         content: content,
         features: features,

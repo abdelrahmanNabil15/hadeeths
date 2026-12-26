@@ -22,6 +22,7 @@ class FeatureFlags {
     this.quranTranslationSearch = false,
     this.quranAudio = false,
     this.quranQiraat = false,
+    this.quranRiwayat = false,
     this.khatma = false,
     this.ramadanMode = false,
     this.ramadanPrep = false,
@@ -41,6 +42,7 @@ class FeatureFlags {
       quranTranslationSearch = true,
       quranAudio = true,
       quranQiraat = true,
+      quranRiwayat = true,
       khatma = true,
       ramadanMode = true,
       ramadanPrep = true;
@@ -60,6 +62,7 @@ class FeatureFlags {
       quranTranslationSearch = true,
       quranAudio = true,
       quranQiraat = false,
+      quranRiwayat = false,
       khatma = false,
       ramadanMode = false,
       ramadanPrep = false;
@@ -126,6 +129,9 @@ class FeatureFlags {
   /// not offering the action, since whether a verse has variations is itself not obvious to a
   /// reader. Off until reviewed on a device.
   final bool quranQiraat;
+
+  /// Reading the Quran in Warsh or Qalun. Off in `store` until a scholar has reviewed them.
+  final bool quranRiwayat;
 
   /// Khatma (completion plan) with its daily wird. Off until Release B is reviewed on a device.
   final bool khatma;

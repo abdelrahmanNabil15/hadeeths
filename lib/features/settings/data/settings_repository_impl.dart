@@ -22,6 +22,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const quranFullPageKey = 'settings.quranFullPage';
   static const ramadanLightsKey = 'settings.ramadanLights';
   static const quranReadingModeKey = 'settings.quranReadingMode';
+  static const quranRiwayaKey = 'settings.quranRiwaya';
   static const quranTranslationEditionIdKey =
       'settings.quranTranslationEditionId';
   static const quranTranslationEditionNameKey =
@@ -96,6 +97,12 @@ class SettingsRepositoryImpl implements SettingsRepository {
             _read(() => _prefs.getString(quranReadingModeKey)),
           ) ??
           QuranReadingMode.mushaf,
+      quranRiwaya:
+          _enumByName(
+            QuranRiwaya.values,
+            _read(() => _prefs.getString(quranRiwayaKey)),
+          ) ??
+          QuranRiwaya.hafs,
       quranTranslationEditionId: _read(
         () => _prefs.getInt(quranTranslationEditionIdKey),
       ),
@@ -130,6 +137,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await _prefs.setString(verseCardDesignKey, settings.verseCardDesign.name);
     await _prefs.setBool(verseCardStoryKey, settings.verseCardStory);
     await _prefs.setString(quranReadingModeKey, settings.quranReadingMode.name);
+    await _prefs.setString(quranRiwayaKey, settings.quranRiwaya.name);
     final editionId = settings.quranTranslationEditionId;
     if (editionId == null) {
       await _prefs.remove(quranTranslationEditionIdKey);
