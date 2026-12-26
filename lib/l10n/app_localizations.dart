@@ -542,24 +542,6 @@ abstract class AppLocalizations {
   /// **'لوحة بسيطة'**
   String get surahHeaderStyleBanner;
 
-  /// No description provided for @pageFrameStyleHeading.
-  ///
-  /// In ar, this message translates to:
-  /// **'إطار الصفحة'**
-  String get pageFrameStyleHeading;
-
-  /// No description provided for @pageFrameStyleMadinah.
-  ///
-  /// In ar, this message translates to:
-  /// **'إطار مصحف المدينة (الافتراضي)'**
-  String get pageFrameStyleMadinah;
-
-  /// No description provided for @pageFrameStyleNone.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا إطار'**
-  String get pageFrameStyleNone;
-
   /// No description provided for @navHadiths.
   ///
   /// In ar, this message translates to:

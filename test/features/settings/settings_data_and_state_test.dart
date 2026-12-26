@@ -137,7 +137,6 @@ void main() {
         final settings = await (await _repo()).load();
         expect(settings.mushafLayoutStyle, MushafLayoutStyle.madinah15);
         expect(settings.surahHeaderStyle, SurahHeaderStyle.madinah);
-        expect(settings.pageFrameStyle, PageFrameStyle.madinah);
         expect(settings.quranFullPage, isFalse);
         expect(settings.ramadanLights, isTrue);
       },
@@ -149,7 +148,6 @@ void main() {
         const AppSettings(
           mushafLayoutStyle: MushafLayoutStyle.flowing,
           surahHeaderStyle: SurahHeaderStyle.banner,
-          pageFrameStyle: PageFrameStyle.none,
           quranFullPage: true,
           ramadanLights: false,
           verseCardDesign: VerseCardDesign.light,
@@ -160,7 +158,6 @@ void main() {
       final settings = await repo.load();
       expect(settings.mushafLayoutStyle, MushafLayoutStyle.flowing);
       expect(settings.surahHeaderStyle, SurahHeaderStyle.banner);
-      expect(settings.pageFrameStyle, PageFrameStyle.none);
       expect(settings.quranFullPage, isTrue);
       expect(settings.ramadanLights, isFalse);
       expect(settings.verseCardDesign, VerseCardDesign.light);
@@ -201,15 +198,13 @@ void main() {
       await cubit.close();
     });
 
-    test('the surah header and page frame styles can be changed', () async {
+    test('the page layout and surah header styles can be changed', () async {
       final repo = InMemorySettingsRepository();
       final cubit = SettingsCubit(repo, const AppSettings());
       await cubit.setMushafLayoutStyle(MushafLayoutStyle.flowing);
       await cubit.setSurahHeaderStyle(SurahHeaderStyle.banner);
-      await cubit.setPageFrameStyle(PageFrameStyle.none);
       expect(cubit.state.mushafLayoutStyle, MushafLayoutStyle.flowing);
       expect(cubit.state.surahHeaderStyle, SurahHeaderStyle.banner);
-      expect(cubit.state.pageFrameStyle, PageFrameStyle.none);
       await cubit.setQuranFullPage(on: true);
       expect(cubit.state.quranFullPage, isTrue);
       expect(repo.stored, cubit.state);

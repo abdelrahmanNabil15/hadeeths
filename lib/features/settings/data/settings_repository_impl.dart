@@ -16,7 +16,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const ayahMarkerStyleKey = 'settings.ayahMarkerStyle';
   static const mushafLayoutStyleKey = 'settings.mushafLayoutStyle';
   static const surahHeaderStyleKey = 'settings.surahHeaderStyle';
-  static const pageFrameStyleKey = 'settings.pageFrameStyle';
   static const verseCardDesignKey = 'settings.verseCardDesign';
   static const verseCardStoryKey = 'settings.verseCardStory';
   static const quranFullPageKey = 'settings.quranFullPage';
@@ -76,12 +75,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
             _read(() => _prefs.getString(surahHeaderStyleKey)),
           ) ??
           SurahHeaderStyle.madinah,
-      pageFrameStyle:
-          _enumByName(
-            PageFrameStyle.values,
-            _read(() => _prefs.getString(pageFrameStyleKey)),
-          ) ??
-          PageFrameStyle.madinah,
       quranFullPage: _read(() => _prefs.getBool(quranFullPageKey)) ?? false,
       ramadanLights: _read(() => _prefs.getBool(ramadanLightsKey)) ?? true,
       verseCardDesign:
@@ -131,7 +124,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
       settings.mushafLayoutStyle.name,
     );
     await _prefs.setString(surahHeaderStyleKey, settings.surahHeaderStyle.name);
-    await _prefs.setString(pageFrameStyleKey, settings.pageFrameStyle.name);
     await _prefs.setBool(quranFullPageKey, settings.quranFullPage);
     await _prefs.setBool(ramadanLightsKey, settings.ramadanLights);
     await _prefs.setString(verseCardDesignKey, settings.verseCardDesign.name);

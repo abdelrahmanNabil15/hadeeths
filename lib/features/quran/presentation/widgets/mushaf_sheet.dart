@@ -4,15 +4,12 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/widgets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_line_page.dart';
-import 'package:mynewapp/features/quran/presentation/widgets/mushaf_page_frame_decoration.dart';
 
 /// How a fifteen-line page lies on the screen: a sheet laid out in its own units, then scaled
 /// whole to the room it has. With the page alone on the screen ([full] 1) the sheet is as tall as
 /// that room, its lines further apart, and its last row has room for [button] beside the number.
 class MushafSheet {
-  const MushafSheet({required this.framed, required this.room});
-
-  final bool framed;
+  const MushafSheet({required this.room});
 
   /// The room for the sheet, inside [margin].
   final Size room;
@@ -31,12 +28,10 @@ class MushafSheet {
   /// The side of the round button in the last row, on the screen.
   static const button = 48.0;
 
-  double get _frame => framed ? MushafPageFrame.defaultMargin : 0;
-  double get width => lineWidth + 2 * _frame;
+  double get width => lineWidth;
 
   /// Everything but the number's row, at its least.
-  double get _body =>
-      lineWidth * MushafLinePage.lineHeightFactor * 15 + _gap + 2 * _frame;
+  double get _body => lineWidth * MushafLinePage.lineHeightFactor * 15 + _gap;
 
   /// The scale with the page alone: across the room, or less where the room is short.
   double get fullScale => math.max(
@@ -58,8 +53,6 @@ class MushafSheet {
   }
 
   /// Where [button] lies with the page alone, from the room's leading and bottom edges.
-  Offset get buttonInset => Offset(
-    (room.width - width * fullScale) / 2 + _frame * fullScale + AppSpacing.xs,
-    _frame * fullScale,
-  );
+  Offset get buttonInset =>
+      Offset((room.width - width * fullScale) / 2 + AppSpacing.xs, 0);
 }

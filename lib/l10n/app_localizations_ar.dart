@@ -248,15 +248,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get surahHeaderStyleBanner => 'لوحة بسيطة';
 
   @override
-  String get pageFrameStyleHeading => 'إطار الصفحة';
-
-  @override
-  String get pageFrameStyleMadinah => 'إطار مصحف المدينة (الافتراضي)';
-
-  @override
-  String get pageFrameStyleNone => 'بلا إطار';
-
-  @override
   String get navHadiths => 'الأحاديث';
 
   @override

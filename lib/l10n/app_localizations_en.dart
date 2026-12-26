@@ -252,15 +252,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surahHeaderStyleBanner => 'Simple banner';
 
   @override
-  String get pageFrameStyleHeading => 'Page frame';
-
-  @override
-  String get pageFrameStyleMadinah => 'Madinah mushaf style (default)';
-
-  @override
-  String get pageFrameStyleNone => 'None';
-
-  @override
   String get navHadiths => 'Hadiths';
 
   @override

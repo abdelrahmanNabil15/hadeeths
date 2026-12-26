@@ -56,17 +56,6 @@ enum SurahHeaderStyle {
   banner,
 }
 
-/// Whether the Quran reader's fitted (one-page-per-screen) view is wrapped in a page frame. Has
-/// no effect when the page scrolls instead (larger reading size or text scale): a frame has no
-/// natural size to wrap a page that does not end.
-enum PageFrameStyle {
-  /// A Madinah-style frame drawn by the app: gold double rules with corner pieces. The default.
-  madinah,
-
-  /// No frame.
-  none,
-}
-
 /// How the Quran reader lays out a sura's verses.
 enum QuranReadingMode {
   /// The current mushaf page, turned like a printed copy.
@@ -114,7 +103,6 @@ class AppSettings extends Equatable {
     this.ayahMarkerStyle = AyahMarkerStyle.rosette,
     this.mushafLayoutStyle = MushafLayoutStyle.madinah15,
     this.surahHeaderStyle = SurahHeaderStyle.madinah,
-    this.pageFrameStyle = PageFrameStyle.madinah,
     this.quranFullPage = false,
     this.ramadanLights = true,
     this.verseCardDesign = VerseCardDesign.mushaf,
@@ -154,9 +142,6 @@ class AppSettings extends Equatable {
 
   /// How the Quran reader draws the banner at the head of a sura.
   final SurahHeaderStyle surahHeaderStyle;
-
-  /// Whether the Quran reader's fitted page view is wrapped in a decorative frame.
-  final PageFrameStyle pageFrameStyle;
 
   /// Whether the mushaf page takes the whole screen, with the khatma as a small circle on it.
   final bool quranFullPage;
@@ -217,7 +202,6 @@ class AppSettings extends Equatable {
     AyahMarkerStyle? ayahMarkerStyle,
     MushafLayoutStyle? mushafLayoutStyle,
     SurahHeaderStyle? surahHeaderStyle,
-    PageFrameStyle? pageFrameStyle,
     bool? quranFullPage,
     bool? ramadanLights,
     VerseCardDesign? verseCardDesign,
@@ -242,7 +226,6 @@ class AppSettings extends Equatable {
     ayahMarkerStyle: ayahMarkerStyle ?? this.ayahMarkerStyle,
     mushafLayoutStyle: mushafLayoutStyle ?? this.mushafLayoutStyle,
     surahHeaderStyle: surahHeaderStyle ?? this.surahHeaderStyle,
-    pageFrameStyle: pageFrameStyle ?? this.pageFrameStyle,
     quranFullPage: quranFullPage ?? this.quranFullPage,
     ramadanLights: ramadanLights ?? this.ramadanLights,
     verseCardDesign: verseCardDesign ?? this.verseCardDesign,
@@ -279,7 +262,6 @@ class AppSettings extends Equatable {
     ayahMarkerStyle,
     mushafLayoutStyle,
     surahHeaderStyle,
-    pageFrameStyle,
     quranFullPage,
     ramadanLights,
     verseCardDesign,

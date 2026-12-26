@@ -148,18 +148,6 @@ class SettingsPage extends StatelessWidget {
                       (SurahHeaderStyle.banner, l10n.surahHeaderStyleBanner),
                     ],
                   ),
-                  _choiceRow(
-                    context,
-                    icon: Icons.border_outer,
-                    tint: SettingsTint.gold,
-                    title: l10n.pageFrameStyleHeading,
-                    selected: settings.pageFrameStyle,
-                    onSelected: cubit.setPageFrameStyle,
-                    options: [
-                      (PageFrameStyle.madinah, l10n.pageFrameStyleMadinah),
-                      (PageFrameStyle.none, l10n.pageFrameStyleNone),
-                    ],
-                  ),
                 ],
               ),
               SettingsSection(

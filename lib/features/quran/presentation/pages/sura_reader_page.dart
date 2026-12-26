@@ -38,7 +38,6 @@ import 'package:mynewapp/features/quran/presentation/state/recitation_downloads_
 import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_page.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_line_page.dart';
-import 'package:mynewapp/features/quran/presentation/widgets/mushaf_page_frame_decoration.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_sheet.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_surah_header.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
@@ -575,13 +574,10 @@ class _SuraReaderPageState extends State<SuraReaderPage>
     final inPlace = room >= height && !media.accessibleNavigation;
     const gap = AppSpacing.sm;
     final low = inPlace ? room - height : room + gap;
-    // Where the circle lies on the page alone: beside the page's number, inside the frame.
+    // Where the circle lies on the page alone: beside the page's number.
     final inset = _fullInset(context);
     final column = math.min(media.size.width, AppSizes.contentMaxWidth);
     final sheet = MushafSheet(
-      framed: context.select(
-        (SettingsCubit c) => c.state.pageFrameStyle == PageFrameStyle.madinah,
-      ),
       room: MushafSheet.margin.deflateSize(
         Size(column, media.size.height - media.padding.top - inset),
       ),
@@ -1162,11 +1158,7 @@ class _MushafPageView extends StatelessWidget {
 
   /// The fifteen [lines] over the page's number, upright. Alone on the screen the sheet is as tall
   /// as the screen. Only its layout follows the movement: the lines are not built again.
-  Widget _sheet(
-    BuildContext context, {
-    required bool framed,
-    required Widget lines,
-  }) {
+  Widget _sheet(BuildContext context, {required Widget lines}) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final number = FittedBox(
       fit: BoxFit.scaleDown,
@@ -1178,10 +1170,7 @@ class _MushafPageView extends StatelessWidget {
         padding: _space(bottom),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final sheet = MushafSheet(
-              framed: framed,
-              room: constraints.biggest,
-            );
+            final sheet = MushafSheet(room: constraints.biggest);
             final column = Column(
               children: [
                 Expanded(child: child!),
@@ -1197,7 +1186,7 @@ class _MushafPageView extends StatelessWidget {
               child: SizedBox(
                 width: sheet.width,
                 height: sheet.height(full.value),
-                child: framed ? MushafPageFrame(child: column) : column,
+                child: column,
               ),
             );
           },
@@ -1221,9 +1210,6 @@ class _MushafPageView extends StatelessWidget {
     final headerStyle = context.select(
       (SettingsCubit c) => c.state.surahHeaderStyle,
     );
-    final frameStyle = context.select(
-      (SettingsCubit c) => c.state.pageFrameStyle,
-    );
     final layoutStyle = context.select(
       (SettingsCubit c) => c.state.mushafLayoutStyle,
     );
@@ -1233,9 +1219,6 @@ class _MushafPageView extends StatelessWidget {
     }
     final fitted =
         scale == 1 && MediaQuery.textScalerOf(context).scale(10) == 10;
-    Widget framed(Widget page) => frameStyle == PageFrameStyle.madinah
-        ? MushafPageFrame(child: page)
-        : page;
     final pageLines = lines;
     // The 15-line page is a sheet of paper scaled whole to the screen, so the system text size
     // does not change it (the page never wraps); only a larger in-app reading size asks for the
@@ -1263,23 +1246,17 @@ class _MushafPageView extends StatelessWidget {
         ),
       );
       if (MediaQuery.orientationOf(context) == Orientation.portrait) {
-        return _sheet(
-          context,
-          framed: frameStyle == PageFrameStyle.madinah,
-          lines: linePage,
-        );
+        return _sheet(context, lines: linePage);
       }
       return _fitted(
         context,
-        framed(
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              linePage,
-              const SizedBox(height: AppSpacing.sm),
-              _PageNumber(page: page),
-            ],
-          ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            linePage,
+            const SizedBox(height: AppSpacing.sm),
+            _PageNumber(page: page),
+          ],
         ),
       );
     }
@@ -1343,10 +1320,7 @@ class _MushafPageView extends StatelessWidget {
       ],
     );
     if (fitted) {
-      return _fitted(
-        context,
-        framed(SizedBox(width: _designWidth, child: content)),
-      );
+      return _fitted(context, SizedBox(width: _designWidth, child: content));
     }
     final flowLines = lines;
     final pageGlyphs = glyphs;
