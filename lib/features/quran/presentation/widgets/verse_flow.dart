@@ -6,6 +6,7 @@ import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/ayah_marker.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/verse_paragraph.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -119,9 +120,13 @@ class _VerseFlowState extends State<VerseFlow> {
         )
         ..add(const TextSpan(text: ' '));
     }
-    return Text.rich(
-      TextSpan(children: spans, style: widget.style),
+    return VerseParagraph(
+      text: TextSpan(
+        children: spans,
+        style: DefaultTextStyle.of(context).style.merge(widget.style),
+      ),
       textAlign: TextAlign.justify,
+      textScaler: MediaQuery.textScalerOf(context),
     );
   }
 }

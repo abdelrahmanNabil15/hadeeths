@@ -89,7 +89,10 @@ void main() {
     await tester.tap(find.text('١. الفاتحة'));
     await tester.pumpAndSettle();
     expect(verseTexts(tester).first, placeholderVerse(1, 1));
-    expect(find.textContaining(placeholderVerse(1, 1)), findsOneWidget);
+    expect(
+      find.textContaining(placeholderVerse(1, 1), findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('verse text is right to left even in the English interface', (
@@ -100,7 +103,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       Directionality.of(
-        tester.element(find.textContaining(placeholderVerse(2, 1)).first),
+        tester.element(
+          find.textContaining(placeholderVerse(2, 1), findRichText: true).first,
+        ),
       ),
       TextDirection.rtl,
     );

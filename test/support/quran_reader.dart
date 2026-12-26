@@ -2,21 +2,21 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/verse_paragraph.dart';
 
 /// The reader sets the verses of each mushaf page of a sura as one paragraph. This is the text of each
 /// verse in them, in order, taken from the spans that react to a long press (the numbers and spaces are not verses).
 List<String> verseTexts(WidgetTester tester) {
   bool isPage(Widget w) =>
-      w is Text &&
-      w.textSpan is TextSpan &&
-      ((w.textSpan! as TextSpan).children ?? const []).any(
+      w is VerseParagraph &&
+      ((w.text as TextSpan).children ?? const []).any(
         (s) => s is TextSpan && s.recognizer is LongPressGestureRecognizer,
       );
   return [
-    for (final paragraph in tester.widgetList<Text>(
+    for (final paragraph in tester.widgetList<VerseParagraph>(
       find.byWidgetPredicate(isPage),
     ))
-      for (final span in (paragraph.textSpan! as TextSpan).children!)
+      for (final span in (paragraph.text as TextSpan).children!)
         if (span is TextSpan && span.recognizer is LongPressGestureRecognizer)
           span.text!,
   ];
