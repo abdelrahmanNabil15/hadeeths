@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// The code printed on shared cards. It opens one short page that sends an iPhone to the App Store
-/// and an Android phone to Google Play (`hosting/index.html`); cards already shared keep it for
-/// good, so the address must stay alive.
+/// The code printed on shared cards. It opens the page that shows the app and leads to the App
+/// Store and Google Play (`hosting/index.html`); cards already shared keep it for good, so the
+/// address must stay alive.
 abstract final class AppQr {
   static const address = 'https://sakina-9468f.web.app';
 
