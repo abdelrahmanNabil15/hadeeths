@@ -4,6 +4,7 @@ import 'package:mynewapp/features/bag/data/bag_repository_impl.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/qada/data/qada_repository_impl.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
 
@@ -31,14 +32,12 @@ void main() {
   RamadanHubCubit cubit({
     BagRepository? bag,
     bool withQada = true,
-    bool shaban = true,
     int? days = 19,
   }) => RamadanHubCubit(
     clock: clock,
     bag: bag ?? SqliteBagRepository(database.db, clock: clock),
     qada: withQada ? SqliteQadaRepository(database.db, clock: clock) : null,
-    facts: (_) async =>
-        (daysToRamadan: days, inShaban: shaban, inRamadan: false),
+    facts: (_) async => (daysToRamadan: days, inRamadan: false),
   );
 
   test('starts without a snapshot, then reads each item', () async {
@@ -51,27 +50,34 @@ void main() {
     await c.close();
   });
 
-  test('the Home card shows in Shaban while the bag is not started', () async {
-    final c = cubit();
-    await c.load();
-    expect(c.state!.showHomeCard, isTrue);
-    await SqliteBagRepository(
-      database.db,
-      clock: clock,
-    ).setHabits({BagHabit.wird});
-    await c.load();
-    expect(c.state!.showHomeCard, isFalse);
-    await c.close();
-  });
+  test(
+    'the Home card shows before Ramadan while the bag is not started',
+    () async {
+      final c = cubit();
+      await c.load();
+      expect(c.state!.showHomeCard, isTrue);
+      await SqliteBagRepository(
+        database.db,
+        clock: clock,
+      ).setHabits({BagHabit.wird});
+      await c.load();
+      expect(c.state!.showHomeCard, isFalse);
+      await c.close();
+    },
+  );
 
-  test('no Home card outside Shaban or without a count', () async {
-    final before = cubit(shaban: false);
+  test('no Home card too early or without a count', () async {
+    final before = cubit(days: RamadanHubSnapshot.leadDays + 1);
     await before.load();
     expect(before.state!.showHomeCard, isFalse);
+    final first = cubit(days: RamadanHubSnapshot.leadDays);
+    await first.load();
+    expect(first.state!.showHomeCard, isTrue);
     final noDays = cubit(days: null);
     await noDays.load();
     expect(noDays.state!.showHomeCard, isFalse);
     await before.close();
+    await first.close();
     await noDays.close();
   });
 
@@ -99,7 +105,7 @@ void main() {
     );
     await c.load();
     expect(c.state!.daysToRamadan, isNull);
-    expect(c.state!.inShaban, isFalse);
+    expect(c.state!.preparing, isFalse);
     await c.close();
   });
 }

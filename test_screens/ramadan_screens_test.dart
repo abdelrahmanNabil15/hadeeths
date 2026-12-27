@@ -156,11 +156,8 @@ void main() {
                       clock: clock,
                       bag: bag,
                       qada: qada,
-                      facts: (_) async => (
-                        daysToRamadan: days,
-                        inShaban: true,
-                        inRamadan: false,
-                      ),
+                      facts: (_) async =>
+                          (daysToRamadan: days, inRamadan: false),
                       hubPage: next,
                       bagPage: next,
                     ),
@@ -188,8 +185,7 @@ void main() {
                 clock: clock,
                 bag: bag,
                 qada: qada,
-                facts: (_) async =>
-                    (daysToRamadan: days, inShaban: true, inRamadan: false),
+                facts: (_) async => (daysToRamadan: days, inRamadan: false),
                 bagPage: next,
                 qadaPage: next,
                 imsakiyaPage: next,

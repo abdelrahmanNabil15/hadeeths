@@ -11,7 +11,7 @@ import '../support/prayer_fakes.dart';
 import '../support/test_app.dart';
 import '../support/tracker_fakes.dart';
 
-/// Ramadan 1448 starts on 8 February 2027, and Shaban on 10 January.
+/// Ramadan 1448 starts on 8 February 2027, so the preparation on 5 January.
 Future<PrayerFixture> _open(WidgetTester tester, DateTime day) async {
   tester.view.physicalSize = const Size(400, 3000);
   tester.view.devicePixelRatio = 1;
@@ -47,6 +47,8 @@ final _imsakiya = find.text('الإمساكية');
 void main() {
   for (final (name, day, preparing, fasting) in [
     ('long before', DateTime.utc(2026, 12, 26, 10), false, false),
+    ('the day before it starts', DateTime.utc(2027, 1, 4, 10), false, false),
+    ('its first day', DateTime.utc(2027, 1, 5, 10), true, false),
     ('in Shaban', DateTime.utc(2027, 1, 20, 10), true, false),
     ('the day before', DateTime.utc(2027, 2, 7, 10), true, false),
     ('1 Ramadan', DateTime.utc(2027, 2, 8, 10), false, true),

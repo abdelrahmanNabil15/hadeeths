@@ -58,12 +58,11 @@ int? _daysToComing(RamadanCalendar calendar, DateTime today) {
 }
 
 /// What the preparation screens need to know about the date: days to the coming Ramadan, and
-/// whether it is Shaban or Ramadan now.
+/// whether it is Ramadan now.
 RamadanFacts ramadanFactsFor(PrayerServices? prayer) => (today) async {
   final calendar = await ramadanCalendar(prayer);
   return (
     daysToRamadan: _daysToComing(calendar, today),
-    inShaban: calendar.inShaban(today),
     inRamadan: calendar.seasonFor(today)?.isRamadan(today) ?? false,
   );
 };

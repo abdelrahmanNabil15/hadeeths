@@ -145,7 +145,7 @@ If time gets tight: drop in this order — widget (13), animated parts of the at
 4. Wird unit: pages, with "≈ جزء" shown beside it.
 5. Day complete when: **automatic**, with "وصلت إلى هنا" to correct.
 6. Home red date card during Ramadan: **restyle to match the Ramadan hero** (final look with the owner).
-7. When "before Ramadan" starts on Home: **1 Shaban** for the big card; a small entry from now.
+7. When "before Ramadan" starts on Home: 34 days before (5 January 2027), for both the big card and the small entry.
 8. Countdown digits: **Latin digits** for countdowns and the imsakiya table.
 9. Dua source: owner supplies or approves the text, with source and grading, before WP 7.
 10. Which release to start with (section 5 recommends A, then B).

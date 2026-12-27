@@ -19,7 +19,7 @@ import 'package:mynewapp/features/ramadan/presentation/state/ramadan_hub_cubit.d
 import 'package:mynewapp/features/ramadan/presentation/widgets/reload_on_show.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
-/// What Home shows for the preparation, from 1 Shaban until Ramadan starts: a small row to the
+/// What Home shows for the preparation, in the weeks before Ramadan: a small row to the
 /// hub, and a big card that starts the bag while it has not been started. Nothing at other times,
 /// not even the gap above it.
 class RamadanHomeEntry extends StatefulWidget {
