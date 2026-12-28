@@ -228,7 +228,7 @@ class _KhatmaCreateSheetState extends State<KhatmaCreateSheet> {
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
+
                     children: [
                       for (final name in [
                         l10n.khatmaNameRamadan,
@@ -280,7 +280,7 @@ class _KhatmaCreateSheetState extends State<KhatmaCreateSheet> {
                     const SizedBox(height: AppSpacing.sm),
                     Wrap(
                       spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
+
                       children: [
                         for (final length in _lengths)
                           KhatmaChip(

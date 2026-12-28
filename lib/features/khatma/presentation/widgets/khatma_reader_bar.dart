@@ -367,8 +367,12 @@ class _Shrinking extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: scheme.outlineVariant),
             boxShadow: AppShadows.soft(scheme),
+          ),
+          // Over the content, so the edge takes nothing from the 48 that can be pressed.
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: scheme.outlineVariant),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -383,18 +387,14 @@ class _Shrinking extends StatelessWidget {
                       top: 0,
                       bottom: 0,
                       width:
-                          constraints.maxWidth -
-                          2 * _side -
-                          48 -
-                          AppSpacing.sm -
-                          2,
+                          constraints.maxWidth - 2 * _side - 48 - AppSpacing.sm,
                       child: Opacity(opacity: 1 - 2 * small, child: words),
                     ),
                   PositionedDirectional(
                     start: lerpDouble(_side, 0, small),
                     top: 0,
                     bottom: 0,
-                    width: lerpDouble(48, _circle - 2, small),
+                    width: lerpDouble(48, _circle, small),
                     child: Center(child: rose(lerpDouble(48, 36, small)!)),
                   ),
                   if (small > 0) ...[
@@ -404,7 +404,7 @@ class _Shrinking extends StatelessWidget {
                           // Only once the bar is nearly round.
                           opacity: ((small - 0.8) * 5).clamp(0.0, 1.0),
                           child: Padding(
-                            padding: const EdgeInsets.all(2),
+                            padding: const EdgeInsets.all(3),
                             child: CircularProgressIndicator(
                               value: share,
                               strokeWidth: 3,

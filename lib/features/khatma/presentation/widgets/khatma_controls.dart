@@ -302,6 +302,8 @@ class KhatmaSegments<T> extends StatelessWidget {
           child: AnimatedContainer(
             duration: context.motion(AppMotion.medium),
             curve: AppMotion.standard,
+            // The track's own edge is part of what can be pressed: 48 in all.
+            margin: const EdgeInsets.symmetric(vertical: 3),
             constraints: const BoxConstraints(minHeight: 42),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -336,7 +338,7 @@ class KhatmaSegments<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.symmetric(horizontal: 3),
         child: stacked
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -372,29 +374,43 @@ class KhatmaChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: selected ? scheme.primary : scheme.primaryContainer,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: AppTextSize.meta,
-                    height: 1.5,
-                    fontWeight: FontWeight.w600,
-                    color: selected
-                        ? scheme.onPrimary
-                        : scheme.onPrimaryContainer,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      // Drawn 40 high; the space above and below can be pressed too.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Material(
+            color: selected ? scheme.primary : scheme.primaryContainer,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: AppTextSize.meta,
+                        height: 1.5,
+                        fontWeight: FontWeight.w600,
+                        color: selected
+                            ? scheme.onPrimary
+                            : scheme.onPrimaryContainer,
+                      ),
+                    ),
                   ),
                 ),
               ),

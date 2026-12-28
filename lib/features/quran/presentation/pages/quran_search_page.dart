@@ -173,19 +173,30 @@ class _SearchModeSwitch extends StatelessWidget {
     Widget segment(_SearchTab value, String label) {
       final selected = value == tab;
       return Expanded(
-        child: GestureDetector(
-          onTap: () => onChanged(value),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: selected ? scheme.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: AppTypography.of(context).label.copyWith(
-                color: selected ? scheme.onPrimary : scheme.onSurface,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          inMutuallyExclusiveGroup: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onChanged(value),
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              constraints: const BoxConstraints(
+                minHeight: AppSizes.minTouchTarget - 2 * AppSpacing.xs,
+              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: selected ? scheme.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppTypography.of(context).label.copyWith(
+                  color: selected ? scheme.onPrimary : scheme.onSurface,
+                ),
               ),
             ),
           ),
@@ -194,7 +205,7 @@ class _SearchModeSwitch extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(AppRadius.pill),
