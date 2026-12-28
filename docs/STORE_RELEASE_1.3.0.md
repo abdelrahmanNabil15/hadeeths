@@ -302,7 +302,8 @@ Rules read on Apple's pages on 29 Dec 2026: name 30, short description 50, long 
 14 days before the start; the event is reviewed on its own, without a new version; a card image of 1920x1080 and a details
 image of 1080x1920; and a link that opens the event's place in the app.
 
-**Not ready yet:** the app has no such link. The two below have to be added to the app first, in the version that is live when the event starts.
+The links below are in the app from 1.3.0, so an event can start only once that version is live. The images are drawn by
+`flutter test test_screens/event_art_test.dart` into `build/screens/art/event_*.png`; they carry no words, so one set serves both languages.
 
 ### 1. تجهيزات رمضان / Ramadan Preparation
 
