@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 /// A place on Earth in degrees: latitude -90..90 (north positive), longitude -180..180
@@ -24,6 +26,19 @@ class GeoPoint extends Equatable {
   GeoPoint rounded([int decimals = 2]) {
     double r(double v) => double.parse(v.toStringAsFixed(decimals));
     return GeoPoint(r(latitude), r(longitude));
+  }
+
+  static const _earthRadiusMetres = 6371008.8;
+
+  /// Great-circle distance to [other] in metres (haversine).
+  double distanceTo(GeoPoint other) {
+    double rad(double degrees) => degrees * math.pi / 180;
+    final a =
+        math.pow(math.sin(rad(other.latitude - latitude) / 2), 2) +
+        math.cos(rad(latitude)) *
+            math.cos(rad(other.latitude)) *
+            math.pow(math.sin(rad(other.longitude - longitude) / 2), 2);
+    return 2 * _earthRadiusMetres * math.asin(math.min(1, math.sqrt(a)));
   }
 
   @override

@@ -441,7 +441,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locationExplainBody =>
-      'يقرأ التطبيق موقعك مرة واحدة الآن، لحساب مواقيت الصلاة في مكانك فقط. لا يُتتبَّع ولا يُشارك، ويُحفظ تقريبًا إلى نحو كيلومتر. يمكنك اختيار مدينة بدلًا من ذلك.';
+      'يقرأ التطبيق موقعك الآن، ثم عند فتحه، لحساب مواقيت الصلاة في مكانك فقط. لا يُتتبَّع ولا يُشارك، ويُحفظ تقريبًا إلى نحو كيلومتر. يمكنك إيقاف التحديث من الإعدادات، أو اختيار مدينة بدلًا من ذلك.';
+
+  @override
+  String get followPlaceTitle => 'تحديث الموقع تلقائيًا';
+
+  @override
+  String get followPlaceHint =>
+      'عند فتح التطبيق، لتبقى المواقيت والقبلة صحيحة إذا سافرت.';
+
+  @override
+  String get followPlaceAsk => 'هل نحدّث المواقيت إذا سافرت؟';
+
+  @override
+  String get followPlaceAskBody =>
+      'يقرأ التطبيق موقعك عند فتحه فقط، ويحدّث المواقيت والقبلة إذا تغيّر مكانك. يبقى الموقع على هاتفك، ويمكنك إيقاف ذلك من الإعدادات.';
+
+  @override
+  String get followPlaceYes => 'حدّثها تلقائيًا';
+
+  @override
+  String get followPlaceNo => 'لا، شكرًا';
+
+  @override
+  String get placeUpdated => 'تم تحديث المواقيت حسب موقعك';
 
   @override
   String get continueAction => 'متابعة';
@@ -567,7 +590,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutPrivacyLocation =>
-      'إذا اخترت «استخدم موقعي» يُقرأ موقعك مرة واحدة ويُحفظ على هذا الجهاز تقريبًا إلى نحو كيلومتر ولا يُرسَل إلى أي جهة. واختيار مدينة لا يحتاج إلى أي إذن.';
+      'إذا اخترت «استخدم موقعي» يُقرأ موقعك حينها، ثم عند فتح التطبيق ما دام التحديث التلقائي مفعّلًا، ولا يُقرأ والتطبيق مغلق. ويُحفظ على هذا الجهاز تقريبًا إلى نحو كيلومتر ولا يُرسَل إلى أي جهة. واختيار مدينة لا يحتاج إلى أي إذن.';
 
   @override
   String get hijriHeading => 'التاريخ الهجري';
@@ -2140,7 +2163,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingPlaceBody =>
-      'نحتاج موقعك لنحسب مواقيت الصلاة واتجاه القبلة بدقة حيث أنت. يُقرأ مرة واحدة ويبقى على هاتفك، ولا يُرسَل إلى أي مكان. وإن شئت فاختر مدينتك بنفسك.';
+      'نحتاج موقعك لنحسب مواقيت الصلاة واتجاه القبلة بدقة حيث أنت. يُقرأ عند فتح التطبيق ليبقى صحيحًا إذا سافرت، ويبقى على هاتفك، ولا يُرسَل إلى أي مكان. وإن شئت فاختر مدينتك بنفسك.';
 
   @override
   String get onboardingRemindersTitle => 'لا تفُتك صلاة';

@@ -32,6 +32,7 @@ import 'package:mynewapp/features/greetings/presentation/pages/greeting_studio_p
 import 'package:mynewapp/features/hadiths/domain/hadiths_repository.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_home_entry.dart';
 import 'package:mynewapp/features/khatma/presentation/widgets/khatma_reader_bar.dart';
+import 'package:mynewapp/features/prayer_times/domain/place_follower.dart';
 import 'package:mynewapp/features/qada/presentation/pages/qada_page.dart';
 import 'package:mynewapp/features/quran/domain/quran_structure.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
@@ -256,6 +257,24 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     }
   }
 
+  StreamSubscription<PlaceChange>? _placeChanges;
+
+  /// The saved times show at once; if the user has travelled they change a moment later.
+  void _followPlace() {
+    final prayer = widget.dependencies.prayer;
+    if (prayer != null && widget.dependencies.features.prayer) {
+      unawaited(prayer.follower.refresh());
+    }
+  }
+
+  void _onPlaceChange(PlaceChange change) {
+    final messengerContext = _messenger.currentContext;
+    if (change != PlaceChange.moved || messengerContext == null) return;
+    _messenger.currentState?.showSnackBar(
+      SnackBar(content: Text(messengerContext.l10n.placeUpdated)),
+    );
+  }
+
   /// Sections asked for by the home-screen widget: the one it launched the app for, then any later
   /// taps. Created once, so a rebuild does not ask again.
   late final Stream<ShellTab>? _widgetTabs =
@@ -285,6 +304,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _reconcileReminders();
+      _followPlace();
       _downloads?.wake();
     }
     // The home screen is about to be seen: pages may have been read.
@@ -320,6 +340,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _settings.close();
+    unawaited(_placeChanges?.cancel());
     unawaited(_downloads?.close());
     super.dispose();
   }
@@ -329,6 +350,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _reconcileReminders();
+    _placeChanges = widget.dependencies.prayer?.follower.changes.listen(
+      _onPlaceChange,
+    );
+    _followPlace();
     unawaited(_updateKhatmaWidget());
     unawaited(_downloads?.start());
     // The saved choice is applied before anything is fetched.

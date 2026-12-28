@@ -47,6 +47,7 @@ import 'package:mynewapp/features/prayer_times/presentation/date_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/qibla_page.dart';
 import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/state/prayer_cubit.dart';
+import 'package:mynewapp/features/prayer_times/presentation/widgets/follow_place.dart';
 import 'package:mynewapp/features/prayer_times/presentation/widgets/prayer_countdown.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
@@ -313,6 +314,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final season = _seasonAt(today, hijri);
     return _Sky(
       place: state.preferences.location?.name,
+      asksToFollow: state.preferences.asksToFollowPlace,
       day: today,
       zone: zone,
       moment: moment,
@@ -471,6 +473,14 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Always a child, so the parts below keep their state when it is answered.
+                if (info.asksToFollow)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xl),
+                    child: FollowPlaceCard(services: widget.prayer!),
+                  )
+                else
+                  const SizedBox.shrink(),
                 for (final part in below) ...[
                   // The preparation entry comes with its own gap: it is empty most of the year.
                   if (!identical(part, widget.ramadanEntry))
@@ -523,6 +533,7 @@ class _Sky {
     this.eid = false,
     this.dark = false,
     this.needsPlace = false,
+    this.asksToFollow = false,
   });
 
   /// Still loading, or there is no prayer section: the sky of the phone's clock, no headline.
@@ -538,9 +549,13 @@ class _Sky {
       decorated = false,
       eid = false,
       dark = false,
-      needsPlace = false;
+      needsPlace = false,
+      asksToFollow = false;
 
   final String? place;
+
+  /// Whether to ask if the place should follow the user.
+  final bool asksToFollow;
   final PrayerDay? day;
   final TimeZoneRules? zone;
   final PrayerMoment? moment;

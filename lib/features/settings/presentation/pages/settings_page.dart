@@ -12,6 +12,8 @@ import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/core/widgets/whole_words_text.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
+import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/prayer_times/presentation/widgets/follow_place.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/pages/about_page.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -22,7 +24,15 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// then what it keeps on the phone. Every row says what is chosen now; choices with more than
 /// three options open a short list, so the page itself stays short.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, this.onDeleteAll, this.ramadanLights = false});
+  const SettingsPage({
+    super.key,
+    this.onDeleteAll,
+    this.ramadanLights = false,
+    this.prayer,
+  });
+
+  /// Offers to keep the place up to date; null while there are no prayer times.
+  final PrayerServices? prayer;
 
   /// Whether this build decorates Home around Ramadan, and so offers to switch that off.
   final bool ramadanLights;
@@ -93,6 +103,8 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ],
               ),
+              if (prayer case final prayer?)
+                FollowPlaceSection(services: prayer),
               SettingsSection(
                 title: l10n.settingsMushafHeading,
                 children: [

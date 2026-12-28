@@ -130,6 +130,7 @@ class MorePage extends StatelessWidget {
                     SettingsPage(
                       onDeleteAll: onDeleteAll,
                       ramadanLights: ramadanLights,
+                      prayer: tracker?.services,
                     ),
                   ),
                 ),

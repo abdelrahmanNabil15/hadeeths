@@ -11,6 +11,7 @@ import 'package:mynewapp/features/prayer_times/domain/hijri_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_date.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/location_setup.dart';
+import 'package:mynewapp/features/prayer_times/domain/place_follower.dart';
 import 'package:mynewapp/features/prayer_times/domain/place_zone.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_location.dart';
@@ -89,12 +90,23 @@ class PrayerState extends Equatable {
 /// Loads the saved place and settings, sets the place (from the device or from a city), and keeps
 /// today's times up to date. Changes are saved; failing to save never blocks the screen.
 class PrayerCubit extends Cubit<PrayerState> {
-  PrayerCubit(this._services) : super(PrayerState());
+  PrayerCubit(this._services) : super(PrayerState()) {
+    // Another part of the app moved the place: without this the next save here would undo it.
+    _changes = _services.follower.changes.listen((_) => load());
+  }
 
   final PrayerServices _services;
+  late final StreamSubscription<PlaceChange> _changes;
+
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
+  }
 
   Future<void> load() async {
     final saved = await _services.preferences.load();
+    if (isClosed) return;
     _apply(saved);
   }
 
@@ -120,11 +132,13 @@ class PrayerCubit extends Cubit<PrayerState> {
         locating: true,
       ),
     );
+    var explained = false;
     // The spinner belongs to the work after the user has agreed, not to the explanation.
     final result = await _services.locationSetup.run(
       explain: () async {
         emit(state.copyWith(locating: false));
         final agreed = await explain();
+        explained = agreed;
         if (agreed) emit(state.copyWith(locating: true));
         return agreed;
       },
@@ -147,6 +161,9 @@ class PrayerCubit extends Cubit<PrayerState> {
         zoneId: PrayerLocation.deviceZoneId,
         countryCode: country,
       ),
+      // The explanation says the place is read again when the app is opened. With the permission
+      // already there it was not shown, so that question stays open.
+      follow: explained ? state.preferences.followPlace ?? true : null,
     );
   }
 
@@ -177,8 +194,9 @@ class PrayerCubit extends Cubit<PrayerState> {
   Future<void> openLocationSettings() =>
       _services.locationSetup.openLocationSettings();
 
-  Future<void> _setLocation(PrayerLocation place) async {
-    final next = state.preferences.withLocation(place);
+  Future<void> _setLocation(PrayerLocation place, {bool? follow}) async {
+    final moved = state.preferences.withLocation(place);
+    final next = follow == null ? moved : moved.withFollowPlace(follow: follow);
     _apply(next);
     await _save(next);
   }

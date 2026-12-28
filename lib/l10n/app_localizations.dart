@@ -899,8 +899,50 @@ abstract class AppLocalizations {
   /// No description provided for @locationExplainBody.
   ///
   /// In ar, this message translates to:
-  /// **'يقرأ التطبيق موقعك مرة واحدة الآن، لحساب مواقيت الصلاة في مكانك فقط. لا يُتتبَّع ولا يُشارك، ويُحفظ تقريبًا إلى نحو كيلومتر. يمكنك اختيار مدينة بدلًا من ذلك.'**
+  /// **'يقرأ التطبيق موقعك الآن، ثم عند فتحه، لحساب مواقيت الصلاة في مكانك فقط. لا يُتتبَّع ولا يُشارك، ويُحفظ تقريبًا إلى نحو كيلومتر. يمكنك إيقاف التحديث من الإعدادات، أو اختيار مدينة بدلًا من ذلك.'**
   String get locationExplainBody;
+
+  /// No description provided for @followPlaceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الموقع تلقائيًا'**
+  String get followPlaceTitle;
+
+  /// No description provided for @followPlaceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند فتح التطبيق، لتبقى المواقيت والقبلة صحيحة إذا سافرت.'**
+  String get followPlaceHint;
+
+  /// No description provided for @followPlaceAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل نحدّث المواقيت إذا سافرت؟'**
+  String get followPlaceAsk;
+
+  /// No description provided for @followPlaceAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يقرأ التطبيق موقعك عند فتحه فقط، ويحدّث المواقيت والقبلة إذا تغيّر مكانك. يبقى الموقع على هاتفك، ويمكنك إيقاف ذلك من الإعدادات.'**
+  String get followPlaceAskBody;
+
+  /// No description provided for @followPlaceYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّثها تلقائيًا'**
+  String get followPlaceYes;
+
+  /// No description provided for @followPlaceNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، شكرًا'**
+  String get followPlaceNo;
+
+  /// No description provided for @placeUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث المواقيت حسب موقعك'**
+  String get placeUpdated;
 
   /// No description provided for @continueAction.
   ///
@@ -1121,7 +1163,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutPrivacyLocation.
   ///
   /// In ar, this message translates to:
-  /// **'إذا اخترت «استخدم موقعي» يُقرأ موقعك مرة واحدة ويُحفظ على هذا الجهاز تقريبًا إلى نحو كيلومتر ولا يُرسَل إلى أي جهة. واختيار مدينة لا يحتاج إلى أي إذن.'**
+  /// **'إذا اخترت «استخدم موقعي» يُقرأ موقعك حينها، ثم عند فتح التطبيق ما دام التحديث التلقائي مفعّلًا، ولا يُقرأ والتطبيق مغلق. ويُحفظ على هذا الجهاز تقريبًا إلى نحو كيلومتر ولا يُرسَل إلى أي جهة. واختيار مدينة لا يحتاج إلى أي إذن.'**
   String get aboutPrivacyLocation;
 
   /// No description provided for @hijriHeading.
@@ -3617,7 +3659,7 @@ abstract class AppLocalizations {
   /// Why the location permission is asked, before the system prompt.
   ///
   /// In ar, this message translates to:
-  /// **'نحتاج موقعك لنحسب مواقيت الصلاة واتجاه القبلة بدقة حيث أنت. يُقرأ مرة واحدة ويبقى على هاتفك، ولا يُرسَل إلى أي مكان. وإن شئت فاختر مدينتك بنفسك.'**
+  /// **'نحتاج موقعك لنحسب مواقيت الصلاة واتجاه القبلة بدقة حيث أنت. يُقرأ عند فتح التطبيق ليبقى صحيحًا إذا سافرت، ويبقى على هاتفك، ولا يُرسَل إلى أي مكان. وإن شئت فاختر مدينتك بنفسك.'**
   String get onboardingPlaceBody;
 
   /// First-run step 2: reminders.

@@ -35,7 +35,8 @@ lib/
     licences.dart                font licence texts for the licences page
     logging/
   features/prayer_times/         (Phase 3B; behind the Prayer section flag) domain: CalculationSettings, PrayerDay, PrayerMoment, Qibla,
-                                 PrayerPreferences (method proposed once), CityCatalog, CountryLookup, LocationSetup, PrayerServices;
+                                 PrayerPreferences (method proposed once), CityCatalog, CountryLookup, LocationSetup, PlaceFollower
+                                 (reads the position on opening, only if agreed to, and moves the place), PrayerServices;
                                  data: AdhanPrayerTimesCalculator, GeolocatorLocationService + permission gateway, preferences repository;
                                  Hijri (HijriConverter, HijriCoreConverter); live compass (WorldMagneticModel, HeadingCalculator,
                                  CompassSource over sensors_plus); presentation: PrayerCubit, PrayerPage, city picker, method,
@@ -258,7 +259,7 @@ translation parity, and the architecture rules. Nothing touches the live API.
   is saved (a new install, or after "Delete all my data"). `FirstRunGate` (`lib/app/first_run_gate.dart`) reads the saved
   place, then shows `FirstRunPage` (`lib/features/onboarding/`) or the app. A place already saved opens the app directly,
   so existing users never see it. `AppDependencies.firstRun` is on in the real app and off by default in tests.
-- Step 1, "Where do you pray?": the same sky as Home and why the location is needed (prayer times and the Qibla; read once,
+- Step 1, "Where do you pray?": the same sky as Home and why the location is needed (prayer times and the Qibla; read when the app opens,
   kept on the phone). The words are the explanation, so "Use my location" goes straight to the system prompt. "Choose a
   city" needs no permission. Problems are shown with the prayer section's own messages and settings actions.
 - Step 2, "Never miss a prayer": today's five times at the place, then three switches that start on: the adhan (a short

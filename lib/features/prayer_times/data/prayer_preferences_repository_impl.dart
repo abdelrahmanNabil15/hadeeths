@@ -97,6 +97,7 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
           'suhoorMinutes': p.reminders.ramadan.suhoorMinutes,
         },
       },
+      'followPlace': p.followPlace,
       'location': place == null
           ? null
           : {
@@ -160,6 +161,10 @@ class PrayerPreferencesRepositoryImpl implements PrayerPreferencesRepository {
       methodOrigin: origin,
       hijri: hijri,
       reminders: _decodeReminders(json['reminders']),
+      followPlace: switch (json['followPlace']) {
+        final bool follow => follow,
+        _ => null,
+      },
     );
   }
 

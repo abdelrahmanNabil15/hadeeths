@@ -449,7 +449,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationExplainBody =>
-      'The app reads your position once, now, only to calculate prayer times for where you are. It is not tracked or shared, and it is kept only to about a kilometre. You can choose a city instead.';
+      'The app reads your position now, then when you open it, only to calculate prayer times for where you are. It is not tracked or shared, and it is kept only to about a kilometre. You can turn the updates off in Settings, or choose a city instead.';
+
+  @override
+  String get followPlaceTitle => 'Update my location automatically';
+
+  @override
+  String get followPlaceHint =>
+      'When you open the app, so the times and the qibla stay right when you travel.';
+
+  @override
+  String get followPlaceAsk => 'Update the times when you travel?';
+
+  @override
+  String get followPlaceAskBody =>
+      'The app reads your location only when you open it, and updates the times and the qibla if you have moved. It stays on your phone, and you can turn this off in Settings.';
+
+  @override
+  String get followPlaceYes => 'Update automatically';
+
+  @override
+  String get followPlaceNo => 'No, thanks';
+
+  @override
+  String get placeUpdated => 'Times updated for your location';
 
   @override
   String get continueAction => 'Continue';
@@ -576,7 +599,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutPrivacyLocation =>
-      'If you choose “Use my location”, your position is read once, kept only to about a kilometre on this device, and never sent anywhere. Choosing a city needs no permission.';
+      'If you choose “Use my location”, your position is read then, and again when you open the app while automatic updates are on. It is never read while the app is closed, is kept only to about a kilometre on this device, and is never sent anywhere. Choosing a city needs no permission.';
 
   @override
   String get hijriHeading => 'Hijri date';
@@ -2129,7 +2152,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPlaceBody =>
-      'We use your location to work out accurate prayer times and the qibla where you are. It is read once, stays on your phone and is never sent anywhere. Or choose your city yourself.';
+      'We use your location to work out accurate prayer times and the qibla where you are. It is read when you open the app, so it stays right when you travel. It stays on your phone and is never sent anywhere. Or choose your city yourself.';
 
   @override
   String get onboardingRemindersTitle => 'Never miss a prayer';
