@@ -315,15 +315,18 @@ The links below are in the app from 1.3.0, so an event can start only once that 
 
 Badge: Special Event. Dates: 10 Jan – 7 Feb 2027. Link: `sakina://ramadan`. No purchase.
 
-### 2. ختمة رمضان / Ramadan Khatma
+### 2. ختمة قبل رمضان / Khatma Before Ramadan (the main one)
 
 | | Arabic | English |
 |---|---|---|
-| Name | ختمة رمضان | Ramadan Khatma |
-| Short description | اختم القرآن في رمضان بورد كل يوم | Finish the Quran in Ramadan, a portion a day |
-| Long description | ابدأ ختمتك، فتُقسَم الصفحات على أيام الشهر، ويظهر وردك كل يوم وتُحسب صفحاتك وأنت تقرأ. | Start your khatma: the pages are divided over the month, today's portion is shown and counted as you read. |
+| Name | ختمة قبل رمضان | Khatma Before Ramadan |
+| Short description | ورد كل يوم، وعادة تبدأ قبل رمضان | Build a daily Quran habit before Ramadan |
+| Long description | ابدأ ختمتك الآن: اختر المدة، ويظهر لك وردك كل يوم، وتُحسب صفحاتك وأنت تقرأ. | Start your khatma now: choose how long, see today's portion, and your pages are counted as you read. |
 
-Badge: Challenge. Dates: 8 Feb – 9 Mar 2027 (follow the announced moon). Link: `sakina://khatma`. No purchase.
+Badge: Challenge. Dates: 10 Jan – 7 Feb 2027, so that the habit is there when Ramadan begins. Link: `sakina://khatma`. No purchase.
+Priority: high.
+
+Both are saved as drafts in App Store Connect (29 Dec 2026), shown from 5 Jan, and not sent for review: 1.3.0 has to be live first.
 
 Google Play has "promotional content" for the same purpose, but for apps only where they meet the "premium growth tools" thresholds
 (1.6 million monthly users or more, among others). Until then the "What's new" text and the listing itself carry the season.
