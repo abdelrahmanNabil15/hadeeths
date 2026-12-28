@@ -193,14 +193,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   /// The khatma's card on Home; the shell gives it the way to open the mushaf.
-  Widget Function(ValueChanged<VerseRef>? open)? _khatmaEntry(
-    AppDependencies deps,
-  ) {
+  Widget Function(ValueChanged<VerseRef>? open, Listenable openRequests)?
+  _khatmaEntry(AppDependencies deps) {
     final repository = deps.khatmaIfEnabled;
     if (repository == null) return null;
     final structure = QuranStructure.madinah;
-    return (open) => KhatmaHomeEntry(
+    return (open, openRequests) => KhatmaHomeEntry(
       repository: repository,
+      openRequests: openRequests,
       seasonOf: khatmaSeasonFor(deps.prayer),
       lastReadPage: () async {
         final place = await deps.quranUserData?.lastRead();
@@ -275,27 +275,30 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 
-  /// Sections asked for by the home-screen widget: the one it launched the app for, then any later
-  /// taps. Created once, so a rebuild does not ask again.
-  late final Stream<ShellTab>? _widgetTabs =
-      switch (widget.dependencies.homeWidget) {
-        final bridge? => _tabsFrom(bridge),
-        null => null,
-      };
-
-  static Stream<ShellTab> _tabsFrom(HomeWidgetBridge bridge) async* {
-    ShellTab? tab(String? route) => switch (route) {
-      'prayer' => ShellTab.prayer,
+  /// Places asked for from outside the app: the one it was launched for, then any later ones. A
+  /// tap on a home-screen widget names a section; a `sakina://` link (a store event) names a page.
+  /// Nothing is asked until the shell listens, and a new shell (after "delete all") listens anew.
+  static Stream<ShellRequest> _requestsFrom(HomeWidgetBridge bridge) async* {
+    ShellRequest? request(String? route) => switch (route) {
+      'prayer' => const ShellRequest(ShellTab.prayer),
       // Today's wird, with the way to go on reading, is on Home.
-      'khatma' => ShellTab.home,
+      'khatma' => const ShellRequest(ShellTab.home),
+      'sakina://ramadan' => const ShellRequest(
+        ShellTab.home,
+        page: ShellPage.ramadan,
+      ),
+      'sakina://khatma' => const ShellRequest(
+        ShellTab.home,
+        page: ShellPage.khatma,
+      ),
       _ => null,
     };
-    final first = tab(
+    final first = request(
       await bridge.takeLaunchRoute().catchError((Object _) => null),
     );
     if (first != null) yield first;
     await for (final route in bridge.routes) {
-      final next = tab(route);
+      final next = request(route);
       if (next != null) yield next;
     }
   }
@@ -501,7 +504,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                                   ramadanEntry: _ramadanEntry(deps),
                                   greetingPage: _greetingPage(deps),
                                   khatmaEntry: _khatmaEntry(deps),
-                                  tabRequests: _widgetTabs,
+                                  ramadanPage: _ramadanHub(deps),
+                                  requests: deps.homeWidget == null
+                                      ? null
+                                      : _requestsFrom(deps.homeWidget!),
                                   onHomeReturn: _backOnHome,
                                   quran: deps.quran,
                                   quranLines: deps.quranLines,

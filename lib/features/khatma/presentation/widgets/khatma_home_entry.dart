@@ -24,6 +24,7 @@ class KhatmaHomeEntry extends StatefulWidget {
     this.seasonOf,
     this.lastReadPage,
     this.onRead,
+    this.openRequests,
   });
 
   final KhatmaRepository repository;
@@ -33,6 +34,10 @@ class KhatmaHomeEntry extends StatefulWidget {
 
   /// Opens the mushaf at a page.
   final ValueChanged<int>? onRead;
+
+  /// Fires when the khatma was asked for from outside: the active one opens, or the way to start
+  /// one.
+  final Listenable? openRequests;
 
   @override
   State<KhatmaHomeEntry> createState() => _KhatmaHomeEntryState();
@@ -52,6 +57,7 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.openRequests?.addListener(_asked);
   }
 
   @override
@@ -71,6 +77,7 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.openRequests?.removeListener(_asked);
     _cubit.close();
     super.dispose();
   }
@@ -79,6 +86,24 @@ class _KhatmaHomeEntryState extends State<KhatmaHomeEntry>
     context,
     KhatmaPage(cubit: _cubit, id: id, onRead: widget.onRead),
   );
+
+  Future<void> _asked() async {
+    // Asked for while the app starts, the khatmas may not be read yet.
+    if (_cubit.state.status != KhatmaStatus.ready) {
+      final ready = await _cubit.stream
+          .where((state) => state.status == KhatmaStatus.ready)
+          .cast<KhatmaState?>()
+          .firstWhere((_) => true, orElse: () => null);
+      if (ready == null) return;
+    }
+    if (!mounted) return;
+    final active = _cubit.state.active;
+    if (active == null) {
+      await _start();
+    } else {
+      _open(active.id);
+    }
+  }
 
   Future<void> _start() async {
     if (!await startKhatma(context, _cubit) || !mounted) return;

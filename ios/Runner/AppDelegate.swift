@@ -88,7 +88,7 @@ import UserNotifications
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  /// A tap on a home-screen widget; any other address goes on to the plugins.
+  /// A tap on a home-screen widget, or a `sakina://` link; any other address goes on to the plugins.
   override func application(
     _ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {

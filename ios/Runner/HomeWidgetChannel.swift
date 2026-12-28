@@ -6,6 +6,9 @@ import WidgetKit
 final class HomeWidgetChannel {
   static let scheme = "sakina-widget"
 
+  /// Links from outside, such as an App Store event: `sakina://ramadan`, `sakina://khatma`.
+  static let linkScheme = "sakina"
+
   // The same names as WidgetStore in SakinaWidget/SkyModel.swift.
   private let store = UserDefaults(suiteName: "group.com.hadeeths.eg")
   private let channel: FlutterMethodChannel
@@ -44,9 +47,16 @@ final class HomeWidgetChannel {
     WidgetCenter.shared.reloadTimelines(ofKind: widget)
   }
 
-  /// Whether `url` came from a widget. Kept for the app to ask for while it is still starting.
+  /// Whether `url` came from a widget or is a link to a page. Kept for the app to ask for while it is still starting.
   func open(_ url: URL) -> Bool {
-    guard url.scheme == Self.scheme, let route = url.host else { return false }
+    guard let host = url.host else { return false }
+    let route: String
+    switch url.scheme?.lowercased() {
+    case Self.scheme: route = host
+    // Named in full, so that the app can tell a link from a widget's tap.
+    case Self.linkScheme: route = "\(Self.linkScheme)://\(host)"
+    default: return false
+    }
     if launchRouteTaken {
       channel.invokeMethod("openRoute", arguments: route)
     } else {

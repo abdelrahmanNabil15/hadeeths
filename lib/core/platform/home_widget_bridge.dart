@@ -19,10 +19,11 @@ abstract interface class HomeWidgetBridge {
   /// every widget that is in the app.
   Future<void> setEnabled(bool enabled);
 
-  /// The page the app was opened for from a widget (`prayer` or `khatma`), once; null otherwise.
+  /// The page the app was opened for, once: a widget's section (`prayer` or `khatma`), or a link in
+  /// full (`sakina://ramadan`, `sakina://khatma`); null otherwise.
   Future<String?> takeLaunchRoute();
 
-  /// Pages asked for by taps on the widget while the app is already running.
+  /// Pages asked for, in the same way, while the app is already running.
   Stream<String> get routes;
 }
 

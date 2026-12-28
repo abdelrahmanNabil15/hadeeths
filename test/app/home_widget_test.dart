@@ -11,6 +11,7 @@ import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
 import 'package:mynewapp/features/khatma/data/khatma_repository_impl.dart';
+import 'package:mynewapp/features/khatma/presentation/pages/khatma_page.dart';
 import 'package:mynewapp/features/prayer_times/data/adhan_prayer_times_calculator.dart';
 import 'package:mynewapp/features/prayer_times/data/hijri_core_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_settings.dart';
@@ -18,6 +19,7 @@ import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_service.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/prayer_page.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
+import 'package:mynewapp/features/ramadan/presentation/pages/ramadan_hub_page.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../support/fake_backend.dart';
@@ -40,7 +42,7 @@ class _Bridge implements HomeWidgetBridge {
   String? launch;
   final _routes = StreamController<String>.broadcast();
 
-  void tap() => _routes.add('prayer');
+  void tap([String route = 'prayer']) => _routes.add(route);
 
   @override
   Future<void> update(String snapshot) async {
@@ -308,6 +310,112 @@ void main() {
         2,
       );
       expect(find.byType(AppShell), findsOneWidget);
+    });
+  });
+
+  group('a link opens its page', () {
+    Future<_Bridge> pump(
+      WidgetTester tester, {
+      String? launch,
+      FeatureFlags features = const FeatureFlags.all(),
+    }) async {
+      tester.view.physicalSize = const Size(700, 2600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final database = UserDatabase.inMemory();
+      addTearDown(database.close);
+      final bridge = _Bridge()..launch = launch;
+      await pumpApp(
+        tester,
+        FakeBackend(),
+        locale: 'en',
+        features: features,
+        prayer: PrayerFixture(now: _now, saved: _cairo()).services,
+        userData: database,
+        khatma: SqliteKhatmaRepository(database.db),
+        homeWidget: bridge,
+      );
+      await tester.pumpAndSettle();
+      return bridge;
+    }
+
+    testWidgets('the Ramadan preparation, when it launched the app', (
+      tester,
+    ) async {
+      await pump(tester, launch: 'sakina://ramadan');
+      expect(find.byType(RamadanHubPage), findsOneWidget);
+    });
+
+    testWidgets('the Ramadan preparation from another section, once', (
+      tester,
+    ) async {
+      final bridge = await pump(tester);
+      bridge.tap();
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        bridge.tap('sakina://ramadan');
+        await tester.pumpAndSettle();
+        expect(find.byType(RamadanHubPage), findsOneWidget);
+      }
+      Navigator.of(tester.element(find.byType(RamadanHubPage))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(RamadanHubPage), findsNothing);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        0,
+      );
+    });
+
+    testWidgets('starting a khatma, then the one being read', (tester) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final bridge = await pump(tester, launch: 'sakina://khatma');
+      expect(find.byType(KhatmaPage), findsNothing);
+      await tester.tap(find.bySemanticsLabel(l10n.khatmaStart).last);
+      await tester.pumpAndSettle();
+      expect(find.byType(KhatmaPage), findsOneWidget);
+      bridge.tap();
+      await tester.pumpAndSettle();
+      bridge.tap('sakina://khatma');
+      await tester.pumpAndSettle();
+      expect(find.byType(KhatmaPage), findsOneWidget);
+    });
+
+    testWidgets('also after deleting everything', (tester) async {
+      final bridge = await pump(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('More'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Delete all my data'), 300);
+      await tester.tap(find.text('Delete all my data'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete everything'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      bridge.tap('sakina://ramadan');
+      await tester.pumpAndSettle();
+      expect(find.byType(RamadanHubPage), findsOneWidget);
+    });
+
+    testWidgets('nothing for an unknown link or a feature that is off', (
+      tester,
+    ) async {
+      final bridge = await pump(
+        tester,
+        launch: 'sakina://elsewhere',
+        features: const FeatureFlags(prayer: true),
+      );
+      bridge.tap('sakina://ramadan');
+      bridge.tap('sakina://khatma');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(RamadanHubPage), findsNothing);
+      expect(find.byType(KhatmaPage), findsNothing);
     });
   });
 }

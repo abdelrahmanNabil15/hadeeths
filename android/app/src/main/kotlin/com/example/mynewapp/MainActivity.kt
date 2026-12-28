@@ -26,7 +26,9 @@ class MainActivity : FlutterActivity() {
     private var launchRoute: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        launchRoute = intent?.getStringExtra(EXTRA_ROUTE)
+        // Opened again from the recent apps, the intent is the old one: not asked for anew.
+        val again = (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !again) launchRoute = routeOf(intent)
         super.onCreate(savedInstanceState)
     }
 
@@ -100,8 +102,12 @@ class MainActivity : FlutterActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_ROUTE)?.let { channel?.invokeMethod("openRoute", it) }
+        routeOf(intent)?.let { channel?.invokeMethod("openRoute", it) }
     }
+
+    /** The page an intent asks for: a widget's tap names a section, a `sakina://` link is passed whole. */
+    private fun routeOf(intent: Intent?): String? = intent?.getStringExtra(EXTRA_ROUTE)
+        ?: intent?.data?.takeIf { it.scheme == LINK_SCHEME }?.let { "$LINK_SCHEME://${it.host}" }
 
     /** The installed version as `name+code`, or null when the system cannot say. */
     @Suppress("DEPRECATION")
@@ -132,6 +138,7 @@ class MainActivity : FlutterActivity() {
         const val APP_INFO_CHANNEL = "hadeeths/app_info"
         const val DEVICE_CHANNEL = "hadeeths/device"
         const val EXTRA_ROUTE = "hadeeths.route"
+        const val LINK_SCHEME = "sakina"
         const val ROUTE_PRAYER = "prayer"
         const val ROUTE_KHATMA = "khatma"
     }

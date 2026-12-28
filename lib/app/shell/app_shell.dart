@@ -33,6 +33,21 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// The top-level sections.
 enum ShellTab { home, hadiths, quran, prayer, more }
 
+/// Pages that can be asked for from outside the app.
+enum ShellPage { ramadan, khatma }
+
+/// A section to show and, on top of it, one of its pages.
+class ShellRequest {
+  const ShellRequest(this.tab, {this.page});
+
+  final ShellTab tab;
+  final ShellPage? page;
+}
+
+class _KhatmaRequests extends ChangeNotifier {
+  void ask() => notifyListeners();
+}
+
 /// Bottom navigation with one independent navigation stack per section.
 ///
 /// - A section keeps its place when you switch away and back.
@@ -54,7 +69,8 @@ class AppShell extends StatefulWidget {
     this.ramadanEntry,
     this.greetingPage,
     this.khatmaEntry,
-    this.tabRequests,
+    this.ramadanPage,
+    this.requests,
     this.quran,
     this.quranLines,
     this.quranRiwayat,
@@ -96,10 +112,15 @@ class AppShell extends StatefulWidget {
 
   /// Builds the khatma's card for Home, given how to open the mushaf at a verse (null while the
   /// Quran section is off); null when khatmas are off.
-  final Widget Function(ValueChanged<VerseRef>? open)? khatmaEntry;
+  /// It opens the khatma, or the way to start one, whenever the listenable fires.
+  final Widget Function(ValueChanged<VerseRef>? open, Listenable openRequests)?
+  khatmaEntry;
 
-  /// Sections to switch to from outside the app (a tap on the home-screen widget).
-  final Stream<ShellTab>? tabRequests;
+  /// The Ramadan preparation; null when it is off.
+  final WidgetBuilder? ramadanPage;
+
+  /// Places to show, asked for from outside the app (a widget's tap, a link).
+  final Stream<ShellRequest>? requests;
 
   /// The Quran text; without it the Quran section shows its placeholder.
   final QuranSource? quran;
@@ -150,7 +171,10 @@ class _AppShellState extends State<AppShell> {
 
   NavigatorState? get _currentNavigator => _navigators[_index].currentState;
 
-  StreamSubscription<ShellTab>? _requests;
+  StreamSubscription<ShellRequest>? _requests;
+
+  /// Fires when the khatma was asked for from outside the app.
+  final _KhatmaRequests _khatmaRequests = _KhatmaRequests();
 
   /// The adhkar progress, shared by the home section and the adhkar page so a dhikr counts in
   /// both. Kept while the app is open, like the page's own was.
@@ -165,9 +189,7 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    _requests = widget.tabRequests?.listen((tab) {
-      if (mounted) _show(tab);
-    });
+    _requests = widget.requests?.listen(_onRequest);
   }
 
   @override
@@ -175,7 +197,30 @@ class _AppShellState extends State<AppShell> {
     _requests?.cancel();
     _adhkar?.close();
     _quranOpen.dispose();
+    _khatmaRequests.dispose();
     super.dispose();
+  }
+
+  void _onRequest(ShellRequest request) {
+    if (!mounted) return;
+    _show(request.tab);
+    // The request may come before the section's first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      switch (request.page) {
+        case ShellPage.ramadan:
+          final page = widget.ramadanPage;
+          if (page != null) {
+            _navigators[_tabs.indexOf(request.tab)].currentState?.push(
+              appRoute<void>(builder: page),
+            );
+          }
+        case ShellPage.khatma:
+          _khatmaRequests.ask();
+        case null:
+      }
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void _homeReturned() => widget.onHomeReturn?.call();
@@ -336,6 +381,7 @@ class _AppShellState extends State<AppShell> {
         _tabs.contains(ShellTab.quran) && widget.quran != null
             ? _continueQuran
             : null,
+        _khatmaRequests,
       ),
       onChoosePlace: _tabs.contains(ShellTab.prayer)
           ? () => _show(ShellTab.prayer)

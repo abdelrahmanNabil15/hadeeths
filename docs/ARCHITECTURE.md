@@ -491,7 +491,10 @@ listened to when the user turned that on.
   switched on by `MainActivity.setWidgetEnabled` when the prayer section is on.
 - No live countdown on the widget (see `docs/PHASE3_CHECKLIST.md`, step 4). No location data reaches the widget.
 - A tap opens `MainActivity` with `hadeeths.route=prayer`; Flutter reads it with `takeLaunchRoute` (cold start) or receives `openRoute`
-  (running), and `AppShell.tabRequests` shows the Prayer section.
+  (running), and `AppShell.requests` shows the Prayer section.
+- **Links**: `sakina://ramadan` opens the Ramadan preparation and `sakina://khatma` the khatma being read, or the sheet to start one
+  (for App Store events). They travel the same way as a widget's tap, passed whole, and `_requestsFrom` in `app.dart` is the list of
+  those that are answered; any other opens the app and nothing else. Flutter's own deep linking is off on both platforms.
 
 ## Tips for new features
 
