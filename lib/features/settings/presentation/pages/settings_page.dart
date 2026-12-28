@@ -10,6 +10,7 @@ import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
+import 'package:mynewapp/core/widgets/whole_words_text.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/pages/about_page.dart';
@@ -292,6 +293,25 @@ class _ThemeOption extends StatelessWidget {
         ],
       ),
     };
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final mark = AnimatedSwitcher(
+      duration: context.motion(AppMotion.short),
+      child: AppIcon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        key: ValueKey(selected),
+        size: 18,
+        color: selected ? scheme.primary : scheme.outline,
+      ),
+    );
+    final name = WholeWordsText(
+      label,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: AppTextSize.meta + 1,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        color: selected ? scheme.primary : scheme.onSurface,
+      ),
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -329,50 +349,20 @@ class _ThemeOption extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedSwitcher(
-                    duration: context.motion(AppMotion.short),
-                    child: selected
-                        ? Padding(
-                            key: const ValueKey('on'),
-                            padding: const EdgeInsetsDirectional.only(
-                              end: AppSpacing.xs,
-                            ),
-                            child: AppIcon(
-                              Icons.radio_button_checked,
-                              size: 18,
-                              color: scheme.primary,
-                            ),
-                          )
-                        : Padding(
-                            key: const ValueKey('off'),
-                            padding: const EdgeInsetsDirectional.only(
-                              end: AppSpacing.xs,
-                            ),
-                            child: AppIcon(
-                              Icons.radio_button_unchecked,
-                              size: 18,
-                              color: scheme.outline,
-                            ),
-                          ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: AppTextSize.meta + 1,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: selected ? scheme.primary : scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              // With large text the mark goes above the name, which needs the whole width.
+              if (large) ...[
+                mark,
+                const SizedBox(height: AppSpacing.xs),
+                name,
+              ] else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    mark,
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(child: name),
+                  ],
+                ),
             ],
           ),
         ),

@@ -155,20 +155,26 @@ class _Page extends StatelessWidget {
                       color: red,
                     ),
                   ),
-                  const Spacer(),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        weekdayName(l10n, date.weekday),
-                        style: type.body.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      if (hijriDate != null)
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
                         Text(
-                          '${digits.format(hijriDate.day)} ${hijriMonthName(l10n, hijriDate.month)}',
-                          style: type.meta,
+                          weekdayName(l10n, date.weekday),
+                          textAlign: TextAlign.end,
+                          style: type.body.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                    ],
+                        if (hijriDate != null)
+                          Text(
+                            '${digits.format(hijriDate.day)} ${hijriMonthName(l10n, hijriDate.month)}',
+                            textAlign: TextAlign.end,
+                            style: type.meta,
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),

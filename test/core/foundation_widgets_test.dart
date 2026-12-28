@@ -8,6 +8,7 @@ import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
 import 'package:mynewapp/core/widgets/app_icon.dart';
+import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
 
@@ -98,6 +99,62 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('AppTile', () {
+    Future<void> show(WidgetTester tester, double scale, String trailing) {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      return tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          builder: (context, app) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: app!,
+          ),
+          home: Scaffold(
+            body: Center(
+              child: AppTile(
+                title: 'Continue reading',
+                trailingText: trailing,
+                onTap: _noop,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('a long second text goes below the title in large text', (
+      tester,
+    ) async {
+      await show(tester, 2, 'Al-Baqarah, verse 255');
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.text('Al-Baqarah, verse 255')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Continue reading')).dy),
+      );
+    });
+
+    testWidgets('it stays beside the title otherwise, and a count always', (
+      tester,
+    ) async {
+      for (final (scale, trailing) in [(1.0, 'Hud, 5'), (2.0, '12')]) {
+        await show(tester, scale, trailing);
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getTopLeft(find.text(trailing)).dx,
+          greaterThan(tester.getTopLeft(find.text('Continue reading')).dx),
+        );
+        expect(
+          tester.getCenter(find.text(trailing)).dy,
+          closeTo(tester.getCenter(find.text('Continue reading')).dy, 1),
+        );
+      }
     });
   });
 

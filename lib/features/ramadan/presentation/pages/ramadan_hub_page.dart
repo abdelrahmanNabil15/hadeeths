@@ -13,6 +13,7 @@ import 'package:mynewapp/core/widgets/khayameya.dart';
 import 'package:mynewapp/core/widgets/premium_surfaces.dart';
 import 'package:mynewapp/core/widgets/pressable_scale.dart';
 import 'package:mynewapp/core/widgets/ramadan_tent.dart';
+import 'package:mynewapp/core/widgets/whole_words_text.dart';
 import 'package:mynewapp/features/bag/domain/bag.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
 import 'package:mynewapp/features/greetings/presentation/widgets/greeting_entry.dart';
@@ -364,7 +365,7 @@ class _HubItem extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        WholeWordsText(
                           title,
                           style: TextStyle(
                             fontFamily: AppFonts.editorial,

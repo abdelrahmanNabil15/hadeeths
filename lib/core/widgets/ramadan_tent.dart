@@ -10,6 +10,7 @@ import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/widgets/cloth_emblem.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/khayameya.dart';
+import 'package:mynewapp/core/widgets/whole_words_text.dart';
 
 /// What is sewn on the ceiling around a [RamadanTent]'s child.
 enum TentOrnament {
@@ -531,18 +532,11 @@ class LanternTitle extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: Theme.of(context).colorScheme.onSurface,
     );
-    final painter = TextPainter(
-      text: TextSpan(text: title, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final longestWord = painter.minIntrinsicWidth;
-    painter.dispose();
     return TentLanterns(
-      longestWord: longestWord,
+      longestWord: WholeWordsText.longestWord(context, title, style),
       child: Semantics(
         header: true,
-        child: Text(title, textAlign: TextAlign.center, style: style),
+        child: WholeWordsText(title, textAlign: TextAlign.center, style: style),
       ),
     );
   }
@@ -884,7 +878,7 @@ class TentTitle extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
+          child: WholeWordsText(
             title,
             textAlign: TextAlign.center,
             style: TextStyle(

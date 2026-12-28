@@ -49,6 +49,29 @@ class AppTile extends StatelessWidget {
     final muted = emphasized
         ? scheme.onPrimaryContainer
         : scheme.onSurfaceVariant;
+    final titleText = Text(
+      title,
+      maxLines: maxTitleLines,
+      overflow: maxTitleLines == null ? null : TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: AppTextSize.body + 1,
+        fontWeight: FontWeight.w600,
+        height: AppLineHeight.body,
+        color: foreground,
+      ),
+    );
+    final pill = trailingText == null
+        ? null
+        : _CountPill(
+            text: trailingText!,
+            background: emphasized ? null : colors.sage,
+            foreground: emphasized ? muted : colors.onSage,
+          );
+    // With large text, more than a plain count has no room beside the title: it goes below.
+    final below =
+        pill != null &&
+        trailingText!.length > 4 &&
+        MediaQuery.textScalerOf(context).scale(10) > 13;
     final tile = Semantics(
       button: true,
       label: semanticLabel ?? title,
@@ -75,27 +98,20 @@ class AppTile extends StatelessWidget {
                   const SizedBox(width: AppSpacing.md),
                 ],
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: maxTitleLines,
-                    overflow: maxTitleLines == null
-                        ? null
-                        : TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: AppTextSize.body + 1,
-                      fontWeight: FontWeight.w600,
-                      height: AppLineHeight.body,
-                      color: foreground,
-                    ),
-                  ),
+                  child: below
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            titleText,
+                            const SizedBox(height: AppSpacing.xs),
+                            pill,
+                          ],
+                        )
+                      : titleText,
                 ),
-                if (trailingText != null) ...[
+                if (pill != null && !below) ...[
                   const SizedBox(width: AppSpacing.md),
-                  _CountPill(
-                    text: trailingText!,
-                    background: emphasized ? null : colors.sage,
-                    foreground: emphasized ? muted : colors.onSage,
-                  ),
+                  pill,
                 ],
                 const SizedBox(width: AppSpacing.sm),
                 AppIcon(
