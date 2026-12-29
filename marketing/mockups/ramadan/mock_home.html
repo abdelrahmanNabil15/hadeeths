@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرئيسية - حالات رمضان</title>
+<style>
+@font-face{font-family:Cairo;src:url(../../../assets/fonts/Cairo.ttf);font-weight:200 1000}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Regular.ttf)}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#0B4A3B;--pc:#DCE8E0;--onPc:#083A2E;--surface:#FAF6EC;--ink:#1E2320;--ink2:#585B53;--outline:#8A8371;--hair:#E6DFCD;--card:#FFFDF8;--cont:#F2EDE0;--gold:#86651B}
+body{background:#d9d4c4;font-family:Cairo,sans-serif;padding:40px}
+#sheet{display:grid;grid-template-columns:repeat(4,390px);gap:48px 40px;justify-content:center}
+.cell{display:flex;flex-direction:column;gap:14px}
+.cap{font-weight:800;font-size:18px;color:#1E2320;text-align:center;line-height:1.55}
+.cap small{display:block;font-weight:600;font-size:13.5px;color:#585B53;line-height:1.6}
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:var(--surface);color:var(--ink);
+  box-shadow:0 0 0 9px #14201c,0 0 0 11px #3a4a44,0 30px 60px rgba(0,0,0,.28)}
+.phone img.ref{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:14px;font-weight:800;color:#fff;z-index:5;direction:ltr}
+.hero{position:absolute;top:0;left:0;right:0;overflow:hidden}
+.hero svg.sky{position:absolute;inset:0;width:100%;height:100%}
+.hero .city{position:absolute;left:0;right:0;bottom:0;width:100%;height:96px}
+.hero .txt{position:absolute;right:22px;left:22px;text-align:right;color:#fff}
+.hdate{font-size:14px;font-weight:700;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.pname{font-family:Amiri,serif;font-weight:700;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.psub{font-size:14.5px;font-weight:700;margin-top:6px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.cd{font-weight:900;direction:ltr;text-align:right;text-shadow:0 2px 14px rgba(0,0,0,.4);letter-spacing:.5px}
+.body{position:absolute;left:0;right:0;bottom:0;padding:0 14px}
+.card{background:var(--card);border-radius:22px;padding:12px 14px;box-shadow:0 8px 24px rgba(30,35,32,.10)}
+.ptable{display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 10px;border-radius:14px;font-size:12.5px;font-weight:800}
+.pc small{font-size:11.5px;font-weight:700;color:var(--ink2)}
+.pc.on{background:var(--cont)}
+.pc.on small{color:var(--gold)}
+.circ{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--outline);margin-top:4px;display:flex;align-items:center;justify-content:center}
+.circ.ok{background:var(--primary);border-color:var(--primary)}
+.circ.ok:after{content:"";width:10px;height:5.5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.circ.cur{border-color:#A8812C}
+.green{border-radius:22px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#1B3C34,#2c4a31);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.green h3{font-size:19px;font-weight:800}
+.green p{font-size:13px;opacity:.85;font-weight:600;margin-top:2px}
+.gico{width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;flex:none}
+.gico svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round}
+.chev{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;opacity:.8}
+.ram{border-radius:22px;padding:14px 16px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(125deg,#0B4A3B,#1b5a3f 60%,#2f5a35)}
+.ram:before{content:"";position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 160 160'><g fill='none' stroke='%23F0D58F' stroke-width='3'><path d='M80 20 L92 48 L120 36 L108 64 L136 76 L108 88 L120 116 L92 104 L80 132 L68 104 L40 116 L52 88 L24 76 L52 64 L40 36 L68 48 Z'/></g></svg>");background-size:80px}
+.ram>*{position:relative}
+.gold{color:#EBCB78}
+.bar{height:7px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i{display:block;height:100%;background:#EBCB78;border-radius:4px}
+.nav{position:absolute;bottom:14px;left:12px;right:12px;height:72px;border-radius:36px;background:rgba(250,246,236,.93);backdrop-filter:blur(14px);display:flex;justify-content:space-around;align-items:center;padding:4px 6px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:6}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:#3b403a;width:64px;padding:6px 0;border-radius:28px}
+.nav div.on{background:#e5e1d6;color:#0B4A3B}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tag{position:absolute;z-index:8;background:#E4572E;color:#fff;font-size:11.5px;font-weight:900;border-radius:12px;padding:2px 9px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.fast{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:9px 12px;border-radius:14px;background:var(--cont);font-size:13px;font-weight:800}
+.tog{width:44px;height:25px;border-radius:13px;background:#d8d2bf;position:relative}
+.tog.on{background:var(--primary)}
+.tog:after{content:"";position:absolute;top:3px;right:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.tog.on:after{right:auto;left:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#fff}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <!-- skyline: two minarets, dome, low city. colours come from CSS vars set on .city -->
+  <symbol id="skyline" viewBox="0 0 390 96" preserveAspectRatio="none">
+    <g fill="var(--far)"><rect x="0" y="62" width="40" height="34"/><rect x="48" y="52" width="30" height="44"/><rect x="84" y="66" width="46" height="30"/><path d="M290 96V60h30V48l14-12 14 12v12h42v36z"/><circle cx="360" cy="58" r="14"/></g>
+    <g fill="var(--mid)"><rect x="0" y="74" width="70" height="22"/><rect x="100" y="68" width="40" height="28"/><rect x="250" y="70" width="50" height="26"/><rect x="316" y="76" width="74" height="20"/><path d="M30 74V40l5-12 5 12v34z"/></g>
+    <g fill="var(--near)">
+      <rect x="146" y="12" width="9" height="84"/><rect x="141" y="30" width="19" height="4"/><path d="M146 12l4.500-11 4.500 11z"/>
+      <rect x="236" y="12" width="9" height="84"/><rect x="231" y="30" width="19" height="4"/><path d="M236 12l4.500-11 4.500 11z"/>
+      <path d="M160 96V74a35 35 0 0170 0v22z"/><rect x="193" y="30" width="3" height="10"/><circle cx="194.500" cy="29" r="2"/>
+      <circle cx="170" cy="76" r="14"/><circle cx="220" cy="76" r="14"/><circle cx="195" cy="80" r="12"/>
+      <rect x="0" y="86" width="390" height="10"/>
+    </g>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></symbol>
+</defs></svg>
+
+<div id="sheet">
+
+<!-- 0: current -->
+<div class="cell"><div class="phone" id="p0"><img class="ref" src="ref_current_home.png"></div>
+<div class="cap">٠ · الرئيسية الحالية (من شاشتك)<small>مرجع المقارنة</small></div></div>
+
+<!-- 1: pre-Ramadan (today, 12 Rajab) -->
+<div class="cell"><div class="phone" id="p1">
+  <div class="status"><span>8:51</span><span>4G 62%</span></div>
+  <div class="hero" style="height:318px">
+    <svg class="sky" viewBox="0 0 390 318" preserveAspectRatio="none"><defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3f6e"/><stop offset=".55" stop-color="#6f8fb0"/><stop offset="1" stop-color="#c7c4b4"/></linearGradient><radialGradient id="sun1"><stop offset="0" stop-color="#f6efe0" stop-opacity=".95"/><stop offset="1" stop-color="#f6efe0" stop-opacity="0"/></radialGradient></defs><rect width="390" height="318" fill="url(#d1)"/><circle cx="300" cy="150" r="46" fill="url(#sun1)"/></svg>
+    <svg class="city" style="--far:#9a9486;--mid:#6c6a62;--near:#2a2b2c"><use href="#skyline"/></svg>
+    <div class="txt" style="top:62px"><div class="hdate">الاثنين، ١٢ رجب ١٤٤٨ هـ</div></div>
+    <div class="txt" style="top:150px"><div class="pname" style="font-size:58px">الظهر</div><div class="psub">١٢:٠١ م · بعد ٣ ساعات و١٠ دقائق</div></div>
+  </div>
+  <div class="body" style="top:304px">
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;color:var(--ink2)">صلّيت ١ من ٥</div>
+      <div class="ptable">
+        <div class="pc"><span>الفجر</span><small>٥:٢٢ ص</small><span class="circ ok"></span></div>
+        <div class="pc on"><span>الظهر</span><small>١٢:٠١ م</small><span class="circ cur"></span></div>
+        <div class="pc"><span>العصر</span><small>٢:٤٦ م</small><span class="circ"></span></div>
+        <div class="pc"><span>المغرب</span><small>٥:٠٤ م</small><span class="circ"></span></div>
+        <div class="pc"><span>العشاء</span><small>٦:٢٨ م</small><span class="circ"></span></div>
+      </div>
+    </div>
+
+    <div class="ram" style="margin-top:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="flex:1">
+          <div style="font-size:12.5px;font-weight:700;opacity:.85">رمضان ١٤٤٨ بعد</div>
+          <div style="display:flex;align-items:baseline;gap:6px;margin-top:2px"><span class="gold" style="font-size:40px;font-weight:900;line-height:1">٤٩</span><span style="font-size:16px;font-weight:800">يوم</span></div>
+        </div>
+        <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="#EBCB78" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4v6M26 10h12M24 14h16l4 8H20zM20 22v22c0 6 5 10 12 10s12-4 12-10V22M32 22v32M24 28h16M24 40h16M28 58h8"/></svg>
+      </div>
+      <div class="bar" style="margin-top:10px"><i style="width:40%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:6px;opacity:.92"><span>جهّزت ٢ من ٥ في «شنطة رمضان»</span><span>كمّل ←</span></div>
+    </div>
+
+    <div class="green" style="margin-top:10px"><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><div style="flex:1;margin-right:4px"><h3>أذكار الصباح</h3><p>٢٦ ذكرًا</p></div><div class="gico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg></div></div>
+  </div>
+  <div class="nav"><div><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg>المزيد</div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>الصلاة</div><div><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg>المصحف</div><div><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 10h8"/></svg>الأحاديث</div><div class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>الرئيسية</div></div>
+</div>
+<div class="cap">١ · قبل رمضان (من الآن)<small>كارت عد تنازلي + «شنطة رمضان» بين الصلاة والأذكار.<br>كارت التاريخ الأحمر ينزل لتحت</small></div></div>
+
+<!-- 2: Ramadan day, afternoon -->
+<div class="cell"><div class="phone" id="p2">
+  <div class="status"><span>3:50</span><span>4G 71%</span></div>
+  <div class="hero" style="height:318px">
+    <svg class="sky" viewBox="0 0 390 318" preserveAspectRatio="none"><defs><linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22305c"/><stop offset=".45" stop-color="#7a5f86"/><stop offset=".78" stop-color="#e0875a"/><stop offset="1" stop-color="#f4c58c"/></linearGradient><radialGradient id="sun2"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#ffd18a" stop-opacity="0"/></radialGradient></defs><rect width="390" height="318" fill="url(#d2)"/><circle cx="296" cy="226" r="70" fill="url(#sun2)"/></svg>
+    <svg class="city" style="--far:#8a5f62;--mid:#523a4d;--near:#1f1c28"><use href="#skyline"/></svg>
+    <div class="txt" style="top:62px"><div class="hdate">السبت، ١٢ رمضان ١٤٤٨ هـ</div></div>
+    <div class="txt" style="top:98px"><div class="psub" style="margin:0 0 0">الإفطار بعد</div><div class="cd" style="font-size:50px">١:١٤:٣٢</div><div class="psub" style="margin-top:2px">المغرب ٥:٣٨ م</div></div>
+  </div>
+  <div class="body" style="top:304px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--ink2)"><span>صلّيت ٣ من ٥</span><span style="color:var(--primary)">السحور غداً ٥:١٠ ص</span></div>
+      <div class="ptable">
+        <div class="pc"><span>الفجر</span><small>٥:١٠ ص</small><span class="circ ok"></span></div>
+        <div class="pc"><span>الظهر</span><small>١٢:١٠ م</small><span class="circ ok"></span></div>
+        <div class="pc"><span>العصر</span><small>٣:١٥ م</small><span class="circ ok"></span></div>
+        <div class="pc on"><span>المغرب</span><small>٥:٣٨ م</small><span class="circ cur"></span></div>
+        <div class="pc"><span>العشاء</span><small>٧:٠١ م</small><span class="circ"></span></div>
+      </div>
+      <div class="fast"><span>🌙 صيام اليوم ١٢ من ٣٠</span><div class="tog on"></div></div>
+    </div>
+
+    <div class="green" style="margin-top:10px;background:linear-gradient(120deg,#0B4A3B,#1a5a40)">
+      <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      <div style="flex:1;margin-right:4px"><h3>ختمة رمضان</h3><p>ورد اليوم ٢٠ صفحة · قرأت ٨</p><div class="bar" style="margin-top:8px"><i style="width:40%"></i></div></div>
+      <svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="6"/><circle cx="29" cy="29" r="24" fill="none" stroke="#EBCB78" stroke-width="6" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="91" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="14" fill="#fff">٤٠٪</text></svg>
+    </div>
+
+    <div class="green" style="margin-top:10px"><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><div style="flex:1;margin-right:4px"><h3>أذكار المساء</h3><p>٢٤ ذكرًا</p></div><div class="gico"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a6.500 6.500 0 0010 10z"/></svg></div></div>
+  </div>
+  <div class="nav"><div><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg>المزيد</div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>الصلاة</div><div><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg>المصحف</div><div><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 10h8"/></svg>الأحاديث</div><div class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>الرئيسية</div></div>
+</div>
+<div class="cap">٢ · أثناء رمضان، العصر<small>السماء تتحول لغروب، والعد التنازلي للإفطار، وصيام اليوم، وكارت الختمة</small></div></div>
+
+<!-- 3: Ramadan night -->
+<div class="cell"><div class="phone" id="p3">
+  <div class="status"><span>9:12</span><span>4G 55%</span></div>
+  <div class="hero" style="height:318px">
+    <svg class="sky" viewBox="0 0 390 318" preserveAspectRatio="none"><defs><linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a18"/><stop offset=".6" stop-color="#101f40"/><stop offset="1" stop-color="#27406b"/></linearGradient></defs><rect width="390" height="318" fill="url(#d3)"/>
+      <g fill="#fff"><circle cx="40" cy="120" r="1.3"/><circle cx="90" cy="86" r="1"/><circle cx="150" cy="130" r="1.4"/><circle cx="210" cy="96" r="1"/><circle cx="260" cy="140" r="1.2"/><circle cx="330" cy="104" r="1.5"/><circle cx="360" cy="160" r="1"/><circle cx="60" cy="190" r="1"/><circle cx="130" cy="200" r="1.2"/><circle cx="300" cy="210" r="1"/><circle cx="190" cy="170" r="1"/></g>
+      <path d="M70 78a26 26 0 1 0 22 38a21 21 0 1 1-22-38z" fill="#F3E3B5"/>
+    </svg>
+    <svg class="city" style="--far:#1c2a4a;--mid:#121c35;--near:#080c18"><use href="#skyline"/></svg>
+    <div class="txt" style="top:62px"><div class="hdate">السبت، ١٢ رمضان ١٤٤٨ هـ</div></div>
+    <div class="txt" style="top:98px"><div class="psub" style="margin:0 0 0">السحور بعد</div><div class="cd" style="font-size:50px">٨:١٣:١٨</div><div class="psub" style="margin-top:2px">الفجر ٥:١٠ ص · غداً</div></div>
+  </div>
+  <div class="body" style="top:304px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--ink2)"><span>صلّيت ٥ من ٥</span><span style="color:var(--primary)">ما شاء الله ✓</span></div>
+      <div class="ptable">
+        <div class="pc"><span>الفجر</span><small>٥:١٠ ص</small><span class="circ ok"></span></div>
+        <div class="pc"><span>الظهر</span><small>١٢:١٠ م</small><span class="circ ok"></span></div>
+        <div class="pc"><span>العصر</span><small>٣:١٥ م</small><span class="circ ok"></span></div>
+        <div class="pc"><span>المغرب</span><small>٥:٣٨ م</small><span class="circ ok"></span></div>
+        <div class="pc on"><span>العشاء</span><small>٧:٠١ م</small><span class="circ ok"></span></div>
+      </div>
+      <div class="fast"><span>🌙 صمت اليوم ✓</span><div class="tog on"></div></div>
+    </div>
+
+    <div class="green" style="margin-top:10px;background:linear-gradient(120deg,#0B4A3B,#1a5a40)">
+      <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      <div style="flex:1;margin-right:4px"><h3>ختمة رمضان</h3><p>ورد اليوم ٢٠ صفحة · تم ٢٠ ✓</p><div class="bar" style="margin-top:8px"><i style="width:100%"></i></div></div>
+      <svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="6"/><circle cx="29" cy="29" r="24" fill="none" stroke="#EBCB78" stroke-width="6" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="75" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="14" fill="#fff">٥٠٪</text></svg>
+    </div>
+
+    <div class="green" style="margin-top:10px"><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><div style="flex:1;margin-right:4px"><h3>أذكار النوم</h3><p>١٣ ذكرًا</p></div><div class="gico"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a6.500 6.500 0 0010 10z"/></svg></div></div>
+  </div>
+  <div class="nav"><div><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg>المزيد</div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>الصلاة</div><div><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-7"/></svg>المصحف</div><div><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 10h8"/></svg>الأحاديث</div><div class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>الرئيسية</div></div>
+</div>
+<div class="cap">٣ · أثناء رمضان، الليل<small>سماء ليلية بهلال، العد التنازلي للسحور، والكروت تتغير حسب الوقت (أذكار النوم)</small></div></div>
+
+</div>
+</body>
+</html>

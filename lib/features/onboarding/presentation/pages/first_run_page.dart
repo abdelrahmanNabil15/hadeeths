@@ -9,6 +9,7 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -285,13 +286,13 @@ class _PlaceStep extends StatelessWidget {
             else
               FilledButton.icon(
                 onPressed: () => cubit.useMyLocation(explain: () async => true),
-                icon: const Icon(Icons.my_location),
+                icon: const AppIcon(Icons.my_location),
                 label: Text(l10n.useMyLocation),
               ),
             const SizedBox(height: AppSpacing.md),
             OutlinedButton.icon(
               onPressed: state.locating ? null : () => _pickCity(context),
-              icon: const Icon(Icons.location_city),
+              icon: const AppIcon(Icons.location_city),
               label: Text(l10n.chooseCity),
             ),
           ],
@@ -399,7 +400,7 @@ class _RemindersStep extends StatelessWidget {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.notifications_active_outlined),
+                  : const AppIcon(Icons.notifications_active_outlined),
               label: Text(l10n.onboardingTurnOn),
             ),
             const SizedBox(height: AppSpacing.sm),

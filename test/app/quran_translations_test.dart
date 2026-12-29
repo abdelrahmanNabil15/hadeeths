@@ -7,6 +7,7 @@ import 'package:mynewapp/l10n/app_localizations.dart';
 
 import '../support/fake_backend.dart';
 import '../support/quran_fakes.dart';
+import '../support/quran_reader.dart';
 import '../support/test_app.dart';
 
 Future<AppLocalizations> _openSura1VerseByVerse(
@@ -36,7 +37,7 @@ Future<AppLocalizations> _openSura1VerseByVerse(
   await tester.pumpAndSettle();
   await tester.tap(find.text('1. ${SuraNames.latin(1)}'));
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip(l10n.quranReadingModeVerseByVerse));
+  await chooseReadingOption(tester, l10n, l10n.quranReadingModeVerseByVerse);
   await tester.pumpAndSettle();
   return l10n;
 }
@@ -50,13 +51,19 @@ void main() {
         quranTranslations: false,
         quranContent: FakeQuranContentRepository(),
       );
-      expect(find.byTooltip(l10n.quranTranslation), findsNothing);
+      expect(
+        await offersReadingOption(tester, l10n, l10n.quranTranslation),
+        isFalse,
+      );
     },
   );
 
   testWidgets('the flag on but no repository: still no button', (tester) async {
     final l10n = await _openSura1VerseByVerse(tester, quranTranslations: true);
-    expect(find.byTooltip(l10n.quranTranslation), findsNothing);
+    expect(
+      await offersReadingOption(tester, l10n, l10n.quranTranslation),
+      isFalse,
+    );
   });
 
   testWidgets(
@@ -67,13 +74,16 @@ void main() {
         quranTranslations: true,
         quranContent: FakeQuranContentRepository(),
       );
-      expect(find.byTooltip(l10n.quranTranslation), findsOneWidget);
+      expect(
+        await offersReadingOption(tester, l10n, l10n.quranTranslation),
+        isTrue,
+      );
       expect(
         find.text(placeholderTranslation(1, const VerseRef(1, 1))),
         findsNothing,
       );
 
-      await tester.tap(find.byTooltip(l10n.quranTranslation));
+      await chooseReadingOption(tester, l10n, l10n.quranTranslation);
       await tester.pumpAndSettle();
       expect(find.text(l10n.quranChooseTranslation), findsOneWidget);
       expect(find.text(l10n.quranTranslationNone), findsOneWidget);
@@ -104,7 +114,7 @@ void main() {
       quranTranslations: true,
       quranContent: FakeQuranContentRepository(),
     );
-    await tester.tap(find.byTooltip(l10n.quranTranslation));
+    await chooseReadingOption(tester, l10n, l10n.quranTranslation);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Placeholder Edition One'));
     await tester.pumpAndSettle();
@@ -113,7 +123,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byTooltip(l10n.quranTranslation));
+    await chooseReadingOption(tester, l10n, l10n.quranTranslation);
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.quranTranslationNone));
     await tester.pumpAndSettle();
@@ -129,7 +139,7 @@ void main() {
       quranTranslations: true,
       quranContent: FakeQuranContentRepository(),
     );
-    await tester.tap(find.byTooltip(l10n.quranTranslation));
+    await chooseReadingOption(tester, l10n, l10n.quranTranslation);
     await tester.pumpAndSettle();
     expect(find.text('Placeholder Edition One'), findsOneWidget);
     expect(find.text('Placeholder Edition Two'), findsOneWidget);
@@ -153,7 +163,7 @@ void main() {
       quranTranslations: true,
       quranContent: repo,
     );
-    await tester.tap(find.byTooltip(l10n.quranTranslation));
+    await chooseReadingOption(tester, l10n, l10n.quranTranslation);
     await tester.pumpAndSettle();
     expect(find.text(l10n.errorServer), findsOneWidget);
 

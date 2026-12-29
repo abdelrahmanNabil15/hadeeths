@@ -68,6 +68,14 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build ios --no-codesign
+      - name: The widgets are in the app bundle, with their fonts and the app's version
+        run: |
+          app=build/ios/iphoneos/Runner.app
+          widget=$app/PlugIns/SakinaWidget.appex
+          test -f "$widget/Cairo.ttf" && test -f "$widget/Amiri-Bold.ttf" && test -f "$widget/PrivacyInfo.xcprivacy"
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            test "$(plutil -extract $key raw "$widget/Info.plist")" = "$(plutil -extract $key raw "$app/Info.plist")"
+          done
       - name: Privacy manifest is in the app bundle
         run: |
           test -f build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy

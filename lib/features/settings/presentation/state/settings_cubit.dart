@@ -21,6 +21,9 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setQuranReadingMode(QuranReadingMode mode) =>
       _update(state.copyWith(quranReadingMode: mode));
 
+  Future<void> setQuranRiwaya(QuranRiwaya riwaya) =>
+      _update(state.copyWith(quranRiwaya: riwaya));
+
   /// `null` shows no translation. [name] is required when [editionId] is not null, so the
   /// credit line under each verse never needs the edition list reloaded.
   Future<void> setQuranTranslationEdition(int? editionId, {String? name}) =>
@@ -52,6 +55,23 @@ class SettingsCubit extends Cubit<AppSettings> {
         : state.copyWith(quranReciterId: reciterId, quranReciterName: name),
   );
 
+  Future<void> setRiwayaColours({required bool shown}) =>
+      _update(state.copyWith(quranRiwayaColours: shown));
+
+  Future<void> riwayaTipSeen() =>
+      _update(state.copyWith(quranRiwayaTipSeen: true));
+
+  /// The reciter to hear [riwaya] from: each reading has its own.
+  Future<void> setRiwayaReciter(QuranRiwaya riwaya, int? reciterId) => _update(
+    state.copyWith(
+      quranRiwayaReciters: {
+        for (final MapEntry(:key, :value) in state.quranRiwayaReciters.entries)
+          if (key != riwaya) key: value,
+        riwaya: ?reciterId,
+      },
+    ),
+  );
+
   Future<void> setOfflineCopies({required bool enabled}) =>
       _update(state.copyWith(offlineCopies: enabled));
 
@@ -64,8 +84,14 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setSurahHeaderStyle(SurahHeaderStyle style) =>
       _update(state.copyWith(surahHeaderStyle: style));
 
-  Future<void> setPageFrameStyle(PageFrameStyle style) =>
-      _update(state.copyWith(pageFrameStyle: style));
+  Future<void> setQuranFullPage({required bool on}) =>
+      _update(state.copyWith(quranFullPage: on));
+
+  Future<void> setRamadanLights({required bool on}) =>
+      _update(state.copyWith(ramadanLights: on));
+
+  Future<void> setVerseCard(VerseCardDesign design, {required bool story}) =>
+      _update(state.copyWith(verseCardDesign: design, verseCardStory: story));
 
   Future<void> setReadingScale(double scale) => _update(
     state.copyWith(readingScale: AppSettings.snapReadingScale(scale)),

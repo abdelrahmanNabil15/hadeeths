@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 
 /// A search-field look-alike for the home screen: tapping it opens the search screen. [raised]
@@ -41,7 +42,7 @@ class SearchEntry extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(AppIcons.search, color: scheme.primary),
+                AppIcon(AppIcons.search, color: scheme.primary),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(

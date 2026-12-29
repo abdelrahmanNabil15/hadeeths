@@ -8,6 +8,7 @@ import 'package:mynewapp/features/prayer_times/domain/country_lookup.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/location_service.dart';
 import 'package:mynewapp/features/prayer_times/domain/location_setup.dart';
+import 'package:mynewapp/features/prayer_times/domain/place_follower.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences_repository.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_times_calculator.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_service.dart';
@@ -29,8 +30,17 @@ class PrayerServices {
     required this.reminders,
     this.adhan,
     this.adhanPlayer,
+    this.ramadanReminders = false,
     this.clock = const SystemClock(),
-  }) : locationSetup = LocationSetup(permissions, location);
+  }) : locationSetup = LocationSetup(permissions, location),
+       follower = PlaceFollower(
+         preferences: preferences,
+         permissions: permissions,
+         location: location,
+         loadCountries: loadCountries,
+         reminders: reminders,
+         clock: clock,
+       );
 
   final PrayerPreferencesRepository preferences;
   final PrayerTimesCalculator calculator;
@@ -38,6 +48,9 @@ class PrayerServices {
   final PermissionFlow permissions;
   final LocationService location;
   final LocationSetup locationSetup;
+
+  /// Moves the place with a user who travels, when the app is opened.
+  final PlaceFollower follower;
   final Clock clock;
 
   final Future<CityCatalog> Function() loadCities;
@@ -58,4 +71,7 @@ class PrayerServices {
   /// Builds a fresh in-app player for previewing an adhan recording; null when [adhan] is null.
   /// Called once per visit to the adhan sounds page, which disposes it when it is done.
   final AdhanPlayer Function()? adhanPlayer;
+
+  /// Whether the reminders of Ramadan are offered.
+  final bool ramadanReminders;
 }

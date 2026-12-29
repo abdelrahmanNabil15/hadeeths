@@ -51,3 +51,6 @@ coverage/
 
 # Generated icon renders (see branding/app_icon/tools/build.py)
 branding/app_icon/build/
+
+# Firebase deploy cache
+.firebase/

@@ -7,6 +7,7 @@ import 'package:mynewapp/features/quran/domain/qiraat.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/sura_recitations.dart';
 
 import '../../support/fake_dio.dart';
 
@@ -77,8 +78,8 @@ void main() {
         client,
         uncachedFetcher(),
       ).fetchReciters();
-      expect(dtos.single.name, 'A Reciter');
-      expect(dtos.single.style, isNull);
+      expect(dtos.first.name, 'A Reciter');
+      expect(dtos.first.style, isNull);
     });
 
     test(
@@ -152,6 +153,110 @@ void main() {
         expect(adapter.requests.single.path, 'recitations/6/ayah/1:1');
       },
     );
+
+    test("a sura's recordings are read page after page", () async {
+      final (client, adapter) = fakeQuranContentClient(
+        (o, n) async => jsonResponse({
+          'audio_files': [
+            {
+              'verse_key': '2:${o.queryParameters['page']}',
+              'url': 'A/mp3/${o.queryParameters['page']}.mp3',
+            },
+          ],
+          'pagination': {
+            'next_page': o.queryParameters['page'] == '1' ? 2 : null,
+          },
+        }),
+      );
+      final urls = await HttpQuranContentRemoteDataSource(
+        client,
+        uncachedFetcher(),
+      ).fetchSuraAudioUrls(reciterId: 7, sura: 2);
+      expect(adapter.requests.map((r) => r.path).toSet(), {
+        'recitations/7/chapter/2',
+      });
+      expect(urls.keys, ['2:1', '2:2']);
+      expect('${urls['2:2']}', 'https://audio.qurancdn.com/A/mp3/2.mp3');
+    });
+
+    test('reciters recorded by sura are added to the others', () async {
+      final (client, _) = fakeQuranContentClient(
+        (o, n) async => jsonResponse({
+          'recitations': [
+            {'id': 7, 'reciter_name': 'A'},
+          ],
+        }),
+      );
+      final reciters = await HttpQuranContentRemoteDataSource(
+        client,
+        uncachedFetcher(),
+      ).fetchReciters();
+      expect(reciters.first.id, 7);
+      expect(
+        reciters.skip(1).map((r) => r.id),
+        SuraRecitations.all.map((r) => r.id),
+      );
+    });
+
+    test('their verses come from the one answer for the sura', () async {
+      final (client, proxy) = fakeQuranContentClient(
+        (o, n) async => jsonResponse(const <String, Object>{}),
+      );
+      final (verseTimes, adapter) = fakeQuranContentClient(
+        (o, n) async => jsonResponse({
+          'data': {
+            'surah': 112,
+            'ayahs': [
+              [1, 0, 9],
+            ],
+          },
+        }),
+      );
+      final source = HttpQuranContentRemoteDataSource(
+        client,
+        uncachedFetcher(),
+        verseTimes: verseTimes,
+      );
+      final reciter = SuraRecitations.all.firstWhere(
+        (r) => r.missing.isNotEmpty && !r.missing.contains(112),
+      );
+      final url = await source.fetchRecitationAudioUrl(
+        reciterId: reciter.id,
+        verseKey: '112:1',
+      );
+      expect(
+        '$url',
+        'https://cdn.mp3quran.net/audio/${reciter.code}/112-64k.mp3#t=0-9',
+      );
+      expect(
+        adapter.requests.single.path,
+        'recitations/${reciter.code}/surahs/112/ayah-timings',
+      );
+      expect(proxy.requests, isEmpty);
+      final notFound = throwsA(
+        isA<Failure>().having((f) => f.kind, 'kind', FailureKind.notFound),
+      );
+      await expectLater(
+        source.fetchSuraAudioUrls(
+          reciterId: reciter.id,
+          sura: reciter.missing.first,
+        ),
+        notFound,
+      );
+      await expectLater(
+        source.fetchRecitationAudioUrl(
+          reciterId: reciter.id,
+          verseKey: '112:9',
+        ),
+        notFound,
+      );
+    });
+
+    test('nothing of the source is kept for more than a week', () {
+      const policy = HttpQuranContentRemoteDataSource.contentPolicy;
+      expect(policy.fresh, lessThanOrEqualTo(const Duration(days: 7)));
+      expect(policy.maxStale, lessThanOrEqualTo(const Duration(days: 7)));
+    });
 
     test('recitation audio: a plain relative path (the real shape, confirmed '
         'live 2026-10-22) resolves against the audio CDN', () async {

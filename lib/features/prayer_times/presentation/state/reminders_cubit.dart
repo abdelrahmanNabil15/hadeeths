@@ -6,6 +6,7 @@ import 'package:mynewapp/core/permissions/permission_flow.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/prayer_times/domain/ramadan_reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_service.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/salawat_settings.dart';
@@ -240,6 +241,23 @@ class RemindersCubit extends Cubit<RemindersState> {
   /// Saves a change to the salawat times (interval, window or earlier reminder).
   Future<void> setSalawat(SalawatSettings next) =>
       _apply(_settings.copyWith(salawat: next));
+
+  /// Saves a change to the Ramadan reminders. Switching one on needs a place (they follow its
+  /// times) and the notification permission; without them nothing changes and the reason is shown.
+  Future<void> setRamadan(
+    RamadanReminderSettings next, {
+    required Future<bool> Function() explain,
+  }) async {
+    final now = _settings.ramadan;
+    if ((next.iftar && !now.iftar) || (next.suhoor && !now.suhoor)) {
+      if (prayer.state.preferences.location == null) {
+        emit(state.copyWith(problem: ReminderProblem.needsPlace));
+        return;
+      }
+      if (!await _notificationsAllowed(explain)) return;
+    }
+    await _apply(_settings.copyWith(ramadan: next));
+  }
 
   /// Saves a change to quiet hours.
   Future<void> setQuiet({

@@ -3,4 +3,5 @@
     <string name="app_name">Sakina</string>
     <string name="widget_description">The next prayer and its time</string>
     <string name="widget_open_app">Open the app to see prayer times</string>
+    <string name="widget_khatma_description">Today\'s wird of your khatma</string>
 </resources>

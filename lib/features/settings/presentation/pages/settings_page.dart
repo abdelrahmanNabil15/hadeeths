@@ -6,10 +6,14 @@ import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/settings_list.dart';
+import 'package:mynewapp/core/widgets/whole_words_text.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
+import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/prayer_times/presentation/widgets/follow_place.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/pages/about_page.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
@@ -20,7 +24,18 @@ import 'package:mynewapp/l10n/l10n.dart';
 /// then what it keeps on the phone. Every row says what is chosen now; choices with more than
 /// three options open a short list, so the page itself stays short.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, this.onDeleteAll});
+  const SettingsPage({
+    super.key,
+    this.onDeleteAll,
+    this.ramadanLights = false,
+    this.prayer,
+  });
+
+  /// Offers to keep the place up to date; null while there are no prayer times.
+  final PrayerServices? prayer;
+
+  /// Whether this build decorates Home around Ramadan, and so offers to switch that off.
+  final bool ramadanLights;
 
   /// Deletes everything the app keeps about the user; true when all of it went. Only given when
   /// the newer sections are on (the released app keeps no other data), so the section is hidden
@@ -48,6 +63,15 @@ class SettingsPage extends StatelessWidget {
                     onSelected: cubit.setTheme,
                   ),
                   const _TextSize(),
+                  if (ramadanLights)
+                    SettingsSwitchRow(
+                      icon: Icons.light_outlined,
+                      tint: SettingsTint.gold,
+                      title: l10n.ramadanLightsTitle,
+                      subtitle: l10n.ramadanLightsHint,
+                      value: settings.ramadanLights,
+                      onChanged: (on) => cubit.setRamadanLights(on: on),
+                    ),
                 ],
               ),
               SettingsSection(
@@ -79,6 +103,8 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ],
               ),
+              if (prayer case final prayer?)
+                FollowPlaceSection(services: prayer),
               SettingsSection(
                 title: l10n.settingsMushafHeading,
                 children: [
@@ -133,18 +159,6 @@ class SettingsPage extends StatelessWidget {
                     options: [
                       (SurahHeaderStyle.madinah, l10n.surahHeaderStyleMadinah),
                       (SurahHeaderStyle.banner, l10n.surahHeaderStyleBanner),
-                    ],
-                  ),
-                  _choiceRow(
-                    context,
-                    icon: Icons.border_outer,
-                    tint: SettingsTint.gold,
-                    title: l10n.pageFrameStyleHeading,
-                    selected: settings.pageFrameStyle,
-                    onSelected: cubit.setPageFrameStyle,
-                    options: [
-                      (PageFrameStyle.madinah, l10n.pageFrameStyleMadinah),
-                      (PageFrameStyle.none, l10n.pageFrameStyleNone),
                     ],
                   ),
                 ],
@@ -291,6 +305,25 @@ class _ThemeOption extends StatelessWidget {
         ],
       ),
     };
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final mark = AnimatedSwitcher(
+      duration: context.motion(AppMotion.short),
+      child: AppIcon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        key: ValueKey(selected),
+        size: 18,
+        color: selected ? scheme.primary : scheme.outline,
+      ),
+    );
+    final name = WholeWordsText(
+      label,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: AppTextSize.meta + 1,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        color: selected ? scheme.primary : scheme.onSurface,
+      ),
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -328,50 +361,20 @@ class _ThemeOption extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedSwitcher(
-                    duration: context.motion(AppMotion.short),
-                    child: selected
-                        ? Padding(
-                            key: const ValueKey('on'),
-                            padding: const EdgeInsetsDirectional.only(
-                              end: AppSpacing.xs,
-                            ),
-                            child: Icon(
-                              Icons.radio_button_checked,
-                              size: 18,
-                              color: scheme.primary,
-                            ),
-                          )
-                        : Padding(
-                            key: const ValueKey('off'),
-                            padding: const EdgeInsetsDirectional.only(
-                              end: AppSpacing.xs,
-                            ),
-                            child: Icon(
-                              Icons.radio_button_unchecked,
-                              size: 18,
-                              color: scheme.outline,
-                            ),
-                          ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: AppTextSize.meta + 1,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: selected ? scheme.primary : scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              // With large text the mark goes above the name, which needs the whole width.
+              if (large) ...[
+                mark,
+                const SizedBox(height: AppSpacing.xs),
+                name,
+              ] else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    mark,
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(child: name),
+                  ],
+                ),
             ],
           ),
         ),

@@ -86,18 +86,28 @@ abstract final class HeadingCalculator {
 /// Smooths a stream of samples so the arrow does not jitter: the sensor vectors are averaged with
 /// an exponential filter before the heading is calculated. Averaging vectors (not angles) has no
 /// jump at 0 and 360.
+///
+/// Steady while the phone is still, quick while it turns: the further a reading is from the
+/// average, the more of it is taken, so the arrow does not trail behind the hand.
 class CompassFilter {
-  CompassFilter({this.smoothing = 0.2});
+  CompassFilter({this.smoothing = 0.2, this.turningSmoothing = 0.6});
 
-  /// Share of each new reading that enters the average (1 means no smoothing).
+  /// Share of each new reading that enters the average while still (1 means no smoothing), and
+  /// while turning.
   final double smoothing;
+  final double turningSmoothing;
+
+  /// Under the first angle, in degrees, a difference is sensor noise; past the second it is a turn.
+  static const _noise = 6.0;
+  static const _turn = 30.0;
 
   Vector3? _acceleration;
   Vector3? _field;
 
   CompassSample add(CompassSample sample) {
-    _acceleration = _blend(_acceleration, sample.acceleration);
-    _field = _blend(_field, sample.magneticField);
+    final share = _shareFor(sample.magneticField);
+    _acceleration = _blend(_acceleration, sample.acceleration, share);
+    _field = _blend(_field, sample.magneticField, share);
     return CompassSample(acceleration: _acceleration!, magneticField: _field!);
   }
 
@@ -106,6 +116,15 @@ class CompassFilter {
     _field = null;
   }
 
-  Vector3 _blend(Vector3? old, Vector3 fresh) =>
-      old == null ? fresh : old * (1 - smoothing) + fresh * smoothing;
+  double _shareFor(Vector3 field) {
+    final from = _field?.normalized();
+    final to = field.normalized();
+    if (from == null || to == null) return smoothing;
+    final apart = math.acos(from.dot(to).clamp(-1.0, 1.0)) * 180 / math.pi;
+    final turning = ((apart - _noise) / (_turn - _noise)).clamp(0.0, 1.0);
+    return smoothing + (turningSmoothing - smoothing) * turning;
+  }
+
+  Vector3 _blend(Vector3? old, Vector3 fresh, double share) =>
+      old == null ? fresh : old * (1 - share) + fresh * share;
 }

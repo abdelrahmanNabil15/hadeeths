@@ -12,6 +12,7 @@ import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/permissions/permission_gateway.dart';
 import 'package:mynewapp/core/time/zone.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
@@ -26,6 +27,7 @@ import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/presentation/notification_explain.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/quiet_hours_page.dart';
+import 'package:mynewapp/features/prayer_times/presentation/pages/ramadan_reminders_page.dart';
 import 'package:mynewapp/features/prayer_times/presentation/pages/salawat_page.dart';
 import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
 import 'package:mynewapp/features/prayer_times/presentation/state/prayer_cubit.dart';
@@ -251,6 +253,15 @@ class _RemindersScaffoldState extends State<_RemindersScaffold>
                     SettingsSection(
                       title: l10n.remindersMore,
                       children: [
+                        if (context.read<PrayerServices>().ramadanReminders)
+                          SettingsRow(
+                            icon: Icons.nights_stay_outlined,
+                            title: l10n.ramadanRemindersTitle,
+                            value: settings.ramadan.active
+                                ? l10n.statusOn
+                                : l10n.statusOff,
+                            onTap: () => _openSub(const RamadanRemindersPage()),
+                          ),
                         SettingsRow(
                           icon: Icons.notifications_none_rounded,
                           title: l10n.salawatTitle,
@@ -544,7 +555,7 @@ class _RemindersHero extends StatelessWidget {
                           color: colors.heroAccent.withValues(alpha: 0.5),
                         ),
                       ),
-                      child: Icon(
+                      child: AppIcon(
                         enabled
                             ? Icons.notifications_active_outlined
                             : Icons.notifications_off_outlined,
@@ -699,13 +710,13 @@ class _PrayerToggle extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(
+                      AppIcon(
                         _icon(prayer),
                         size: AppSizes.iconSmall + 2,
                         color: on ? scheme.primary : scheme.onSurfaceVariant,
                       ),
                       const Spacer(),
-                      Icon(
+                      AppIcon(
                         on
                             ? Icons.check_circle_rounded
                             : Icons.radio_button_unchecked,

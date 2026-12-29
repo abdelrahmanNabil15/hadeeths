@@ -4,4 +4,5 @@
     <string name="app_name">سكينة</string>
     <string name="widget_description">الصلاة التالية ووقتها</string>
     <string name="widget_open_app">افتح التطبيق لعرض مواقيت الصلاة</string>
+    <string name="widget_khatma_description">ورد اليوم من ختمتك</string>
 </resources>

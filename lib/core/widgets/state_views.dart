@@ -4,6 +4,7 @@ import 'package:mynewapp/core/design_system/scroll_insets.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/errors/failure.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/geometric_pattern.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
@@ -135,7 +136,7 @@ class ErrorView extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton.icon(
                   onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
+                  icon: const AppIcon(Icons.refresh),
                   label: Text(l10n.retry),
                 ),
               ],
@@ -212,7 +213,7 @@ class StateMedallion extends StatelessWidget {
                   color: colors.gold.withValues(alpha: 0.16),
                   tileSize: AppSizes.stateMedallion / 3,
                 ),
-                Icon(
+                AppIcon(
                   icon,
                   size: AppSizes.stateMedallion * 0.4,
                   color: color ?? Theme.of(context).colorScheme.primary,

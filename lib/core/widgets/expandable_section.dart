@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
 
 /// A titled block that expands and collapses in place. Announces its expanded state to
@@ -95,7 +96,7 @@ class _ExpandableSectionState extends State<ExpandableSection> {
               if (_expanded && widget.onShare != null)
                 IconButton(
                   tooltip: widget.shareTooltip,
-                  icon: const Icon(AppIcons.share),
+                  icon: const AppIcon(AppIcons.share),
                   onPressed: widget.onShare,
                 ),
             ],
@@ -131,7 +132,11 @@ class _Chevron extends StatelessWidget {
     // The arrow already mirrors with the text direction, so it must turn the other way
     // in right-to-left to end up pointing down.
     final turns = expanded ? (rtl ? -0.25 : 0.25) : 0.0;
-    final icon = Icon(AppIcons.chevron, size: AppSizes.iconSmall, color: color);
+    final icon = AppIcon(
+      AppIcons.chevron,
+      size: AppSizes.iconSmall,
+      color: color,
+    );
     if (duration == Duration.zero) {
       return RotationTransition(
         turns: AlwaysStoppedAnimation(turns),

@@ -3,6 +3,8 @@ import 'package:mynewapp/features/quran/domain/qiraat.dart';
 import 'package:mynewapp/features/quran/domain/quran_editions.dart';
 import 'package:mynewapp/features/quran/domain/quran_translation_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/word_difference.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
 
 /// Read-only access to the Quran Foundation Content API, through hadeeths' own backend proxy
 /// (docs/QURAN_API_REFACTOR_PLAN.md, section 2): translation, tafsir and recitation-audio
@@ -35,6 +37,20 @@ abstract interface class QuranContentRepository {
   Future<Result<Uri>> recitationAudioUrl({
     required int reciterId,
     required VerseRef verse,
+  });
+
+  /// Where [reciterId]'s recordings of every verse of [sura] are, to download them.
+  Future<Result<Map<VerseRef, Uri>>> suraAudioUrls({
+    required int reciterId,
+    required int sura,
+  });
+
+  /// Where to hear [words] of [verse] from, in [riwaya] and by its own numbers: the same voice in
+  /// every reading.
+  Future<Result<Uri>> wordAudioUrl({
+    required QuranRiwaya riwaya,
+    required VerseRef verse,
+    required WordSpan words,
   });
 
   /// Verses whose [editionId] translation matches [query] (the Quran Foundation Search API,

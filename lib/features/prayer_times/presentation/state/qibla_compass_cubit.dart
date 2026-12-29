@@ -34,6 +34,7 @@ class QiblaCompassState extends Equatable {
     this.aligned = false,
     this.interference = false,
     this.declination,
+    this.calibrating = false,
   });
 
   final CompassStatus status;
@@ -47,12 +48,15 @@ class QiblaCompassState extends Equatable {
   /// Facing the Qibla within the tolerance.
   final bool aligned;
 
-  /// The magnetic field measured is far from what the Earth alone gives here: metal, a magnet or a
-  /// case is disturbing the compass.
+  /// The magnetic field measured is far from what the Earth alone gives here: the phone has not
+  /// calibrated its compass, or metal, a magnet or a case is disturbing it.
   final bool interference;
 
   /// The correction from magnetic to true north at this place and date, in degrees.
   final double? declination;
+
+  /// The sensors answer but the phone has not calibrated its compass yet.
+  final bool calibrating;
 
   @override
   List<Object?> get props => [
@@ -62,6 +66,7 @@ class QiblaCompassState extends Equatable {
     aligned,
     interference,
     declination?.toStringAsFixed(1),
+    calibrating,
   ];
 }
 
@@ -91,6 +96,10 @@ class QiblaCompassCubit extends Cubit<QiblaCompassState> {
   /// The measured field may differ this much (as a share) from the expected one before it is
   /// called interference.
   static const _fieldTolerance = 0.4;
+
+  /// Once called so, it must come this close again. The gap keeps the arrow from flickering when
+  /// the field sits at the limit.
+  static const _fieldRecovered = 0.3;
 
   final _filter = CompassFilter();
   StreamSubscription<CompassSample>? _subscription;
@@ -156,6 +165,20 @@ class QiblaCompassCubit extends Cubit<QiblaCompassState> {
   }
 
   void _onSample(CompassSample sample) {
+    // iOS reports no field at all until it has calibrated the compass. The sensor is there, so
+    // this is a wait, not a failure; the empty readings must not enter the average.
+    if (sample.magneticField.length == 0) {
+      _timeout?.cancel();
+      if (state.status == CompassStatus.starting && !state.calibrating) {
+        emit(
+          const QiblaCompassState(
+            status: CompassStatus.starting,
+            calibrating: true,
+          ),
+        );
+      }
+      return;
+    }
     final smooth = _filter.add(sample);
     final magnetic = HeadingCalculator.magneticHeading(smooth);
     if (magnetic == null) return;
@@ -164,7 +187,8 @@ class QiblaCompassCubit extends Cubit<QiblaCompassState> {
     final turn = Qibla.relativeTurn(qiblaBearing, heading);
     final ratio = smooth.magneticField.length / _expectedField;
     final interference =
-        ratio < 1 - _fieldTolerance || ratio > 1 + _fieldTolerance;
+        (ratio - 1).abs() >
+        (state.interference ? _fieldRecovered : _fieldTolerance);
     final next = QiblaCompassState(
       status: CompassStatus.active,
       trueHeading: heading,

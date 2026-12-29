@@ -1,3 +1,4 @@
+import 'package:mynewapp/app/widget_sky.dart';
 import 'package:mynewapp/core/format/clock_format.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/result/result.dart';
@@ -8,15 +9,16 @@ import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_times_calculator.dart';
 import 'package:mynewapp/features/prayer_times/presentation/prayer_labels.dart';
+import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// First line of every snapshot; the widget ignores anything else.
 const widgetSnapshotHeader = 'hadeeths-widget 1';
 
 /// How many days of times the widget gets: it stays right this long without the app being opened.
-const widgetSnapshotDays = 7;
+const widgetSnapshotDays = 14;
 
-/// What the Android widget shows, as plain lines (the Kotlin side has no locale logic and no JSON):
+/// What the home-screen widget shows, as plain lines (the native side has no locale logic and no JSON):
 ///
 /// ```text
 /// hadeeths-widget 1
@@ -27,6 +29,8 @@ const widgetSnapshotDays = 7;
 ///
 /// Names and times are in the app's language, digits and clock style. No place name and no
 /// coordinates: a home screen can be seen by others. Null when no place is set.
+///
+/// The lines of [widgetSkyLines] follow, with those of Ramadan and Eid when [ramadan] is on.
 String? buildWidgetSnapshot({
   required PrayerPreferences preferences,
   required PrayerTimesCalculator calculator,
@@ -34,6 +38,8 @@ String? buildWidgetSnapshot({
   required Digits digits,
   required bool use24Hour,
   required DateTime now,
+  required RamadanCalendar calendar,
+  bool ramadan = false,
 }) {
   final place = preferences.location;
   if (place == null) return null;
@@ -46,14 +52,18 @@ String? buildWidgetSnapshot({
     clean(l10n.nextPrayerLabel),
     clean(l10n.widgetThen),
   ];
-  for (var i = 0; i < widgetSnapshotDays; i++) {
+  PrayerDay? dayOf(DateTime date) {
     final result = calculator.calculate(
       location: place.point,
-      date: today.add(Duration(days: i)),
+      date: date,
       settings: preferences.settings,
     );
-    if (result is! Success<PrayerDay>) continue;
-    final day = result.value;
+    return result is Success<PrayerDay> ? result.value : null;
+  }
+
+  for (var i = 0; i < widgetSnapshotDays; i++) {
+    final day = dayOf(today.add(Duration(days: i)));
+    if (day == null) continue;
     for (final prayer in Prayer.values) {
       final at = day[prayer];
       final time = formatClock(
@@ -67,5 +77,17 @@ String? buildWidgetSnapshot({
       );
     }
   }
+  lines.addAll(
+    widgetSkyLines(
+      calendar: calendar,
+      zone: zone,
+      l10n: l10n,
+      use24Hour: use24Hour,
+      today: today,
+      days: widgetSnapshotDays,
+      ramadan: ramadan,
+      dayOf: dayOf,
+    ),
+  );
   return lines.join('\n');
 }

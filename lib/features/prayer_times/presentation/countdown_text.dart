@@ -33,9 +33,16 @@ String countdownSpoken(
   AppLocalizations l10n,
   Duration remaining,
   Digits digits,
+) => digits.localize(l10n.countdownIn(durationSpoken(l10n, remaining, digits)));
+
+/// The time left alone, for a sentence that already says what it is until ("1 hour and 5 minutes").
+String durationSpoken(
+  AppLocalizations l10n,
+  Duration remaining,
+  Digits digits,
 ) {
   final seconds = secondsLeft(remaining);
-  if (seconds < 60) return l10n.countdownIn(l10n.durationUnderAMinute);
+  if (seconds < 60) return l10n.durationUnderAMinute;
   final totalMinutes = (seconds + 59) ~/ 60;
   final hours = totalMinutes ~/ 60;
   final minutes = totalMinutes % 60;
@@ -50,5 +57,5 @@ String countdownSpoken(
       l10n.durationMinutes(minutes),
     );
   }
-  return digits.localize(l10n.countdownIn(duration));
+  return digits.localize(duration);
 }

@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سكينة — تصميم بريميوم</title><style>
+@font-face{font-family:Cairo;src:url(../../../assets/fonts/Cairo.ttf);font-weight:200 1000}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Regular.ttf)}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Bold.ttf);font-weight:700}
+@font-face{font-family:AmiriQ;src:url(../../../assets/fonts/AmiriQuran.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 0%,#efe8d6,#d8d0bb 70%);font-family:Cairo,sans-serif;padding:48px 40px 56px}
+h1.title{text-align:center;font-family:Amiri;font-weight:700;font-size:44px;color:#0B4A3B;line-height:1.3}
+p.sub{text-align:center;font-size:16px;font-weight:700;color:#6b6553;margin:4px 0 36px}
+#sheet{display:grid;grid-template-columns:repeat(4,430px);gap:30px 18px;justify-content:center}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.frame{padding:20px 20px 34px}
+.cap{font-weight:900;font-size:18px;color:#1E2320;text-align:center;line-height:1.5;max-width:400px}
+.cap small{display:block;font-weight:600;font-size:13.5px;color:#655f50;line-height:1.6}
+
+/* ---------- tokens ---------- */
+.phone{--surface:#FAF6EC;--card:#FFFDF8;--ink:#1E2320;--ink2:#62665E;--hair:#E6DFCD;--primary:#0B4A3B;--pc:#DCE8E0;--onPc:#083A2E;--gold:#86651B;--gold2:#D6B568;--high:#EFE9D8;--glass:rgba(255,253,248,.80);--paper:#FBF6E9;
+  width:390px;height:844px;border-radius:50px;overflow:hidden;position:relative;background:var(--surface);color:var(--ink);
+  box-shadow:0 0 0 10px #101a17,0 0 0 11.5px #3c4b45,0 40px 70px -20px rgba(20,30,25,.55),0 18px 30px -18px rgba(0,0,0,.4)}
+.phone.dark{--surface:#0D1311;--card:#141C19;--ink:#E9E5D9;--ink2:#9AA49C;--hair:#25302B;--primary:#7FD2B1;--pc:#1B3A30;--onPc:#BFEBD8;--gold:#D6B568;--gold2:#D6B568;--high:#1C2723;--glass:rgba(20,28,25,.78);--paper:#101715}
+.phone:after{content:"";position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:18px;background:#0a0f0d;z-index:50}
+.status{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0;font-size:15px;font-weight:800;direction:ltr;z-index:20;color:var(--ink)}
+.status.w{color:#fff}
+.status .ic{display:flex;gap:6px;align-items:center}
+.status svg{fill:currentColor}
+
+/* ---------- hero ---------- */
+.hero{position:absolute;top:0;left:0;right:0;overflow:hidden}
+.hero>svg.sk{position:absolute;left:0;top:0;width:100%;height:100%}
+.htxt{position:absolute;right:24px;left:24px;color:#fff;text-shadow:0 1px 10px rgba(0,20,30,.35)}
+.hdate{font-size:13.5px;font-weight:700;opacity:.95}
+.gpill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px 4px 10px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(10px);font-size:12.5px;font-weight:800;text-shadow:none}
+.gpill b{color:#F6DE9C;font-weight:900}
+.pname{font-family:Amiri;font-weight:700;font-size:60px;line-height:1.05;margin-top:2px}
+.prow{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.cd{font-size:34px;font-weight:800;direction:ltr;letter-spacing:.5px;line-height:1.1;font-feature-settings:"tnum"}
+.plbl{font-size:13px;font-weight:700;opacity:.9}
+
+/* ---------- cards ---------- */
+.body{position:absolute;left:16px;right:16px}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:24px;padding:14px 16px;box-shadow:0 10px 30px -14px rgba(30,40,30,.22)}
+.dark .card{box-shadow:none}
+.wird{position:relative;border-radius:28px;padding:18px 18px 16px;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 90% at 100% 0%,#17604C 0%,#0B4A3B 45%,#083428 100%);box-shadow:0 18px 36px -16px rgba(8,52,40,.65),inset 0 1px 0 rgba(255,255,255,.12)}
+.dark .wird{background:radial-gradient(120% 90% at 100% 0%,#174F40 0%,#0F3A2F 45%,#0A2620 100%);box-shadow:inset 0 0 0 1px rgba(214,181,104,.22)}
+.pat{position:absolute;inset:0;opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%23F2D78E' stroke-width='1'><path d='M28 6l6 8h10v10l8 4-8 4v10H34l-6 8-6-8H12V32l-8-4 8-4V14h10z'/><rect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/><circle cx='28' cy='28' r='4'/></g></svg>");background-size:56px;-webkit-mask-image:linear-gradient(200deg,#000 10%,transparent 75%);mask-image:linear-gradient(200deg,#000 10%,transparent 75%)}
+.wird>*:not(.pat){position:relative}
+.tagg{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#F2D78E;background:rgba(242,215,142,.12);border:1px solid rgba(242,215,142,.28);border-radius:12px;padding:1px 10px}
+.wt{font-family:Amiri;font-weight:700;font-size:29px;line-height:1.25;margin-top:6px}
+.ws{font-size:13px;font-weight:700;opacity:.82;margin-top:2px}
+.ws b{color:#F2D78E;font-weight:900}
+.cta{margin-top:14px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:16px;color:#3B2B06;
+  background:linear-gradient(180deg,#F6E2A6,#DDB866);box-shadow:0 6px 16px -6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.cta svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cta span.pg{font-weight:900}
+
+.ph{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900}
+.ph small{font-size:12px;font-weight:800;color:var(--gold)}
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px;gap:2px}
+.pcl{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0 8px;border-radius:16px;font-size:12.5px;font-weight:800}
+.pcl small{font-size:11px;font-weight:700;color:var(--ink2)}
+.pcl.now{background:linear-gradient(180deg,rgba(214,181,104,.22),rgba(214,181,104,.06));box-shadow:inset 0 0 0 1px rgba(214,181,104,.45)}
+.pcl.now small{color:var(--gold)}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--hair);margin-top:6px;display:flex;align-items:center;justify-content:center}
+.ck.ok{background:var(--primary);border-color:var(--primary)}
+.ck.ok:after{content:"";width:10px;height:5px;border-left:2.4px solid var(--surface);border-bottom:2.4px solid var(--surface);transform:rotate(-45deg) translate(1px,-1px)}
+.ck.cur{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(214,181,104,.18)}
+
+.had{position:relative;overflow:hidden}
+.had .q{font-variant-ligatures:no-common-ligatures;font-family:Amiri;font-size:21px;line-height:1.8;margin-top:4px}
+.had .src{font-size:11.5px;font-weight:700;color:var(--ink2)}
+
+.nav{position:absolute;bottom:16px;left:14px;right:14px;height:70px;border-radius:35px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.6);display:flex;justify-content:space-around;align-items:center;padding:0 6px;box-shadow:0 14px 34px -10px rgba(20,30,25,.35);z-index:15}
+.dark .nav{border-color:rgba(255,255,255,.08)}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:800;color:var(--ink2);width:64px;padding:7px 0 6px;border-radius:28px}
+.nav div.on{background:var(--pc);color:var(--onPc)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- create ---------- */
+.topbar{position:absolute;top:54px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between}
+.rnd{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;flex:none}
+.rnd svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;height:124px;border-radius:22px;background:var(--card);border:1px solid var(--hair);padding:14px 14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.tile .num{position:absolute;top:10px;right:14px;font-family:Amiri;font-weight:700;font-size:34px;line-height:1;color:var(--gold)}
+.tile b{font-size:15.5px;font-weight:900;line-height:1.3}
+.tile small{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.4}
+.tile.on{color:#fff;border:0;background:radial-gradient(130% 100% at 100% 0%,#17604C,#0B4A3B 55%,#083428);box-shadow:0 14px 28px -12px rgba(8,52,40,.7),0 0 0 2px #D6B568}
+.tile.on small{color:rgba(255,255,255,.78)}
+.tile.on .num{color:#F2D78E}
+.tick{position:absolute;top:12px;left:12px;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#F6E2A6,#DDB866);display:flex;align-items:center;justify-content:center}
+.tick:after{content:"";width:9px;height:4.5px;border-left:2.3px solid #3B2B06;border-bottom:2.3px solid #3B2B06;transform:rotate(-45deg) translate(1px,-1px)}
+.badge{position:absolute;top:13px;left:42px;font-size:10px;font-weight:900;color:#3B2B06;background:#F2E7C8;border-radius:8px;padding:0 7px;line-height:20px}
+.sum{border-radius:24px;padding:16px 18px;background:linear-gradient(180deg,#F4EBD3,#FBF5E6);border:1px solid #E7D7AE;position:relative;overflow:hidden}
+.bars{display:flex;gap:3px;align-items:flex-end;height:34px;margin-top:12px;direction:rtl}
+.bars i{flex:1;border-radius:3px;background:linear-gradient(180deg,#2E7A62,#0B4A3B);opacity:.9}
+.bars i.d{background:#0B4A3B;opacity:1}
+.note{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;font-weight:700;color:#4b4d45;background:rgba(255,255,255,.65);border-radius:12px;padding:7px 10px}
+.note svg{width:17px;height:17px;stroke:#0B4A3B;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.big{height:58px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:17.5px;color:#fff;background:linear-gradient(180deg,#14614D,#0B4A3B);box-shadow:0 14px 26px -12px rgba(8,52,40,.8),inset 0 1px 0 rgba(255,255,255,.18)}
+
+/* ---------- reader ---------- */
+.paper{position:absolute;inset:0;background:radial-gradient(130% 70% at 50% 40%,#FFFBF0 0%,#F8F0DC 75%,#F0E5C9 100%)}
+.dark .paper{background:radial-gradient(130% 70% at 50% 40%,#131B18 0%,#0E1412 80%,#0A0F0D 100%)}
+.rhead{position:absolute;top:54px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;font-family:Amiri;font-weight:700;font-size:16px;color:var(--gold)}
+.orn{position:absolute;left:22px;right:22px;height:10px}
+.frm{position:absolute;left:14px;right:14px;border:1px solid rgba(134,101,27,.35);border-radius:6px}
+.frm:before{content:"";position:absolute;inset:3px;border:0.75px solid rgba(134,101,27,.22);border-radius:4px}
+.dark .frm{border-color:rgba(214,181,104,.22)}.dark .frm:before{border-color:rgba(214,181,104,.12)}
+.qtext{position:absolute;left:28px;right:28px;font-family:AmiriQ;color:var(--ink);text-align:justify;text-align-last:center}
+.dark .qtext{color:#E6E0CF}
+.am{font-family:AmiriQ;color:var(--gold)}
+.hl{background:linear-gradient(180deg,rgba(214,181,104,0) 8%,rgba(214,181,104,.32) 8%,rgba(214,181,104,.32) 92%,rgba(214,181,104,0) 92%);border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 3px}
+.strip{position:absolute;left:14px;right:14px;bottom:22px;height:62px;border-radius:31px;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);display:flex;align-items:center;gap:10px;padding:0 10px 0 10px;box-shadow:0 12px 28px -14px rgba(40,30,10,.4);z-index:5}
+.sep{width:1px;height:30px;background:var(--hair);flex:none}
+.eye{width:40px;height:40px;border-radius:50%;background:var(--high);display:flex;align-items:center;justify-content:center;flex:none}
+.eye svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pgno{font-family:Amiri;font-weight:700;font-size:17px;color:var(--gold);min-width:34px;text-align:center}
+.play{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#14614D,#0B4A3B);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px -6px rgba(8,52,40,.8)}
+.dark .play{background:linear-gradient(180deg,#8FDDBD,#6CC3A1)}
+.play svg{width:18px;height:18px;fill:#fff}
+.dark .play svg{fill:#0D1311}
+.aud{position:absolute;left:12px;right:12px;bottom:18px;border-radius:30px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);padding:14px 16px 14px;box-shadow:0 16px 34px -14px rgba(40,30,10,.45);z-index:5}
+.av{width:42px;height:42px;border-radius:14px;flex:none;background:radial-gradient(circle at 30% 20%,#1d6b55,#0B4A3B 70%);display:flex;align-items:center;justify-content:center}
+.av svg{width:22px;height:22px;stroke:#F2D78E;fill:none;stroke-width:2;stroke-linecap:round}
+.prog{height:4px;border-radius:2px;background:var(--high);margin:12px 0 0;position:relative}
+.prog i{position:absolute;right:0;top:0;bottom:0;width:58%;border-radius:2px;background:linear-gradient(270deg,#0B4A3B,#2E7A62)}
+.prog i:after{content:"";position:absolute;left:-5px;top:-4px;width:12px;height:12px;border-radius:50%;background:#0B4A3B;box-shadow:0 0 0 3px rgba(11,74,59,.15)}
+.ctr{display:flex;align-items:center;justify-content:center;gap:28px;margin:10px 0 12px}
+.ctr .s{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ctr .s svg{width:22px;height:22px;fill:var(--ink)}
+.pp{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#14614D,#0B4A3B);box-shadow:0 0 0 5px rgba(214,181,104,.35),0 10px 20px -8px rgba(8,52,40,.8)}
+.pp svg{width:22px;height:22px;fill:#fff}
+.chips{display:flex;justify-content:center;gap:8px}
+.chip{height:32px;border-radius:16px;background:var(--high);display:flex;align-items:center;gap:6px;padding:0 13px;font-weight:800;font-size:12px;color:var(--ink)}
+.chip svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip.on{background:var(--pc);color:var(--onPc)}
+
+/* ---------- behind sheet ---------- */
+.dim{position:absolute;inset:0;background:rgba(12,22,18,.38);backdrop-filter:blur(2px);z-index:30}
+.bs{position:absolute;left:0;right:0;bottom:0;z-index:31;background:var(--card);border-radius:34px 34px 0 0;padding:12px 22px 34px;box-shadow:0 -20px 50px rgba(0,0,0,.25)}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--hair);margin:0 auto 6px}
+.chart{display:flex;gap:6px;align-items:flex-end;height:78px;margin-top:6px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink2)}
+.chart i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:#DCE8E0;position:relative}
+.chart i.add{background:linear-gradient(180deg,#E9D49A 0 22%,#DCE8E0 22%)}
+.chart div.skip i{background:repeating-linear-gradient(135deg,#EFE9D8 0 4px,#F7F2E5 4px 8px)}
+</style></head><body>
+<h1 class="title">سكينة · شكل جديد</h1>
+<p class="sub">بسيطة في الاستخدام · جميلة في الشكل · كل حاجة يومية بلمسة أو اتنين</p>
+<div id="sheet"></div>
+<script>
+const AYAT = /*AYAT*/[[11, "يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًا"], [12, "وَيُمْدِدْكُم بِأَمْوَٰلٍ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّـٰتٍ وَيَجْعَل لَّكُمْ أَنْهَـٰرًا"], [13, "مَّا لَكُمْ لَا تَرْجُونَ لِلَّهِ وَقَارًا"], [14, "وَقَدْ خَلَقَكُمْ أَطْوَارًا"], [15, "أَلَمْ تَرَوْا۟ كَيْفَ خَلَقَ ٱللَّهُ سَبْعَ سَمَـٰوَٰتٍ طِبَاقًا"], [16, "وَجَعَلَ ٱلْقَمَرَ فِيهِنَّ نُورًا وَجَعَلَ ٱلشَّمْسَ سِرَاجًا"], [17, "وَٱللَّهُ أَنۢبَتَكُم مِّنَ ٱلْأَرْضِ نَبَاتًا"], [18, "ثُمَّ يُعِيدُكُمْ فِيهَا وَيُخْرِجُكُمْ إِخْرَاجًا"], [19, "وَٱللَّهُ جَعَلَ لَكُمُ ٱلْأَرْضَ بِسَاطًا"], [20, "لِّتَسْلُكُوا۟ مِنْهَا سُبُلًا فِجَاجًا"], [21, "قَالَ نُوحٌ رَّبِّ إِنَّهُمْ عَصَوْنِى وَٱتَّبَعُوا۟ مَن لَّمْ يَزِدْهُ مَالُهُۥ وَوَلَدُهُۥٓ إِلَّا خَسَارًا"], [22, "وَمَكَرُوا۟ مَكْرًا كُبَّارًا"]];
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+/* deterministic random for stars */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const statusBar = (white) => `<div class="status ${white?'w':''}"><span>٩:٤١</span><span class="ic">
+ <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+ <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.500" y="2.500" width="16" height="8" rx="2"/><rect x="25" y="4.500" width="1.600" height="4" rx=".8" opacity=".45"/></svg></span></div>`;
+
+/* layered skyline: far / mid / near. win = lit window colour */
+function skyline(c, id){
+  const minaret = (x, top) => `<g fill="${c.near}">
+    <rect x="${x-4}" y="${top}" width="8" height="${200-top}"/>
+    <rect x="${x-7}" y="${top+24}" width="14" height="3.500" rx="1"/><rect x="${x-6}" y="${top+52}" width="12" height="3" rx="1"/>
+    <path d="M${x-4} ${top} L${x} ${top-14} L${x+4} ${top} Z"/><circle cx="${x}" cy="${top-17}" r="1.600"/></g>
+    <rect x="${x-1}" y="${top+8}" width="2" height="7" rx="1" fill="${c.win}"/><rect x="${x-1}" y="${top+34}" width="2" height="7" rx="1" fill="${c.win}"/>`;
+  return `<svg viewBox="0 0 390 200" preserveAspectRatio="xMidYMax slice" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:200px">
+  <defs><linearGradient id="hz${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haze}" stop-opacity="0"/><stop offset="1" stop-color="${c.haze}" stop-opacity=".55"/></linearGradient></defs>
+  <rect x="0" y="90" width="390" height="110" fill="url(#hz${id})"/>
+  <g fill="${c.far}">
+    <rect x="0" y="140" width="34" height="60"/><rect x="30" y="126" width="22" height="74"/><path d="M60 200v-52h26v-8a13 13 0 0126 0v8h10v52z"/>
+    <rect x="128" y="146" width="30" height="54"/><path d="M262 200v-58h18v-14l6-10 6 10v14h22v58z"/><rect x="318" y="136" width="26" height="64"/><path d="M344 200v-50a16 16 0 0132 0v50z"/><rect x="372" y="130" width="18" height="70"/>
+  </g>
+  <g fill="${c.mid}">
+    <rect x="0" y="162" width="58" height="38"/><path d="M14 162v-38l4-10 4 10v38z"/><rect x="58" y="170" width="40" height="30"/><path d="M98 200v-36a14 14 0 0128 0v36z"/>
+    <rect x="252" y="168" width="44" height="32"/><path d="M296 200v-30a18 18 0 0136 0v30z"/><rect x="330" y="160" width="60" height="40"/><path d="M362 160v-30l4-9 4 9v30z"/>
+  </g>
+  <g fill="${c.win}" opacity=".9">
+    <rect x="66" y="176" width="3" height="5" rx="1.500"/><rect x="76" y="176" width="3" height="5" rx="1.500"/><rect x="86" y="182" width="3" height="5" rx="1.500"/>
+    <rect x="262" y="178" width="3" height="5" rx="1.500"/><rect x="272" y="178" width="3" height="5" rx="1.500"/><rect x="340" y="172" width="3" height="5" rx="1.500"/><rect x="350" y="180" width="3" height="5" rx="1.500"/><rect x="376" y="172" width="3" height="5" rx="1.500"/>
+    <rect x="22" y="174" width="3" height="5" rx="1.500"/><rect x="40" y="180" width="3" height="5" rx="1.500"/>
+  </g>
+  <g transform="translate(-72 0)">${minaret(140, 58)}${minaret(250, 58)}
+  <g fill="${c.near}">
+    <path d="M150 200v-46h90v46z"/>
+    <path d="M158 156c0-26 16-40 37-52 21 12 37 26 37 52z"/>
+    <rect x="193.500" y="88" width="3" height="16"/>
+    <path d="M195 76a7 7 0 1 0 5 12a5.500 5.500 0 1 1 -5 -12z"/>
+    <path d="M150 168a14 14 0 0128 0z"/><path d="M212 168a14 14 0 0128 0z"/>
+    <rect x="118" y="178" width="154" height="22"/>
+  </g>
+  <g fill="${c.win}">
+    <path d="M168 200v-18a4 4 0 018 0v18z" opacity=".9"/><path d="M214 200v-18a4 4 0 018 0v18z" opacity=".9"/>
+    <path d="M189 200v-26a6 6 0 0112 0v26z"/>
+    <path d="M174 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/><path d="M186 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/><path d="M199 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/><path d="M211 166v-6a2.500 2.500 0 015 0v6z" opacity=".8"/>
+  </g></g></svg>`;
+}
+
+const SKIES = {
+  day:{ h:340, stops:[['0','#18365A'],['.42','#4B7397'],['.78','#C9B596'],['1','#EBCB9A']], sun:[110,112,'#FFF3D6'],
+        city:{far:'#A69C88',mid:'#6F6A60',near:'#1F2A2A',win:'#F3CF7A',haze:'#F1D7A8'}, stars:0 },
+  dayDark:{ h:340, stops:[['0','#0B1828'],['.5','#1F3A55'],['.85','#6E6152'],['1','#8F7556']], sun:[110,112,'#E8C98F'],
+        city:{far:'#3F4A4C',mid:'#28302F',near:'#0D1311',win:'#D6B568',haze:'#8F7556'}, stars:0 },
+  night:{ h:350, stops:[['0','#060B1E'],['.45','#13204A'],['.8','#3B3466'],['1','#6E4E6E']], moon:true,
+        city:{far:'#2B2D4E',mid:'#1A1C36',near:'#0A0C1A',win:'#F6CF6E',haze:'#8A5C76'}, stars:70 }
+};
+function sky(k, id){
+  const s = SKIES[k]; let o = `<svg class="sk" viewBox="0 0 390 ${s.h}" preserveAspectRatio="none"><defs>
+   <linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">${s.stops.map(t=>`<stop offset="${t[0]}" stop-color="${t[1]}"/>`).join('')}</linearGradient>
+   <radialGradient id="sg${id}"><stop offset="0" stop-color="${s.sun?s.sun[2]:'#FFF1C9'}" stop-opacity=".95"/><stop offset=".18" stop-color="${s.sun?s.sun[2]:'#FFF1C9'}" stop-opacity=".55"/><stop offset="1" stop-color="${s.sun?s.sun[2]:'#FFF1C9'}" stop-opacity="0"/></radialGradient>
+   <filter id="bl${id}"><feGaussianBlur stdDeviation="8"/></filter></defs>
+   <rect width="390" height="${s.h}" fill="url(#g${id})"/>`;
+  if (s.sun){ o += `<circle cx="${s.sun[0]}" cy="${s.sun[1]}" r="120" fill="url(#sg${id})"/><circle cx="${s.sun[0]}" cy="${s.sun[1]}" r="17" fill="${s.sun[2]}" opacity=".9"/>
+     <g filter="url(#bl${id})" fill="#fff" opacity=".16"><ellipse cx="90" cy="120" rx="90" ry="14"/><ellipse cx="250" cy="96" rx="70" ry="10"/><ellipse cx="160" cy="200" rx="110" ry="12"/></g>`; }
+  if (s.stars){ for(let i=0;i<s.stars;i++){ const x=rnd()*390, y=rnd()*210+40, r=rnd()*1.1+.3; o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.25).toFixed(2)}"/>`; } }
+  if (s.moon){ o += `<circle cx="172" cy="140" r="80" fill="url(#sg${id})" opacity=".5"/>
+     <path d="M172 116a24 24 0 1 0 18 40a19.500 19.500 0 1 1 -18 -40z" fill="#FBE7B0" transform="rotate(-20 172 140)"/>`;
+     // lanterns
+     const lan=(x,len,sc)=>`<g transform="translate(${x} 0)"><line x1="0" y1="0" x2="0" y2="${len}" stroke="#D6B568" stroke-width="1" opacity=".7"/>
+       <g transform="translate(0 ${len}) scale(${sc})"><circle cx="0" cy="22" r="22" fill="#F6CF6E" opacity=".18"/><path d="M-6 0h12l3 6h-18z" fill="#C99A3D"/><path d="M-9 6h18l-3 26h-12z" fill="#F6CF6E"/><path d="M-9 6h18l-3 26h-12z" fill="none" stroke="#9C7526" stroke-width="1.200"/><path d="M0 6v26M-5 6l1 26M5 6l-1 26" stroke="#9C7526" stroke-width=".8"/><path d="M-6 32h12l-6 7z" fill="#C99A3D"/></g></g>`;
+     o += lan(78,70,.85) + lan(104,104,.7) + lan(126,54,.55); }
+  return o + `</svg>` + skyline(s.city, id);
+}
+
+/* segmented ring: 21 page pills */
+function ring(size, done, total, light, center){
+  const R = 42, n = total, gap = 4.5, out = [];
+  for (let i=0;i<n;i++){
+    const a0 = -90 + i*360/n + gap/2, a1 = -90 + (i+1)*360/n - gap/2;
+    const p = a => [50 + R*Math.cos(a*Math.PI/180), 50 + R*Math.sin(a*Math.PI/180)];
+    const [x0,y0] = p(a0), [x1,y1] = p(a1);
+    out.push(`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${i<done?'url(#rg)':light}" stroke-width="7" stroke-linecap="round" fill="none"/>`);
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none;overflow:visible"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E6AE"/><stop offset="1" stop-color="#D2A851"/></linearGradient></defs>${out.join('')}${center||''}</svg>`;
+}
+
+const ICON = {
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',
+  hadith:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/>',
+  mushaf:'<path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13"/>',
+  salah:'<path d="M4 20h16M6 20v-7a6 6 0 0112 0v7M12 4v3M10.500 5.500h3"/>',
+  more:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>'
+};
+const nav = () => `<div class="nav">${[['home','الرئيسية',1],['hadith','الأحاديث'],['mushaf','المصحف'],['salah','الصلاة'],['more','المزيد']].map(t=>`<div class="${t[2]?'on':''}"><svg viewBox="0 0 24 24">${ICON[t[0]]}</svg>${t[1]}</div>`).join('')}</div>`;
+
+const arrowL = '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const crescent = (c='#F6DE9C',s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15A7.500 7.500 0 1 1 15 3z" fill="${c}"/></svg>`;
+
+function wirdCard(o){
+  const center = `<text x="50" y="50" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="25" fill="#fff">${ar(o.done)}</text><text x="50" y="68" text-anchor="middle" font-family="Cairo" font-weight="700" font-size="11.500" fill="#F2D78E">من ${ar(o.total)}</text>`;
+  return `<div class="wird"><div class="pat"></div>
+   <div style="display:flex;align-items:center;gap:14px">
+    <div style="flex:1;min-width:0"><span class="tagg">${crescent('#F2D78E',12)} ${o.tag}</span>
+      <div class="wt">${o.title}</div><div class="ws">${o.sub}</div></div>
+    ${ring(94,o.done,o.total,'rgba(255,255,255,.16)',center)}
+   </div>
+   <div class="cta">كمّل من صفحة <span class="pg">${ar(o.page)}</span>${arrowL}</div></div>`;
+}
+function prayerCard(names, times, ok, cur, head){
+  return `<div class="card"><div class="ph"><span>${head}</span><small>${ok.length?'صلّيت '+ar(ok.length)+' من ٥':''}</small></div><div class="pgrid">${names.map((n,i)=>`<div class="pcl ${i===cur?'now':''}"><span>${n}</span><small>${times[i]}</small><span class="ck ${ok.includes(i)?'ok':''} ${i===cur?'cur':''}"></span></div>`).join('')}</div></div>`;
+}
+const PN = ['الفجر','الظهر','العصر','المغرب','العشاء'];
+const hadith = `<div class="card had"><div class="ph"><span>حديث اليوم</span><small>مشاركة</small></div><div class="q">«إنما الأعمال بالنيات…»</div><div class="src">متفق عليه</div></div>`;
+
+function home(o){
+  const dark = o.dark;
+  return `<div class="phone ${dark?'dark':''}">${statusBar(true)}
+   <div class="hero" style="height:${o.night?350:340}px">${sky(o.sky,o.id)}
+     <div class="htxt" style="top:62px"><div class="hdate">${o.date}</div><span class="gpill">${crescent()} ${o.pill}</span></div>
+     <div class="htxt" style="top:${o.night?134:140}px">${o.big}</div>
+   </div>
+   <div class="body" style="top:${o.night?314:300}px">${wirdCard(o.wird)}
+     <div style="height:10px"></div>${prayerCard(PN,o.times,o.ok,o.cur,o.night?'صلوات النهارده':'صلواتك النهارده')}
+     <div style="height:10px"></div>${hadith}</div>
+   ${nav()}${o.extra||''}</div>`;
+}
+
+const dayHome = (dark, id, extra) => home({ id, dark, sky: dark?'dayDark':'day',
+  date:'الأحد · ١١ شعبان ١٤٤٨ هـ', pill:'رمضان بعد <b>١٨</b> يوم',
+  big:`<div class="plbl">الصلاة الجاية · ١٢:١٤ م</div><div class="pname">الظهر</div><div class="prow"><span class="plbl">باقي</span><span class="cd">٢:١٤:٣٢</span></div>`,
+  wird:{tag:'ختمة رمضان', title:'ورد النهارده', sub:'قريت <b>٨</b> من ٢١ صفحة · باقي ١٣', done:8,total:21,page:571},
+  times:['٥:٢٢ ص','١٢:١٤ م','٢:٤٦ م','٥:١٣ م','٦:٣٨ م'], ok:[0], cur:1, extra });
+
+/* ---------- reader ---------- */
+function ayatHTML(hlAyah){
+  return AYAT.map(([n,t]) => { const k = t.lastIndexOf(' '); const s = `${t.slice(0,k)} <span style="white-space:nowrap">${t.slice(k+1)} <span class="am">\u06DD${ar(n)}</span></span>`; return n===hlAyah?`<span class="hl">${s}</span> `:s+' '; }).join('');
+}
+function reader(o){
+  const dark = o.dark;
+  const ornament = `<svg class="orn" viewBox="0 0 346 10" preserveAspectRatio="none" style="top:84px"><path d="M0 5H150M196 5H346" stroke="${dark?'rgba(214,181,104,.35)':'rgba(134,101,27,.4)'}" stroke-width="1"/><path d="M173 0l5 5-5 5-5-5z M158 5l4-3 4 3-4 3z M180 5l4-3 4 3-4 3z" fill="${dark?'#D6B568':'#B08A3A'}"/></svg>`;
+  const header = `<div class="rhead"><span>سورة نوح</span><span style="font-size:14px;opacity:.85">الجزء ٢٩ · الحزب ٥٧</span></div>`;
+  let bottom;
+  if (!o.audio){
+    const center = `<text x="50" y="59" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="27" fill="${dark?'#E9E5D9':'#1E2320'}">${ar(8)}</text>`;
+    bottom = `<div class="strip">
+      <div class="eye"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <div class="pgno">٥٧١</div><div class="sep"></div>
+      ${ring(40,8,21,dark?'#25302B':'#E8DFC6',center)}
+      <div style="flex:1;line-height:1.35;min-width:0"><div style="font-weight:900;font-size:13px">ختمة رمضان</div><div style="font-size:11.5px;font-weight:700;color:var(--ink2)">باقي ١٣ صفحة النهارده</div></div>
+      <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></svg></div></div>`;
+  } else {
+    bottom = `<div class="aud">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="av"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+        <div style="flex:1;line-height:1.3"><div style="font-weight:900;font-size:15px;display:flex;align-items:center;gap:4px">ياسر الدوسري <svg width="14" height="14" viewBox="0 0 24 24" style="stroke:var(--ink2);fill:none;stroke-width:2.4;stroke-linecap:round"><path d="M6 9l6 6 6-6"/></svg></div><div style="font-size:12px;font-weight:700;color:var(--ink2)">سورة نوح · الآية ١٧</div></div>
+        <div class="chip" style="height:28px;padding:0 10px;font-size:11px"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>تصغير</div>
+      </div>
+      <div class="prog"><i></i></div>
+      <div class="ctr">
+        <div class="s"><svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM5 5v14l9-7z"/></svg></div>
+        <div class="pp"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.200" height="14" rx="1.200"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.200"/></svg></div>
+        <div class="s"><svg viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zM19 5v14l-9-7z"/></svg></div>
+      </div>
+      <div class="chips"><div class="chip"><svg viewBox="0 0 24 24"><path d="M12 13l4-4M4 17a8 8 0 1116 0"/></svg>السرعة ١×</div><div class="chip"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/></svg>تكرار</div><div class="chip on"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a6.500 6.500 0 0010 10z"/></svg>مؤقّت النوم</div></div>
+    </div>`;
+  }
+  const top = 104, bot = o.audio ? 262 : 104;
+  return `<div class="phone ${dark?'dark':''}"><div class="paper"></div>${statusBar(false)}
+    <div class="frm" style="top:48px;bottom:${o.audio?250:94}px"></div>${header}${ornament}
+    <div class="qtext" style="top:${top}px;bottom:${bot}px;font-size:${o.audio?21:23}px;line-height:${o.audio?2.02:2.28}">${ayatHTML(o.audio?17:0)}</div>
+    ${bottom}</div>`;
+}
+
+/* ---------- create ---------- */
+function create(){
+  const bars = Array.from({length:30},(_,i)=>`<i style="height:${22+((i*7)%5)*2}px"></i>`).join('');
+  return `<div class="phone"><div class="paper" style="background:linear-gradient(180deg,#F3ECD9 0,#FAF6EC 260px)"></div>${statusBar(false)}
+   <div class="pat" style="opacity:.07;height:260px;filter:hue-rotate(0deg);background-image:url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%2386651B' stroke-width='1'><path d='M28 6l6 8h10v10l8 4-8 4v10H34l-6 8-6-8H12V32l-8-4 8-4V14h10z'/><rect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/><circle cx='28' cy='28' r='4'/></g></svg>&quot;)"></div>
+   <div class="topbar"><div class="rnd"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div style="font-weight:900;font-size:15px;color:var(--ink2)">ختمة جديدة</div><div class="rnd"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+   <div style="position:absolute;top:108px;left:18px;right:18px">
+     <div style="font-family:Amiri;font-weight:700;font-size:32px;line-height:1.3">هتختم إزاي؟</div>
+     <div style="font-size:13.5px;color:var(--ink2);font-weight:700;margin:0 0 14px">اختار واحدة وابدأ. الباقي علينا.</div>
+     <div class="tiles">
+       <div class="tile on"><div class="num">١</div><div class="tick"></div><span class="badge">الأنسب</span><b>ختمة رمضان</b><small>من أول رمضان لآخره</small></div>
+       <div class="tile"><div class="num">٢</div><b>ختمتين في رمضان</b><small>٤٢ صفحة في اليوم</small></div>
+       <div class="tile"><div class="num">١٥</div><b>ختمة في ١٥ يوم</b><small>تبدأ النهارده</small></div>
+       <div class="tile"><div class="num" style="font-family:Cairo;font-size:24px;top:14px">✎</div><b>على كيفي</b><small>أحدد الأيام بنفسي</small></div>
+     </div>
+     <div class="sum" style="margin-top:14px">
+       <div style="display:flex;align-items:flex-end;gap:10px">
+         <div style="font-family:Amiri;font-weight:700;font-size:60px;line-height:.9;color:#0B4A3B">٢١</div>
+         <div style="padding-bottom:4px;line-height:1.35"><div style="font-size:11.5px;font-weight:800;color:#86651B">وردك</div><div style="font-weight:900;font-size:16px">صفحة في اليوم</div></div>
+         <div style="margin-right:auto;text-align:left;padding-bottom:4px;line-height:1.4"><div style="font-weight:900;font-size:14px;color:#0B4A3B">≈ جزء واحد</div><div style="font-size:11.5px;font-weight:700;color:#6b6553">حوالي ٢٥ دقيقة</div></div>
+       </div>
+       <div class="bars">${bars}</div>
+       <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#8a7f60;margin-top:4px"><span>١ رمضان</span><span>العيد ✦</span></div>
+       <div class="note"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5.300L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.300L4 15M4 20v-5h5"/></svg>لو فاتك يوم، الورد يتوزّع تلقائي على الباقي</div>
+     </div>
+   </div>
+   <div style="position:absolute;left:18px;right:18px;bottom:30px">
+     <div class="big">ابدأ الختمة ${crescent('#F2D78E',16)}</div>
+     <div style="text-align:center;font-size:13.5px;font-weight:800;color:#86651B;margin-top:12px">تخصيص (اختياري)</div>
+   </div></div>`;
+}
+
+/* ---------- ramadan night ---------- */
+const nightHome = () => home({ id:'n', sky:'night', night:true,
+  date:'الأحد · ٣ رمضان ١٤٤٨ هـ', pill:'رمضان كريم · اليوم <b>٣</b>',
+  big:`<div class="plbl">السحور · الإمساك ٤:٥٧ ص</div><div class="pname" style="color:#FBE7B0">باقي</div><div class="prow"><span class="cd" style="font-size:40px">٣:٤٧:١٩</span></div>`,
+  wird:{tag:'ختمة رمضان · يوم ٣', title:'ورد النهارده', sub:'قريت <b>١٤</b> من ٢١ صفحة · باقي ٧', done:14,total:21,page:56},
+  times:['٤:٥٧ ص','١٢:١٤ م','٢:٥٣ م','٥:٢٤ م','٦:٤٨ م'], ok:[0,1,2,3,4], cur:-1 });
+
+/* ---------- behind sheet ---------- */
+function behind(){
+  const days = [['النهارده',23,1],['بكرة',23,1],['الثلاثاء',23,1],['الأربعاء',22,1],['الخميس',22,1],['الجمعة',22,1]];
+  const sheet = `<div class="dim"></div><div class="bs"><div class="grab"></div>
+    <svg viewBox="0 0 346 120" width="100%" height="120" style="display:block;margin:4px 0 2px">
+      <defs><radialGradient id="bsun"><stop offset="0" stop-color="#F6DE9C"/><stop offset=".35" stop-color="#F6DE9C" stop-opacity=".5"/><stop offset="1" stop-color="#F6DE9C" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7EFE9"/><stop offset="1" stop-color="#F8F1DE"/></linearGradient></defs>
+      <rect width="346" height="120" rx="24" fill="url(#bsk)"/>
+      <circle cx="173" cy="78" r="70" fill="url(#bsun)"/><circle cx="173" cy="78" r="20" fill="#F2D78E"/>
+      <path d="M0 86C60 66 110 92 173 84S290 64 346 80V96a24 24 0 01-24 24H24A24 24 0 010 96z" fill="#BFD5C7"/>
+      <path d="M0 100C80 88 130 106 190 98S300 88 346 98v-2 0a24 24 0 01-24 24H24A24 24 0 010 96z" fill="#8DB4A0"/>
+      <path d="M150 120C160 106 176 100 200 92" stroke="#FAF6EC" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="1 9"/>
+    </svg>
+    <div style="font-family:Amiri;font-weight:700;font-size:28px;text-align:center;line-height:1.4;margin-top:6px">ولا يهمّك، إحنا رتّبناها</div>
+    <div style="text-align:center;font-size:14px;font-weight:700;color:var(--ink2);line-height:1.7">فاتك يومين؟ الورد اتوزّع على الأيام الجاية<br>كام صفحة زيادة بس، من غير ما تحس.</div>
+    <div class="chart" style="margin-top:26px;height:96px">${days.map(d=>`<div><span style="font-size:12px;color:#86651B;font-weight:900">${ar(d[1])}</span><span style="display:flex;flex-direction:column;width:100%;gap:2px"><i style="height:${(d[1]-21)*9}px;background:linear-gradient(180deg,#F2DFA6,#E2C276);border-radius:8px 8px 3px 3px"></i><i style="height:44px;border-radius:3px 3px 8px 8px"></i></span>${d[0]}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:center;gap:16px;font-size:11.5px;font-weight:800;color:var(--ink2);margin-top:10px"><span style="display:flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:#DCE8E0"></i>وردك العادي ٢١</span><span style="display:flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:#E9D49A"></i>صفحات الأيام اللي فاتت</span></div>
+    <div class="big" style="margin-top:16px">تمام، يلا نكمّل</div>
+    <div style="text-align:center;font-size:13px;font-weight:800;color:#86651B;margin-top:10px">أو خلّي الختمة تتأخر يومين</div>
+  </div>`;
+  return dayHome(false,'b',sheet);
+}
+
+const screens = [
+  [dayHome(false,'a'), '١ · الرئيسية قبل رمضان', 'سما حيّة فوق المسجد + عدّاد الصلاة. كارت واحد ذهبي: «كمّل» بلمسة'],
+  [create(), '٢ · ختمة جديدة', 'اختار قالب → الورد يتحسب لوحده → «ابدأ»'],
+  [reader({}), '٣ · المصحف', 'الصفحة هي البطل. شريط واحد تحت: عين · صفحة · ختمتك · تشغيل'],
+  [reader({audio:true}), '٤ · أثناء التلاوة', 'الآية الحالية منوّرة بالذهبي، واللوحة تحت النص مش فوقه'],
+  [nightHome(), '٥ · ليالي رمضان', 'نجوم وهلال وفوانيس، وعدّاد السحور مكان الصلاة'],
+  [behind(), '٦ · لو فاتك ورد', 'رسالة هادية بدون أحمر ولا لوم: الورد اتوزّع'],
+  [dayHome(true,'d'), '٧ · الرئيسية · الوضع الليلي', 'نفس الروح بألوان هادية للعين'],
+  [reader({dark:true}), '٨ · المصحف · الوضع الليلي', 'ورق داكن ونص فاتح، والذهبي للتفاصيل بس'],
+];
+document.getElementById('sheet').innerHTML = screens.map((s,i)=>`<div class="cell"><div class="frame" id="s${i+1}">${s[0]}</div><div class="cap">${s[1]}<small>${s[2]}</small></div></div>`).join('');
+</script></body></html>

@@ -3,7 +3,9 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/widgets/app_card.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_icons.dart';
+import 'package:mynewapp/core/widgets/art_icon.dart';
 import 'package:mynewapp/core/widgets/glass_controls.dart';
 import 'package:mynewapp/core/widgets/option_group.dart';
 import 'package:mynewapp/core/widgets/section_heading.dart';
@@ -89,7 +91,7 @@ class SettingsIcon extends StatelessWidget {
     this.tint = SettingsTint.emerald,
   }) : glyph = null;
 
-  /// One of the app's own tool drawings instead of a Material icon.
+  /// One of the app's own tool drawings, in its colours.
   const SettingsIcon.glyph(
     ToolGlyph this.glyph, {
     super.key,
@@ -104,6 +106,8 @@ class SettingsIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The tools are drawn in colour and need no tinted square.
+    if (glyph case final drawing?) return ArtIcon(drawing.art, size: size + 4);
     final scheme = Theme.of(context).colorScheme;
     final light = scheme.brightness == Brightness.light;
     final (Color background, Color foreground) = switch (tint) {
@@ -133,14 +137,7 @@ class SettingsIcon extends StatelessWidget {
           borderRadius: BorderRadius.circular(9),
         ),
         alignment: Alignment.center,
-        child: switch (glyph) {
-          final drawing? => ToolGlyphIcon(
-            drawing,
-            color: foreground,
-            size: AppSizes.iconSmall,
-          ),
-          null => Icon(icon, size: AppSizes.iconSmall, color: foreground),
-        },
+        child: AppIcon(icon, size: AppSizes.iconSmall, color: foreground),
       ),
     );
   }
@@ -223,7 +220,7 @@ class SettingsRow extends StatelessWidget {
             ),
       trailing: showChevron && onTap != null
           // Mirrors by itself in Arabic, so it always points onward.
-          ? Icon(AppIcons.chevron, color: scheme.onSurfaceVariant)
+          ? AppIcon(AppIcons.chevron, color: scheme.onSurfaceVariant)
           : null,
       onTap: onTap,
     );

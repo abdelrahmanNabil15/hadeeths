@@ -18,6 +18,7 @@ class HijriSettings extends Equatable {
   HijriSettings({
     this.reference = HijriReference.ummAlQura,
     int adjustmentDays = 0,
+    this.confirmedRamadan,
   }) : adjustmentDays = _checked(adjustmentDays);
 
   /// The largest manual correction, in days either way.
@@ -29,11 +30,18 @@ class HijriSettings extends Equatable {
   /// later.
   final int adjustmentDays;
 
-  HijriSettings copyWith({HijriReference? reference, int? adjustmentDays}) =>
-      HijriSettings(
-        reference: reference ?? this.reference,
-        adjustmentDays: adjustmentDays ?? this.adjustmentDays,
-      );
+  /// The Hijri year whose first day of Ramadan the user has confirmed, so it is asked only once.
+  final int? confirmedRamadan;
+
+  HijriSettings copyWith({
+    HijriReference? reference,
+    int? adjustmentDays,
+    int? confirmedRamadan,
+  }) => HijriSettings(
+    reference: reference ?? this.reference,
+    adjustmentDays: adjustmentDays ?? this.adjustmentDays,
+    confirmedRamadan: confirmedRamadan ?? this.confirmedRamadan,
+  );
 
   static int _checked(int days) {
     if (days.abs() > maxAdjustmentDays) {
@@ -48,5 +56,5 @@ class HijriSettings extends Equatable {
   }
 
   @override
-  List<Object?> get props => [reference, adjustmentDays];
+  List<Object?> get props => [reference, adjustmentDays, confirmedRamadan];
 }

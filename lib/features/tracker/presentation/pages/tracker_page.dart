@@ -11,6 +11,7 @@ import 'package:mynewapp/core/format/clock_format.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/time/zone.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
 import 'package:mynewapp/core/widgets/status_banner.dart';
@@ -211,14 +212,14 @@ class _Ready extends StatelessWidget {
           actions: [
             PopupMenuButton<int>(
               tooltip: l10n.trackerOptions,
-              icon: const Icon(Icons.more_vert_rounded),
+              icon: const AppIcon(Icons.more_vert_rounded),
               onSelected: (_) => onDelete(),
               itemBuilder: (context) => [
                 PopupMenuItem<int>(
                   value: 0,
                   child: Row(
                     children: [
-                      Icon(Icons.delete_outline, color: scheme.error),
+                      AppIcon(Icons.delete_outline, color: scheme.error),
                       const SizedBox(width: AppSpacing.md),
                       Flexible(child: Text(l10n.trackerDelete)),
                     ],
@@ -324,7 +325,7 @@ class _Ready extends StatelessWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
+                            AppIcon(
                               Icons.lock_outline_rounded,
                               size: AppSizes.iconSmall,
                               color: scheme.onSurfaceVariant,
@@ -417,13 +418,13 @@ class _HeroContent extends StatelessWidget {
                         child: FadeTransition(opacity: animation, child: child),
                       ),
                       child: complete
-                          ? const Icon(
+                          ? const AppIcon(
                               Icons.check_rounded,
                               key: ValueKey('complete'),
                               size: 56,
                               color: _gold,
                             )
-                          : Icon(
+                          : AppIcon(
                               _phaseIcon(phase),
                               key: ValueKey(phase),
                               size: 48,
@@ -517,7 +518,7 @@ class _HeroPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: accent),
+          AppIcon(icon, size: 18, color: accent),
           const SizedBox(width: AppSpacing.sm),
           Text(
             text,
@@ -813,7 +814,7 @@ class _PrayerCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: accent.withValues(alpha: 0.14),
                     ),
-                    child: Icon(icon, color: accent),
+                    child: AppIcon(icon, color: accent),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -832,7 +833,7 @@ class _PrayerCard extends StatelessWidget {
                           Row(
                             children: [
                               if (current) ...[
-                                Icon(
+                                AppIcon(
                                   Icons.schedule_rounded,
                                   size: 14,
                                   color: scheme.onSurfaceVariant,
@@ -876,7 +877,7 @@ class _PrayerCard extends StatelessWidget {
                         ),
                       ),
                       child: done
-                          ? Icon(
+                          ? AppIcon(
                               Icons.check_rounded,
                               size: AppSizes.iconSmall,
                               color: scheme.surface,
@@ -960,7 +961,7 @@ class _MonthView extends StatelessWidget {
               IconButton(
                 tooltip: l10n.trackerPreviousMonth,
                 onPressed: () => onShowMonth(-1),
-                icon: const Icon(Icons.chevron_left_rounded),
+                icon: const AppIcon(Icons.chevron_left_rounded),
               ),
               Expanded(
                 child: Semantics(
@@ -980,7 +981,7 @@ class _MonthView extends StatelessWidget {
               IconButton(
                 tooltip: l10n.trackerNextMonth,
                 onPressed: state.canShowNextMonth ? () => onShowMonth(1) : null,
-                icon: const Icon(Icons.chevron_right_rounded),
+                icon: const AppIcon(Icons.chevron_right_rounded),
               ),
             ],
           ),

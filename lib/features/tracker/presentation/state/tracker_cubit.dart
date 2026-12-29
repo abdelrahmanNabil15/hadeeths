@@ -6,6 +6,7 @@ import 'package:mynewapp/core/result/result.dart';
 import 'package:mynewapp/core/time/zone.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_converter.dart';
 import 'package:mynewapp/features/prayer_times/domain/hijri_date.dart';
+import 'package:mynewapp/features/prayer_times/domain/place_follower.dart';
 import 'package:mynewapp/features/prayer_times/domain/place_zone.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_day.dart';
@@ -128,7 +129,18 @@ class TrackerState extends Equatable {
 /// phone's zone if there is none), so it changes at that place's midnight.
 class TrackerCubit extends Cubit<TrackerState> {
   TrackerCubit({required this.log, required this.services})
-    : super(const TrackerState());
+    : super(const TrackerState()) {
+    _changes = services.follower.changes.listen((_) => load());
+  }
+
+  /// The user has travelled: the times are those of the new place.
+  late final StreamSubscription<PlaceChange> _changes;
+
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
+  }
 
   final PrayerLogRepository log;
   final PrayerServices services;

@@ -19,9 +19,9 @@ class QuranContentClient {
   final int maxRetries;
   final Duration retryDelay;
 
-  static Dio createDio() => Dio(
+  static Dio createDio({String baseUrl = quranContentBaseUrl}) => Dio(
     BaseOptions(
-      baseUrl: quranContentBaseUrl,
+      baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 20),
       sendTimeout: const Duration(seconds: 10),

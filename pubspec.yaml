@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
  
-version: 1.2.0+6
+version: 1.3.0+7
  
 
 environment:
@@ -113,3 +113,11 @@ flutter:
     - family: KFGQPCHafs
       fonts:
         - asset: assets/fonts/UthmanicHafs1Ver18.ttf
+    # The Complex's fonts for the readings of Warsh and Qalun, version 2.1, bundled unchanged under
+    # the same terms (assets/licenses/KFGQPC-Warsh.txt and KFGQPC-Qalun.txt).
+    - family: KFGQPCWarsh
+      fonts:
+        - asset: assets/fonts/UthmanicWarsh_V21.ttf
+    - family: KFGQPCQalun
+      fonts:
+        - asset: assets/fonts/UthmanicQaloun_V21.ttf

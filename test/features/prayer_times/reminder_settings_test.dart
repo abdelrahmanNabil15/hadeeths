@@ -9,6 +9,7 @@ import 'package:mynewapp/features/prayer_times/domain/geo_point.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_location.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_preferences.dart';
+import 'package:mynewapp/features/prayer_times/domain/ramadan_reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_plan_builder.dart';
 import 'package:mynewapp/features/prayer_times/domain/reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/salawat_settings.dart';
@@ -189,6 +190,27 @@ void main() {
       );
       await r.save(saved);
       expect((await r.load()).reminders, saved.reminders);
+    });
+
+    test('the Ramadan reminders are kept; bad data means off', () async {
+      final r = await repo();
+      final ramadan = RamadanReminderSettings(suhoor: true, suhoorMinutes: 90);
+      await r.save(
+        PrayerPreferences().withReminders(ReminderSettings(ramadan: ramadan)),
+      );
+      expect((await r.load()).reminders.ramadan, ramadan);
+      for (final bad in [
+        null,
+        'x',
+        {'iftar': 1, 'suhoorMinutes': 7},
+      ]) {
+        final p = await (await repo({
+          PrayerPreferencesRepositoryImpl.storageKey: jsonEncode({
+            'reminders': {'ramadan': bad},
+          }),
+        })).load();
+        expect(p.reminders.ramadan, RamadanReminderSettings(), reason: '$bad');
+      }
     });
 
     test('the chosen adhan round-trips, and bad values mean none', () async {

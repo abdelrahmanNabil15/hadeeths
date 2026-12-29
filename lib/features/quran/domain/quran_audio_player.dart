@@ -18,6 +18,16 @@ abstract interface class QuranAudioPlayer {
   /// Stops playback and resets position to the start.
   Future<void> stop();
 
+  /// Loads what will be asked for next while something else plays, so it starts without a wait.
+  /// Never fails: at worst it is loaded when its turn comes.
+  Future<void> prepare(Uri url);
+
+  /// Moves within the recording; one that has finished plays on from there.
+  Future<void> seek(Duration position);
+
+  /// How fast this and every later recording is played; 1 is as recorded, the pitch never changes.
+  Future<void> setSpeed(double speed);
+
   Stream<QuranAudioEngineState> get stateStream;
   Stream<Duration> get positionStream;
 

@@ -83,6 +83,27 @@ void main() {
       },
     );
 
+    testWidgets('a new reading on the way continues the movement', (
+      tester,
+    ) async {
+      final seen = <double?>[];
+      await tester.pumpWidget(host(0, seen));
+      for (var i = 1; i <= 20; i++) {
+        await tester.pumpWidget(host(i * 3.0, seen));
+        await tester.pump(const Duration(milliseconds: 16));
+        await tester.pump(const Duration(milliseconds: 16));
+        await tester.pump(const Duration(milliseconds: 18));
+      }
+      final angles = seen.whereType<double>().toList();
+      // Always forward, never standing back, and close behind the hand.
+      for (var i = 1; i < angles.length; i++) {
+        expect(angles[i], greaterThanOrEqualTo(angles[i - 1]));
+      }
+      expect(angles.last, greaterThan(55));
+      await tester.pumpAndSettle();
+      expect(seen.last, closeTo(60, 1e-6));
+    });
+
     testWidgets('with animations removed it follows the reading directly', (
       tester,
     ) async {

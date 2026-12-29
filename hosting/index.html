@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سكينة: مواقيت الصلاة والمصحف والأذكار</title>
+<meta name="description" content="مواقيت الصلاة والمصحف والختمة والأذكار والأحاديث مع شرحها، في تطبيق واحد هادئ. بلا حساب.">
+<meta name="theme-color" content="#0b1638">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://sakina-9468f.web.app">
+<meta property="og:title" content="سكينة">
+<meta property="og:description" content="مكانٌ هادئ تعود إليه كل يوم.">
+<meta property="og:image" content="https://sakina-9468f.web.app/a/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="a/icon.png">
+<link rel="apple-touch-icon" href="a/icon.png">
+<link rel="preload" href="a/amiri-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="a/cairo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/page.css">
+<script>
+// The code on shared cards opens this page: show each phone its own store first.
+(function () {
+  var ua = navigator.userAgent, c = document.documentElement.classList;
+  c.add('js');
+  if (/android/i.test(ua)) c.add('android');
+  else if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) c.add('ios');
+})();
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M4 2.6v18.8c0 .5.5.8.9.5L14 12 4.900 2.100c-.4-.3-.9 0-.9.500z" fill="#13915f"/><path d="M17.200 8.700 5.200 2l9 9.800z" fill="#2a5fc4"/><path d="M17.200 15.300 5.200 22l9-9.800z" fill="#d8283a"/><path d="m17.500 8.900-3 3.100 3 3.100 3.400-1.900c1-.6 1-1.800 0-2.400z" fill="#ffb23e"/></symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.700 12.600c0-2.300 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.1-2.800.9-3.500.9s-1.800-.9-3-.8c-1.500 0-2.900.9-3.700 2.200-1.600 2.800-.4 6.900 1.100 9.100.8 1.100 1.700 2.300 2.800 2.300 1.200-.1 1.600-.8 3-.8s1.800.8 3 .7c1.300 0 2.100-1.100 2.800-2.200.9-1.300 1.200-2.500 1.300-2.600-.1 0-2.400-.9-2.400-3.500zM14.400 5.800c.6-.8 1-1.800.9-2.800-.9 0-2 .6-2.700 1.400-.6.700-1.100 1.700-.9 2.700 1 .1 2-.5 2.700-1.300z"/></symbol>
+</svg>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="brand" href="#home"><img src="a/icon.png" alt="" width="36" height="36">سكينة</a>
+  <a class="pill s-play" href="https://play.google.com/store/apps/details?id=com.hadeeths.eg">حمّل التطبيق</a>
+  <a class="pill s-apple" href="https://apps.apple.com/app/id6844748540">حمّل التطبيق</a>
+</header>
+<main>
+<section class="scene hero" id="home"><div class="cap">
+  <h1>سكينة</h1>
+  <p class="lead">مكانٌ هادئ تعود إليه كل يوم</p>
+  <div class="stores">
+        <a class="store s-play" href="https://play.google.com/store/apps/details?id=com.hadeeths.eg"><svg aria-hidden="true"><use href="#play"/></svg><span>حمّل من <b dir="ltr">Google Play</b></span></a>
+        <a class="store s-apple" href="https://apps.apple.com/app/id6844748540"><svg aria-hidden="true"><use href="#apple"/></svg><span>حمّل من <b dir="ltr">App Store</b></span></a>
+      </div>
+</div><img class="flat" src="a/home.webp" alt="الشاشة الرئيسية: الصلاة التالية وصلوات اليوم" width="540" height="1170"></section>
+
+<section class="scene" id="prayer"><div class="cap">
+  <h2>صلاتك في وقتها</h2><p>الصلاة التالية وكم بقي عليها، وتذكيرٌ بصوت الأذان الذي تختاره.</p>
+</div><img class="flat" src="a/prayer.webp" alt="شاشة مواقيت الصلاة" width="540" height="1170" loading="lazy"></section>
+<section class="scene" id="mushaf"><div class="cap">
+  <h2>مصحفٌ بين يديك</h2><p>صفحةً صفحة كالمصحف المطبوع، وتلاوةٌ بصوت القارئ الذي تحبّه.</p>
+</div><img class="flat" src="a/mushaf.webp" alt="صفحة من المصحف" width="540" height="1170" loading="lazy"></section>
+<section class="scene" id="khatma"><div class="cap">
+  <h2>ختمةٌ على قدر وقتك</h2><p>حدّد المدة وسمِّ ختمتك، ويحسب لك التطبيق ورد كل يوم.</p>
+</div><img class="flat" src="a/khatma.webp" alt="شاشة الختمة" width="540" height="1170" loading="lazy"></section>
+<section class="scene" id="qibla"><div class="cap">
+  <h2>القبلة أينما كنت</h2><p>اتجاهها من مكانك، والمسافة إلى الكعبة.</p>
+</div><img class="flat" src="a/qibla.webp" alt="شاشة القبلة" width="540" height="1170" loading="lazy"></section>
+<section class="scene" id="adhkar"><div class="cap">
+  <h2>أذكارٌ وسبحة</h2><p>أذكار الصباح والمساء والنوم، وسبحةٌ تحفظ عدّك.</p><button id="bead" type="button"><span>سبحان الله</span><output id="count" dir="ltr">0</output></button>
+</div><img class="flat" src="a/adhkar.webp" alt="شاشة الأذكار" width="540" height="1170" loading="lazy"></section>
+<section class="scene" id="ramadan"><div class="cap">
+  <h2>ولرمضان زينته</h2><p>عدّ تنازلي للإفطار، وإمساكية مدينتك، وكروت تهنئة باسمك.</p><p class="hint">المس الفوانيس لتنيرها</p>
+</div><img class="flat" src="a/ramadan.webp" alt="الشاشة الرئيسية في رمضان" width="540" height="1170" loading="lazy"></section>
+<section class="scene last" id="get"><div class="cap">
+  <h2>ابدأ اليوم</h2>
+  <p>ومعها الأحاديث مع شرحها، ومشاركة الآيات، وبلا حساب. على أندرويد وآيفون، بالعربية والإنجليزية.</p>
+  <div class="stores">
+        <a class="store s-play" href="https://play.google.com/store/apps/details?id=com.hadeeths.eg"><svg aria-hidden="true"><use href="#play"/></svg><span>حمّل من <b dir="ltr">Google Play</b></span></a>
+        <a class="store s-apple" href="https://apps.apple.com/app/id6844748540"><svg aria-hidden="true"><use href="#apple"/></svg><span>حمّل من <b dir="ltr">App Store</b></span></a>
+      </div>
+  <figure class="qr"><svg viewBox="0 0 25 25" role="img" aria-label="رمز يفتح هذه الصفحة على هاتفك"><path fill="#17233a" d="M0 0h7v1h-7zM9 0h2v1h-2zM12 0h1v1h-1zM14 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM13 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM14 3h3v1h-3zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h3v1h-3zM13 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM13 7h2v1h-2zM16 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h2v1h-2zM11 8h1v1h-1zM14 8h5v1h-5zM21 8h3v1h-3zM1 9h1v1h-1zM3 9h2v1h-2zM8 9h1v1h-1zM11 9h1v1h-1zM14 9h1v1h-1zM16 9h7v1h-7zM1 10h2v1h-2zM4 10h4v1h-4zM17 10h2v1h-2zM23 10h2v1h-2zM0 11h2v1h-2zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h6v1h-6zM17 11h1v1h-1zM21 11h1v1h-1zM2 12h2v1h-2zM5 12h2v1h-2zM8 12h1v1h-1zM11 12h1v1h-1zM13 12h5v1h-5zM20 12h4v1h-4zM0 13h3v1h-3zM4 13h2v1h-2zM8 13h1v1h-1zM10 13h1v1h-1zM12 13h2v1h-2zM15 13h7v1h-7zM0 14h1v1h-1zM5 14h2v1h-2zM10 14h1v1h-1zM13 14h2v1h-2zM16 14h2v1h-2zM20 14h3v1h-3zM0 15h1v1h-1zM3 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM12 15h4v1h-4zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h3v1h-3zM0 16h2v1h-2zM4 16h4v1h-4zM9 16h2v1h-2zM12 16h1v1h-1zM14 16h1v1h-1zM16 16h5v1h-5zM22 16h1v1h-1zM24 16h1v1h-1zM8 17h1v1h-1zM16 17h1v1h-1zM20 17h4v1h-4zM0 18h7v1h-7zM10 18h1v1h-1zM12 18h3v1h-3zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h3v1h-3zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h3v1h-3zM20 19h3v1h-3zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM9 20h3v1h-3zM16 20h5v1h-5zM23 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM10 21h1v1h-1zM12 21h2v1h-2zM18 21h2v1h-2zM21 21h2v1h-2zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM10 22h1v1h-1zM13 22h3v1h-3zM18 22h2v1h-2zM21 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM12 23h2v1h-2zM16 23h1v1h-1zM20 23h3v1h-3zM0 24h7v1h-7zM8 24h2v1h-2zM11 24h3v1h-3zM15 24h1v1h-1zM20 24h1v1h-1zM23 24h2v1h-2z"/></svg><figcaption>وجّه كاميرا هاتفك هنا</figcaption></figure>
+</div></section>
+</main>
+<script type="module" src="a/page.js"></script>
+</body>
+</html>

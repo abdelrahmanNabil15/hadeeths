@@ -5,6 +5,7 @@ import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/navigation/app_route.dart';
 import 'package:mynewapp/core/result/result.dart';
 import 'package:mynewapp/core/widgets/animated_state_switcher.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/app_tile.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/state_views.dart';
@@ -111,7 +112,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton.icon(
             onPressed: _confirmClear,
-            icon: const Icon(Icons.delete_outline),
+            icon: const AppIcon(Icons.delete_outline),
             label: Text(l10n.favoritesClear),
           ),
         ],

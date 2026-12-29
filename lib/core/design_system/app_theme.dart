@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 
 /// The app's two themes, built from the palette and tokens. Screens style themselves through these
 /// component themes and `AppTypography`, not with their own colours or radii.
@@ -65,6 +66,11 @@ abstract final class AppTheme {
           statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
           statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
         ),
+      ),
+      // The arrow mirrors by itself in Arabic.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const AppIcon(Icons.arrow_back),
+        closeButtonIconBuilder: (_) => const AppIcon(Icons.close),
       ),
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant,

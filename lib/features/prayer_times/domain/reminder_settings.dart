@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:mynewapp/core/notifications/notification_gateway.dart';
 import 'package:mynewapp/core/notifications/quiet_hours.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer.dart';
+import 'package:mynewapp/features/prayer_times/domain/ramadan_reminder_settings.dart';
 import 'package:mynewapp/features/prayer_times/domain/salawat_settings.dart';
 
 /// What the user chose about reminders: prayer times, salawat and quiet hours. Each is off until the
@@ -24,8 +25,10 @@ class ReminderSettings extends Equatable {
     this.quietEndMinute = 6 * 60,
     this.quietForPrayers = false,
     SalawatSettings? salawat,
+    RamadanReminderSettings? ramadan,
   }) : prayers = Set.unmodifiable(prayers ?? defaultPrayers),
-       salawat = salawat ?? SalawatSettings() {
+       salawat = salawat ?? SalawatSettings(),
+       ramadan = ramadan ?? RamadanReminderSettings() {
     for (final m in [quietStartMinute, quietEndMinute]) {
       if (m < 0 || m >= 1440) throw ArgumentError.value(m, 'quiet hours');
     }
@@ -111,6 +114,9 @@ class ReminderSettings extends Equatable {
 
   final SalawatSettings salawat;
 
+  /// Before iftar and before suhoor ends, on the days of Ramadan. Not under the master switch.
+  final RamadanReminderSettings ramadan;
+
   /// The quiet period in force, or null when quiet hours are off (or start equals end).
   QuietHours? get quietHours {
     if (!quietEnabled) return null;
@@ -147,6 +153,7 @@ class ReminderSettings extends Equatable {
     int? quietEndMinute,
     bool? quietForPrayers,
     SalawatSettings? salawat,
+    RamadanReminderSettings? ramadan,
   }) => ReminderSettings(
     enabled: enabled ?? this.enabled,
     prayers: prayers ?? this.prayers,
@@ -164,6 +171,7 @@ class ReminderSettings extends Equatable {
     quietEndMinute: quietEndMinute ?? this.quietEndMinute,
     quietForPrayers: quietForPrayers ?? this.quietForPrayers,
     salawat: salawat ?? this.salawat,
+    ramadan: ramadan ?? this.ramadan,
   );
 
   @override
@@ -184,5 +192,6 @@ class ReminderSettings extends Equatable {
     quietEndMinute,
     quietForPrayers,
     salawat,
+    ramadan,
   ];
 }

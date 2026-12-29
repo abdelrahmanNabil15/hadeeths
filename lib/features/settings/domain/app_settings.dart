@@ -56,17 +56,6 @@ enum SurahHeaderStyle {
   banner,
 }
 
-/// Whether the Quran reader's fitted (one-page-per-screen) view is wrapped in a page frame. Has
-/// no effect when the page scrolls instead (larger reading size or text scale): a frame has no
-/// natural size to wrap a page that does not end.
-enum PageFrameStyle {
-  /// A Madinah-style frame drawn by the app: gold double rules with corner pieces. The default.
-  madinah,
-
-  /// No frame.
-  none,
-}
-
 /// How the Quran reader lays out a sura's verses.
 enum QuranReadingMode {
   /// The current mushaf page, turned like a printed copy.
@@ -76,6 +65,18 @@ enum QuranReadingMode {
   verseByVerse,
 }
 
+/// The reading (riwaya) the Quran is shown in.
+enum QuranRiwaya {
+  /// Hafs from Asim: the app's own text, and the default.
+  hafs,
+
+  /// Warsh from Nafi.
+  warsh,
+
+  /// Qalun from Nafi.
+  qalun,
+}
+
 /// How the app writes its own numbers.
 enum DigitStyle {
   /// Arabic-Indic digits (٠١٢٣) when the interface is Arabic, Western digits (0123) otherwise.
@@ -83,6 +84,9 @@ enum DigitStyle {
   arabicIndic,
   western,
 }
+
+/// The pictures a verse can be shared on, in the order they are offered.
+enum VerseCardDesign { mushaf, night, mihrab, emerald, dawn, ivory, light }
 
 /// User preferences. They are plain settings; no hadith content is ever stored here.
 class AppSettings extends Equatable {
@@ -99,13 +103,20 @@ class AppSettings extends Equatable {
     this.ayahMarkerStyle = AyahMarkerStyle.rosette,
     this.mushafLayoutStyle = MushafLayoutStyle.madinah15,
     this.surahHeaderStyle = SurahHeaderStyle.madinah,
-    this.pageFrameStyle = PageFrameStyle.madinah,
+    this.quranFullPage = false,
+    this.ramadanLights = true,
+    this.verseCardDesign = VerseCardDesign.mushaf,
+    this.verseCardStory = true,
     this.quranReadingMode = QuranReadingMode.mushaf,
+    this.quranRiwaya = QuranRiwaya.hafs,
+    this.quranRiwayaColours = true,
+    this.quranRiwayaTipSeen = false,
     this.quranTranslationEditionId,
     this.quranTranslationEditionName,
     this.quranTafsirEditionId,
     this.quranTafsirEditionName,
     this.quranReciterId,
+    this.quranRiwayaReciters = const {},
     this.quranReciterName,
   });
 
@@ -135,11 +146,27 @@ class AppSettings extends Equatable {
   /// How the Quran reader draws the banner at the head of a sura.
   final SurahHeaderStyle surahHeaderStyle;
 
-  /// Whether the Quran reader's fitted page view is wrapped in a decorative frame.
-  final PageFrameStyle pageFrameStyle;
+  /// Whether the mushaf page takes the whole screen, with the khatma as a small circle on it.
+  final bool quranFullPage;
+
+  /// Whether Home is decorated around Ramadan.
+  final bool ramadanLights;
+
+  /// The picture and shape the last shared verse had, for the next one.
+  final VerseCardDesign verseCardDesign;
+  final bool verseCardStory;
 
   /// Which layout the Quran reader opens with.
   final QuranReadingMode quranReadingMode;
+
+  /// Has no effect in a build without the other readings.
+  final QuranRiwaya quranRiwaya;
+
+  /// Whether the words of another reading that differ from Hafs are in colour.
+  final bool quranRiwayaColours;
+
+  /// Whether what the colours mean has been told.
+  final bool quranRiwayaTipSeen;
 
   /// The translation edition shown under each verse in verse-by-verse mode (an id from the Quran
   /// Foundation API, via `QuranContentRepository`); `null` shows no translation.
@@ -158,6 +185,13 @@ class AppSettings extends Equatable {
   /// offered per verse.
   final int? quranReciterId;
   final String? quranReciterName;
+
+  /// The reciters chosen in the readings other than Hafs, which have reciters of their own.
+  final Map<QuranRiwaya, int> quranRiwayaReciters;
+
+  /// The reciter to hear [riwaya] from, if one was chosen.
+  int? reciterOf(QuranRiwaya riwaya) =>
+      riwaya == QuranRiwaya.hafs ? quranReciterId : quranRiwayaReciters[riwaya];
 
   /// Index of [readingScale] in [readingScales].
   int get readingScaleIndex => readingScales.indexOf(readingScale);
@@ -184,8 +218,14 @@ class AppSettings extends Equatable {
     AyahMarkerStyle? ayahMarkerStyle,
     MushafLayoutStyle? mushafLayoutStyle,
     SurahHeaderStyle? surahHeaderStyle,
-    PageFrameStyle? pageFrameStyle,
+    bool? quranFullPage,
+    bool? ramadanLights,
+    VerseCardDesign? verseCardDesign,
+    bool? verseCardStory,
     QuranReadingMode? quranReadingMode,
+    QuranRiwaya? quranRiwaya,
+    bool? quranRiwayaColours,
+    bool? quranRiwayaTipSeen,
     int? quranTranslationEditionId,
     String? quranTranslationEditionName,
     bool clearQuranTranslationEditionId = false,
@@ -194,6 +234,7 @@ class AppSettings extends Equatable {
     bool clearQuranTafsirEditionId = false,
     int? quranReciterId,
     String? quranReciterName,
+    Map<QuranRiwaya, int>? quranRiwayaReciters,
     bool clearQuranReciterId = false,
   }) => AppSettings(
     language: language ?? this.language,
@@ -204,8 +245,14 @@ class AppSettings extends Equatable {
     ayahMarkerStyle: ayahMarkerStyle ?? this.ayahMarkerStyle,
     mushafLayoutStyle: mushafLayoutStyle ?? this.mushafLayoutStyle,
     surahHeaderStyle: surahHeaderStyle ?? this.surahHeaderStyle,
-    pageFrameStyle: pageFrameStyle ?? this.pageFrameStyle,
+    quranFullPage: quranFullPage ?? this.quranFullPage,
+    ramadanLights: ramadanLights ?? this.ramadanLights,
+    verseCardDesign: verseCardDesign ?? this.verseCardDesign,
+    verseCardStory: verseCardStory ?? this.verseCardStory,
     quranReadingMode: quranReadingMode ?? this.quranReadingMode,
+    quranRiwaya: quranRiwaya ?? this.quranRiwaya,
+    quranRiwayaColours: quranRiwayaColours ?? this.quranRiwayaColours,
+    quranRiwayaTipSeen: quranRiwayaTipSeen ?? this.quranRiwayaTipSeen,
     quranTranslationEditionId: clearQuranTranslationEditionId
         ? null
         : (quranTranslationEditionId ?? this.quranTranslationEditionId),
@@ -224,6 +271,7 @@ class AppSettings extends Equatable {
     quranReciterName: clearQuranReciterId
         ? null
         : (quranReciterName ?? this.quranReciterName),
+    quranRiwayaReciters: quranRiwayaReciters ?? this.quranRiwayaReciters,
   );
 
   @override
@@ -236,13 +284,20 @@ class AppSettings extends Equatable {
     ayahMarkerStyle,
     mushafLayoutStyle,
     surahHeaderStyle,
-    pageFrameStyle,
+    quranFullPage,
+    ramadanLights,
+    verseCardDesign,
+    verseCardStory,
     quranReadingMode,
+    quranRiwaya,
+    quranRiwayaColours,
+    quranRiwayaTipSeen,
     quranTranslationEditionId,
     quranTranslationEditionName,
     quranTafsirEditionId,
     quranTafsirEditionName,
     quranReciterId,
     quranReciterName,
+    quranRiwayaReciters,
   ];
 }

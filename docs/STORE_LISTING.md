@@ -21,12 +21,12 @@ Sakina is a calm place for the things you return to every day.
 
 - Hadith: browse hadiths by topic or search by a word, read each with its explanation, change the text size, and save favourites.
 - Quran: read the Quran page by page, swipe to turn the page, bookmark a verse, search the text, and jump to any verse. It works without an internet connection.
-- Prayer times: choose your city or use your location once, pick a calculation method, see the next prayer, and set reminders.
+- Prayer times: choose your city or use your location (it can update when you travel), pick a calculation method, see the next prayer, and set reminders.
 - Qibla: the direction of the Kaaba from where you are, with an optional live compass.
 - Prayer tracker and tasbeeh counter: tick the prayers you prayed and count your remembrance. They stay on your phone.
 - Arabic and English, light and dark, and Arabic-Indic or Western digits.
 
-Privacy: no account is needed. Your tracker, counter, favourites and bookmarks stay on your phone. Your location is read only when you ask for it.
+Privacy: no account is needed. Your tracker, counter, favourites and bookmarks stay on your phone. Your location is read only if you choose to use it: then, and when you open the app if you keep automatic updates on.
 
 Sources: hadith texts and explanations come from HadeethEnc.com and are shown unmodified. The Quran text is from the Tanzil Project (tanzil.net), used unchanged. Prayer times are calculated and can differ by a few minutes from your local mosque.
 
@@ -36,12 +36,12 @@ Sources: hadith texts and explanations come from HadeethEnc.com and are shown un
 
 - الأحاديث: تصفّح الأحاديث حسب الموضوع أو ابحث بكلمة، واقرأ كل حديث مع شرحه، وغيّر حجم الخط، واحفظ ما تفضّل.
 - المصحف: اقرأ القرآن صفحةً صفحة، واقلب الصفحة بالسحب، وضع علامة على آية، وابحث في النص، وانتقل إلى أي آية. يعمل دون اتصال بالإنترنت.
-- مواقيت الصلاة: اختر مدينتك أو استخدم موقعك مرة واحدة، واختر طريقة الحساب، وشاهد الصلاة التالية، وفعّل التذكيرات.
+- مواقيت الصلاة: اختر مدينتك أو استخدم موقعك (ويمكن تحديثه إذا سافرت)، واختر طريقة الحساب، وشاهد الصلاة التالية، وفعّل التذكيرات.
 - القبلة: اتجاه الكعبة من مكانك، مع بوصلة حيّة اختيارية.
 - متابع الصلاة وعدّاد التسبيح: علّم الصلوات التي صلّيتها وعُدّ أذكارك. يبقى ذلك على هاتفك.
 - بالعربية والإنجليزية، فاتح وداكن، وبالأرقام الهندية أو الغربية.
 
-الخصوصية: لا حاجة إلى حساب. يبقى المتابع والعدّاد والمفضلة والعلامات على هاتفك، ولا يُقرأ موقعك إلا حين تطلب ذلك.
+الخصوصية: لا حاجة إلى حساب. يبقى المتابع والعدّاد والمفضلة والعلامات على هاتفك، ولا يُقرأ موقعك إلا إذا اخترت استخدامه: حينها، وعند فتح التطبيق ما دام التحديث التلقائي مفعّلًا.
 
 المصادر: نصوص الأحاديث وشروحها من موقع HadeethEnc.com وتُعرض دون تعديل. ونص القرآن من مشروع تنزيل (tanzil.net) ويُستخدم دون تغيير. مواقيت الصلاة محسوبة وقد تختلف بضع دقائق عن مسجدك.
 

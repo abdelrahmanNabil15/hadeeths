@@ -49,7 +49,7 @@ void main() {
       features: const FeatureFlags(quran: true),
       quranContent: FakeQuranContentRepository(),
     );
-    expect(find.byTooltip(l10n.quranTafsir), findsNothing);
+    expect(await offersReadingOption(tester, l10n, l10n.quranTafsir), isFalse);
   });
 
   testWidgets('the flag on but no repository: still no button', (tester) async {
@@ -57,7 +57,7 @@ void main() {
       tester,
       features: const FeatureFlags(quran: true, quranTafsir: true),
     );
-    expect(find.byTooltip(l10n.quranTafsir), findsNothing);
+    expect(await offersReadingOption(tester, l10n, l10n.quranTafsir), isFalse);
   });
 
   testWidgets('tafsir and translations are gated independently', (
@@ -68,8 +68,11 @@ void main() {
       features: const FeatureFlags(quran: true, quranTafsir: true),
       quranContent: FakeQuranContentRepository(),
     );
-    expect(find.byTooltip(l10n.quranTafsir), findsOneWidget);
-    expect(find.byTooltip(l10n.quranTranslation), findsNothing);
+    expect(await offersReadingOption(tester, l10n, l10n.quranTafsir), isTrue);
+    expect(
+      await offersReadingOption(tester, l10n, l10n.quranTranslation),
+      isFalse,
+    );
   });
 
   testWidgets(
@@ -82,7 +85,7 @@ void main() {
       );
       // Still on the default (mushaf) layout.
       expect(find.byType(PageView), findsOneWidget);
-      expect(find.byTooltip(l10n.quranTafsir), findsOneWidget);
+      expect(await offersReadingOption(tester, l10n, l10n.quranTafsir), isTrue);
     },
   );
 
@@ -109,7 +112,7 @@ void main() {
         features: const FeatureFlags(quran: true, quranTafsir: true),
         quranContent: FakeQuranContentRepository(),
       );
-      await tester.tap(find.byTooltip(l10n.quranTafsir));
+      await chooseReadingOption(tester, l10n, l10n.quranTafsir);
       await tester.pumpAndSettle();
       expect(find.text(l10n.quranChooseTafsir), findsOneWidget);
       await tester.tap(find.text('Placeholder Tafsir One'));
@@ -146,7 +149,7 @@ void main() {
       features: const FeatureFlags(quran: true, quranTafsir: true),
       quranContent: repo,
     );
-    await tester.tap(find.byTooltip(l10n.quranTafsir));
+    await chooseReadingOption(tester, l10n, l10n.quranTafsir);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Placeholder Tafsir One'));
     await tester.pumpAndSettle();
@@ -176,7 +179,7 @@ void main() {
       features: const FeatureFlags(quran: true, quranTafsir: true),
       quranContent: repo,
     );
-    await tester.tap(find.byTooltip(l10n.quranTafsir));
+    await chooseReadingOption(tester, l10n, l10n.quranTafsir);
     await tester.pumpAndSettle();
     expect(find.text(l10n.errorServer), findsOneWidget);
 

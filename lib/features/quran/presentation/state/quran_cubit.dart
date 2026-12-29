@@ -7,6 +7,7 @@ import 'package:mynewapp/features/quran/domain/quran_search.dart';
 import 'package:mynewapp/features/quran/domain/quran_source.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/domain/riwaya_text.dart';
 
 enum QuranStatus { loading, unavailable, ready }
 
@@ -44,6 +45,7 @@ class QuranCubit extends Cubit<QuranState> {
   QuranCubit({
     required this.source,
     this.lines,
+    this.riwayat,
     this.userData,
     this.content,
     this.features = const FeatureFlags(),
@@ -54,6 +56,9 @@ class QuranCubit extends Cubit<QuranState> {
 
   /// Where the 15-line mushaf's lines come from; optional.
   final MushafLinesSource? lines;
+
+  /// Where the readings other than Hafs come from; optional.
+  final RiwayaSource? riwayat;
 
   /// Null when the user's storage could not be opened: reading still works, nothing is remembered.
   final QuranUserData? userData;

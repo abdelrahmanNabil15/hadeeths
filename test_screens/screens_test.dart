@@ -114,6 +114,9 @@ class _Tasbeeh implements TasbeehRepository {
 
 class _NoSharer implements ImageSharer {
   @override
+  Future<void> shareText(String text) async {}
+
+  @override
   Future<void> sharePngs(List<Uint8List> pngs, {required String text}) async {}
 }
 

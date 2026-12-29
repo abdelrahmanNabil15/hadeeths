@@ -19,6 +19,11 @@ void registerFontLicences() {
     yield LicenseEntryWithLineBreaks([
       'KFGQPC HAFS Uthmanic Script font',
     ], await rootBundle.loadString('assets/licenses/KFGQPC-Hafs.txt'));
+    for (final reading in ['Warsh', 'Qalun']) {
+      yield LicenseEntryWithLineBreaks([
+        'KFGQPC $reading Uthmanic Script font and text',
+      ], await rootBundle.loadString('assets/licenses/KFGQPC-$reading.txt'));
+    }
     yield LicenseEntryWithLineBreaks([
       'Mushaf line layout (Quran.com)',
     ], await rootBundle.loadString('assets/licenses/QuranCom-MushafLines.txt'));

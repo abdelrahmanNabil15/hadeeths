@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
 import 'package:mynewapp/core/design_system/typography.dart';
+import 'package:mynewapp/core/widgets/app_icon.dart';
 
 /// One choice in an options sheet.
 class SheetOption<T> {
@@ -29,7 +30,8 @@ Future<T?> showOptionsSheet<T>(
   builder: (sheetContext) {
     final scheme = Theme.of(sheetContext).colorScheme;
     return SafeArea(
-      child: Padding(
+      // Large text on a small phone makes the list taller than the sheet.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
           0,
@@ -59,7 +61,7 @@ Future<T?> showOptionsSheet<T>(
             for (final option in options)
               ListTile(
                 minTileHeight: AppSizes.minTileHeight,
-                leading: Icon(option.icon, color: scheme.primary),
+                leading: AppIcon(option.icon, color: scheme.primary),
                 title: Text(
                   option.label,
                   style: AppTypography.of(

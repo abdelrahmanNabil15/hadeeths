@@ -2,9 +2,12 @@ import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/features/daily_hadith/domain/daily_hadith_store.dart';
+import 'package:mynewapp/features/greetings/domain/greeting.dart';
 import 'package:mynewapp/features/prayer_times/domain/prayer_services.dart';
+import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
+import 'package:mynewapp/features/tips/domain/tip.dart';
 
 /// "Delete all my data": everything the app keeps on the phone about the user.
 ///
@@ -20,6 +23,9 @@ class UserDataEraser {
     this.prayer,
     this.dailyHadith,
     this.review,
+    this.qadaReminder,
+    this.greeting,
+    this.tips,
   });
 
   final SettingsRepository settings;
@@ -32,6 +38,15 @@ class UserDataEraser {
 
   /// The rating prompt's memory (days of use, counts, requests made).
   final ReviewCoordinator? review;
+
+  /// The weekly make-up fasts reminder choice.
+  final QadaReminderStore? qadaReminder;
+
+  /// The name greeting cards are signed with, and their last look.
+  final GreetingStore? greeting;
+
+  /// Which tips were shown.
+  final TipStore? tips;
 
   /// True when every step succeeded.
   Future<bool> eraseAll() async {
@@ -55,6 +70,12 @@ class UserDataEraser {
     if (dailyHadith != null) await step(dailyHadith.clear);
     final review = this.review;
     if (review != null) await step(review.forget);
+    final qadaReminder = this.qadaReminder;
+    if (qadaReminder != null) await step(qadaReminder.clear);
+    final tips = this.tips;
+    if (tips != null) await step(tips.clear);
+    final greeting = this.greeting;
+    if (greeting != null) await step(greeting.clear);
     await step(cache.clear);
     await step(() => settings.save(AppSettings.firstLaunch));
     return ok;

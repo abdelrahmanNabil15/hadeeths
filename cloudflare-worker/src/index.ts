@@ -300,6 +300,15 @@ const ROUTES: Array<{
     pattern: /^\/recitations\/([^/]+)\/ayah\/(\d+:\d+)$/,
     handle: (env, qfEnv, m) => forward(env, qfEnv, `/recitations/${m[1]}/by_ayah/${m[2]}`),
   },
+  // A whole sura's recordings, for downloads: one request for up to 50 verses instead of one each.
+  {
+    pattern: /^\/recitations\/(\d+)\/chapter\/(\d+)$/,
+    handle: (env, qfEnv, m, query) =>
+      forward(env, qfEnv, `/recitations/${m[1]}/by_chapter/${m[2]}`, {
+        page: /^\d+$/.test(query.get("page") ?? "") ? query.get("page")! : "1",
+        per_page: "50",
+      }),
+  },
   // "Search inside a chosen translation" (docs/QURAN_API_REFACTOR_PLAN.md flag E): fixed to
   // Search API's advanced mode, filtered to one translation edition. `mode`, `get_text` and
   // `highlight` are not exposed to the app -- this route only ever does one kind of search.

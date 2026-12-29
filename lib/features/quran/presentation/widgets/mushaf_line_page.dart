@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:mynewapp/core/design_system/app_colors.dart';
 import 'package:mynewapp/core/format/digits.dart';
@@ -8,8 +10,16 @@ import 'package:mynewapp/features/quran/presentation/widgets/ayah_marker.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/marker_digits.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_surah_header.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/playing_verse.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/l10n/l10n.dart';
+
+/// The band behind a verse being recited, as a share of the script's size: all of a line's marks,
+/// short of the next line's.
+const _bandHeight = 1.66;
+
+/// How much larger the page font is on the opening pages, as in the print.
+const _openingScale = 1.25;
 
 /// The font the 15-line pages are set in: the King Fahd Complex's own Uthmani Hafs script, the one
 /// the bundled lines file's text is written for.
@@ -22,7 +32,8 @@ const mushafFontFamily = 'KFGQPCHafs';
 ///
 /// The page is always [width] wide and [height] tall (fifteen lines of [lineHeight]), so it can be
 /// scaled whole to the screen like a sheet of paper. A line that would not fit at the page's size
-/// (rare) is shrunk on its own rather than wrapped, so the page's lines never move.
+/// (rare) is shrunk on its own rather than wrapped, so the page's lines never move. Given more
+/// height than that, the same lines stand further apart; the script keeps its size.
 ///
 /// With [glyphs] and [qcf] (the page's QCF V2 font, once loaded) the verse lines are drawn in the
 /// printed mushaf's own page font: the calligrapher's words, joined and stretched as printed, with
@@ -120,8 +131,8 @@ class MushafLinePage extends StatelessWidget {
             glyphs: glyphs[index]!,
             style: style.copyWith(
               fontFamily: qcf.page,
-              // The opening pages are written larger in the print.
-              fontSize: width * qcfFontSizeFactor * (opening ? 1.25 : 1),
+              fontSize:
+                  width * qcfFontSizeFactor * (opening ? _openingScale : 1),
             ),
             width: lineWidth,
             centered: opening,
@@ -161,6 +172,7 @@ class MushafLinePage extends StatelessWidget {
       );
     } else {
       body = Column(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [for (var i = 0; i < lines.length; i++) lineAt(i, width)],
       );
     }
@@ -201,12 +213,12 @@ class _VerseLineView extends StatelessWidget {
         ? fontSize
         : fontSize * 1.35;
     final tokens = <Widget>[];
-    var natural = 0.0;
+    final widths = <(VerseRef, double)>[];
     for (final piece in pieces) {
       final ref = piece.ref;
       final marked = bookmarks.contains(ref);
       for (final word in piece.words.expand((w) => w.split(' '))) {
-        natural += _textWidth(word, style);
+        widths.add((ref, _textWidth(word, style)));
         tokens.add(
           GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -229,12 +241,15 @@ class _VerseLineView extends StatelessWidget {
       if (piece.endsHere) {
         // The verse's number, in the marker the reader chose (the font's own ornament is as wide
         // as its glyph; the others are square).
-        natural += markerStyle == AyahMarkerStyle.mushafFont
-            ? _textWidth(
-                arabicIndicDigits(piece.verse),
-                style.copyWith(fontSize: markerSize * 0.95),
-              )
-            : markerSize;
+        widths.add((
+          ref,
+          markerStyle == AyahMarkerStyle.mushafFont
+              ? _textWidth(
+                  arabicIndicDigits(piece.verse),
+                  style.copyWith(fontSize: markerSize * 0.95),
+                )
+              : markerSize,
+        ));
         tokens.add(
           Semantics(
             label: l10n.quranVerseLabel(context.digits.format(piece.verse)),
@@ -256,30 +271,41 @@ class _VerseLineView extends StatelessWidget {
         );
       }
     }
+    final natural = widths.fold(0.0, (sum, w) => sum + w.$2);
     final minGap = fontSize * 0.28;
     final needed = natural + minGap * (tokens.length - 1);
     // A short line (the end of a sura, or the opening pages) is centred with even spaces rather
     // than pulled apart.
     final justify = !centered && needed <= width && needed > width * 0.6;
     if (justify) {
-      return Row(
-        mainAxisAlignment: tokens.length == 1
-            ? MainAxisAlignment.center
-            : MainAxisAlignment.spaceBetween,
-        children: tokens,
+      return PlayingBand(
+        words: widths,
+        gap: (width - natural) / math.max(1, tokens.length - 1),
+        height: style.fontSize! * _bandHeight,
+        child: Row(
+          mainAxisAlignment: tokens.length == 1
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.spaceBetween,
+          children: tokens,
+        ),
       );
     }
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < tokens.length; i++) ...[
-              if (i > 0) SizedBox(width: minGap * 1.3),
-              tokens[i],
+        child: PlayingBand(
+          words: widths,
+          gap: minGap * 1.3,
+          height: style.fontSize! * _bandHeight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < tokens.length; i++) ...[
+                if (i > 0) SizedBox(width: minGap * 1.3),
+                tokens[i],
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -310,7 +336,7 @@ class _QcfLineView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (tokens, natural) = _qcfTokens(
+    final (tokens, widths) = _qcfTokens(
       context,
       pieces: pieces,
       glyphs: glyphs,
@@ -318,30 +344,43 @@ class _QcfLineView extends StatelessWidget {
       bookmarks: bookmarks,
       onVerseActions: onVerseActions,
     );
+    final natural = widths.fold(0.0, (sum, w) => sum + w.$2);
     final minGap = style.fontSize! * 0.12;
     final needed = natural + minGap * (tokens.length - 1);
     // Every full printed line is set to the same width; a short one (the end of a sura, the
     // opening pages) is centred.
     final justify = !centered && needed <= width && needed > width * 0.8;
     if (justify) {
-      return Row(
-        mainAxisAlignment: tokens.length == 1
-            ? MainAxisAlignment.center
-            : MainAxisAlignment.spaceBetween,
-        children: tokens,
+      return PlayingBand(
+        words: widths,
+        gap: (width - natural) / math.max(1, tokens.length - 1),
+        height: style.fontSize! * _bandHeight,
+        child: Row(
+          mainAxisAlignment: tokens.length == 1
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.spaceBetween,
+          children: tokens,
+        ),
       );
     }
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < tokens.length; i++) ...[
-              if (i > 0) SizedBox(width: minGap * 2),
-              tokens[i],
+        child: PlayingBand(
+          words: widths,
+          gap: minGap * 2,
+          // The opening pages' larger writing has lines no further apart.
+          height:
+              style.fontSize! * _bandHeight / (centered ? _openingScale : 1),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < tokens.length; i++) ...[
+                if (i > 0) SizedBox(width: minGap * 2),
+                tokens[i],
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -351,19 +390,20 @@ class _QcfLineView extends StatelessWidget {
 /// One widget per printed word of [glyphs] (and one per verse-end ornament), in the page's QCF V2
 /// font: long-press acts on the word's verse, a bookmarked verse is tinted, and a screen reader
 /// hears each verse's words (from [pieces]) and its number rather than the private-use glyphs.
-/// Also returns the words' natural width at [style], for justifying a printed line.
-(List<Widget>, double) _qcfTokens(
+/// Also returns each word's verse and natural width at [style], for justifying a printed line.
+(List<Widget>, List<(VerseRef, double)>) _qcfTokens(
   BuildContext context, {
   required List<VersePiece> pieces,
   required List<GlyphPiece> glyphs,
   required TextStyle style,
   required List<VerseRef> bookmarks,
   required void Function(VerseRef verse) onVerseActions,
+  VerseRef? tinted,
 }) {
   final l10n = context.l10n;
   final colors = AppColors.of(context);
   final tokens = <Widget>[];
-  var natural = 0.0;
+  final widths = <(VerseRef, double)>[];
   Widget glyph(String text, {Color? color}) => QcfGlyphs(
     text,
     style: color == null ? style : style.copyWith(color: color),
@@ -372,16 +412,19 @@ class _QcfLineView extends StatelessWidget {
     final piece = glyphs[p];
     final ref = piece.ref;
     final marked = bookmarks.contains(ref);
+    final behind = ref == tinted
+        ? PlayingVerse.tint(context)
+        : marked
+        ? colors.goldSoft.withValues(alpha: 0.5)
+        : null;
     final words = pieces[p].words.join(' ');
     for (var w = 0; w < piece.words.length; w++) {
-      natural += _textWidth(piece.words[w], style);
+      widths.add((ref, _textWidth(piece.words[w], style)));
       final view = GestureDetector(
         behavior: HitTestBehavior.opaque,
         onLongPress: () => onVerseActions(ref),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: marked ? colors.goldSoft.withValues(alpha: 0.5) : null,
-          ),
+          decoration: BoxDecoration(color: behind),
           child: glyph(piece.words[w]),
         ),
       );
@@ -394,7 +437,7 @@ class _QcfLineView extends StatelessWidget {
     }
     final end = piece.end;
     if (end != null) {
-      natural += _textWidth(end, style);
+      widths.add((ref, _textWidth(end, style)));
       tokens.add(
         Semantics(
           label: l10n.quranVerseLabel(context.digits.format(piece.verse)),
@@ -406,9 +449,7 @@ class _QcfLineView extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onLongPress: () => onVerseActions(ref),
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: marked ? colors.goldSoft.withValues(alpha: 0.5) : null,
-              ),
+              decoration: BoxDecoration(color: behind),
               child: glyph(end, color: colors.gold),
             ),
           ),
@@ -416,7 +457,7 @@ class _QcfLineView extends StatelessWidget {
       );
     }
   }
-  return (tokens, natural);
+  return (tokens, widths);
 }
 
 /// A page of the 15-line mushaf at a larger (or smaller) reading size, still in the printed
@@ -511,6 +552,7 @@ class MushafFlowPage extends StatelessWidget {
             pieces: pieces,
             glyphs: glyphs[i]!,
             style: style,
+            tinted: PlayingVerse.of(context),
             bookmarks: bookmarks,
             onVerseActions: onVerseActions,
           );

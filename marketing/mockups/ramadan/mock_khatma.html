@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الختمة</title><style>
+@font-face{font-family:Cairo;src:url(../../../assets/fonts/Cairo.ttf);font-weight:200 1000}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Regular.ttf)}
+@font-face{font-family:Amiri;src:url(../../../assets/fonts/Amiri-Bold.ttf);font-weight:700}
+@font-face{font-family:AmiriQ;src:url(../../../assets/fonts/AmiriQuran.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#0B4A3B;--onPrimary:#fff;--pc:#DCE8E0;--onPc:#083A2E;--gold:#86651B;--goldc:#F2E7C8;--ongoldc:#47370C;--surface:#FAF6EC;--ink:#1E2320;--ink2:#585B53;--outline:#8A8371;--hair:#E6DFCD;--card:#FFFDF8;--low:#F6F1E5;--cont:#F2EDE0;--high:#EBE5D3}
+body{background:#d9d4c4;font-family:Cairo,sans-serif;padding:40px}
+#sheet{display:grid;grid-template-columns:repeat(4,390px);gap:48px 40px;justify-content:center}
+.cell{display:flex;flex-direction:column;gap:14px}
+.cap{font-weight:800;font-size:18px;color:#1E2320;text-align:center;line-height:1.55}
+.cap small{display:block;font-weight:600;font-size:13.5px;color:#585B53;line-height:1.6}
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:var(--surface);color:var(--ink);box-shadow:0 0 0 9px #14201c,0 0 0 11px #3a4a44,0 30px 60px rgba(0,0,0,.28)}
+.status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:14px;font-weight:800;direction:ltr}
+.body{position:absolute;top:44px;bottom:0;left:0;right:0;overflow:hidden;padding:4px 16px 0}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px}
+.appbar h1{font-family:Amiri,serif;font-size:30px;font-weight:700}
+.round{width:42px;height:42px;border-radius:50%;border:1px solid var(--hair);background:var(--card);display:flex;align-items:center;justify-content:center}
+.round svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px}
+.muted{color:var(--ink2)}
+.btn{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14.5px;gap:8px}
+.btn.fill{background:var(--primary);color:#fff}
+.btn.tonal{background:var(--pc);color:var(--onPc)}
+.btn.line{border:1.5px solid var(--primary);color:var(--primary)}
+.chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--hair);display:flex;align-items:center;font-size:13px;font-weight:700;background:var(--card);white-space:nowrap}
+.chip.on{background:var(--pc);color:var(--onPc);border-color:var(--primary)}
+.tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:800;background:var(--pc);color:var(--onPc)}
+.tag.gold{background:var(--goldc);color:var(--ongoldc)}
+.bar{height:7px;border-radius:4px;background:var(--high);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.tog{width:46px;height:26px;border-radius:13px;background:var(--high);position:relative;flex:none}
+.tog.on{background:var(--primary)}
+.tog:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tog.on:after{right:auto;left:3px}
+.h2{font-size:15px;font-weight:800;margin:16px 2px 8px}
+.h3{font-size:13.5px;font-weight:800;margin-bottom:6px}
+.num{font-variant-numeric:tabular-nums}
+.step{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.step i{width:8px;height:8px;border-radius:50%;background:var(--high)}
+.step i.on{background:var(--primary);width:22px;border-radius:4px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.25);z-index:9}
+.sheet:before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--high);margin:0 auto 14px}
+.dim{position:absolute;inset:0;background:rgba(15,20,18,.45);z-index:8}
+.opt{border:1.5px solid var(--hair);border-radius:14px;padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center}
+.opt.on{border-color:var(--primary);background:var(--pc)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--outline);flex:none;display:flex;align-items:center;justify-content:center}
+.opt.on .radio{border-color:var(--primary)}
+.opt.on .radio:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.idea{position:absolute;z-index:12;background:#C9922B;color:#fff;font-size:11.5px;font-weight:900;border-radius:12px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ring{flex:none}
+</style></head><body><div id="sheet">
+
+<!-- K1 list -->
+<div class="cell"><div class="phone" id="k1">
+ <div class="status"><span>٩:٤١</span><span>100%</span></div>
+ <div class="body">
+  <div class="appbar"><div class="round"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h1>الختمات</h1></div>
+  <div class="row" style="gap:8px;margin-bottom:12px"><div class="chip on">جارية ٢</div><div class="chip">مكتملة ١</div></div>
+
+  <div class="card" style="border-color:var(--primary);border-width:1.5px">
+   <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div style="flex:1"><div class="row" style="gap:8px"><div style="font-weight:900;font-size:17px">ختمة رمضان</div><span class="tag gold">نشطة</span></div>
+     <div class="muted" style="font-size:12.5px;font-weight:600;margin-top:3px">تنتهي ليلة العيد · بعد ١٨ يوم</div></div>
+    <svg class="ring" width="58" height="58" viewBox="0 0 58 58"><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="var(--high)" stroke-width="6"/><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="98.0" transform="rotate(-90 29.0 29.0)"/><text x="29.0" y="34.0" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="14" fill="var(--ink)">٤٠٪</text></svg>
+   </div>
+   <div style="background:var(--low);border-radius:12px;padding:10px 12px;margin-top:10px">
+    <div class="row" style="justify-content:space-between"><div style="font-weight:800;font-size:13.5px">ورد اليوم · ٢٠ صفحة</div><div class="muted num" style="font-size:12.5px;font-weight:700">ص ٢٢٢ → ٢٤١</div></div>
+    <div class="bar" style="margin:8px 0 6px"><i style="width:40%"></i></div>
+    <div class="muted" style="font-size:12px;font-weight:600">قرأت ٨ من ٢٠ · الباقي ١٢ صفحة (≈ ٣ بعد كل صلاة)</div>
+   </div>
+   <div class="row" style="gap:8px;margin-top:10px"><div class="btn fill" style="flex:1.4">كمّل القراءة ←</div><div class="btn tonal" style="flex:1">أتممت الورد ✓</div></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+   <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div style="flex:1"><div class="row" style="gap:8px"><div style="font-weight:900;font-size:17px">ختمة للوالدة</div><span class="tag">تدبّر</span></div>
+     <div class="muted" style="font-size:12.5px;font-weight:600;margin-top:3px">فاتك ٣ أيام · خطة معدّلة تلقائياً</div></div>
+    <svg class="ring" width="58" height="58" viewBox="0 0 58 58"><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="var(--high)" stroke-width="6"/><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="143.8" transform="rotate(-90 29.0 29.0)"/><text x="29.0" y="34.0" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="14" fill="var(--ink)">١٢٪</text></svg>
+   </div>
+   <div style="background:var(--goldc);color:var(--ongoldc);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:12.5px;font-weight:700">اقتراح: وزّع المتبقي على ٩ أيام (٥٩ صفحة يومياً) أو مدّد الموعد.<span style="text-decoration:underline;margin-right:8px">عدّل</span></div>
+   <div class="btn line" style="margin-top:10px">فتح الختمة</div>
+  </div>
+  <div class="btn tonal" style="margin-top:14px">＋ ختمة جديدة</div>
+ </div>
+</div><div class="cap">١ · قائمة الختمات (أكتر من ختمة)<small>واحدة «نشطة» تظهر في الرئيسية، وكل ختمة بوردها وتقدمها</small></div></div>
+
+<!-- K2 create -->
+<div class="cell"><div class="phone" id="k2">
+ <div class="status"><span>٩:٤١</span><span>100%</span></div>
+ <div class="body">
+  <div class="appbar"><div class="round"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h1>ختمة جديدة</h1></div>
+  <div class="step"><i></i><i class="on"></i><i></i></div>
+  <div class="h2">قوالب جاهزة</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><div class="chip on">ختمة رمضان · ٣٠ يوم</div><div class="chip">ختمتان في رمضان</div><div class="chip">١٥ يوم</div></div>
+  <div class="h2">متى تنتهي؟</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><div class="chip on">ليلة العيد</div><div class="chip">٣٠ يوم</div><div class="chip">١٠ أيام</div><div class="chip">تاريخ مخصص</div></div>
+  <div class="card" style="margin-top:14px;text-align:center;background:var(--pc);border-color:var(--primary)">
+   <div class="muted" style="font-size:12.5px;font-weight:700">وردك اليومي</div>
+   <div class="num" style="font-size:38px;font-weight:900;color:var(--primary);line-height:1.2">٢٠ <span style="font-size:17px">صفحة</span></div>
+   <div class="muted" style="font-size:12.5px;font-weight:600">≈ جزء واحد · ٦٠٤ صفحة ÷ ٣٠ يوم</div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:14px"><div><div style="font-weight:800;font-size:14.5px">من أين أبدأ؟</div><div class="muted" style="font-size:12px">آخر قراءة: ص ٧٧</div></div><div class="row" style="gap:6px"><div class="chip">الفاتحة</div><div class="chip on">آخر قراءة</div></div></div>
+  <div class="card" style="margin-top:14px">
+   <div class="row" style="justify-content:space-between"><div><div style="font-weight:800;font-size:14.5px">قسّم الورد على الصلوات</div><div class="muted" style="font-size:12px">٤ صفحات بعد كل صلاة + تذكير بعدها</div></div><div class="tog on"></div></div>
+  </div>
+  <div class="btn fill" style="position:absolute;bottom:34px;left:16px;right:16px">ابدأ الختمة</div>
+ </div>
+</div><div class="cap">٢ · إنشاء ختمة (خطوة المدة والورد)<small>الحساب يتم تلقائياً، ويتعدّل بالأرقام قدامك</small></div></div>
+
+<!-- K3 reader -->
+<div class="cell"><div class="phone" id="k3">
+ <div class="status"><span>٩:٤١</span><span>100%</span></div>
+ <div class="body" style="padding:0">
+  <div class="row" style="justify-content:space-between;padding:4px 16px 8px"><div class="round" style="width:38px;height:38px"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div style="text-align:center"><div style="font-family:Amiri,serif;font-weight:700;font-size:20px">النساء</div><div class="muted" style="font-size:11.5px;font-weight:700">الجزء الرابع</div></div><div class="round" style="width:38px;height:38px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></div></div>
+  <div style="margin:0 12px;border:1px solid var(--hair);border-radius:8px;background:#f1e9d4;padding:8px;text-align:center;font-family:Amiri,serif;font-size:24px;font-weight:700;color:#5b4a1d">سُورَةُ النِّسَاءِ</div>
+  <div style="text-align:center;font-family:AmiriQ,serif;font-size:21px;margin:8px 0 4px">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+  <div style="font-family:AmiriQ,serif;font-size:23px;line-height:2.15;text-align:justify;text-align-last:center;padding:0 18px;color:var(--ink)">يَـٰٓأَيُّهَا ٱلنَّاسُ ٱتَّقُوا۟ رَبَّكُمُ ٱلَّذِى خَلَقَكُم مِّن نَّفْسٍ وَٰحِدَةٍ وَخَلَقَ مِنْهَا زَوْجَهَا وَبَثَّ مِنْهُمَا رِجَالًا كَثِيرًا وَنِسَآءً ۚ وَٱتَّقُوا۟ ٱللَّهَ ٱلَّذِى تَسَآءَلُونَ بِهِۦ وَٱلْأَرْحَامَ ۚ إِنَّ ٱللَّهَ كَانَ عَلَيْكُمْ رَقِيبًا ﴿١﴾ وَءَاتُوا۟ ٱلْيَتَـٰمَىٰٓ أَمْوَٰلَهُمْ ۖ وَلَا تَتَبَدَّلُوا۟ ٱلْخَبِيثَ بِٱلطَّيِّبِ ۖ وَلَا تَأْكُلُوٓا۟ أَمْوَٰلَهُمْ إِلَىٰٓ أَمْوَٰلِكُمْ ۚ إِنَّهُۥ كَانَ حُوبًا كَبِيرًا ﴿٢﴾ وَإِنْ خِفْتُمْ أَلَّا تُقْسِطُوا۟ فِى ٱلْيَتَـٰمَىٰ فَٱنكِحُوا۟ مَا طَابَ لَكُم مِّنَ ٱلنِّسَآءِ مَثْنَىٰ وَثُلَـٰثَ وَرُبَـٰعَ ۖ فَإِنْ خِفْتُمْ أَلَّا تَعْدِلُوا۟ فَوَٰحِدَةً أَوْ مَا مَلَكَتْ أَيْمَـٰنُكُمْ ۚ ذَٰلِكَ أَدْنَىٰٓ أَلَّا تَعُولُوا۟ ﴿٣﴾ وَءَاتُوا۟ ٱلنِّسَآءَ صَدُقَـٰتِهِنَّ نِحْلَةً ۚ فَإِن طِبْنَ لَكُمْ عَن شَىْءٍ مِّنْهُ نَفْسًا فَكُلُوهُ هَنِيٓـًٔا مَّرِيٓـًٔا ﴿٤﴾ وَلَا تُؤْتُوا۟ ٱلسُّفَهَآءَ أَمْوَٰلَكُمُ ٱلَّتِى جَعَلَ ٱللَّهُ لَكُمْ قِيَـٰمًا وَٱرْزُقُوهُمْ فِيهَا وَٱكْسُوهُمْ وَقُولُوا۟ لَهُمْ قَوْلًا مَّعْرُوفًا ﴿٥﴾ وَٱبْتَلُوا۟ ٱلْيَتَـٰمَىٰ حَتَّىٰٓ إِذَا بَلَغُوا۟ ٱلنِّكَاحَ فَإِنْ ءَانَسْتُم مِّنْهُمْ رُشْدًا فَٱدْفَعُوٓا۟ إِلَيْهِمْ أَمْوَٰلَهُمْ ۖ وَلَا تَأْكُلُوهَآ إِسْرَافًا وَبِدَارًا أَن يَكْبَرُوا۟ ۚ وَمَن كَانَ غَنِيًّا فَلْيَسْتَعْفِفْ ۖ وَمَن كَانَ فَقِيرًا فَلْيَأْكُلْ بِٱلْمَعْرُوفِ ۚ فَإِذَا دَفَعْتُمْ إِلَيْهِمْ أَمْوَٰلَهُمْ فَأَشْهِدُوا۟ عَلَيْهِمْ ۚ وَكَفَىٰ بِٱللَّهِ حَسِيبًا ﴿٦﴾ </div>
+  <div style="position:absolute;right:0;top:600px;background:var(--primary);color:#fff;font-size:11px;font-weight:800;padding:4px 10px 4px 14px;border-radius:0 0 0 10px;border-radius:8px 0 0 8px">نهاية ورد اليوم ←</div>
+  <div style="position:absolute;left:14px;right:14px;bottom:26px;background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:10px 14px;box-shadow:0 10px 30px rgba(30,35,32,.18)" class="row">
+    <svg class="ring" width="46" height="46" viewBox="0 0 46 46"><circle cx="23.0" cy="23.0" r="20.5" fill="none" stroke="var(--high)" stroke-width="5"/><circle cx="23.0" cy="23.0" r="20.5" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="128.8" stroke-dashoffset="77.3" transform="rotate(-90 23.0 23.0)"/><text x="23.0" y="28.0" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="14" fill="var(--ink)">٤٠٪</text></svg>
+    <div style="flex:1"><div style="font-weight:800;font-size:13.5px">ختمة رمضان</div><div class="muted num" style="font-size:12px;font-weight:700">ص ٧٧ · ورد اليوم ٨ من ٢٠</div></div>
+    <div class="btn tonal" style="height:36px;padding:0 12px;font-size:12.5px">أتممت ✓</div>
+  </div>
+  <div class="muted" style="position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:11.5px;font-weight:700">٧٧ · الحزب ٨</div>
+ </div>
+</div><div class="cap">٣ · داخل المصحف<small>شريط عائم صغير + علامة نهاية ورد اليوم على الصفحة نفسها.<br>النص من مصحف المشروع (النساء ١–٦)</small></div></div>
+
+<!-- K4 catch-up sheet -->
+<div class="cell"><div class="phone" id="k4">
+ <div class="status"><span>٩:٤١</span><span>100%</span></div>
+ <div class="body">
+  <div class="appbar"><div class="round"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h1>الختمات</h1></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><div style="font-weight:900;font-size:17px">ختمة للوالدة</div><svg class="ring" width="58" height="58" viewBox="0 0 58 58"><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="var(--high)" stroke-width="6"/><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="143.8" transform="rotate(-90 29.0 29.0)"/><text x="29.0" y="34.0" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="14" fill="var(--ink)">١٢٪</text></svg></div></div>
+ </div>
+ <div class="dim"></div>
+ <div class="sheet">
+  <div style="font-weight:900;font-size:18px">ورد اليوم زاد عن المعتاد</div>
+  <div class="muted" style="font-size:13px;font-weight:600;margin-top:4px;line-height:1.7">فاتك ٣ أيام، ولا بأس. اختر طريقة تناسبك:</div>
+  <div class="opt on"><div class="radio"></div><div style="flex:1"><div style="font-weight:800;font-size:14.5px">وزّع المتبقي على الأيام الباقية</div><div class="muted num" style="font-size:12.5px;font-weight:600">٥٩ صفحة يومياً · الانتهاء في نفس الموعد</div></div><span class="tag gold">مقترح</span></div>
+  <div class="opt"><div class="radio"></div><div style="flex:1"><div style="font-weight:800;font-size:14.5px">مدّد موعد الانتهاء ٥ أيام</div><div class="muted num" style="font-size:12.5px;font-weight:600">٣٩ صفحة يومياً</div></div></div>
+  <div class="opt"><div class="radio"></div><div style="flex:1"><div style="font-weight:800;font-size:14.5px">ابدأ خطة جديدة من الصفحة الحالية</div><div class="muted" style="font-size:12.5px;font-weight:600">تُحفظ القديمة في «مكتملة»</div></div></div>
+  <div class="btn fill" style="margin-top:16px">تطبيق</div>
+ </div>
+</div><div class="cap">٤ · لو الخطة اتأخرت<small>خيارات هادية بدل «متأخر ٣٤٥ صفحة» بالأحمر</small></div></div>
+
+</div></body></html>
