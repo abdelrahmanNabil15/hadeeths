@@ -4,9 +4,9 @@
     <!-- To ask before a large download on a connection paid for by the megabyte. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Prayer times: the position is read once, only when the user taps "Use my location" (the
-         approximate choice is enough). No background location. Manual city choice needs neither. -->
+         approximate position is enough, so the precise one is not asked for). No background location.
+         Manual city choice needs none. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- The location permissions imply required location hardware; the app works without it
          (the user picks a city), so Google Play must not hide it from devices that lack it. -->
     <uses-feature android:name="android.hardware.location" android:required="false"/>
