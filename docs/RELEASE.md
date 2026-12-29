@@ -96,7 +96,7 @@ preferably to an environment named `production` with required reviewers: `ANDROI
 - [ ] Both languages and both themes checked (Settings > Language / Appearance)
 - [ ] No stock imagery is bundled (guarded by `test/architecture_test.dart`; the Rawpixel backdrop was removed)
 - [ ] HadeethEnc terms still say what the audit recorded; credit line is visible on every hadith
-- [ ] Location (prayer times): declare it in Google Play's Data safety form (approximate and precise location, used on the device only, not
+- [ ] Location (prayer times): declare it in Google Play's Data safety form (approximate location, used on the device only, not
   collected or shared) and in Apple's privacy answers; keep the privacy text on the About page in step; the Prayer section flag
   stays off until the owner approves the release
 - [ ] Offline reading was shipped **without** HadeethEnc's written permission (owner's decision): re-read their terms before release and keep the Settings switch and clear button
@@ -118,12 +118,12 @@ The released app today is the hadith reader only: every Phase 3 section (prayer 
 - [ ] Egyptian General Authority of Survey official timetable obtained for validation (only press reports used so far).
 
 **Store forms**
-- [ ] Play Data safety: location (approximate and precise) used on the device only, not collected or shared; no other data collected. Tracker,
+- [ ] Play Data safety: approximate location used on the device only, not collected or shared; no other data collected. Tracker,
   counter, favourites and reminders are stored on the device only.
 - [ ] Apple privacy answers: no data collected, no tracking. `ios/Runner/PrivacyInfo.xcprivacy` declares no tracking, no collected data, and the
   file-timestamp (C617.1, the saved-copies cache) and UserDefaults (CA92.1) API reasons; CI checks the file is in the built app.
 
-**Permissions in the release APK** (checked with `aapt dump permissions`): INTERNET, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION,
+**Permissions in the release APK** (checked with `aapt dump permissions`): INTERNET, ACCESS_COARSE_LOCATION,
 RECEIVE_BOOT_COMPLETED, VIBRATE, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM. iOS: location and motion usage strings in `Info.plist`.
 
 **User data**
