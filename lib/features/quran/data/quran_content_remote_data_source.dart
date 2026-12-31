@@ -36,6 +36,14 @@ abstract interface class QuranContentRemoteDataSource {
     required String verseKey,
   });
 
+  /// When each word of [verse] is heard in its own recording, by its number from 1; empty when the
+  /// source does not say.
+  Future<Map<int, (int, int)>> fetchVerseWordTimes({
+    required int reciterId,
+    required int sura,
+    required int verse,
+  });
+
   /// Every verse of [sura] by [reciterId], by its key.
   Future<Map<String, Uri>> fetchSuraAudioUrls({
     required int reciterId,
@@ -223,20 +231,55 @@ class HttpQuranContentRemoteDataSource implements QuranContentRemoteDataSource {
   }
 
   @override
+  Future<Map<int, (int, int)>> fetchVerseWordTimes({
+    required int reciterId,
+    required int sura,
+    required int verse,
+  }) async {
+    final whole = SuraRecitations.of(reciterId);
+    if (whole == null) {
+      final path = recitationWordsPath(reciterId, '$sura:$verse');
+      const query = <String, dynamic>{};
+      return _fetcher.fetch(
+        key: CachedFetcher.keyFor(path, query),
+        policy: contentPolicy,
+        load: () => _client.get(path, query),
+        parse: (data) => parseResponse(() => recitationWordTimesFromJson(data)),
+      );
+    }
+    final verses = await _fetchSuraRecitation(reciterId, sura);
+    final piece = switch (verses['$sura:$verse']) {
+      final Uri address => AudioPiece.of(address),
+      null => null,
+    };
+    if (piece == null) return const {};
+    final times = await _fetchWordTimes(whole.code, sura);
+    return {
+      for (final MapEntry(key: (of, word), value: (from, to)) in times.entries)
+        if (of == verse)
+          word: (math.max(0, from - piece.from), math.max(1, to - piece.from)),
+    };
+  }
+
+  Future<Map<(int, int), (int, int)>> _fetchWordTimes(String code, int sura) {
+    final path = wordTimesPath(code, sura);
+    const query = <String, dynamic>{};
+    return _fetcher.fetch(
+      key: CachedFetcher.keyFor(path, query),
+      policy: editionsPolicy,
+      load: () => _verseTimes.get(path, query),
+      parse: (data) => parseResponse(() => wordTimesFromJson(data)),
+    );
+  }
+
+  @override
   Future<Uri> fetchWordAudioUrl({
     required String code,
     required int sura,
     required int verse,
     required WordSpan words,
   }) async {
-    final path = wordTimesPath(code, sura);
-    const query = <String, dynamic>{};
-    final times = await _fetcher.fetch(
-      key: CachedFetcher.keyFor(path, query),
-      policy: editionsPolicy,
-      load: () => _verseTimes.get(path, query),
-      parse: (data) => parseResponse(() => wordTimesFromJson(data)),
-    );
+    final times = await _fetchWordTimes(code, sura);
     (int, int)? timeOf(int word) => times[(verse, word)];
     final last = words.first + words.more;
     // A few words have no time of their own: they are run into the one before.

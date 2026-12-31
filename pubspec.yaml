@@ -91,6 +91,11 @@ flutter:
     # Adhkar from “Hisn al-Muslim”, through two MIT-licensed open datasets, as published (built by
     # tool/build_adhkar.py; see docs/ADHKAR.md).
     - assets/adhkar/
+    # The landscapes behind verse videos, made for the app (docs/VERSE_VIDEO.md).
+    - assets/verse_video/
+
+  shaders:
+    - shaders/verse_nature.frag
 
   fonts:
     # UI font (Arabic and Latin). SIL OFL 1.1.

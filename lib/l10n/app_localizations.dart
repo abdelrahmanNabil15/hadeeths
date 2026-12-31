@@ -3164,6 +3164,372 @@ abstract class AppLocalizations {
   /// **'نور'**
   String get verseDesignLight;
 
+  /// No description provided for @verseVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو للآيات'**
+  String get verseVideo;
+
+  /// No description provided for @verseVideoMake.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل الفيديو'**
+  String get verseVideoMake;
+
+  /// No description provided for @verseVideoNature.
+  ///
+  /// In ar, this message translates to:
+  /// **'طبيعة'**
+  String get verseVideoNature;
+
+  /// No description provided for @verseVideoMotion.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة'**
+  String get verseVideoMotion;
+
+  /// No description provided for @verseVideoScript.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط'**
+  String get verseVideoScript;
+
+  /// No description provided for @verseVideoMoodCinema.
+  ///
+  /// In ar, this message translates to:
+  /// **'سينما'**
+  String get verseVideoMoodCinema;
+
+  /// No description provided for @verseVideoMoodOldFilm.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيلم قديم'**
+  String get verseVideoMoodOldFilm;
+
+  /// No description provided for @verseVideoMoodNatural.
+  ///
+  /// In ar, this message translates to:
+  /// **'طبيعي'**
+  String get verseVideoMoodNatural;
+
+  /// No description provided for @verseVideoMoodWarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'دافئ'**
+  String get verseVideoMoodWarm;
+
+  /// No description provided for @verseVideoMoodMoonlight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضوء القمر'**
+  String get verseVideoMoodMoonlight;
+
+  /// No description provided for @verseVideoReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ'**
+  String get verseVideoReciter;
+
+  /// No description provided for @verseVideoSilent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون صوت'**
+  String get verseVideoSilent;
+
+  /// No description provided for @verseVideoReciterChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار قارئ'**
+  String get verseVideoReciterChange;
+
+  /// No description provided for @verseVideoLook.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكل'**
+  String get verseVideoLook;
+
+  /// No description provided for @verseVideoFrame.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاس'**
+  String get verseVideoFrame;
+
+  /// No description provided for @verseVideoFrameFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملء الشاشة'**
+  String get verseVideoFrameFull;
+
+  /// No description provided for @verseVideoFrameBand.
+  ///
+  /// In ar, this message translates to:
+  /// **'شريط عريض'**
+  String get verseVideoFrameBand;
+
+  /// No description provided for @verseVideoInk.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الخط'**
+  String get verseVideoInk;
+
+  /// No description provided for @verseVideoInkWhite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض'**
+  String get verseVideoInkWhite;
+
+  /// No description provided for @verseVideoInkGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهبي'**
+  String get verseVideoInkGold;
+
+  /// No description provided for @verseVideoFont.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الخط'**
+  String get verseVideoFont;
+
+  /// No description provided for @verseVideoFontMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط المصحف'**
+  String get verseVideoFontMushaf;
+
+  /// No description provided for @verseVideoFontAmiri.
+  ///
+  /// In ar, this message translates to:
+  /// **'أميري'**
+  String get verseVideoFontAmiri;
+
+  /// No description provided for @verseVideoSurprise.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاجئني'**
+  String get verseVideoSurprise;
+
+  /// No description provided for @verseVideoPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحضير التلاوة…'**
+  String get verseVideoPreparing;
+
+  /// No description provided for @verseVideoMaking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ عمل الفيديو… {percent}٪'**
+  String verseVideoMaking(String percent);
+
+  /// No description provided for @verseVideoKeepOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك التطبيق مفتوحًا حتى ينتهي.'**
+  String get verseVideoKeepOpen;
+
+  /// No description provided for @verseVideoCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get verseVideoCancel;
+
+  /// No description provided for @verseVideoVoiceFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل التلاوة. تأكد من الاتصال، أو اختر «بدون صوت».'**
+  String get verseVideoVoiceFailed;
+
+  /// No description provided for @verseVideoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر عمل الفيديو. حاول مرة أخرى.'**
+  String get verseVideoFailed;
+
+  /// No description provided for @verseVideoDesignLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل الفيديو: {name}، {reference}'**
+  String verseVideoDesignLabel(String name, String reference);
+
+  /// No description provided for @verseVideoStyleField.
+  ///
+  /// In ar, this message translates to:
+  /// **'حقل قمح'**
+  String get verseVideoStyleField;
+
+  /// No description provided for @verseVideoStyleMilkyWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليل وبحيرة'**
+  String get verseVideoStyleMilkyWay;
+
+  /// No description provided for @verseVideoStyleLoneTree.
+  ///
+  /// In ar, this message translates to:
+  /// **'شجرة وضباب'**
+  String get verseVideoStyleLoneTree;
+
+  /// No description provided for @verseVideoStyleValley.
+  ///
+  /// In ar, this message translates to:
+  /// **'وادي أخضر'**
+  String get verseVideoStyleValley;
+
+  /// No description provided for @verseVideoStyleSunset.
+  ///
+  /// In ar, this message translates to:
+  /// **'غروب'**
+  String get verseVideoStyleSunset;
+
+  /// No description provided for @verseVideoStyleDunes.
+  ///
+  /// In ar, this message translates to:
+  /// **'كثبان'**
+  String get verseVideoStyleDunes;
+
+  /// No description provided for @verseVideoStyleWaves.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمواج'**
+  String get verseVideoStyleWaves;
+
+  /// No description provided for @verseVideoStyleForest.
+  ///
+  /// In ar, this message translates to:
+  /// **'غابة'**
+  String get verseVideoStyleForest;
+
+  /// No description provided for @verseVideoStylePeaks.
+  ///
+  /// In ar, this message translates to:
+  /// **'قمم الثلج'**
+  String get verseVideoStylePeaks;
+
+  /// No description provided for @verseVideoStyleMeadow.
+  ///
+  /// In ar, this message translates to:
+  /// **'زهور المساء'**
+  String get verseVideoStyleMeadow;
+
+  /// No description provided for @verseVideoStyleWaterfall.
+  ///
+  /// In ar, this message translates to:
+  /// **'شلال'**
+  String get verseVideoStyleWaterfall;
+
+  /// No description provided for @verseVideoStylePalms.
+  ///
+  /// In ar, this message translates to:
+  /// **'نخيل'**
+  String get verseVideoStylePalms;
+
+  /// No description provided for @verseVideoStyleStars.
+  ///
+  /// In ar, this message translates to:
+  /// **'نجوم'**
+  String get verseVideoStyleStars;
+
+  /// No description provided for @verseVideoStyleSea.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحر'**
+  String get verseVideoStyleSea;
+
+  /// No description provided for @verseVideoStyleWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشربية'**
+  String get verseVideoStyleWindow;
+
+  /// No description provided for @verseVideoStyleRosette.
+  ///
+  /// In ar, this message translates to:
+  /// **'زليج'**
+  String get verseVideoStyleRosette;
+
+  /// No description provided for @verseVideoStyleDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم كامل'**
+  String get verseVideoStyleDay;
+
+  /// No description provided for @verseVideoStyleAurora.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفق'**
+  String get verseVideoStyleAurora;
+
+  /// No description provided for @verseVideoStyleLanterns.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوانيس'**
+  String get verseVideoStyleLanterns;
+
+  /// No description provided for @verseVideoStyleRain.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطر'**
+  String get verseVideoStyleRain;
+
+  /// No description provided for @verseVideoStyleMoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قمر'**
+  String get verseVideoStyleMoon;
+
+  /// No description provided for @verseVideoStyleSilk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرير'**
+  String get verseVideoStyleSilk;
+
+  /// No description provided for @verseVideoStyleGoldDust.
+  ///
+  /// In ar, this message translates to:
+  /// **'غبار الذهب'**
+  String get verseVideoStyleGoldDust;
+
+  /// No description provided for @verseVideoStyleRipples.
+  ///
+  /// In ar, this message translates to:
+  /// **'تموّجات'**
+  String get verseVideoStyleRipples;
+
+  /// No description provided for @verseVideoStyleJourney.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة الكلمة'**
+  String get verseVideoStyleJourney;
+
+  /// No description provided for @verseVideoStyleManuscript.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخطوطة'**
+  String get verseVideoStyleManuscript;
+
+  /// No description provided for @verseVideoStyleGoldLeaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماء الذهب'**
+  String get verseVideoStyleGoldLeaf;
+
+  /// No description provided for @verseVideoStyleOneWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة كلمة'**
+  String get verseVideoStyleOneWord;
+
+  /// No description provided for @verseVideoStyleCarved.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقش على الحجر'**
+  String get verseVideoStyleCarved;
+
+  /// No description provided for @verseVideoStyleNightInk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حبر الليل'**
+  String get verseVideoStyleNightInk;
+
   /// No description provided for @shareCardFailed.
   ///
   /// In ar, this message translates to:

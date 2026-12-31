@@ -1,0 +1,221 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mynewapp/app/feature_flags.dart';
+import 'package:mynewapp/core/design_system/app_theme.dart';
+import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/settings/domain/app_settings.dart';
+import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
+import 'package:mynewapp/features/verse_video/domain/video_look.dart';
+import 'package:mynewapp/features/verse_video/presentation/pages/verse_video_page.dart';
+import 'package:mynewapp/features/verse_video/presentation/widgets/film_stage.dart';
+import 'package:mynewapp/l10n/app_localizations.dart';
+
+import '../support/fake_backend.dart';
+import '../support/quran_fakes.dart';
+import '../support/quran_reader.dart';
+import '../support/test_app.dart';
+import '../support/video_fakes.dart';
+
+class _Studio {
+  final folder = Directory.systemTemp.createTempSync('verse_video_page');
+  final encoder = FakeVideoEncoder();
+  final sharer = FakeVideoSharer();
+  final voices = FakeVerseVoiceSource();
+  final store = InMemoryVideoLookStore(
+    const VideoLook(style: VideoStyle.goldDust),
+  );
+  final player = FakeQuranAudioPlayer();
+}
+
+Future<_Studio> _open(
+  WidgetTester tester, {
+  String locale = 'en',
+  double textScale = 1,
+  Size size = const Size(390, 844),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final studio = _Studio();
+  addTearDown(() => studio.folder.deleteSync(recursive: true));
+  final text = (await FakeQuranSource().load());
+  final settings = SettingsCubit(
+    InMemorySettingsRepository(),
+    const AppSettings(quranReciterId: 7, quranReciterName: 'A Reciter'),
+  );
+  addTearDown(settings.close);
+  await tester.pumpWidget(
+    BlocProvider<SettingsCubit>.value(
+      value: settings,
+      child: MaterialApp(
+        locale: Locale(locale),
+        theme: AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: VerseVideoPage(
+          text: text,
+          verse: const VerseRef(2, 3),
+          services: fakeVideoServices(
+            studio.folder,
+            encoder: studio.encoder,
+            sharer: studio.sharer,
+            store: studio.store,
+            voices: studio.voices,
+            player: () => studio.player,
+          ),
+        ),
+      ),
+    ),
+  );
+  await _settle(tester);
+  return studio;
+}
+
+/// The film never stands still, so nothing settles by itself.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+VideoLook _look(WidgetTester tester) =>
+    tester.widget<FilmStage>(find.byType(FilmStage)).film.look;
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+  await _settle(tester);
+}
+
+void main() {
+  testWidgets('a long press on a verse opens it only when it is on', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(700, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final on in [false, true]) {
+      await pumpApp(
+        tester,
+        FakeBackend(),
+        locale: 'en',
+        features: FeatureFlags(quran: true, verseVideos: on),
+        quran: FakeQuranSource(),
+        quranUserData: InMemoryQuranUserData(),
+        videoLookStore: InMemoryVideoLookStore(),
+        videoEncoder: FakeVideoEncoder(),
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Quran'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2. Al-Baqarah'));
+      await tester.pumpAndSettle();
+      await longPressVerse(tester, placeholderVerse(2, 3));
+      final entry = find.text('Verse video');
+      expect(entry, on ? findsOneWidget : findsNothing);
+      if (!on) continue;
+      await tester.tap(entry);
+      await _settle(tester);
+      expect(find.byType(VerseVideoPage), findsOneWidget);
+    }
+  });
+
+  testWidgets('only the film in the middle moves', (tester) async {
+    await _open(tester);
+    expect(find.byType(FilmStage), findsOneWidget);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.drag(find.byType(PageView), const Offset(-300, 0));
+    await _settle(tester);
+    expect(find.byType(FilmStage), findsOneWidget);
+    expect(_look(tester).style, isNot(VideoStyle.goldDust));
+  });
+
+  testWidgets('it stands still for who asked for less motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _open(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(FilmStage), findsOneWidget);
+  });
+
+  testWidgets('shelves, moods and the finer choices', (tester) async {
+    final studio = await _open(tester);
+    expect(find.text('Cinema'), findsNothing);
+    await _tap(tester, find.text('Nature'));
+    expect(_look(tester).style, VideoStyle.field);
+    await _tap(tester, find.text('Moonlight'));
+    expect(_look(tester).mood, VideoMood.moonlight);
+    await _tap(tester, find.bySemanticsLabel(RegExp('^Look: ')));
+    await tester.tap(find.text('Gold'));
+    await _settle(tester);
+    expect(_look(tester).ink, VideoInk.gold);
+    await tester.tapAt(const Offset(195, 60));
+    await _settle(tester);
+    await _tap(tester, find.byTooltip('Surprise me'));
+    expect(_look(tester).style, isNot(VideoStyle.field));
+    expect(studio.store.look, _look(tester));
+  });
+
+  testWidgets('a tap plays it with its recitation, from the start', (
+    tester,
+  ) async {
+    final studio = await _open(tester);
+    await tester.tap(find.byType(FilmStage));
+    await _settle(tester);
+    expect(studio.voices.asked.single.$1, 7);
+    expect(studio.player.playedUrls.single.path, endsWith('7.wav'));
+    expect(tester.widget<FilmStage>(find.byType(FilmStage)).run, 1);
+    await tester.tap(find.byType(FilmStage));
+    await _settle(tester);
+    expect(studio.player.stopCalls, 1);
+  });
+
+  testWidgets('says when the recitation cannot be had', (tester) async {
+    final studio = await _open(tester);
+    studio.voices.failure = Exception('offline');
+    await _tap(tester, find.text('Make the video'));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(studio.encoder.size, isNull);
+  });
+
+  testWidgets('makes the film and hands it over', (tester) async {
+    final studio = await _open(tester);
+    await _tap(tester, find.bySemanticsLabel(RegExp('^Reciter: ')));
+    await tester.tap(find.text('No sound'));
+    await _settle(tester);
+    expect(find.bySemanticsLabel('Reciter: No sound'), findsOneWidget);
+    studio.encoder.failAt = null;
+    await tester.runAsync(() async {
+      await tester.ensureVisible(find.text('Make the video'));
+      await tester.pump();
+      await tester.tap(find.text('Make the video'));
+      for (var i = 0; i < 1500 && studio.sharer.shared.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+        if (i == 20) expect(find.text('Cancel'), findsOneWidget);
+      }
+    });
+    expect(studio.sharer.shared.single.$2, 'Surah Al-Baqarah, verse 3');
+    expect(studio.encoder.finished, 1);
+    expect(studio.encoder.audio, isNull);
+    await _settle(tester);
+    expect(find.text('Make the video'), findsOneWidget);
+  });
+
+  testWidgets('fits a small phone with large text, in Arabic', (tester) async {
+    await _open(tester, locale: 'ar', textScale: 2, size: const Size(320, 568));
+    await _tap(tester, find.text('طبيعة'));
+    expect(tester.takeException(), isNull);
+  });
+}

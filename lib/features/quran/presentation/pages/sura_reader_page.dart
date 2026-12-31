@@ -56,6 +56,8 @@ import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/features/tips/domain/tip.dart';
 import 'package:mynewapp/features/tips/presentation/tip_host.dart';
+import 'package:mynewapp/features/verse_video/domain/verse_video_services.dart';
+import 'package:mynewapp/features/verse_video/presentation/pages/verse_video_page.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// Opens the reader at [sura] (and [verse], if given), sharing the section's state.
@@ -97,7 +99,15 @@ class SuraReaderPage extends StatefulWidget {
   State<SuraReaderPage> createState() => _SuraReaderPageState();
 }
 
-enum _VerseSheetAction { bookmark, share, tafsir, listen, download, qiraat }
+enum _VerseSheetAction {
+  bookmark,
+  share,
+  video,
+  tafsir,
+  listen,
+  download,
+  qiraat,
+}
 
 class _SuraReaderPageState extends State<SuraReaderPage>
     with SingleTickerProviderStateMixin {
@@ -477,6 +487,7 @@ class _SuraReaderPageState extends State<SuraReaderPage>
         : null;
     final downloads = context.read<RecitationDownloadsCubit?>();
     final sharer = number == null ? null : context.read<ImageSharer?>();
+    final videos = number == null ? null : context.read<VerseVideoServices?>();
     final reading = hafs ? null : _riwayaText;
     final qiraatOn = _qiraatCubit != null && features.quranQiraat && hafs;
     final title =
@@ -497,6 +508,12 @@ class _SuraReaderPageState extends State<SuraReaderPage>
             value: _VerseSheetAction.share,
             label: l10n.verseShare,
             icon: Icons.share,
+          ),
+        if (videos != null)
+          SheetOption(
+            value: _VerseSheetAction.video,
+            label: l10n.verseVideo,
+            icon: Icons.movie_creation_outlined,
           ),
         if (tafsirEditionId != null)
           SheetOption(
@@ -540,6 +557,21 @@ class _SuraReaderPageState extends State<SuraReaderPage>
               riwaya: riwaya,
               opening: _basmalaOver(_text, place.sura, reading),
               sharer: sharer!,
+            ),
+          );
+        }
+      case _VerseSheetAction.video:
+        unawaited(_audioCubit?.stop());
+        if (mounted) {
+          await openCardStudio(
+            context,
+            (_) => VerseVideoPage(
+              text: reading?.ownVerses ?? _text,
+              lines: reading == null ? _lines : null,
+              verse: recited,
+              riwaya: riwaya,
+              services: videos!,
+              chooseReciter: _contentCubit == null ? null : _openReciterPicker,
             ),
           );
         }

@@ -26,6 +26,7 @@ class FeatureFlags {
     this.khatma = false,
     this.ramadanMode = false,
     this.ramadanPrep = false,
+    this.verseVideos = false,
   });
 
   /// Everything on (previews and tests).
@@ -45,7 +46,8 @@ class FeatureFlags {
       quranRiwayat = true,
       khatma = true,
       ramadanMode = true,
-      ramadanPrep = true;
+      ramadanPrep = true,
+      verseVideos = true;
 
   /// What the App Store build ships: everything except the qira'at comparison, whose proxy
   /// route answers 502 in production (turn it on here once that route works), and the other readings.
@@ -65,7 +67,8 @@ class FeatureFlags {
       quranRiwayat = false,
       khatma = true,
       ramadanMode = true,
-      ramadanPrep = true;
+      ramadanPrep = true,
+      verseVideos = false;
 
   /// Every iOS and Android release build gets [FeatureFlags.store], however it was started (Flutter,
   /// an Xcode archive or the release workflow). Debug and profile builds have everything off unless
@@ -143,6 +146,10 @@ class FeatureFlags {
   /// The preparation set: hub, imsakiya, Ramadan bag and qada counter. The hub shows in the weeks
   /// before Ramadan, the imsakiya in Ramadan too, and the qada counter all year.
   final bool ramadanPrep;
+
+  /// Films of verses, made on the phone to be shared (`docs/VERSE_VIDEO.md`). Off in `store` until the
+  /// owner has tried them on a real phone.
+  final bool verseVideos;
 
   /// The bottom navigation appears once there is more than the hadith home to switch to.
   bool get usesShell => quran || prayer;

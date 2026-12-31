@@ -1818,6 +1818,194 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseDesignLight => 'نور';
 
   @override
+  String get verseVideo => 'فيديو للآيات';
+
+  @override
+  String get verseVideoMake => 'اعمل الفيديو';
+
+  @override
+  String get verseVideoNature => 'طبيعة';
+
+  @override
+  String get verseVideoMotion => 'حركة';
+
+  @override
+  String get verseVideoScript => 'خط';
+
+  @override
+  String get verseVideoMoodCinema => 'سينما';
+
+  @override
+  String get verseVideoMoodOldFilm => 'فيلم قديم';
+
+  @override
+  String get verseVideoMoodNatural => 'طبيعي';
+
+  @override
+  String get verseVideoMoodWarm => 'دافئ';
+
+  @override
+  String get verseVideoMoodMoonlight => 'ضوء القمر';
+
+  @override
+  String get verseVideoReciter => 'القارئ';
+
+  @override
+  String get verseVideoSilent => 'بدون صوت';
+
+  @override
+  String get verseVideoReciterChange => 'اختيار قارئ';
+
+  @override
+  String get verseVideoLook => 'الشكل';
+
+  @override
+  String get verseVideoFrame => 'المقاس';
+
+  @override
+  String get verseVideoFrameFull => 'ملء الشاشة';
+
+  @override
+  String get verseVideoFrameBand => 'شريط عريض';
+
+  @override
+  String get verseVideoInk => 'لون الخط';
+
+  @override
+  String get verseVideoInkWhite => 'أبيض';
+
+  @override
+  String get verseVideoInkGold => 'ذهبي';
+
+  @override
+  String get verseVideoFont => 'نوع الخط';
+
+  @override
+  String get verseVideoFontMushaf => 'خط المصحف';
+
+  @override
+  String get verseVideoFontAmiri => 'أميري';
+
+  @override
+  String get verseVideoSurprise => 'فاجئني';
+
+  @override
+  String get verseVideoPreparing => 'جارٍ تحضير التلاوة…';
+
+  @override
+  String verseVideoMaking(String percent) {
+    return 'جارٍ عمل الفيديو… $percent٪';
+  }
+
+  @override
+  String get verseVideoKeepOpen => 'اترك التطبيق مفتوحًا حتى ينتهي.';
+
+  @override
+  String get verseVideoCancel => 'إلغاء';
+
+  @override
+  String get verseVideoVoiceFailed =>
+      'تعذّر تحميل التلاوة. تأكد من الاتصال، أو اختر «بدون صوت».';
+
+  @override
+  String get verseVideoFailed => 'تعذّر عمل الفيديو. حاول مرة أخرى.';
+
+  @override
+  String verseVideoDesignLabel(String name, String reference) {
+    return 'شكل الفيديو: $name، $reference';
+  }
+
+  @override
+  String get verseVideoStyleField => 'حقل قمح';
+
+  @override
+  String get verseVideoStyleMilkyWay => 'ليل وبحيرة';
+
+  @override
+  String get verseVideoStyleLoneTree => 'شجرة وضباب';
+
+  @override
+  String get verseVideoStyleValley => 'وادي أخضر';
+
+  @override
+  String get verseVideoStyleSunset => 'غروب';
+
+  @override
+  String get verseVideoStyleDunes => 'كثبان';
+
+  @override
+  String get verseVideoStyleWaves => 'أمواج';
+
+  @override
+  String get verseVideoStyleForest => 'غابة';
+
+  @override
+  String get verseVideoStylePeaks => 'قمم الثلج';
+
+  @override
+  String get verseVideoStyleMeadow => 'زهور المساء';
+
+  @override
+  String get verseVideoStyleWaterfall => 'شلال';
+
+  @override
+  String get verseVideoStylePalms => 'نخيل';
+
+  @override
+  String get verseVideoStyleStars => 'نجوم';
+
+  @override
+  String get verseVideoStyleSea => 'بحر';
+
+  @override
+  String get verseVideoStyleWindow => 'مشربية';
+
+  @override
+  String get verseVideoStyleRosette => 'زليج';
+
+  @override
+  String get verseVideoStyleDay => 'يوم كامل';
+
+  @override
+  String get verseVideoStyleAurora => 'شفق';
+
+  @override
+  String get verseVideoStyleLanterns => 'فوانيس';
+
+  @override
+  String get verseVideoStyleRain => 'مطر';
+
+  @override
+  String get verseVideoStyleMoon => 'قمر';
+
+  @override
+  String get verseVideoStyleSilk => 'حرير';
+
+  @override
+  String get verseVideoStyleGoldDust => 'غبار الذهب';
+
+  @override
+  String get verseVideoStyleRipples => 'تموّجات';
+
+  @override
+  String get verseVideoStyleJourney => 'رحلة الكلمة';
+
+  @override
+  String get verseVideoStyleManuscript => 'مخطوطة';
+
+  @override
+  String get verseVideoStyleGoldLeaf => 'ماء الذهب';
+
+  @override
+  String get verseVideoStyleOneWord => 'كلمة كلمة';
+
+  @override
+  String get verseVideoStyleCarved => 'نقش على الحجر';
+
+  @override
+  String get verseVideoStyleNightInk => 'حبر الليل';
+
+  @override
   String get shareCardFailed =>
       'تعذّر إنشاء الصورة أو مشاركتها. حاول مرة أخرى.';
 

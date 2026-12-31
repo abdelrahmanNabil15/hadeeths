@@ -1,0 +1,18 @@
+Photographs of the verse videos (assets/verse_video/)
+
+Not stock photographs and not of real places: each was generated on 2026-12-31 for this app with an AI
+image tool (Higgsfield, model nano_banana_3), from a written description of a landscape without people,
+under the app owner's account. They were then scaled to 1080x1920 and saved as WebP.
+
+field.webp
+milkyWay.webp
+loneTree.webp
+valley.webp
+sunset.webp
+dunes.webp
+waves.webp
+forest.webp
+peaks.webp
+meadow.webp
+waterfall.webp
+palms.webp

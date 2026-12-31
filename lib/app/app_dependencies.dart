@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/qada_reminders.dart';
@@ -10,7 +12,9 @@ import 'package:mynewapp/core/network/hadeeth_client.dart';
 import 'package:mynewapp/core/network/quran_content_client.dart';
 import 'package:mynewapp/core/platform/device_channel.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
+import 'package:mynewapp/core/platform/video_encoder.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
+import 'package:mynewapp/core/share/video_sharer.dart';
 import 'package:mynewapp/features/adhkar/data/asset_adhkar_repository.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/app_update/domain/update_gateway.dart';
@@ -61,6 +65,13 @@ import 'package:mynewapp/features/tips/data/prefs_tip_store.dart';
 import 'package:mynewapp/features/tips/domain/tip.dart';
 import 'package:mynewapp/features/tracker/data/prayer_log_repository_impl.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
+import 'package:mynewapp/features/verse_video/data/verse_voice_source_impl.dart';
+import 'package:mynewapp/features/verse_video/data/video_look_store_impl.dart';
+import 'package:mynewapp/features/verse_video/data/word_timings_impl.dart';
+import 'package:mynewapp/features/verse_video/domain/verse_video_services.dart';
+import 'package:mynewapp/features/verse_video/domain/verse_voice.dart';
+import 'package:mynewapp/features/verse_video/domain/video_look.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The app's repositories, built once at startup and handed to the widget tree through
@@ -82,6 +93,9 @@ class AppDependencies {
     this.khatma,
     this.qadaReminderStore,
     this.greetingStore,
+    this.videoLookStore,
+    this.videoEncoder,
+    this.wordTimings,
     this.qadaReminders,
     this.adhkar,
     this.favorites,
@@ -128,6 +142,10 @@ class AppDependencies {
     // Shares the hadith content's cache: its paths (editions/..., translations/...) never
     // collide with HadeethEnc's (categories/list, hadeeths/list, ...).
     final quranContentHttp = quranContentClient ?? QuranContentClient();
+    final quranContentSource = HttpQuranContentRemoteDataSource(
+      quranContentHttp,
+      fetcher,
+    );
     return AppDependencies(
       categories: CategoriesRepositoryImpl(
         HttpCategoriesRemoteDataSource(http, fetcher),
@@ -150,6 +168,9 @@ class AppDependencies {
       khatma: userData == null ? null : SqliteKhatmaRepository(userData.db),
       qadaReminderStore: PrefsQadaReminderStore(preferences),
       greetingStore: GreetingStoreImpl(preferences),
+      videoLookStore: VideoLookStoreImpl(preferences),
+      videoEncoder: const ChannelVideoEncoder(),
+      wordTimings: WordTimingsImpl(quranContentSource),
       tips: PrefsTipStore(preferences),
       qadaReminders: prayer == null || !features.ramadanPrep
           ? null
@@ -168,9 +189,7 @@ class AppDependencies {
       quranRiwayat: quranRiwayat,
       quranFonts: quranFonts,
       quranUserData: userData == null ? null : SqliteQuranUserData(userData.db),
-      quranContent: QuranContentRepositoryImpl(
-        HttpQuranContentRemoteDataSource(quranContentHttp, fetcher),
-      ),
+      quranContent: QuranContentRepositoryImpl(quranContentSource),
       quranAudioPlayerFactory: JustAudioQuranPlayer.new,
       recitations: recitations,
       recitationDownloads: PrefsRecitationDownloadsStore(preferences),
@@ -221,6 +240,12 @@ class AppDependencies {
 
   /// The last greeting card's look and signature; cleared by "Delete all my data".
   final GreetingStore? greetingStore;
+
+  /// What the verse films are made with: their last look, the phone's encoder, and when each word is
+  /// heard.
+  final VideoLookStore? videoLookStore;
+  final VideoEncoder? videoEncoder;
+  final WordTimings? wordTimings;
 
   /// The weekly reminder as the make-up fasts screen uses it; null without the prayer section's
   /// reminder service or while the preparation set is off.
@@ -325,6 +350,38 @@ class AppDependencies {
   QuranAudioPlayer Function()? get quranAudioPlayerFactoryIfEnabled =>
       features.quranAudio ? quranAudioPlayerFactory : null;
 
+  /// The video studio, only when its section is on. Without recitation its films are silent.
+  VerseVideoServices? get verseVideosIfEnabled {
+    final store = videoLookStore, encoder = videoEncoder;
+    if (!features.verseVideos || store == null || encoder == null) return null;
+    Future<Directory> folder() async => Directory(
+      '${(await getTemporaryDirectory()).path}'
+      '${Platform.pathSeparator}verse_video',
+    );
+    final library = recitations, content = quranContent, times = wordTimings;
+    final recited =
+        features.quranAudio &&
+        library != null &&
+        content != null &&
+        times != null;
+    return VerseVideoServices(
+      encoder: encoder,
+      store: store,
+      sharer: const SystemVideoSharer(),
+      folder: folder,
+      voices: recited
+          ? VerseVoiceSourceImpl(
+              repository: content,
+              library: library,
+              timings: times,
+              encoder: encoder,
+              folder: folder,
+            )
+          : null,
+      player: quranAudioPlayerFactoryIfEnabled,
+    );
+  }
+
   /// Downloads of recitations, where recitation is on and there is somewhere to keep them.
   RecitationDownloadsCubit? buildRecitationDownloads() {
     final library = recitations;
@@ -356,6 +413,7 @@ class AppDependencies {
     review: review,
     qadaReminder: qadaReminderStore,
     greeting: greetingStore,
+    videoLook: videoLookStore,
     tips: tips,
   );
 

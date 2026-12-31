@@ -1,0 +1,55 @@
+# Verse videos
+
+A long press on a verse offers "Verse video": a studio that films a verse, or a few, with the recitation
+and shares the MP4 (1080×1920, 24 frames a second). Everything is made on the phone; nothing is uploaded.
+The flag is `verseVideos` (`lib/app/feature_flags.dart`).
+
+## Styles
+
+Thirty, on three shelves (`domain/video_look.dart`):
+
+- **Nature**: twelve photographs moved by one shader (`shaders/verse_nature.frag`): clouds drift, grass
+  sways, water ripples, stars twinkle. Each can be developed in five moods, full screen or as a wide band,
+  with white or gold words.
+- **Motion**: twelve drawn scenes moved by the reciter's voice.
+- **Script**: six where the words are the picture.
+
+## How a film is made
+
+1. `VerseVoiceSourceImpl` takes each recording from the phone or borrows it, the device decodes it to WAV,
+   and `Wav.join` joins them and measures the loudness.
+2. `VerseTimeline` decides which words are on the screen when. Word times come from the reciter's source
+   (`fetchVerseWordTimes`); without them the words share the recording by their length. No word is ever left
+   out: a long verse goes over more pages.
+3. `VideoFilm` draws any moment `t`. The preview, the cards beside it and the film all use the same code.
+4. `VerseVideoCubit.make` sends the frames one by one over the `hadeeths/video` channel to MediaCodec
+   (`FilmWriter.kt`) or AVFoundation (`VideoChannel.swift`).
+
+Words are the mushaf's own (`mushaf-madinah-lines.txt`) or Tanzil's, exactly as in the files.
+
+## Kept light
+
+- Only the card in the middle moves, at most 30 times a second, and not while the film is made. With
+  "reduce motion" it stands still.
+- One photograph is in memory in full; its neighbours are 300 pixels wide. The photographs are 1.7 MB in all.
+- One frame is drawn while the one before is written: never more than two in memory.
+- A phone that needs more than 130 ms for a frame makes 720×1280.
+- A film has at most about 90 words, unless one verse has more. Its files are temporary, and are removed
+  when the studio is closed.
+
+## Adding a style
+
+Add it at the end of its shelf in `VideoStyle` (never rename one: the name is saved), its name in both arb
+files and `video_labels.dart`, and its scene in `presentation/painting/scenes/`, or for a photograph
+`assets/verse_video/<name>.webp` (1080×1920) and a `NatureShot`. Then look at it:
+
+    flutter test test_screens/verse_video_films_test.dart
+    flutter test test_screens/verse_video_page_test.dart
+
+## Sources
+
+- The photographs were generated with an AI image tool for this app, without people
+  (`assets/licenses/VerseVideoPhotos.txt`).
+- Recitations: the owner of the app states that they hold the rights to share them.
+- Word times for Quran Foundation reciters come through the worker's `/recitations/:id/ayah/:key/words`
+  route: it must be deployed first. Until then the words share the time by their length.

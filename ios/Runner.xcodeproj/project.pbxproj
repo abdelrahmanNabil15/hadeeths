@@ -36,6 +36,7 @@
 		5A4B1D000000000000000021 /* Cairo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000041 /* Cairo.ttf */; };
 		5A4B1D000000000000000022 /* Amiri-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000042 /* Amiri-Bold.ttf */; };
 		5A4B1D000000000000000023 /* HomeWidgetChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000043 /* HomeWidgetChannel.swift */; };
+		5A4B1D000000000000000083 /* VideoChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000093 /* VideoChannel.swift */; };
 		5A4B1D000000000000000024 /* SakinaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A4B1D000000000000000044 /* SakinaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -114,6 +115,7 @@
 		5A4B1D000000000000000041 /* Cairo.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Cairo.ttf; path = ../assets/fonts/Cairo.ttf; sourceTree = SOURCE_ROOT; };
 		5A4B1D000000000000000042 /* Amiri-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Amiri-Bold.ttf"; path = "../assets/fonts/Amiri-Bold.ttf"; sourceTree = SOURCE_ROOT; };
 		5A4B1D000000000000000043 /* HomeWidgetChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeWidgetChannel.swift; sourceTree = "<group>"; };
+		5A4B1D000000000000000093 /* VideoChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoChannel.swift; sourceTree = "<group>"; };
 		5A4B1D000000000000000044 /* SakinaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SakinaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A4B1D000000000000000045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5A4B1D000000000000000046 /* SakinaWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SakinaWidget.entitlements; sourceTree = "<group>"; };
@@ -230,6 +232,7 @@
 				3963F5B01D6D9BAE35A87E1F /* Resources */,
 				1CDEF3BDAA57D7AD2A5F9C6F /* AdhanNotificationSounds.swift */,
 				5A4B1D000000000000000043 /* HomeWidgetChannel.swift */,
+				5A4B1D000000000000000093 /* VideoChannel.swift */,
 				5A4B1D000000000000000047 /* Runner.entitlements */,
 			);
 			path = Runner;
@@ -439,6 +442,7 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				F3288D64E5606A05AFCCFBE3 /* AdhanNotificationSounds.swift in Sources */,
 				5A4B1D000000000000000023 /* HomeWidgetChannel.swift in Sources */,
+				5A4B1D000000000000000083 /* VideoChannel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

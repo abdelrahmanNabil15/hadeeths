@@ -4,12 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
-import 'package:mynewapp/core/design_system/typography.dart';
 import 'package:mynewapp/core/format/digits.dart';
 import 'package:mynewapp/core/haptics/haptics.dart';
 import 'package:mynewapp/core/share/card_format.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
-import 'package:mynewapp/core/widgets/app_icon.dart';
 import 'package:mynewapp/core/widgets/card_studio.dart';
 import 'package:mynewapp/core/widgets/content_width.dart';
 import 'package:mynewapp/core/widgets/glass_panel.dart';
@@ -25,6 +23,7 @@ import 'package:mynewapp/features/quran/presentation/verse_card/verse_card_text.
 import 'package:mynewapp/features/quran/presentation/widgets/marker_digits.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/mushaf_fonts_scope.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_flow.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/verse_picker.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/l10n/l10n.dart';
@@ -281,17 +280,14 @@ class _VerseCardPageState extends State<VerseCardPage> {
 
   Future<void> _pick({required bool first}) async {
     final l10n = context.l10n;
-    final verse = await showModalBottomSheet<int>(
-      context: context,
-      useRootNavigator: true,
-      builder: (context) => _VerseGrid(
-        title:
-            '${first ? l10n.verseFrom : l10n.verseTo} · '
-            '${suraName(context, _sura)}',
-        from: first ? 1 : _first,
-        to: first ? widget.text.versesIn(_sura) : _furthest(_first),
-        selected: first ? _first : _last,
-      ),
+    final verse = await pickVerse(
+      context,
+      title:
+          '${first ? l10n.verseFrom : l10n.verseTo} · '
+          '${suraName(context, _sura)}',
+      from: first ? 1 : _first,
+      to: first ? widget.text.versesIn(_sura) : _furthest(_first),
+      selected: first ? _first : _last,
     );
     if (verse == null || !mounted) return;
     first
@@ -517,14 +513,14 @@ class _VerseCardPageState extends State<VerseCardPage> {
         gap,
         if (_share != _Share.page) ...[
           pair(
-            _VersePicker(
+            GlassField(
               label: l10n.verseFrom,
-              verse: '$_suraName ${digits.format(_first)}',
+              value: '$_suraName ${digits.format(_first)}',
               onTap: () => _pick(first: true),
             ),
-            _VersePicker(
+            GlassField(
               label: l10n.verseTo,
-              verse: '$_suraName ${digits.format(_last)}',
+              value: '$_suraName ${digits.format(_last)}',
               onTap: () => _pick(first: false),
             ),
           ),
@@ -550,167 +546,6 @@ String _designName(AppLocalizations l10n, VerseCardDesign design) =>
       VerseCardDesign.ivory => l10n.verseDesignIvory,
       VerseCardDesign.light => l10n.verseDesignLight,
     };
-
-/// One end of the chosen verses; a tap opens the sura's verses to pick from.
-class _VersePicker extends StatelessWidget {
-  const _VersePicker({
-    required this.label,
-    required this.verse,
-    required this.onTap,
-  });
-
-  final String label;
-  final String verse;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    TextStyle style(double size, FontWeight weight) => TextStyle(
-      fontFamily: AppFonts.ui,
-      fontSize: size,
-      height: 1.3,
-      fontWeight: weight,
-      color: SkyGlass.ink,
-    );
-    const radius = BorderRadius.all(Radius.circular(16));
-    return Semantics(
-      button: true,
-      label: '$label: $verse',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: const Color(0x3D000000),
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: style(AppTextSize.meta, FontWeight.w600),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          verse,
-                          maxLines: 1,
-                          style: style(AppTextSize.body, FontWeight.w800),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const AppIcon(Icons.expand_more, color: SkyGlass.ink),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The verses of a sura by number, open at the one chosen now.
-class _VerseGrid extends StatelessWidget {
-  const _VerseGrid({
-    required this.title,
-    required this.from,
-    required this.to,
-    required this.selected,
-  });
-
-  final String title;
-  final int from;
-  final int to;
-  final int selected;
-
-  static const _tall = 56.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final digits = context.digits;
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(title, style: AppTypography.of(context).heading),
-            ),
-          ),
-          Flexible(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final across = math.max(4, constraints.maxWidth ~/ 72);
-                final row = (selected - from) ~/ across;
-                return GridView.builder(
-                  shrinkWrap: true,
-                  controller: ScrollController(
-                    initialScrollOffset: math.max(0, row - 1) * _tall,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: across,
-                    mainAxisExtent: _tall,
-                  ),
-                  itemCount: to - from + 1,
-                  itemBuilder: (context, i) {
-                    final verse = from + i;
-                    final chosen = verse == selected;
-                    return Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xs),
-                      child: Semantics(
-                        selected: chosen,
-                        child: TextButton(
-                          onPressed: () => Navigator.of(context).pop(verse),
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            tapTargetSize: MaterialTapTargetSize.padded,
-                            backgroundColor: chosen
-                                ? scheme.primary
-                                : scheme.surfaceContainerHighest,
-                            foregroundColor: chosen
-                                ? scheme.onPrimary
-                                : scheme.onSurface,
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(digits.format(verse)),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// The verses as they will be sent in a message.
 class _WordsPanel extends StatelessWidget {

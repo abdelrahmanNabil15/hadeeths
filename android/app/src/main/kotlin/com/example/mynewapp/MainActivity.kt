@@ -19,11 +19,13 @@ import io.flutter.plugin.common.MethodChannel
  * the shared notification sounds so a notification channel can play it (see [AdhanSounds]). A third,
  * `hadeeths/app_info`, answers the installed version (`name+code`) for the rating prompt's
  * once-per-version rule. A fourth, `hadeeths/device`, says whether the connection is metered and names a
- * folder left out of backups, for downloaded recitations.
+ * folder left out of backups, for downloaded recitations. A fifth, `hadeeths/video`, makes verse films
+ * (see [VideoChannel]).
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var launchRoute: String? = null
+    private var video: VideoChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Opened again from the recent apps, the intent is the old one: not asked for anew.
@@ -49,6 +51,8 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        video?.close()
+        video = VideoChannel(flutterEngine.dartExecutor.binaryMessenger)
         val adhan = AdhanSounds(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ADHAN_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
@@ -98,6 +102,12 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        video?.close()
+        video = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onNewIntent(intent: Intent) {

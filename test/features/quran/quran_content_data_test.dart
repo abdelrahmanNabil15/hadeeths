@@ -102,6 +102,32 @@ void main() {
       },
     );
 
+    test('word times: by word, the longest of one said twice, bad ones left '
+        'out', () async {
+      final (client, adapter) = fakeQuranContentClient(
+        (o, n) async => jsonResponse({
+          'audio_files': [
+            {
+              'url': 'x.mp3',
+              'segments': [
+                [0, 1, 0, 480],
+                [1, 2, 480, 500],
+                [1, 2, 500, 900],
+                [2, 3, 900],
+                [2, 3, 900, 900],
+              ],
+            },
+          ],
+        }),
+      );
+      final times = await HttpQuranContentRemoteDataSource(
+        client,
+        uncachedFetcher(),
+      ).fetchVerseWordTimes(reciterId: 7, sura: 1, verse: 2);
+      expect(times, {1: (0, 480), 2: (500, 900)});
+      expect(adapter.requests.single.path, 'recitations/7/ayah/1:2/words');
+    });
+
     test('tafsir content: text comes from the nested tafsir object', () async {
       final (client, adapter) = fakeQuranContentClient(
         (o, n) async => jsonResponse({

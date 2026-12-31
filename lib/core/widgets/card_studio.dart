@@ -28,6 +28,7 @@ class CardStudio extends StatelessWidget {
     required this.mood,
     required this.carousel,
     required this.controls,
+    this.action,
   });
 
   final String title;
@@ -37,9 +38,14 @@ class CardStudio extends StatelessWidget {
   final Widget carousel;
   final Widget controls;
 
+  /// Stays in reach at the foot of the screen, however long the controls are.
+  final Widget? action;
+
   @override
   Widget build(BuildContext context) {
-    final (top, foot) = mood;
+    final (top, bottom) = mood;
+    final action = this.action;
+    const foot = EdgeInsets.only(bottom: AppSpacing.lg);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -53,8 +59,8 @@ class CardStudio extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 Color.lerp(top, Colors.black, 0.25)!,
-                Color.lerp(foot, top, 0.25)!,
-                Color.lerp(foot, Colors.black, 0.45)!,
+                Color.lerp(bottom, top, 0.25)!,
+                Color.lerp(bottom, Colors.black, 0.45)!,
               ],
               stops: const [0, 0.6, 1],
             ),
@@ -69,9 +75,9 @@ class CardStudio extends StatelessWidget {
                     builder: (context, constraints) => ListView(
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.only(
-                        bottom: AppSpacing.lg,
-                      ).withBottomInset(context),
+                      padding: action == null
+                          ? foot.withBottomInset(context)
+                          : foot,
                       children: [
                         SizedBox(
                           height: math.max(260, constraints.maxHeight * 0.63),
@@ -90,6 +96,18 @@ class CardStudio extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (action != null)
+                  ContentWidth(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.xs,
+                        AppSpacing.lg,
+                        AppSpacing.md,
+                      ).withBottomInset(context),
+                      child: action,
+                    ),
+                  ),
               ],
             ),
           ),

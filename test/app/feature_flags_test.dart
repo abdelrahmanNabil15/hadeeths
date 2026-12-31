@@ -24,4 +24,10 @@ void main() {
     // Until a scholar has reviewed them.
     expect(flags.quranRiwayat, isFalse);
   });
+
+  test('verse films wait for the owner to try them on a phone', () {
+    expect(const FeatureFlags().verseVideos, isFalse);
+    expect(const FeatureFlags.all().verseVideos, isTrue);
+    expect(const FeatureFlags.store().verseVideos, isFalse);
+  });
 }

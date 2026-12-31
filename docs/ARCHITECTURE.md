@@ -456,6 +456,12 @@ listened to when the user turned that on.
 - `ImageSharer` (core) writes the PNGs to the app's temporary folder and opens the system share sheet; nothing is uploaded by the app. Every card is
   built (not only those on screen) so each one can be captured; the share button stays at the bottom of the screen.
 
+## Verse videos
+
+`features/verse_video` films verses with their recitation, on the phone, behind `verseVideos` (off in
+`store()` until the owner has tried it on a real phone). The studio, the styles, the encoder and how to
+add a style: [VERSE_VIDEO.md](VERSE_VIDEO.md).
+
 ## Salawat reminders and quiet hours (Phase 3 step 2)
 
 - Settings live in `ReminderSettings` (saved under `reminders` with the prayer preferences, so Delete-all already clears them):

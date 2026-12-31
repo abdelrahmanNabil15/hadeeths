@@ -300,6 +300,12 @@ const ROUTES: Array<{
     pattern: /^\/recitations\/([^/]+)\/ayah\/(\d+:\d+)$/,
     handle: (env, qfEnv, m) => forward(env, qfEnv, `/recitations/${m[1]}/by_ayah/${m[2]}`),
   },
+  // The same recording with when each word is heard, for verse videos.
+  {
+    pattern: /^\/recitations\/(\d+)\/ayah\/(\d+:\d+)\/words$/,
+    handle: (env, qfEnv, m) =>
+      forward(env, qfEnv, `/recitations/${m[1]}/by_ayah/${m[2]}`, {fields: "segments"}),
+  },
   // A whole sura's recordings, for downloads: one request for up to 50 verses instead of one each.
   {
     pattern: /^\/recitations\/(\d+)\/chapter\/(\d+)$/,
