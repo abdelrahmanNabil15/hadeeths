@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
+import 'package:mynewapp/core/widgets/app_mark.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_timeline.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_voice.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
@@ -159,34 +160,45 @@ class VideoFilm {
   void _paintFoot(Canvas canvas, double alpha) {
     if (alpha <= 0) return;
     final foot = _foot ??= still(360, _footTall, _layer.scale, (canvas) {
-      void line(
-        String text,
-        double size,
-        FontWeight weight,
-        double y,
-        double a,
-      ) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: text,
-            style: TextStyle(
-              fontFamily: AppFonts.ui,
-              fontSize: size,
-              fontWeight: weight,
-              color: _scene.footer.withValues(alpha: a),
+      TextPainter line(String text, double size, double alpha, double room) =>
+          TextPainter(
+            text: TextSpan(
+              text: text,
+              style: TextStyle(
+                fontFamily: AppFonts.ui,
+                fontSize: size,
+                fontWeight: FontWeight.w700,
+                color: _scene.footer.withValues(alpha: alpha),
+              ),
             ),
-          ),
-          textDirection: labels.direction,
-          maxLines: 1,
-          ellipsis: '…',
-        )..layout(maxWidth: 320);
-        painter
-          ..paint(canvas, Offset(180 - painter.width / 2, y))
-          ..dispose();
-      }
+            textDirection: labels.direction,
+            maxLines: 1,
+            ellipsis: '…',
+          )..layout(maxWidth: room);
 
-      line(labels.reference, 13, FontWeight.w700, 0, 1);
-      line(labels.app, 10, FontWeight.w600, 25, 0.75);
+      final reference = line(labels.reference, 13, 1, 320);
+      reference
+        ..paint(canvas, Offset(180 - reference.width / 2, 0))
+        ..dispose();
+      // The app's icon before its name, as the name is read.
+      const mark = 17.0, gap = 6.0;
+      final app = line(labels.app, 12, 0.9, 290);
+      final left = 180 - (mark + gap + app.width) / 2;
+      final rtl = labels.direction == TextDirection.rtl;
+      final middle = 24 + app.height / 2;
+      app.paint(canvas, Offset(rtl ? left : left + mark + gap, 24));
+      AppMark.paint(
+        canvas,
+        Rect.fromCenter(
+          center: Offset(
+            rtl ? left + app.width + gap + mark / 2 : left + mark / 2,
+            middle,
+          ),
+          width: mark,
+          height: mark,
+        ),
+      );
+      app.dispose();
     });
     final band = look.frameUsed == VideoFrame.band;
     canvas.drawImageRect(
