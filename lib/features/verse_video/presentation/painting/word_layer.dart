@@ -328,10 +328,11 @@ class WordLayer {
     }
   }
 
-  /// How much of [word] the pen has written.
+  /// How much of [word] the pen has written. It is done well before the word is said, so that a stop
+  /// sign at its end is seen before the page turns.
   static double written(VideoWord word, double t) =>
       (t - word.from + 0.12) /
-      math.max(0.25, math.min(0.9, (word.to - word.from) * 0.8));
+      math.max(0.25, math.min(0.7, (word.to - word.from) * 0.5));
 
   static double heardAt(VideoWord word, double t) => word.isNumber
       ? 0
