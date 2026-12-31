@@ -174,7 +174,7 @@ class VerseTimeline extends Equatable {
 
   /// The new page comes just before its first word.
   static double _turn(List<VideoWord> before, List<VideoWord> after) =>
-      math.max(before.first.from + 0.2, after.first.from - 0.3);
+      math.max(before.first.from + 0.2, after.first.from - 0.1);
 
   static List<List<VideoWord>> _pages(List<VideoWord> words, int capacity) {
     int size(Iterable<VideoWord> of) =>
