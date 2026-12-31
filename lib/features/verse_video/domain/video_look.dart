@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// The shelves the styles are kept on.
-enum VideoFamily { nature, motion, script }
+enum VideoFamily { nature, mosques, motion, script }
 
 /// Every way a verse can be filmed. The names are saved: never rename one.
 enum VideoStyle {
@@ -18,6 +18,23 @@ enum VideoStyle {
   meadow(VideoFamily.nature),
   waterfall(VideoFamily.nature),
   palms(VideoFamily.nature),
+  blossom(VideoFamily.nature),
+  autumn(VideoFamily.nature),
+  lavender(VideoFamily.nature),
+  snowfield(VideoFamily.nature),
+  oasis(VideoFamily.nature),
+  cloudSea(VideoFamily.nature),
+  moonSea(VideoFamily.nature),
+  olives(VideoFamily.nature),
+  // Photographs too, of places that are nobody's.
+  duskDome(VideoFamily.mosques),
+  courtyard(VideoFamily.mosques),
+  sunbeams(VideoFamily.mosques),
+  whiteMosque(VideoFamily.mosques),
+  arches(VideoFamily.mosques),
+  doorway(VideoFamily.mosques),
+  lamps(VideoFamily.mosques),
+  desertMosque(VideoFamily.mosques),
   // Drawn, and moved by the reciter's voice.
   stars(VideoFamily.motion),
   sea(VideoFamily.motion),
@@ -31,17 +48,32 @@ enum VideoStyle {
   silk(VideoFamily.motion),
   goldDust(VideoFamily.motion),
   ripples(VideoFamily.motion),
+  clouds(VideoFamily.motion),
+  fireflies(VideoFamily.motion),
+  snow(VideoFamily.motion),
+  petals(VideoFamily.motion),
+  skyLanterns(VideoFamily.motion),
+  galaxy(VideoFamily.motion),
+  glass(VideoFamily.motion),
+  gradient(VideoFamily.motion),
   // The words are the picture.
   journey(VideoFamily.script),
   manuscript(VideoFamily.script),
   goldLeaf(VideoFamily.script),
   oneWord(VideoFamily.script),
   carved(VideoFamily.script),
-  nightInk(VideoFamily.script);
+  nightInk(VideoFamily.script),
+  minimal(VideoFamily.script),
+  neon(VideoFamily.script),
+  emerald(VideoFamily.script),
+  sand(VideoFamily.script);
 
   const VideoStyle(this.family);
 
   final VideoFamily family;
+
+  bool get isPhoto =>
+      family == VideoFamily.nature || family == VideoFamily.mosques;
 
   static List<VideoStyle> of(VideoFamily family) => [
     for (final style in values)
@@ -80,9 +112,9 @@ class VideoLook extends Equatable {
   final bool voice;
 
   /// The mood, the frame and the ink are a photograph's; a drawn style has its own.
-  bool get isNature => style.family == VideoFamily.nature;
+  bool get isPhoto => style.isPhoto;
 
-  VideoFrame get frameUsed => isNature ? frame : VideoFrame.full;
+  VideoFrame get frameUsed => isPhoto ? frame : VideoFrame.full;
 
   VideoLook copyWith({
     VideoStyle? style,

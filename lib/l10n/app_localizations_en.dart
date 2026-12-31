@@ -2002,6 +2002,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseVideoStyleNightInk => 'Night ink';
 
   @override
+  String get verseVideoStyleBlossom => 'Blossom';
+
+  @override
+  String get verseVideoStyleAutumn => 'Autumn';
+
+  @override
+  String get verseVideoStyleLavender => 'Lavender';
+
+  @override
+  String get verseVideoStyleSnowfield => 'Snowfield';
+
+  @override
+  String get verseVideoStyleOasis => 'Oasis';
+
+  @override
+  String get verseVideoStyleCloudSea => 'Sea of clouds';
+
+  @override
+  String get verseVideoStyleMoonSea => 'Moonlit sea';
+
+  @override
+  String get verseVideoStyleOlives => 'Olive grove';
+
+  @override
+  String get verseVideoStyleDuskDome => 'Dome at dusk';
+
+  @override
+  String get verseVideoStyleCourtyard => 'Courtyard';
+
+  @override
+  String get verseVideoStyleSunbeams => 'Sunbeams';
+
+  @override
+  String get verseVideoStyleWhiteMosque => 'White mosque';
+
+  @override
+  String get verseVideoStyleArches => 'Arches';
+
+  @override
+  String get verseVideoStyleDoorway => 'Dawn doorway';
+
+  @override
+  String get verseVideoStyleLamps => 'Lamps';
+
+  @override
+  String get verseVideoStyleDesertMosque => 'Desert mosque';
+
+  @override
+  String get verseVideoStyleClouds => 'Clouds';
+
+  @override
+  String get verseVideoStyleFireflies => 'Fireflies';
+
+  @override
+  String get verseVideoStyleSnow => 'Snow';
+
+  @override
+  String get verseVideoStylePetals => 'Petals';
+
+  @override
+  String get verseVideoStyleSkyLanterns => 'Sky lanterns';
+
+  @override
+  String get verseVideoStyleGalaxy => 'Galaxy';
+
+  @override
+  String get verseVideoStyleGlass => 'Stained glass';
+
+  @override
+  String get verseVideoStyleGradient => 'Flowing colours';
+
+  @override
+  String get verseVideoStyleMinimal => 'Quiet white';
+
+  @override
+  String get verseVideoStyleNeon => 'Neon';
+
+  @override
+  String get verseVideoStyleEmerald => 'Green cover';
+
+  @override
+  String get verseVideoStyleSand => 'Written in sand';
+
+  @override
+  String get verseVideoMosques => 'Mosques';
+
+  @override
+  String get verseVideoAll => 'All styles';
+
+  @override
   String get shareCardFailed =>
       'The image could not be made or shared. Try again.';
 

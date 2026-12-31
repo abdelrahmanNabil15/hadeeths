@@ -29,6 +29,7 @@ import 'package:mynewapp/features/verse_video/presentation/state/verse_video_cub
 import 'package:mynewapp/features/verse_video/presentation/video_labels.dart';
 import 'package:mynewapp/features/verse_video/presentation/widgets/film_stage.dart';
 import 'package:mynewapp/features/verse_video/presentation/widgets/look_sheet.dart';
+import 'package:mynewapp/features/verse_video/presentation/widgets/style_gallery.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 /// Makes a film of a verse, or a few, recited: a shelf of styles to swipe through, the one in the
@@ -303,6 +304,27 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     unawaited(_load());
   }
 
+  /// Every style at a glance, to go to one at once.
+  Future<void> _gallery() async {
+    _silence();
+    final look = _cubit.state.look;
+    final style = await showStyleGallery(
+      context,
+      selected: look.style,
+      load: _assets.loadSmall,
+      posterOf: (style) => _poster(look.copyWith(style: style)),
+    );
+    if (style == null || !mounted || style == _cubit.state.look.style) return;
+    widget.haptics.selection();
+    _turned++;
+    _look(_cubit.state.look.copyWith(style: style));
+  }
+
+  FilmPoster _poster(VideoLook look, {Object? also}) => FilmPoster(
+    id: (look, _cubit.state.timeline.pages.first, _labels, also),
+    build: () => _make(look, scale: 2, small: true),
+  );
+
   Future<void> _pick({required bool first}) async {
     final l10n = context.l10n;
     final state = _cubit.state;
@@ -421,16 +443,19 @@ class _VerseVideoPageState extends State<VerseVideoPage>
             ),
             controls: _controls(l10n, state),
             action: _action(l10n, state),
+            trailing: state.step == VideoStep.making
+                ? null
+                : GlassIconButton(
+                    icon: Icons.grid_view_rounded,
+                    label: l10n.verseVideoAll,
+                    onTap: _gallery,
+                  ),
           );
         },
       );
 
-  Widget _waiting(VideoLook look) => CardFrame(
-    painter: FilmPoster(
-      id: (look, _cubit.state.timeline.pages.first, _labels, _drawn),
-      build: () => _make(look, scale: 2, small: true),
-    ),
-  );
+  Widget _waiting(VideoLook look) =>
+      CardFrame(painter: _poster(look, also: _drawn));
 
   Widget _live(VerseVideoState state) => DecoratedBox(
     decoration: BoxDecoration(
@@ -529,10 +554,10 @@ class _VerseVideoPageState extends State<VerseVideoPage>
                 : l10n.verseVideoSilent,
             onTap: _sound,
           );
-    final details = look.isNature || fonts
+    final details = look.isPhoto || fonts
         ? GlassField(
             label: l10n.verseVideoLook,
-            value: look.isNature
+            value: look.isPhoto
                 ? look.frame == VideoFrame.full
                       ? l10n.verseVideoFrameFull
                       : l10n.verseVideoFrameBand
@@ -559,7 +584,7 @@ class _VerseVideoPageState extends State<VerseVideoPage>
               (family, l10n.videoFamily(family), ''),
           ],
         ),
-        if (look.isNature) ...[
+        if (look.isPhoto) ...[
           gap,
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,

@@ -55,7 +55,7 @@ class _LookSheetState extends State<_LookSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_look.isNature) ...[
+              if (_look.isPhoto) ...[
                 _Choice<VideoFrame>(
                   title: l10n.verseVideoFrame,
                   selected: _look.frame,

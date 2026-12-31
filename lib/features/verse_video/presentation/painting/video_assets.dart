@@ -22,6 +22,9 @@ class VideoAssets {
 
   static const _smallWidth = 300;
 
+  /// More than the gallery shows at once; the one longest unused goes first.
+  static const _smallKept = 18;
+
   final _small = <VideoStyle, ui.Image>{};
   (VideoStyle, ui.Image)? _full;
   ui.FragmentProgram? _program;
@@ -42,18 +45,25 @@ class VideoAssets {
 
   /// Reads the small picture of [style]. Answers whether there is something new to draw.
   Future<bool> loadSmall(VideoStyle style) async {
-    if (style.family != VideoFamily.nature || _small.containsKey(style)) {
+    if (!style.isPhoto) return false;
+    final kept = _small.remove(style);
+    if (kept != null) {
+      _small[style] = kept;
       return false;
     }
     final image = await _read(style, _smallWidth);
     if (image == null) return false;
-    _small.putIfAbsent(style, () => image);
+    _small.remove(style)?.dispose();
+    _small[style] = image;
+    if (_small.length > _smallKept) {
+      _small.remove(_small.keys.first)?.dispose();
+    }
     return true;
   }
 
   /// Reads all that [style] needs to move.
   Future<bool> loadFull(VideoStyle style) async {
-    if (style.family != VideoFamily.nature || _full?.$1 == style) return false;
+    if (!style.isPhoto || _full?.$1 == style) return false;
     await _loadProgram();
     _grain ??= await _makeGrain();
     final image = await _read(style, null);

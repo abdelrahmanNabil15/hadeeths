@@ -34,6 +34,8 @@ void main() {
     ('script', const VideoLook(style: VideoStyle.oneWord), 'ar', null),
     ('look', const VideoLook(style: VideoStyle.sunset), 'ar', 'الشكل'),
     ('making', const VideoLook(style: VideoStyle.silk), 'ar', 'اعمل الفيديو'),
+    ('all', const VideoLook(style: VideoStyle.lavender), 'ar', 'كل الأشكال'),
+    ('mosques', const VideoLook(style: VideoStyle.whiteMosque), 'ar', null),
     ('en', const VideoLook(style: VideoStyle.milkyWay), 'en', null),
   ]) {
     testWidgets(name, (tester) async {
@@ -94,6 +96,8 @@ void main() {
       if (tap != null) {
         final target = tap == 'الشكل'
             ? find.bySemanticsLabel(RegExp('^$tap: '))
+            : name == 'all'
+            ? find.byTooltip(tap)
             : find.text(tap);
         await tester.ensureVisible(target);
         await tester.pump();

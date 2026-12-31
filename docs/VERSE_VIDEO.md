@@ -6,13 +6,17 @@ The flag is `verseVideos` (`lib/app/feature_flags.dart`).
 
 ## Styles
 
-Thirty, on three shelves (`domain/video_look.dart`):
+Fifty-eight, on four shelves (`domain/video_look.dart`):
 
-- **Nature**: twelve photographs moved by one shader (`shaders/verse_nature.frag`): clouds drift, grass
-  sways, water ripples, stars twinkle. Each can be developed in five moods, full screen or as a wide band,
+- **Nature**: twenty photographs moved by one shader (`shaders/verse_nature.frag`): clouds drift, grass
+  sways, water ripples, stars twinkle, and some have petals, leaves or snow falling (`afloat.dart`). Each can be developed in five moods, full screen or as a wide band,
   with white or gold words.
-- **Motion**: twelve drawn scenes moved by the reciter's voice.
-- **Script**: six where the words are the picture.
+- **Mosques**: eight photographs of imagined mosques, treated in the same way.
+- **Motion**: twenty drawn scenes moved by the reciter's voice.
+- **Script**: ten where the words are the picture.
+
+The button at the top opens every style as small pictures of the user's own verse
+(`widgets/style_gallery.dart`), one shelf at a time.
 
 ## How a film is made
 
@@ -31,7 +35,8 @@ Words are the mushaf's own (`mushaf-madinah-lines.txt`) or Tanzil's, exactly as 
 
 - Only the card in the middle moves, at most 30 times a second, and not while the film is made. With
   "reduce motion" it stands still.
-- One photograph is in memory in full; its neighbours are 300 pixels wide. The photographs are 1.7 MB in all.
+- One photograph is in memory in full; the others are 300 pixels wide, and at most eighteen of them are
+  kept. The photographs are 4 MB in all.
 - One frame is drawn while the one before is written: never more than two in memory.
 - A phone that needs more than 130 ms for a frame makes 720×1280.
 - A film has at most about 90 words, unless one verse has more. Its files are temporary, and are removed
@@ -41,7 +46,7 @@ Words are the mushaf's own (`mushaf-madinah-lines.txt`) or Tanzil's, exactly as 
 
 Add it at the end of its shelf in `VideoStyle` (never rename one: the name is saved), its name in both arb
 files and `video_labels.dart`, and its scene in `presentation/painting/scenes/`, or for a photograph
-`assets/verse_video/<name>.webp` (1080×1920) and a `NatureShot`. Then look at it:
+`assets/verse_video/<name>.webp` (1080×1920) and a `NatureShot`, which also says where the words lie so that they do not cover the building. Then look at it:
 
     flutter test test_screens/verse_video_films_test.dart
     flutter test test_screens/verse_video_page_test.dart

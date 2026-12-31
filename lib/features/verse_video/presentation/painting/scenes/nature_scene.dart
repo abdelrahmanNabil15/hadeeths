@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/film_art.dart';
+import 'package:mynewapp/features/verse_video/presentation/painting/scenes/afloat.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/video_scene.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/word_layer.dart';
 
@@ -18,6 +19,8 @@ class NatureShot {
     this.stars = false,
     this.focus = 0.5,
     this.approach = true,
+    this.afloat = Afloat.nothing,
+    this.words = middle,
   });
 
   /// From the top, 0 to 1.
@@ -30,6 +33,14 @@ class NatureShot {
 
   /// Whether the camera goes in, or out.
   final bool approach;
+  final Afloat afloat;
+
+  /// Where the words lie, clear of what the photograph is of.
+  final Rect words;
+
+  static const middle = Rect.fromLTWH(24, 210, 312, 320);
+  static const above = Rect.fromLTWH(24, 48, 312, 184);
+  static const below = Rect.fromLTWH(24, 345, 312, 200);
   final (Color, Color) mood;
 
   static const all = <VideoStyle, NatureShot>{
@@ -51,6 +62,7 @@ class NatureShot {
       drift: 0.012,
       sway: 0.003,
       approach: false,
+      words: NatureShot.below,
       mood: (Color(0xFF46605F), Color(0xFF14201F)),
     ),
     VideoStyle.valley: NatureShot(
@@ -110,6 +122,123 @@ class NatureShot {
       approach: false,
       mood: (Color(0xFF8A6A7C), Color(0xFF2B2136)),
     ),
+    VideoStyle.blossom: NatureShot(
+      horizon: 0.58,
+      drift: 0,
+      sway: 0.0025,
+      water: true,
+      afloat: Afloat.petals,
+      mood: (Color(0xFF8A6A82), Color(0xFF2A2030)),
+    ),
+    VideoStyle.autumn: NatureShot(
+      horizon: 0.55,
+      drift: 0,
+      afloat: Afloat.leaves,
+      approach: true,
+      mood: (Color(0xFF8A4A1C), Color(0xFF2A150A)),
+    ),
+    VideoStyle.lavender: NatureShot(
+      horizon: 0.38,
+      drift: 0.02,
+      sway: 0.003,
+      words: NatureShot.above,
+      mood: (Color(0xFF8A4F6E), Color(0xFF2B1630)),
+    ),
+    VideoStyle.snowfield: NatureShot(
+      horizon: 0.55,
+      drift: 0,
+      afloat: Afloat.snow,
+      approach: false,
+      mood: (Color(0xFF5F7796), Color(0xFF24344A)),
+    ),
+    VideoStyle.oasis: NatureShot(
+      horizon: 0.53,
+      drift: 0.012,
+      sway: 0.003,
+      water: true,
+      words: NatureShot.below,
+      mood: (Color(0xFF8A4A4A), Color(0xFF1E1830)),
+    ),
+    VideoStyle.cloudSea: NatureShot(
+      horizon: 0.5,
+      drift: 0.012,
+      sway: 0.006,
+      words: NatureShot.above,
+      mood: (Color(0xFF8A7050), Color(0xFF2A2624)),
+    ),
+    VideoStyle.moonSea: NatureShot(
+      horizon: 0.5,
+      drift: 0,
+      sway: 0.004,
+      water: true,
+      words: NatureShot.below,
+      mood: (Color(0xFF1E2E4A), Color(0xFF060B16)),
+    ),
+    VideoStyle.olives: NatureShot(
+      horizon: 0.46,
+      drift: 0,
+      sway: 0.0025,
+      approach: false,
+      words: NatureShot.above,
+      mood: (Color(0xFF5F6A3C), Color(0xFF1C2410)),
+    ),
+    VideoStyle.duskDome: NatureShot(
+      horizon: 0.72,
+      drift: 0.015,
+      words: NatureShot.above,
+      mood: (Color(0xFF8A3A1E), Color(0xFF1E0E16)),
+    ),
+    VideoStyle.courtyard: NatureShot(
+      horizon: 0.62,
+      drift: 0,
+      approach: false,
+      afloat: Afloat.motes,
+      words: NatureShot.below,
+      mood: (Color(0xFF2A3558), Color(0xFF15120F)),
+    ),
+    VideoStyle.sunbeams: NatureShot(
+      horizon: 0.45,
+      drift: 0,
+      afloat: Afloat.motes,
+      words: NatureShot.below,
+      mood: (Color(0xFF6A5842), Color(0xFF1E1812)),
+    ),
+    VideoStyle.whiteMosque: NatureShot(
+      horizon: 0.53,
+      drift: 0,
+      sway: 0.0025,
+      water: true,
+      approach: false,
+      words: NatureShot.below,
+      mood: (Color(0xFF2A4A7A), Color(0xFF0B1426)),
+    ),
+    VideoStyle.arches: NatureShot(
+      horizon: 0.6,
+      drift: 0,
+      afloat: Afloat.motes,
+      mood: (Color(0xFF8A6A48), Color(0xFF33211A)),
+    ),
+    VideoStyle.doorway: NatureShot(
+      horizon: 0.52,
+      drift: 0,
+      afloat: Afloat.motes,
+      mood: (Color(0xFF7A5A34), Color(0xFF120D0A)),
+    ),
+    VideoStyle.lamps: NatureShot(
+      horizon: 0.6,
+      drift: 0,
+      approach: false,
+      afloat: Afloat.motes,
+      words: NatureShot.below,
+      mood: (Color(0xFF7A4E1E), Color(0xFF170E08)),
+    ),
+    VideoStyle.desertMosque: NatureShot(
+      horizon: 0.55,
+      drift: 0,
+      stars: true,
+      words: NatureShot.above,
+      mood: (Color(0xFF22345A), Color(0xFF0B1020)),
+    ),
   };
 }
 
@@ -159,9 +288,7 @@ class NatureScene extends VideoScene {
       VideoInk.gold => (const Color(0xFFF2C66B), const Color(0xFFFFF1CC)),
     };
     return WordStyle(
-      room: band
-          ? const Rect.fromLTWH(24, 290, 312, 124)
-          : const Rect.fromLTWH(24, 210, 312, 320),
+      room: band ? const Rect.fromLTWH(24, 290, 312, 124) : _shot.words,
       ink: ink,
       heard: heard,
       largest: band ? 32 : 50,
@@ -211,6 +338,7 @@ class NatureScene extends VideoScene {
         canvas.drawRect(box, Paint()..shader = shader);
       }
     }
+    paintAfloat(canvas, _shot.afloat, now.t, now.voice);
     // The foot is darkened for the words and the reference.
     canvas
       ..drawRect(

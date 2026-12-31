@@ -103,6 +103,9 @@ ui.Vertices mesh(
   );
 }
 
+/// One of [Specks]: its place from 0 to 1 each way, its size and its moment.
+typedef Speck = ({double x, double y, double size, double phase});
+
 /// Points with a place, a size and a moment of their own, always the same for one [seed].
 class Specks {
   Specks(int seed, int count) {
@@ -117,7 +120,7 @@ class Specks {
     }
   }
 
-  final _all = <({double x, double y, double size, double phase})>[];
+  final _all = <Speck>[];
 
-  Iterable<({double x, double y, double size, double phase})> get all => _all;
+  Iterable<Speck> get all => _all;
 }

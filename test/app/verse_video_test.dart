@@ -167,6 +167,36 @@ void main() {
     expect(studio.store.look, _look(tester));
   });
 
+  testWidgets('the gallery goes to any style at once', (tester) async {
+    final studio = await _open(tester);
+    await _tap(tester, find.byTooltip('All styles'));
+    final gallery = find.byType(CustomScrollView);
+    Finder inGallery(Finder finder) =>
+        find.descendant(of: gallery, matching: finder);
+    // It opens on the shelf of the style in use.
+    expect(inGallery(find.text('Stars')), findsOneWidget);
+    await tester.tap(inGallery(find.text('Script')));
+    await _settle(tester);
+    final tile = inGallery(find.text('Quiet white'));
+    await tester.scrollUntilVisible(
+      tile,
+      300,
+      scrollable: inGallery(find.byType(Scrollable)).first,
+    );
+    await _tap(tester, tile);
+    await _settle(tester);
+    expect(find.byType(CustomScrollView), findsNothing);
+    expect(_look(tester).style, VideoStyle.minimal);
+    expect(studio.store.look, _look(tester));
+  });
+
+  testWidgets('the gallery fits a small phone with large text', (tester) async {
+    await _open(tester, locale: 'ar', textScale: 2, size: const Size(320, 568));
+    await _tap(tester, find.byTooltip('كل الأشكال'));
+    expect(tester.takeException(), isNull);
+    expect(find.text('نجوم'), findsWidgets);
+  });
+
   testWidgets('a tap plays it with its recitation, from the start', (
     tester,
   ) async {

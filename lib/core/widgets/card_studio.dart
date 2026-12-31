@@ -29,6 +29,7 @@ class CardStudio extends StatelessWidget {
     required this.carousel,
     required this.controls,
     this.action,
+    this.trailing,
   });
 
   final String title;
@@ -40,6 +41,9 @@ class CardStudio extends StatelessWidget {
 
   /// Stays in reach at the foot of the screen, however long the controls are.
   final Widget? action;
+
+  /// Across from the close button.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +73,7 @@ class CardStudio extends StatelessWidget {
             bottom: false,
             child: Column(
               children: [
-                _TopBar(title: title),
+                _TopBar(title: title, trailing: trailing),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) => ListView(
@@ -257,10 +261,41 @@ class CardFrame extends StatelessWidget {
   );
 }
 
+/// A round button of glass, as at the top of a studio.
+class GlassIconButton extends StatelessWidget {
+  const GlassIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: AppSizes.minTouchTarget,
+    child: GlassPanel(
+      radius: AppSizes.minTouchTarget / 2,
+      padding: EdgeInsets.zero,
+      child: IconButton(
+        tooltip: label,
+        padding: EdgeInsets.zero,
+        color: SkyGlass.ink,
+        icon: AppIcon(icon, color: SkyGlass.ink),
+        onPressed: onTap,
+      ),
+    ),
+  );
+}
+
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title});
+  const _TopBar({required this.title, this.trailing});
 
   final String title;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -270,19 +305,10 @@ class _TopBar extends StatelessWidget {
     ),
     child: Row(
       children: [
-        SizedBox.square(
-          dimension: AppSizes.minTouchTarget,
-          child: GlassPanel(
-            radius: AppSizes.minTouchTarget / 2,
-            padding: EdgeInsets.zero,
-            child: IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              padding: EdgeInsets.zero,
-              color: SkyGlass.ink,
-              icon: const AppIcon(Icons.close, color: SkyGlass.ink),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
+        GlassIconButton(
+          icon: Icons.close,
+          label: MaterialLocalizations.of(context).closeButtonTooltip,
+          onTap: () => Navigator.of(context).maybePop(),
         ),
         Expanded(
           child: Semantics(
@@ -299,7 +325,7 @@ class _TopBar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSizes.minTouchTarget),
+        trailing ?? const SizedBox(width: AppSizes.minTouchTarget),
       ],
     ),
   );

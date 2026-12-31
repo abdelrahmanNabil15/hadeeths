@@ -3530,6 +3530,186 @@ abstract class AppLocalizations {
   /// **'حبر الليل'**
   String get verseVideoStyleNightInk;
 
+  /// No description provided for @verseVideoStyleBlossom.
+  ///
+  /// In ar, this message translates to:
+  /// **'زهر الربيع'**
+  String get verseVideoStyleBlossom;
+
+  /// No description provided for @verseVideoStyleAutumn.
+  ///
+  /// In ar, this message translates to:
+  /// **'خريف'**
+  String get verseVideoStyleAutumn;
+
+  /// No description provided for @verseVideoStyleLavender.
+  ///
+  /// In ar, this message translates to:
+  /// **'لافندر'**
+  String get verseVideoStyleLavender;
+
+  /// No description provided for @verseVideoStyleSnowfield.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرض بيضاء'**
+  String get verseVideoStyleSnowfield;
+
+  /// No description provided for @verseVideoStyleOasis.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحة'**
+  String get verseVideoStyleOasis;
+
+  /// No description provided for @verseVideoStyleCloudSea.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحر السحاب'**
+  String get verseVideoStyleCloudSea;
+
+  /// No description provided for @verseVideoStyleMoonSea.
+  ///
+  /// In ar, this message translates to:
+  /// **'قمر على البحر'**
+  String get verseVideoStyleMoonSea;
+
+  /// No description provided for @verseVideoStyleOlives.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيتون'**
+  String get verseVideoStyleOlives;
+
+  /// No description provided for @verseVideoStyleDuskDome.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبة وغروب'**
+  String get verseVideoStyleDuskDome;
+
+  /// No description provided for @verseVideoStyleCourtyard.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحن المسجد'**
+  String get verseVideoStyleCourtyard;
+
+  /// No description provided for @verseVideoStyleSunbeams.
+  ///
+  /// In ar, this message translates to:
+  /// **'نور من النافذة'**
+  String get verseVideoStyleSunbeams;
+
+  /// No description provided for @verseVideoStyleWhiteMosque.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجد أبيض'**
+  String get verseVideoStyleWhiteMosque;
+
+  /// No description provided for @verseVideoStyleArches.
+  ///
+  /// In ar, this message translates to:
+  /// **'أروقة'**
+  String get verseVideoStyleArches;
+
+  /// No description provided for @verseVideoStyleDoorway.
+  ///
+  /// In ar, this message translates to:
+  /// **'باب على الفجر'**
+  String get verseVideoStyleDoorway;
+
+  /// No description provided for @verseVideoStyleLamps.
+  ///
+  /// In ar, this message translates to:
+  /// **'قناديل'**
+  String get verseVideoStyleLamps;
+
+  /// No description provided for @verseVideoStyleDesertMosque.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجد الصحراء'**
+  String get verseVideoStyleDesertMosque;
+
+  /// No description provided for @verseVideoStyleClouds.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحاب'**
+  String get verseVideoStyleClouds;
+
+  /// No description provided for @verseVideoStyleFireflies.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراعات مضيئة'**
+  String get verseVideoStyleFireflies;
+
+  /// No description provided for @verseVideoStyleSnow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلج'**
+  String get verseVideoStyleSnow;
+
+  /// No description provided for @verseVideoStylePetals.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتلات'**
+  String get verseVideoStylePetals;
+
+  /// No description provided for @verseVideoStyleSkyLanterns.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوانيس طائرة'**
+  String get verseVideoStyleSkyLanterns;
+
+  /// No description provided for @verseVideoStyleGalaxy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجرّة'**
+  String get verseVideoStyleGalaxy;
+
+  /// No description provided for @verseVideoStyleGlass.
+  ///
+  /// In ar, this message translates to:
+  /// **'زجاج ملوّن'**
+  String get verseVideoStyleGlass;
+
+  /// No description provided for @verseVideoStyleGradient.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان سائلة'**
+  String get verseVideoStyleGradient;
+
+  /// No description provided for @verseVideoStyleMinimal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض هادي'**
+  String get verseVideoStyleMinimal;
+
+  /// No description provided for @verseVideoStyleNeon.
+  ///
+  /// In ar, this message translates to:
+  /// **'نيون'**
+  String get verseVideoStyleNeon;
+
+  /// No description provided for @verseVideoStyleEmerald.
+  ///
+  /// In ar, this message translates to:
+  /// **'غلاف أخضر'**
+  String get verseVideoStyleEmerald;
+
+  /// No description provided for @verseVideoStyleSand.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتابة على الرمل'**
+  String get verseVideoStyleSand;
+
+  /// No description provided for @verseVideoMosques.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساجد'**
+  String get verseVideoMosques;
+
+  /// No description provided for @verseVideoAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأشكال'**
+  String get verseVideoAll;
+
   /// No description provided for @shareCardFailed.
   ///
   /// In ar, this message translates to:

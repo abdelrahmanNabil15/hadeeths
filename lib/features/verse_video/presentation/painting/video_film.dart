@@ -8,8 +8,11 @@ import 'package:mynewapp/features/verse_video/domain/verse_timeline.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_voice.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/film_art.dart';
+import 'package:mynewapp/features/verse_video/presentation/painting/scenes/air_scenes.dart';
+import 'package:mynewapp/features/verse_video/presentation/painting/scenes/light_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/nature_scene.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/ornament_scenes.dart';
+import 'package:mynewapp/features/verse_video/presentation/painting/scenes/page_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/script_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/sky_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/video_scene.dart';
@@ -37,12 +40,24 @@ VideoScene _sceneOf(
   VideoStyle.silk => SilkScene(),
   VideoStyle.goldDust => GoldDustScene(),
   VideoStyle.ripples => RipplesScene(),
+  VideoStyle.clouds => CloudsScene(),
+  VideoStyle.fireflies => FirefliesScene(),
+  VideoStyle.snow => SnowScene(),
+  VideoStyle.petals => PetalsScene(),
+  VideoStyle.skyLanterns => SkyLanternsScene(),
+  VideoStyle.galaxy => GalaxyScene(),
+  VideoStyle.glass => GlassScene(),
+  VideoStyle.gradient => GradientScene(),
   VideoStyle.journey => JourneyScene(),
   VideoStyle.manuscript => ManuscriptScene(),
   VideoStyle.goldLeaf => GoldLeafScene(),
   VideoStyle.oneWord => OneWordScene(),
   VideoStyle.carved => CarvedScene(),
   VideoStyle.nightInk => NightInkScene(),
+  VideoStyle.minimal => MinimalScene(),
+  VideoStyle.neon => NeonScene(),
+  VideoStyle.emerald => EmeraldScene(),
+  VideoStyle.sand => SandScene(),
   _ => NatureScene(
     look,
     photo: assets.photo(look.style, small: small),

@@ -1,8 +1,8 @@
 Photographs of the verse videos (assets/verse_video/)
 
 Not stock photographs and not of real places: each was generated on 2026-12-31 for this app with an AI
-image tool (Higgsfield, model nano_banana_3), from a written description of a landscape without people,
-under the app owner's account. They were then scaled to 1080x1920 and saved as WebP.
+image tool (Higgsfield, model nano_banana_3), from a written description of a landscape or an imagined
+mosque without people, under the app owner's account. A likeness to a real building is not intended. They were then scaled to 1080x1920 and saved as WebP.
 
 field.webp
 milkyWay.webp
@@ -16,3 +16,19 @@ peaks.webp
 meadow.webp
 waterfall.webp
 palms.webp
+blossom.webp
+autumn.webp
+lavender.webp
+snowfield.webp
+oasis.webp
+cloudSea.webp
+moonSea.webp
+olives.webp
+duskDome.webp
+courtyard.webp
+sunbeams.webp
+whiteMosque.webp
+arches.webp
+doorway.webp
+lamps.webp
+desertMosque.webp

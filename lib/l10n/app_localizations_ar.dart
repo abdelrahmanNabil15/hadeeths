@@ -2006,6 +2006,96 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseVideoStyleNightInk => 'حبر الليل';
 
   @override
+  String get verseVideoStyleBlossom => 'زهر الربيع';
+
+  @override
+  String get verseVideoStyleAutumn => 'خريف';
+
+  @override
+  String get verseVideoStyleLavender => 'لافندر';
+
+  @override
+  String get verseVideoStyleSnowfield => 'أرض بيضاء';
+
+  @override
+  String get verseVideoStyleOasis => 'واحة';
+
+  @override
+  String get verseVideoStyleCloudSea => 'بحر السحاب';
+
+  @override
+  String get verseVideoStyleMoonSea => 'قمر على البحر';
+
+  @override
+  String get verseVideoStyleOlives => 'زيتون';
+
+  @override
+  String get verseVideoStyleDuskDome => 'قبة وغروب';
+
+  @override
+  String get verseVideoStyleCourtyard => 'صحن المسجد';
+
+  @override
+  String get verseVideoStyleSunbeams => 'نور من النافذة';
+
+  @override
+  String get verseVideoStyleWhiteMosque => 'مسجد أبيض';
+
+  @override
+  String get verseVideoStyleArches => 'أروقة';
+
+  @override
+  String get verseVideoStyleDoorway => 'باب على الفجر';
+
+  @override
+  String get verseVideoStyleLamps => 'قناديل';
+
+  @override
+  String get verseVideoStyleDesertMosque => 'مسجد الصحراء';
+
+  @override
+  String get verseVideoStyleClouds => 'سحاب';
+
+  @override
+  String get verseVideoStyleFireflies => 'يراعات مضيئة';
+
+  @override
+  String get verseVideoStyleSnow => 'ثلج';
+
+  @override
+  String get verseVideoStylePetals => 'بتلات';
+
+  @override
+  String get verseVideoStyleSkyLanterns => 'فوانيس طائرة';
+
+  @override
+  String get verseVideoStyleGalaxy => 'مجرّة';
+
+  @override
+  String get verseVideoStyleGlass => 'زجاج ملوّن';
+
+  @override
+  String get verseVideoStyleGradient => 'ألوان سائلة';
+
+  @override
+  String get verseVideoStyleMinimal => 'أبيض هادي';
+
+  @override
+  String get verseVideoStyleNeon => 'نيون';
+
+  @override
+  String get verseVideoStyleEmerald => 'غلاف أخضر';
+
+  @override
+  String get verseVideoStyleSand => 'كتابة على الرمل';
+
+  @override
+  String get verseVideoMosques => 'مساجد';
+
+  @override
+  String get verseVideoAll => 'كل الأشكال';
+
+  @override
   String get shareCardFailed =>
       'تعذّر إنشاء الصورة أو مشاركتها. حاول مرة أخرى.';
 
