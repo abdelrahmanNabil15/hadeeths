@@ -1,4 +1,6 @@
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
+import 'package:mynewapp/features/verse_video/presentation/painting/scenes/occasion_scene.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 extension VideoLabels on AppLocalizations {
@@ -61,6 +63,10 @@ extension VideoLabels on AppLocalizations {
     VideoStyle.neon => verseVideoStyleNeon,
     VideoStyle.emerald => verseVideoStyleEmerald,
     VideoStyle.sand => verseVideoStyleSand,
+    VideoStyle.ramadan => verseVideoStyleRamadan,
+    VideoStyle.friday => verseVideoStyleFriday,
+    VideoStyle.lastTen => verseVideoStyleLastTen,
+    VideoStyle.eidFitr => verseVideoStyleEidFitr,
   };
 
   String videoFamily(VideoFamily family) => switch (family) {
@@ -68,7 +74,50 @@ extension VideoLabels on AppLocalizations {
     VideoFamily.mosques => verseVideoMosques,
     VideoFamily.motion => verseVideoMotion,
     VideoFamily.script => verseVideoScript,
+    VideoFamily.occasions => verseVideoOccasions,
   };
+
+  /// What is written over an occasion on [day]; null for the other styles.
+  OccasionTitle? occasionTitle(
+    VideoStyle style,
+    OccasionDay day,
+    String Function(int number) digits,
+  ) {
+    OccasionTitle title(
+      String text, {
+      String over = '',
+      String under = '',
+      (String, String)? count,
+      bool blessing = false,
+    }) => (
+      over: over,
+      lines: [if (text.isNotEmpty) ...text.split('\n')],
+      count: count,
+      under: under,
+      blessing: blessing,
+    );
+    final left = day.countdown;
+    return switch (style) {
+      VideoStyle.ramadan when left != null => title(
+        '',
+        over: verseVideoRamadanIn,
+        count: (digits(left + 1), digits(left)),
+        under: verseVideoRamadanDays(left),
+      ),
+      VideoStyle.ramadan => title(verseVideoRamadanTitle),
+      VideoStyle.friday => title(
+        verseVideoFridayTitle,
+        over: verseVideoFridayOver,
+        blessing: true,
+      ),
+      VideoStyle.lastTen => title(
+        verseVideoLastTenTitle,
+        under: verseVideoLastTenUnder,
+      ),
+      VideoStyle.eidFitr => title(verseVideoEidFitrTitle),
+      _ => null,
+    };
+  }
 
   String videoMood(VideoMood mood) => switch (mood) {
     VideoMood.cinema => verseVideoMoodCinema,

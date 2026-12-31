@@ -13,6 +13,7 @@ import 'package:mynewapp/l10n/l10n.dart';
 Future<VideoStyle?> showStyleGallery(
   BuildContext context, {
   required VideoStyle selected,
+  List<VideoFamily> families = VideoFamily.values,
   required Future<bool> Function(VideoStyle style) load,
   required FilmPoster Function(VideoStyle style) posterOf,
 }) => showModalBottomSheet<VideoStyle>(
@@ -30,6 +31,7 @@ Future<VideoStyle?> showStyleGallery(
     builder: (_, scroll) => _Gallery(
       scroll: scroll,
       selected: selected,
+      families: families,
       load: load,
       posterOf: posterOf,
     ),
@@ -40,12 +42,14 @@ class _Gallery extends StatefulWidget {
   const _Gallery({
     required this.scroll,
     required this.selected,
+    required this.families,
     required this.load,
     required this.posterOf,
   });
 
   final ScrollController scroll;
   final VideoStyle selected;
+  final List<VideoFamily> families;
   final Future<bool> Function(VideoStyle style) load;
   final FilmPoster Function(VideoStyle style) posterOf;
 
@@ -76,7 +80,7 @@ class _GalleryState extends State<_Gallery> {
                   selected: _family,
                   onSelected: (family) => setState(() => _family = family),
                   options: [
-                    for (final family in VideoFamily.values)
+                    for (final family in widget.families)
                       (family, l10n.videoFamily(family), ''),
                   ],
                 ),

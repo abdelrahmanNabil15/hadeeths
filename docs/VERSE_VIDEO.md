@@ -6,7 +6,7 @@ The flag is `verseVideos` (`lib/app/feature_flags.dart`).
 
 ## Styles
 
-Fifty-eight, on four shelves (`domain/video_look.dart`):
+Sixty-two, on five shelves (`domain/video_look.dart`):
 
 - **Nature**: twenty photographs moved by one shader (`shaders/verse_nature.frag`): clouds drift, grass
   sways, water ripples, stars twinkle, and some have petals, leaves or snow falling (`afloat.dart`). Each can be developed in five moods, full screen or as a wide band,
@@ -14,6 +14,20 @@ Fifty-eight, on four shelves (`domain/video_look.dart`):
 - **Mosques**: eight photographs of imagined mosques, treated in the same way.
 - **Motion**: twenty drawn scenes moved by the reciter's voice.
 - **Script**: ten where the words are the picture.
+- **Occasions**: four days with their name written large over a photograph of another style and a verse of
+  their own small below (`domain/occasions.dart`, `scenes/occasion_scene.dart`): the days left to Ramadan,
+  Friday, the last ten nights, and Eid al-Fitr.
+
+### Occasions
+
+- A title is the name of the day, or a reminder of what its verse says. No greeting whose wording scholars
+  differ over, and nothing the user writes: it would stand over a verse with the app's name under it.
+- The verses are the occasion's; the user's own come back with any other style. An occasion is not saved as
+  the last style, and "Surprise me" never picks one.
+- The count comes from the user's own Hijri choices (`occasionDayFor`) and says "about": the moon may move
+  it a day. Over 99 days away, and in Ramadan itself, the film says Ramadan and counts nothing.
+- The shelf opens on the nearest: Eid, the last ten, Friday, then Ramadan.
+- Only for Hafs: the passages are numbered as Hafs is.
 
 The button at the top opens every style as small pictures of the user's own verse
 (`widgets/style_gallery.dart`), one shelf at a time.

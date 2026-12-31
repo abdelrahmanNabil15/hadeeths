@@ -1829,6 +1829,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseVideoScript => 'Script';
 
   @override
+  String get verseVideoOccasions => 'Occasions';
+
+  @override
+  String get verseVideoVerse => 'Verse';
+
+  @override
+  String get verseVideoStyleRamadan => 'Ramadan';
+
+  @override
+  String get verseVideoStyleFriday => 'Friday';
+
+  @override
+  String get verseVideoStyleLastTen => 'Last ten nights';
+
+  @override
+  String get verseVideoStyleEidFitr => 'Eid al-Fitr';
+
+  @override
+  String get verseVideoRamadanIn => 'About';
+
+  @override
+  String verseVideoRamadanDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'days to Ramadan',
+      one: 'day to Ramadan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get verseVideoRamadanTitle => 'Ramadan';
+
+  @override
+  String get verseVideoFridayOver => 'Friday';
+
+  @override
+  String get verseVideoFridayTitle => 'Send blessings\nupon the Prophet';
+
+  @override
+  String get verseVideoLastTenTitle => 'The last\nten nights';
+
+  @override
+  String get verseVideoLastTenUnder => 'of Ramadan';
+
+  @override
+  String get verseVideoEidFitrTitle => 'Eid\nal-Fitr';
+
+  @override
   String get verseVideoMoodCinema => 'Cinema';
 
   @override

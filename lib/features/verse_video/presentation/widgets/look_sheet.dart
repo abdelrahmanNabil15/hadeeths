@@ -55,7 +55,7 @@ class _LookSheetState extends State<_LookSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_look.isPhoto) ...[
+              if (_look.hasFrames)
                 _Choice<VideoFrame>(
                   title: l10n.verseVideoFrame,
                   selected: _look.frame,
@@ -65,6 +65,7 @@ class _LookSheetState extends State<_LookSheet> {
                     (VideoFrame.band, l10n.verseVideoFrameBand),
                   ],
                 ),
+              if (_look.isPhoto)
                 _Choice<VideoInk>(
                   title: l10n.verseVideoInk,
                   selected: _look.ink,
@@ -74,7 +75,6 @@ class _LookSheetState extends State<_LookSheet> {
                     (VideoInk.gold, l10n.verseVideoInkGold),
                   ],
                 ),
-              ],
               if (widget.fonts)
                 _Choice<VideoFont>(
                   title: l10n.verseVideoFont,

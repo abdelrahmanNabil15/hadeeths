@@ -1833,6 +1833,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseVideoScript => 'خط';
 
   @override
+  String get verseVideoOccasions => 'مناسبات';
+
+  @override
+  String get verseVideoVerse => 'الآية';
+
+  @override
+  String get verseVideoStyleRamadan => 'رمضان';
+
+  @override
+  String get verseVideoStyleFriday => 'الجمعة';
+
+  @override
+  String get verseVideoStyleLastTen => 'العشر الأواخر';
+
+  @override
+  String get verseVideoStyleEidFitr => 'عيد الفطر';
+
+  @override
+  String get verseVideoRamadanIn => 'باقي على رمضان';
+
+  @override
+  String verseVideoRamadanDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يوم تقريبًا',
+      many: 'يومًا تقريبًا',
+      few: 'أيام تقريبًا',
+      two: 'يوم تقريبًا',
+      one: 'يوم تقريبًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get verseVideoRamadanTitle => 'شهر\nرمضان';
+
+  @override
+  String get verseVideoFridayOver => 'يوم الجمعة';
+
+  @override
+  String get verseVideoFridayTitle => 'صلّوا\nعلى النبي';
+
+  @override
+  String get verseVideoLastTenTitle => 'العشر\nالأواخر';
+
+  @override
+  String get verseVideoLastTenUnder => 'من رمضان';
+
+  @override
+  String get verseVideoEidFitrTitle => 'عيد\nالفطر';
+
+  @override
   String get verseVideoMoodCinema => 'سينما';
 
   @override

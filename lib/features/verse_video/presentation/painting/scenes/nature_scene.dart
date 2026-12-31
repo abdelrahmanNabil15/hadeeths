@@ -268,11 +268,11 @@ class NatureScene extends VideoScene {
   final ui.FragmentShader? shader;
   final ui.Image? grain;
 
-  NatureShot get _shot => NatureShot.all[look.style]!;
+  NatureShot get _shot => NatureShot.all[look.style.picture]!;
 
   static const _band = Rect.fromLTWH(0, 218, 360, 204);
 
-  Rect get box => look.frame == VideoFrame.band ? _band : filmRect;
+  Rect get box => look.frameUsed == VideoFrame.band ? _band : filmRect;
 
   @override
   (Color, Color) get mood => _shot.mood;
@@ -282,7 +282,7 @@ class NatureScene extends VideoScene {
 
   @override
   WordStyle get words {
-    final band = look.frame == VideoFrame.band;
+    final band = look.frameUsed == VideoFrame.band;
     final (ink, heard) = switch (look.ink) {
       VideoInk.white => (const Color(0xFFF8F4EC), const Color(0xFFFFD98F)),
       VideoInk.gold => (const Color(0xFFF2C66B), const Color(0xFFFFF1CC)),

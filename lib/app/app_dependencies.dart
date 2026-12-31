@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/app/qada_reminders.dart';
+import 'package:mynewapp/app/ramadan_wiring.dart';
 import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/app/user_data_eraser.dart';
 import 'package:mynewapp/core/cache/cached_fetcher.dart';
@@ -379,6 +380,7 @@ class AppDependencies {
             )
           : null,
       player: quranAudioPlayerFactoryIfEnabled,
+      occasionDay: occasionDayFor(prayer),
     );
   }
 

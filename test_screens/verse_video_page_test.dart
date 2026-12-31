@@ -17,6 +17,7 @@ import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 import 'package:mynewapp/features/verse_video/presentation/pages/verse_video_page.dart';
 import 'package:mynewapp/l10n/app_localizations.dart';
@@ -35,6 +36,7 @@ void main() {
     ('look', const VideoLook(style: VideoStyle.sunset), 'ar', 'الشكل'),
     ('making', const VideoLook(style: VideoStyle.silk), 'ar', 'اعمل الفيديو'),
     ('all', const VideoLook(style: VideoStyle.lavender), 'ar', 'كل الأشكال'),
+    ('occasions', const VideoLook(style: VideoStyle.valley), 'ar', 'مناسبات'),
     ('mosques', const VideoLook(style: VideoStyle.whiteMosque), 'ar', null),
     ('en', const VideoLook(style: VideoStyle.milkyWay), 'en', null),
   ]) {
@@ -78,6 +80,7 @@ void main() {
                   folder,
                   store: InMemoryVideoLookStore(look),
                   voices: FakeVerseVoiceSource(),
+                  day: const OccasionDay(daysToRamadan: 38),
                 ),
               ),
             ),

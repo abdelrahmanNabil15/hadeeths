@@ -17,7 +17,7 @@ class VideoAssets {
   final AssetBundle? _bundle;
 
   static String path(VideoStyle style) =>
-      'assets/verse_video/${style.name}.webp';
+      'assets/verse_video/${style.picture.name}.webp';
   static const shaderPath = 'shaders/verse_nature.frag';
 
   static const _smallWidth = 300;
@@ -31,7 +31,8 @@ class VideoAssets {
   ui.Image? _grain;
 
   /// The full one where it is wanted and read, or else the small one. The caller's own: dispose it.
-  ui.Image? photo(VideoStyle style, {required bool small}) {
+  ui.Image? photo(VideoStyle of, {required bool small}) {
+    final style = of.picture;
     final full = _full;
     final image = !small && full != null && full.$1 == style
         ? full.$2
@@ -43,8 +44,9 @@ class VideoAssets {
 
   ui.Image? get grain => _grain;
 
-  /// Reads the small picture of [style]. Answers whether there is something new to draw.
-  Future<bool> loadSmall(VideoStyle style) async {
+  /// Reads the small picture of [of]. Answers whether there is something new to draw.
+  Future<bool> loadSmall(VideoStyle of) async {
+    final style = of.picture;
     if (!style.isPhoto) return false;
     final kept = _small.remove(style);
     if (kept != null) {
@@ -61,8 +63,9 @@ class VideoAssets {
     return true;
   }
 
-  /// Reads all that [style] needs to move.
-  Future<bool> loadFull(VideoStyle style) async {
+  /// Reads all that [of] needs to move.
+  Future<bool> loadFull(VideoStyle of) async {
+    final style = of.picture;
     if (!style.isPhoto || _full?.$1 == style) return false;
     await _loadProgram();
     _grain ??= await _makeGrain();

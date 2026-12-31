@@ -19,6 +19,7 @@ import 'package:mynewapp/features/quran/presentation/widgets/verse_flow.dart';
 import 'package:mynewapp/features/quran/presentation/widgets/verse_picker.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_video_services.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/film_art.dart';
@@ -85,6 +86,15 @@ class _VerseVideoPageState extends State<VerseVideoPage>
   /// Counts the times the shelf was turned by something other than a finger.
   int _turned = 0;
 
+  OccasionDay _day = const OccasionDay();
+
+  /// The occasions' verses are numbered as Hafs is.
+  late final _families = [
+    for (final family in VideoFamily.values)
+      if (family != VideoFamily.occasions || widget.riwaya == QuranRiwaya.hafs)
+        family,
+  ];
+
   VideoFilm? _film;
   Object? _filmOf;
 
@@ -95,12 +105,16 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    unawaited(_readDay());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // The graphics memory may be lost while the app is away.
-    if (state == AppLifecycleState.resumed) setState(() => _drawn++);
+    if (state == AppLifecycleState.resumed) {
+      setState(() => _drawn++);
+      unawaited(_readDay());
+    }
     if (state == AppLifecycleState.paused) _silence();
   }
 
@@ -133,15 +147,15 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     if (mounted) setState(() => _drawn++);
   }
 
-  List<String>? _mushafWords(int verse) {
+  List<String>? _mushafWords(VerseRef verse) {
     final lines = widget.lines;
-    final start = lines?.pageOf(VerseRef(_sura, verse));
+    final start = lines?.pageOf(verse);
     if (lines == null || start == null) return null;
     final words = <String>[];
     for (var page = start; page <= lines.pages; page++) {
       for (final line in lines.page(page).whereType<VerseLine>()) {
         for (final piece in line.pieces) {
-          if (piece.sura != _sura || piece.verse != verse) continue;
+          if (piece.sura != verse.sura || piece.verse != verse.verse) continue;
           words.addAll(piece.words);
           if (piece.endsHere) return words;
         }
@@ -150,51 +164,71 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     return null;
   }
 
-  List<String> _wordsOf(int verse, VideoFont font) {
+  List<String> _wordsOf(VerseRef verse, VideoFont font) {
     if (font == VideoFont.mushaf) {
       final words = _mushafWords(verse);
       if (words != null) return words;
     }
-    final text = widget.text.verse(_sura, verse).text;
-    final opening = verse == 1 && widget.riwaya == QuranRiwaya.hafs
-        ? leadingBasmala(widget.text, _sura)
+    final text = widget.text.verse(verse.sura, verse.verse).text;
+    final opening = verse.verse == 1 && widget.riwaya == QuranRiwaya.hafs
+        ? leadingBasmala(widget.text, verse.sura)
         : null;
     return (opening == null ? text : text.substring(opening.length + 1)).split(
       ' ',
     );
   }
 
-  FilmLabels get _labels {
+  String _reference(Passage passage) {
     final l10n = context.l10n;
     final digits = context.digits;
-    final sura = suraName(context, _sura);
-    final state = _cubit.state;
-    return (
-      reference: state.first == state.last
-          ? l10n.verseReference(digits.format(state.first), sura)
-          : l10n.verseReferenceRange(
-              digits.format(state.first),
-              sura,
-              digits.format(state.last),
-            ),
-      app: l10n.appName,
-      direction: Directionality.of(context),
-    );
+    final sura = suraName(context, passage.sura);
+    return passage.first == passage.last
+        ? l10n.verseReference(digits.format(passage.first), sura)
+        : l10n.verseReferenceRange(
+            digits.format(passage.first),
+            sura,
+            digits.format(passage.last),
+          );
+  }
+
+  FilmLabels _labelsOf(Passage passage) => (
+    reference: _reference(passage),
+    app: context.l10n.appName,
+    direction: Directionality.of(context),
+  );
+
+  FilmLabels get _labels => _labelsOf(_cubit.state.passage);
+
+  Future<void> _readDay() async {
+    final day = await widget.services.occasionDay?.call();
+    if (day == null || !mounted || day == _day) return;
+    setState(() {
+      _day = day;
+      _drawn++;
+    });
   }
 
   VideoFilm _make(VideoLook look, {required double scale, bool small = false}) {
     final state = _cubit.state;
+    final passage = _cubit.passageOf(look.style);
     return VideoFilm(
       look: look,
-      timeline: state.timeline,
-      labels: _labels,
+      timeline: _cubit.timelineOf(look),
+      labels: _labelsOf(passage),
+      title: context.l10n.occasionTitle(
+        look.style,
+        _day,
+        context.digits.format,
+      ),
       script: WordScript(
         look.font,
         widget.riwaya,
         mushafWords: look.font == VideoFont.mushaf && widget.lines != null,
       ),
       assets: _assets,
-      loudness: state.recited ? state.voice?.loudness : null,
+      loudness: state.recited && passage == state.passage
+          ? state.voice?.loudness
+          : null,
       scale: scale,
       small: small,
     );
@@ -293,7 +327,13 @@ class _VerseVideoPageState extends State<VerseVideoPage>
   void _family(VideoFamily family) {
     if (family == _cubit.state.look.style.family) return;
     _turned++;
-    _look(_cubit.state.look.copyWith(style: VideoStyle.of(family).first));
+    _look(
+      _cubit.state.look.copyWith(
+        style: family == VideoFamily.occasions
+            ? _day.nearest
+            : VideoStyle.of(family).first,
+      ),
+    );
   }
 
   void _surprise() {
@@ -311,6 +351,7 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     final style = await showStyleGallery(
       context,
       selected: look.style,
+      families: _families,
       load: _assets.loadSmall,
       posterOf: (style) => _poster(look.copyWith(style: style)),
     );
@@ -321,7 +362,13 @@ class _VerseVideoPageState extends State<VerseVideoPage>
   }
 
   FilmPoster _poster(VideoLook look, {Object? also}) => FilmPoster(
-    id: (look, _cubit.state.timeline.pages.first, _labels, also),
+    id: (
+      look,
+      _cubit.timelineOf(look).pages.first,
+      _labelsOf(_cubit.passageOf(look.style)),
+      _day,
+      also,
+    ),
     build: () => _make(look, scale: 2, small: true),
   );
 
@@ -343,6 +390,26 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     first
         ? _cubit.setVerses(verse, state.last < verse ? verse : state.last)
         : _cubit.setVerses(state.first, verse);
+  }
+
+  /// Another of the verses that go with the occasion.
+  Future<void> _pickPassage() async {
+    final passage = await showOptionsSheet<Passage>(
+      context,
+      title: context.l10n.videoStyle(_cubit.state.look.style),
+      options: [
+        for (final passage in occasionPassages[_cubit.state.look.style]!)
+          SheetOption(
+            value: passage,
+            label: _reference(passage),
+            icon: Icons.menu_book_outlined,
+          ),
+      ],
+    );
+    if (passage == null || !mounted || passage == _cubit.state.passage) return;
+    widget.haptics.selection();
+    _silence();
+    _cubit.setOccasionPassage(passage);
   }
 
   String? _reciterName() {
@@ -557,7 +624,11 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     final details = look.isPhoto || fonts
         ? GlassField(
             label: l10n.verseVideoLook,
-            value: look.isPhoto
+            value: look.style.isOccasion
+                ? look.ink == VideoInk.white
+                      ? l10n.verseVideoInkWhite
+                      : l10n.verseVideoInkGold
+                : look.isPhoto
                 ? look.frame == VideoFrame.full
                       ? l10n.verseVideoFrameFull
                       : l10n.verseVideoFrameBand
@@ -580,7 +651,7 @@ class _VerseVideoPageState extends State<VerseVideoPage>
           haptics: widget.haptics,
           onSelected: _family,
           options: [
-            for (final family in VideoFamily.values)
+            for (final family in _families)
               (family, l10n.videoFamily(family), ''),
           ],
         ),
@@ -604,19 +675,30 @@ class _VerseVideoPageState extends State<VerseVideoPage>
             ),
           ),
         ],
-        gap,
-        pair(
-          GlassField(
-            label: l10n.verseFrom,
-            value: '$sura ${digits.format(state.first)}',
-            onTap: () => _pick(first: true),
+        if (look.style.isOccasion) ...[
+          if (occasionPassages[look.style]!.length > 1) ...[
+            gap,
+            GlassField(
+              label: l10n.verseVideoVerse,
+              value: _reference(state.passage),
+              onTap: _pickPassage,
+            ),
+          ],
+        ] else ...[
+          gap,
+          pair(
+            GlassField(
+              label: l10n.verseFrom,
+              value: '$sura ${digits.format(state.first)}',
+              onTap: () => _pick(first: true),
+            ),
+            GlassField(
+              label: l10n.verseTo,
+              value: '$sura ${digits.format(state.last)}',
+              onTap: () => _pick(first: false),
+            ),
           ),
-          GlassField(
-            label: l10n.verseTo,
-            value: '$sura ${digits.format(state.last)}',
-            onTap: () => _pick(first: false),
-          ),
-        ),
+        ],
         if (voice != null && details != null) ...[
           gap,
           pair(voice, details),

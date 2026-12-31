@@ -5,9 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
+import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 import 'package:mynewapp/features/verse_video/presentation/pages/verse_video_page.dart';
 import 'package:mynewapp/features/verse_video/presentation/widgets/film_stage.dart';
@@ -35,6 +37,9 @@ Future<_Studio> _open(
   String locale = 'en',
   double textScale = 1,
   Size size = const Size(390, 844),
+  OccasionDay? day,
+  QuranRiwaya riwaya = QuranRiwaya.hafs,
+  bool wholeText = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -43,7 +48,12 @@ Future<_Studio> _open(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final studio = _Studio();
   addTearDown(() => studio.folder.deleteSync(recursive: true));
-  final text = (await FakeQuranSource().load());
+  // The occasions have verses from all over it.
+  final text = wholeText
+      ? QuranText.parseTanzil(
+          File('assets/quran/quran-uthmani.txt').readAsStringSync(),
+        )
+      : await FakeQuranSource().load();
   final settings = SettingsCubit(
     InMemorySettingsRepository(),
     const AppSettings(quranReciterId: 7, quranReciterName: 'A Reciter'),
@@ -67,7 +77,9 @@ Future<_Studio> _open(
             store: studio.store,
             voices: studio.voices,
             player: () => studio.player,
+            day: day,
           ),
+          riwaya: riwaya,
         ),
       ),
     ),
@@ -188,6 +200,59 @@ void main() {
     expect(find.byType(CustomScrollView), findsNothing);
     expect(_look(tester).style, VideoStyle.minimal);
     expect(studio.store.look, _look(tester));
+  });
+
+  testWidgets('the occasions open on the nearest, with its own verse', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      day: const OccasionDay(daysToRamadan: 38),
+      wholeText: true,
+    );
+    await _tap(tester, find.text('Occasions'));
+    expect(_look(tester).style, VideoStyle.ramadan);
+    final verse = find.bySemanticsLabel(RegExp('^Verse: '));
+    expect(find.bySemanticsLabel(RegExp('^From: ')), findsNothing);
+    await _tap(tester, verse);
+    await _tap(tester, find.text('Surah Al-Baqarah, verse 186'));
+    expect(
+      find.bySemanticsLabel('Verse: Surah Al-Baqarah, verse 186'),
+      findsOneWidget,
+    );
+    await _tap(tester, find.text('Motion'));
+    expect(
+      find.bySemanticsLabel(RegExp('^From: Al-Baqarah 3')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('another reading, numbered otherwise, has no occasions', (
+    tester,
+  ) async {
+    await _open(tester, riwaya: QuranRiwaya.warsh);
+    expect(find.text('Script'), findsOneWidget);
+    expect(find.text('Occasions'), findsNothing);
+  });
+
+  testWidgets('the occasions fit a small phone with large text', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      locale: 'ar',
+      textScale: 2,
+      size: const Size(320, 568),
+      wholeText: true,
+    );
+    await _tap(tester, find.text('مناسبات'));
+    expect(tester.takeException(), isNull);
+    // Back up to the film, which has left the screen.
+    await tester.drag(find.text('مناسبات'), const Offset(0, 900));
+    await _settle(tester);
+    expect(_look(tester).style, VideoStyle.friday);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the gallery fits a small phone with large text', (tester) async {

@@ -13,12 +13,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/features/quran/domain/mushaf_lines.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/marker_digits.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_timeline.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/video_assets.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/video_film.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/word_layer.dart';
+import 'package:mynewapp/features/verse_video/presentation/video_labels.dart';
+import 'package:mynewapp/l10n/app_localizations.dart';
 
 Future<void> loadFilmFonts() async {
   final icons = File(
@@ -66,6 +70,7 @@ void main() {
   );
   final [sura, range] = verses.split(':');
   final ends = range.split('-').map(int.parse).toList();
+  const days = int.fromEnvironment('DAYS', defaultValue: 38);
 
   testWidgets('films', (tester) async {
     await tester.runAsync(() async {
@@ -97,16 +102,34 @@ void main() {
           ),
       ], capacity: frame == 'band' ? 30 : 46);
       final assets = VideoAssets(rootBundle);
+      final l10n = await AppLocalizations.delegate.load(
+        const ui.Locale(String.fromEnvironment('LOCALE', defaultValue: 'ar')),
+      );
       for (final style in VideoStyle.values) {
         if (only.isNotEmpty && style.name != only) continue;
         await assets.loadFull(style);
+        // An occasion is seen with a verse of its own, unless a recitation is given.
+        final passage = heard == null ? occasionPassages[style]?.first : null;
         final film = VideoFilm(
           look: VideoLook(
             style: style,
             mood: VideoMood.values.byName(mood),
             frame: VideoFrame.values.byName(frame),
           ),
-          timeline: timeline,
+          timeline: passage == null
+              ? timeline
+              : VerseTimeline.of([
+                  for (var n = passage.first; n <= passage.last; n++)
+                    VerseSpeech(
+                      number: n,
+                      words: _words(lines, passage.sura, n),
+                    ),
+                ]),
+          title: l10n.occasionTitle(
+            style,
+            const OccasionDay(daysToRamadan: days),
+            arabicIndicDigits,
+          ),
           labels: (
             reference: const String.fromEnvironment(
               'LABEL',

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// The shelves the styles are kept on.
-enum VideoFamily { nature, mosques, motion, script }
+enum VideoFamily { nature, mosques, motion, script, occasions }
 
 /// Every way a verse can be filmed. The names are saved: never rename one.
 enum VideoStyle {
@@ -66,14 +66,27 @@ enum VideoStyle {
   minimal(VideoFamily.script),
   neon(VideoFamily.script),
   emerald(VideoFamily.script),
-  sand(VideoFamily.script);
+  sand(VideoFamily.script),
+  // A day with its own verses, its name written large over a photograph of another style.
+  ramadan(VideoFamily.occasions, desertMosque),
+  friday(VideoFamily.occasions, sunbeams),
+  lastTen(VideoFamily.occasions, milkyWay),
+  eidFitr(VideoFamily.occasions, duskDome);
 
-  const VideoStyle(this.family);
+  const VideoStyle(this.family, [this._picture]);
 
   final VideoFamily family;
+  final VideoStyle? _picture;
+
+  /// The style whose photograph this one shows.
+  VideoStyle get picture => _picture ?? this;
+
+  bool get isOccasion => family == VideoFamily.occasions;
 
   bool get isPhoto =>
-      family == VideoFamily.nature || family == VideoFamily.mosques;
+      family == VideoFamily.nature ||
+      family == VideoFamily.mosques ||
+      isOccasion;
 
   static List<VideoStyle> of(VideoFamily family) => [
     for (final style in values)
@@ -114,7 +127,10 @@ class VideoLook extends Equatable {
   /// The mood, the frame and the ink are a photograph's; a drawn style has its own.
   bool get isPhoto => style.isPhoto;
 
-  VideoFrame get frameUsed => isPhoto ? frame : VideoFrame.full;
+  /// An occasion needs the height for its title.
+  bool get hasFrames => isPhoto && !style.isOccasion;
+
+  VideoFrame get frameUsed => hasFrames ? frame : VideoFrame.full;
 
   VideoLook copyWith({
     VideoStyle? style,

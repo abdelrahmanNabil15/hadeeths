@@ -4,6 +4,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 import 'package:mynewapp/features/verse_video/presentation/state/verse_video_cubit.dart';
 
@@ -29,7 +31,7 @@ void main() {
       verse: 3,
       versesInSura: 20,
       wordsOf: (verse, font) => [
-        for (var i = 0; i < words; i++) '${font.name}$verse.$i',
+        for (var i = 0; i < words; i++) '${font.name}${verse.verse}.$i',
       ],
       services: fakeVideoServices(
         folder,
@@ -62,7 +64,54 @@ void main() {
       final before = cubit.state.look.style;
       cubit.surprise();
       expect(cubit.state.look.style, isNot(before));
+      expect(cubit.state.look.style.isOccasion, isFalse);
     }
+  });
+
+  test('an occasion brings its own verses, and the others come back', () async {
+    final cubit = make();
+    const own = Passage(2, 4, 5);
+    cubit.setVerses(4, 5);
+    await cubit.prepareVoice();
+    final look = cubit.state.look;
+    // Beside the film on the screen it has its own words already.
+    final friday = look.copyWith(style: VideoStyle.friday);
+    expect(cubit.timelineOf(friday).words.first.text, 'mushaf56.0');
+    expect(cubit.timelineOf(look), cubit.state.timeline);
+
+    cubit.setLook(friday);
+    expect(cubit.state.passage, const Passage(33, 56));
+    expect(cubit.state.voice, isNull);
+    await cubit.prepareVoice();
+    expect(voices.asked.last.$2, const [VerseRef(33, 56)]);
+
+    cubit.setLook(look.copyWith(style: VideoStyle.sea));
+    expect(cubit.state.passage, own);
+    expect(cubit.state.voice, isNull);
+  });
+
+  test('the verse chosen for an occasion is kept while the studio is open', () {
+    final cubit = make();
+    final look = cubit.state.look;
+    cubit
+      ..setLook(look.copyWith(style: VideoStyle.lastTen))
+      ..setOccasionPassage(const Passage(44, 3))
+      ..setLook(look.copyWith(style: VideoStyle.eidFitr))
+      ..setLook(look.copyWith(style: VideoStyle.lastTen));
+    expect(cubit.state.passage, const Passage(44, 3));
+  });
+
+  test('an occasion is never the style to begin with', () {
+    store.look = const VideoLook(style: VideoStyle.sea);
+    final cubit = make();
+    cubit.setLook(
+      cubit.state.look.copyWith(style: VideoStyle.friday, mood: VideoMood.warm),
+    );
+    expect(store.look.style, VideoStyle.sea);
+    expect(store.look.mood, VideoMood.warm);
+    store.look = const VideoLook(style: VideoStyle.friday);
+    expect(make().state.look.style.isOccasion, isFalse);
+    expect(make().state.passage, const Passage(2, 3));
   });
 
   test('the verses stop where the film would be too long', () {

@@ -12,6 +12,7 @@ import 'package:mynewapp/features/verse_video/presentation/painting/film_art.dar
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/air_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/light_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/nature_scene.dart';
+import 'package:mynewapp/features/verse_video/presentation/painting/scenes/occasion_scene.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/ornament_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/page_scenes.dart';
 import 'package:mynewapp/features/verse_video/presentation/painting/scenes/script_scenes.dart';
@@ -28,6 +29,9 @@ VideoScene _sceneOf(
   VideoLook look,
   VideoAssets assets, {
   required bool small,
+  OccasionTitle? title,
+  TextDirection direction = TextDirection.rtl,
+  double scale = 3,
 }) => switch (look.style) {
   VideoStyle.stars => StarsScene(),
   VideoStyle.sea => SeaScene(),
@@ -59,6 +63,18 @@ VideoScene _sceneOf(
   VideoStyle.neon => NeonScene(),
   VideoStyle.emerald => EmeraldScene(),
   VideoStyle.sand => SandScene(),
+  VideoStyle.ramadan ||
+  VideoStyle.friday ||
+  VideoStyle.lastTen ||
+  VideoStyle.eidFitr => OccasionScene(
+    look,
+    photo: assets.photo(look.style, small: small),
+    shader: assets.shader(),
+    grain: assets.grain,
+    title: title,
+    direction: direction,
+    scale: scale,
+  ),
   _ => NatureScene(
     look,
     photo: assets.photo(look.style, small: small),
@@ -77,9 +93,17 @@ class VideoFilm {
     required WordScript script,
     required VideoAssets assets,
     this.loudness,
+    OccasionTitle? title,
     double scale = 3,
     bool small = false,
-  }) : _scene = _sceneOf(look, assets, small: small) {
+  }) : _scene = _sceneOf(
+         look,
+         assets,
+         small: small,
+         title: title,
+         direction: labels.direction,
+         scale: scale,
+       ) {
     _layer = WordLayer(
       timeline: timeline,
       script: script,
@@ -234,7 +258,7 @@ class VideoFilm {
 
   /// The two colours of a style's page.
   static (Color, Color) moodOf(VideoStyle style) {
-    final shot = NatureShot.all[style];
+    final shot = NatureShot.all[style.picture];
     if (shot != null) return shot.mood;
     return _sceneOf(
       VideoLook(style: style),

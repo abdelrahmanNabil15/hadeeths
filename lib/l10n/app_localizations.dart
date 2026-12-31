@@ -3194,6 +3194,90 @@ abstract class AppLocalizations {
   /// **'خط'**
   String get verseVideoScript;
 
+  /// No description provided for @verseVideoOccasions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبات'**
+  String get verseVideoOccasions;
+
+  /// No description provided for @verseVideoVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية'**
+  String get verseVideoVerse;
+
+  /// No description provided for @verseVideoStyleRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get verseVideoStyleRamadan;
+
+  /// No description provided for @verseVideoStyleFriday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get verseVideoStyleFriday;
+
+  /// No description provided for @verseVideoStyleLastTen.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشر الأواخر'**
+  String get verseVideoStyleLastTen;
+
+  /// No description provided for @verseVideoStyleEidFitr.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الفطر'**
+  String get verseVideoStyleEidFitr;
+
+  /// No description provided for @verseVideoRamadanIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي على رمضان'**
+  String get verseVideoRamadanIn;
+
+  /// No description provided for @verseVideoRamadanDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, one{يوم تقريبًا} two{يوم تقريبًا} few{أيام تقريبًا} many{يومًا تقريبًا} other{يوم تقريبًا}}'**
+  String verseVideoRamadanDays(int days);
+
+  /// No description provided for @verseVideoRamadanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر\nرمضان'**
+  String get verseVideoRamadanTitle;
+
+  /// No description provided for @verseVideoFridayOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الجمعة'**
+  String get verseVideoFridayOver;
+
+  /// No description provided for @verseVideoFridayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلّوا\nعلى النبي'**
+  String get verseVideoFridayTitle;
+
+  /// No description provided for @verseVideoLastTenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشر\nالأواخر'**
+  String get verseVideoLastTenTitle;
+
+  /// No description provided for @verseVideoLastTenUnder.
+  ///
+  /// In ar, this message translates to:
+  /// **'من رمضان'**
+  String get verseVideoLastTenUnder;
+
+  /// No description provided for @verseVideoEidFitrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد\nالفطر'**
+  String get verseVideoEidFitrTitle;
+
   /// No description provided for @verseVideoMoodCinema.
   ///
   /// In ar, this message translates to:

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_timeline.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_video_services.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_voice.dart';
@@ -16,7 +17,7 @@ typedef FrameSource =
     Future<Uint8List> Function(double t, int width, int height);
 
 /// The words of a verse, exactly as in the source the font sets.
-typedef WordsOf = List<String> Function(int verse, VideoFont font);
+typedef WordsOf = List<String> Function(VerseRef verse, VideoFont font);
 
 enum VideoStep {
   /// Choosing.
@@ -34,8 +35,7 @@ enum VideoProblem { voice, film }
 class VerseVideoState extends Equatable {
   const VerseVideoState({
     required this.look,
-    required this.first,
-    required this.last,
+    required this.passage,
     required this.timeline,
     this.reciterId,
     this.voice,
@@ -45,8 +45,7 @@ class VerseVideoState extends Equatable {
   });
 
   final VideoLook look;
-  final int first;
-  final int last;
+  final Passage passage;
   final int? reciterId;
 
   /// The recitation of exactly these verses by this reciter, once fetched.
@@ -58,6 +57,9 @@ class VerseVideoState extends Equatable {
   final double progress;
   final VideoProblem? problem;
 
+  int get first => passage.first;
+  int get last => passage.last;
+
   bool get busy => step != VideoStep.idle;
 
   /// Whether the film has a reciter.
@@ -66,8 +68,7 @@ class VerseVideoState extends Equatable {
   @override
   List<Object?> get props => [
     look,
-    first,
-    last,
+    passage,
     reciterId,
     voice,
     timeline,
@@ -88,14 +89,17 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
     int? reciterId,
     math.Random? random,
   }) : _random = random ?? math.Random(),
+       _own = Passage(sura, verse),
        super(
          _begin(
-           services.store.load(),
-           verse,
+           _ownStyle(services.store.load()),
+           Passage(sura, verse),
            wordsOf,
            services.voices == null ? null : reciterId,
          ),
-       );
+       ) {
+    _kept = state.look.style;
+  }
 
   final int sura;
   final int versesInSura;
@@ -114,62 +118,78 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
   Future<bool>? _preparing;
   bool _cancelled = false;
 
+  /// The studio opens on the verse it was asked for, so never on an occasion.
+  static VideoLook _ownStyle(VideoLook look) => look.style.isOccasion
+      ? look.copyWith(style: const VideoLook().style)
+      : look;
+
   static VerseVideoState _begin(
     VideoLook look,
-    int verse,
+    Passage own,
     WordsOf wordsOf,
     int? reciterId,
   ) => VerseVideoState(
     look: look,
-    first: verse,
-    last: verse,
+    passage: own,
     reciterId: reciterId,
-    timeline: _lay(look, verse, verse, wordsOf, null),
+    timeline: _lay(look, own, wordsOf, null),
   );
 
   static VerseTimeline _lay(
     VideoLook look,
-    int first,
-    int last,
+    Passage passage,
     WordsOf wordsOf,
     VerseVoice? voice,
   ) => VerseTimeline.of([
-    for (var n = first; n <= last; n++)
+    for (var n = passage.first; n <= passage.last; n++)
       VerseSpeech(
         number: n,
-        words: wordsOf(n, look.font),
-        length: voice?.lengths[n - first],
-        times: voice?.times[n - first],
+        words: wordsOf(VerseRef(passage.sura, n), look.font),
+        length: voice?.lengths[n - passage.first],
+        times: voice?.times[n - passage.first],
       ),
   ], capacity: look.frameUsed == VideoFrame.band ? 30 : 46);
 
+  /// The verses the user came with: every style but the occasions shows them.
+  Passage _own;
+
+  /// What was chosen for an occasion, where it was not the first of its verses.
+  final _chosen = <VideoStyle, Passage>{};
+
+  /// The style to begin with next time. An occasion is not kept: it has verses of its own.
+  late VideoStyle _kept;
+
+  Passage passageOf(VideoStyle style) => style.isOccasion
+      ? _chosen[style] ?? occasionPassages[style]!.first
+      : _own;
+
+  /// The words of a film of [look] beside the one on the screen.
+  VerseTimeline timelineOf(VideoLook look) {
+    final passage = passageOf(look.style);
+    return passage == state.passage
+        ? state.timeline
+        : _lay(look, passage, wordsOf, null);
+  }
+
   void _show({
     VideoLook? look,
-    int? first,
-    int? last,
     int? reciterId,
     VerseVoice? voice,
     bool dropVoice = false,
   }) {
     final newLook = look ?? state.look;
-    final from = first ?? state.first, to = last ?? state.last;
-    final heard = dropVoice ? null : voice ?? state.voice;
-    if (dropVoice) _asked++;
+    final passage = passageOf(newLook.style);
+    final drop = dropVoice || passage != state.passage;
+    final heard = drop ? null : voice ?? state.voice;
+    if (drop) _asked++;
     emit(
       VerseVideoState(
         look: newLook,
-        first: from,
-        last: to,
+        passage: passage,
         reciterId: reciterId ?? state.reciterId,
         voice: heard,
-        timeline: _lay(
-          newLook,
-          from,
-          to,
-          wordsOf,
-          newLook.voice ? heard : null,
-        ),
-        step: dropVoice && state.step == VideoStep.voice
+        timeline: _lay(newLook, passage, wordsOf, newLook.voice ? heard : null),
+        step: drop && state.step == VideoStep.voice
             ? VideoStep.idle
             : state.step,
       ),
@@ -179,14 +199,16 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
   void setLook(VideoLook look) {
     if (state.step == VideoStep.making || look == state.look) return;
     _show(look: look);
-    unawaited(services.store.save(look));
+    if (!look.style.isOccasion) _kept = look.style;
+    unawaited(services.store.save(look.copyWith(style: _kept)));
   }
 
-  /// Another style, and for a photograph another mood, by chance.
+  /// Another style, and for a photograph another mood, by chance. Never an occasion, which would change
+  /// the verses too.
   void surprise() {
     final styles = [
       for (final style in VideoStyle.values)
-        if (style != state.look.style) style,
+        if (style != state.look.style && !style.isOccasion) style,
     ];
     setLook(
       state.look.copyWith(
@@ -207,10 +229,10 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
 
   /// The last verse a film that begins at [first] can go on to.
   int furthest(int first) {
-    var words = wordsOf(first, state.look.font).length;
+    var words = wordsOf(VerseRef(sura, first), state.look.font).length;
     var last = first;
     while (last < versesInSura) {
-      words += wordsOf(last + 1, state.look.font).length;
+      words += wordsOf(VerseRef(sura, last + 1), state.look.font).length;
       if (words > mostWords) break;
       last++;
     }
@@ -220,8 +242,17 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
   void setVerses(int first, int last) {
     if (state.step == VideoStep.making) return;
     final to = last.clamp(first, furthest(first));
-    if (first == state.first && to == state.last) return;
-    _show(first: first, last: to, dropVoice: true);
+    final own = Passage(sura, first, to);
+    if (own == _own) return;
+    _own = own;
+    _show();
+  }
+
+  /// Another of the verses that go with the occasion on the screen.
+  void setOccasionPassage(Passage passage) {
+    if (state.step == VideoStep.making || !state.look.style.isOccasion) return;
+    _chosen[state.look.style] = passage;
+    _show();
   }
 
   void _step(VideoStep step, {double progress = 0, VideoProblem? problem}) {
@@ -229,8 +260,7 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
     emit(
       VerseVideoState(
         look: state.look,
-        first: state.first,
-        last: state.last,
+        passage: state.passage,
         reciterId: state.reciterId,
         voice: state.voice,
         timeline: state.timeline,
@@ -258,7 +288,8 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
       final voice = await services.voices!.prepare(
         reciterId: state.reciterId!,
         verses: [
-          for (var n = state.first; n <= state.last; n++) VerseRef(sura, n),
+          for (var n = state.first; n <= state.last; n++)
+            VerseRef(state.passage.sura, n),
         ],
       );
       if (isClosed || asked != _asked) return false;

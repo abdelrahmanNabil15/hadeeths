@@ -5,6 +5,7 @@ import 'package:mynewapp/core/platform/video_encoder.dart';
 import 'package:mynewapp/core/share/video_sharer.dart';
 import 'package:mynewapp/features/quran/domain/quran_audio_player.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_video_services.dart';
 import 'package:mynewapp/features/verse_video/domain/verse_voice.dart';
 import 'package:mynewapp/features/verse_video/domain/video_look.dart';
@@ -111,6 +112,7 @@ VerseVideoServices fakeVideoServices(
   VideoLookStore? store,
   VerseVoiceSource? voices,
   QuranAudioPlayer Function()? player,
+  OccasionDay? day,
 }) => VerseVideoServices(
   encoder: encoder ?? FakeVideoEncoder(),
   sharer: sharer ?? FakeVideoSharer(),
@@ -118,4 +120,5 @@ VerseVideoServices fakeVideoServices(
   folder: () async => folder,
   voices: voices,
   player: player,
+  occasionDay: day == null ? null : () async => day,
 );
