@@ -30,7 +30,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is read when you tap "Use my location", and when you open the app if you keep automatic updates on, to calculate prayer times for where you are. It is not stored precisely, not shared and not tracked. / يُقرأ موقعك عند الضغط على «استخدم موقعي»، وعند فتح التطبيق ما دام التحديث التلقائي مفعّلًا، لحساب مواقيت الصلاة في مكانك، ولا يُحفظ بدقة ولا يُشارك ولا يُتتبَّع.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>A verse picture or video is added to your photos only when you choose "Save" for it in the share sheet. Your photos are never read. / تُضاف صورة الآية أو الفيديو إلى صورك عند اختيارك «حفظ» من قائمة المشاركة فقط، ولا تُقرأ صورك أبدًا.</string>
+	<string>A verse picture or video is added to your photos only when you choose to save it. Your photos are never read. / تُضاف صورة الآية أو الفيديو إلى صورك عند اختيارك حفظها فقط، ولا تُقرأ صورك أبدًا.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>The compass uses the motion sensors only while it is switched on, to show the direction of the Qibla. Nothing is stored or sent. / تستخدم البوصلة حسّاسات الحركة ما دامت قيد التشغيل فقط لإظهار اتجاه القبلة. لا يُخزَّن شيء ولا يُرسَل.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

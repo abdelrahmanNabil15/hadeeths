@@ -76,6 +76,21 @@ class FakeVideoSharer implements VideoSharer {
   @override
   Future<void> shareVideo(String path, {required String text}) async =>
       shared.add((path, text));
+
+  bool saves = true;
+  final saved = <String>[];
+
+  /// Thrown by the next saves while set.
+  Exception? failure;
+
+  @override
+  Future<bool> canSave() async => saves;
+
+  @override
+  Future<void> saveVideo(String path) async {
+    if (failure case final failure?) throw failure;
+    saved.add(path);
+  }
 }
 
 /// Two seconds a verse, or [failure].

@@ -1961,6 +1961,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل التلاوة. تأكد من الاتصال، أو اختر «بدون صوت».';
 
   @override
+  String get verseVideoReady => 'الفيديو جاهز';
+
+  @override
+  String get verseVideoSave => 'حفظ في الصور';
+
+  @override
+  String get verseVideoSaved => 'حُفظ الفيديو في الصور';
+
+  @override
+  String get verseVideoSaveFailed => 'تعذّر حفظ الفيديو في الصور';
+
+  @override
+  String get verseVideoShare => 'مشاركة';
+
+  @override
   String get verseVideoFailed => 'تعذّر عمل الفيديو. حاول مرة أخرى.';
 
   @override

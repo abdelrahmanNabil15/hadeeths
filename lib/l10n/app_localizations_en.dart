@@ -1954,6 +1954,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'The recitation could not be loaded. Check your connection, or choose “No sound”.';
 
   @override
+  String get verseVideoReady => 'The video is ready';
+
+  @override
+  String get verseVideoSave => 'Save to photos';
+
+  @override
+  String get verseVideoSaved => 'The video is in your photos';
+
+  @override
+  String get verseVideoSaveFailed =>
+      'The video could not be saved to your photos';
+
+  @override
+  String get verseVideoShare => 'Share';
+
+  @override
   String get verseVideoFailed => 'The video could not be made. Try again.';
 
   @override

@@ -3422,6 +3422,36 @@ abstract class AppLocalizations {
   /// **'تعذّر تحميل التلاوة. تأكد من الاتصال، أو اختر «بدون صوت».'**
   String get verseVideoVoiceFailed;
 
+  /// No description provided for @verseVideoReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفيديو جاهز'**
+  String get verseVideoReady;
+
+  /// No description provided for @verseVideoSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ في الصور'**
+  String get verseVideoSave;
+
+  /// No description provided for @verseVideoSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ الفيديو في الصور'**
+  String get verseVideoSaved;
+
+  /// No description provided for @verseVideoSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الفيديو في الصور'**
+  String get verseVideoSaveFailed;
+
+  /// No description provided for @verseVideoShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get verseVideoShare;
+
   /// No description provided for @verseVideoFailed.
   ///
   /// In ar, this message translates to:

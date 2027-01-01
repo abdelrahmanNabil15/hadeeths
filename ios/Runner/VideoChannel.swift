@@ -1,5 +1,6 @@
 import AVFoundation
 import Flutter
+import Photos
 
 /// The `hadeeths/video` channel: makes a verse film out of the frames Flutter draws, with the phone's
 /// own codecs. All of it runs on one queue of its own.
@@ -53,6 +54,8 @@ final class VideoChannel {
       self.film = nil
     case "cancel":
       drop()
+    case "save":
+      try FilmGallery.save(path: value("path"))
     default:
       return false
     }
@@ -63,6 +66,24 @@ final class VideoChannel {
   private func drop() {
     film?.abandon()
     film = nil
+  }
+}
+
+/// Adds a finished film to the user's photos. iOS asks them the first time; the app never sees what
+/// else is there.
+enum FilmGallery {
+  static func save(path: String) throws {
+    let asked = DispatchSemaphore(value: 0)
+    var allowed = false
+    PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+      allowed = status == .authorized || status == .limited
+      asked.signal()
+    }
+    asked.wait()
+    guard allowed else { throw VideoError.failed("photos not allowed") }
+    try PHPhotoLibrary.shared().performChangesAndWait {
+      PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: URL(fileURLWithPath: path))
+    }
   }
 }
 

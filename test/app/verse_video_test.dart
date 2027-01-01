@@ -301,8 +301,68 @@ void main() {
     expect(studio.encoder.size, isNull);
   });
 
-  testWidgets('makes the film and hands it over', (tester) async {
+  /// Makes a silent film, until [done].
+  Future<void> make(WidgetTester tester, bool Function() done) async {
+    await _tap(tester, find.bySemanticsLabel(RegExp('^Reciter: ')));
+    await tester.tap(find.text('No sound'));
+    await _settle(tester);
+    await tester.runAsync(() async {
+      await tester.ensureVisible(find.text('Make the video'));
+      await tester.pump();
+      await tester.tap(find.text('Make the video'));
+      for (var i = 0; i < 1500 && !done(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await _settle(tester);
+  }
+
+  testWidgets('a film is saved to the photos, and shared after that', (
+    tester,
+  ) async {
     final studio = await _open(tester);
+    studio.sharer.failure = Exception('full');
+    final save = find.text('Save to photos');
+    // The making began in real time, and what follows it goes on there.
+    Future<void> press(Finder finder) async {
+      await tester.tap(finder);
+      for (var i = 0; i < 3; i++) {
+        await _settle(tester);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+      }
+      await _settle(tester);
+    }
+
+    await make(tester, () => save.evaluate().isNotEmpty);
+    expect(find.text('The video is ready'), findsOneWidget);
+
+    await press(save);
+    expect(
+      find.text('The video could not be saved to your photos'),
+      findsOneWidget,
+    );
+    studio.sharer.failure = null;
+    await press(save);
+    expect(find.text('The video is in your photos'), findsOneWidget);
+    expect(studio.sharer.saved, hasLength(1));
+    expect(save, findsNothing);
+
+    await press(find.text('Share'));
+    expect(studio.sharer.shared.single.$1, studio.sharer.saved.single);
+    await tester.tapAt(const Offset(195, 20));
+    await _settle(tester);
+    expect(find.text('Share'), findsNothing);
+    expect(studio.encoder.finished, 1);
+  });
+
+  testWidgets('where it cannot be saved, the film is shared at once', (
+    tester,
+  ) async {
+    final studio = await _open(tester);
+    studio.sharer.saves = false;
     await _tap(tester, find.bySemanticsLabel(RegExp('^Reciter: ')));
     await tester.tap(find.text('No sound'));
     await _settle(tester);

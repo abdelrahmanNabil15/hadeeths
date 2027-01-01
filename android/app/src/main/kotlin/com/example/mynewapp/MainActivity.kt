@@ -52,7 +52,7 @@ class MainActivity : FlutterActivity() {
             }
         }
         video?.close()
-        video = VideoChannel(flutterEngine.dartExecutor.binaryMessenger)
+        video = VideoChannel(flutterEngine.dartExecutor.binaryMessenger, FilmGallery(applicationContext))
         val adhan = AdhanSounds(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ADHAN_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {

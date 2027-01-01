@@ -308,13 +308,59 @@ class _VerseVideoPageState extends State<VerseVideoPage>
       final path = await _cubit.make(film.frame);
       if (path == null || !mounted) return;
       widget.haptics.selection();
-      await widget.services.sharer.shareVideo(path, text: text);
+      await _handOver(path, text);
     } on Object {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(failed)));
     } finally {
       film.dispose();
+    }
+  }
+
+  /// Offers to save the film or share it, until the user is done: making it again would take as long
+  /// as it did.
+  Future<void> _handOver(String path, String text) async {
+    final sharer = widget.services.sharer;
+    if (!await sharer.canSave()) return sharer.shareVideo(path, text: text);
+    if (!mounted) return;
+    final l10n = context.l10n;
+    var title = l10n.verseVideoReady;
+    var saved = false;
+    while (true) {
+      if (!mounted) return;
+      final next = await showOptionsSheet<_HandOver>(
+        context,
+        title: title,
+        options: [
+          if (!saved)
+            SheetOption(
+              value: _HandOver.save,
+              label: l10n.verseVideoSave,
+              icon: Icons.download_rounded,
+            ),
+          SheetOption(
+            value: _HandOver.share,
+            label: l10n.verseVideoShare,
+            icon: Icons.share,
+          ),
+        ],
+      );
+      switch (next) {
+        case null:
+          return;
+        case _HandOver.share:
+          await sharer.shareVideo(path, text: text);
+        case _HandOver.save:
+          try {
+            await sharer.saveVideo(path);
+            saved = true;
+            title = l10n.verseVideoSaved;
+            widget.haptics.selection();
+          } on Object {
+            title = l10n.verseVideoSaveFailed;
+          }
+      }
     }
   }
 
@@ -722,6 +768,8 @@ class _VerseVideoPageState extends State<VerseVideoPage>
 }
 
 enum _Sound { on, choose, off }
+
+enum _HandOver { save, share }
 
 /// Says that a tap plays the film with its sound.
 class _PlayBadge extends StatelessWidget {

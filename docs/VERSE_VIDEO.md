@@ -42,6 +42,8 @@ The button at the top opens every style as small pictures of the user's own vers
 3. `VideoFilm` draws any moment `t`. The preview, the cards beside it and the film all use the same code.
 4. `VerseVideoCubit.make` sends the frames one by one over the `hadeeths/video` channel to MediaCodec
    (`FilmWriter.kt`) or AVFoundation (`VideoChannel.swift`).
+5. The film is then saved to the photos (`FilmGallery`, no permission on Android; not offered before
+   Android 10) or shared, as often as the user likes.
 
 Words are the mushaf's own (`mushaf-madinah-lines.txt`) or Tanzil's, exactly as in the files.
 
