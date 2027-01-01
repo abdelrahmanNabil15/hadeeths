@@ -56,7 +56,7 @@ class _FilmStageState extends State<FilmStage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The picture is there at once: the film's own fade from black is skipped.
+    // The words are on their way at once: the film's own quiet beginning is skipped.
     if (!_ticker.isActive) _start(_skip);
   }
 

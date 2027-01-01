@@ -65,9 +65,15 @@ class FrameSurface(private val surface: Surface, private val width: Int, private
         // One triangle over the whole frame.
         val corners = ByteBuffer.allocateDirect(24).order(ByteOrder.nativeOrder()).asFloatBuffer()
         corners.put(floatArrayOf(-1f, -1f, 3f, -1f, -1f, 3f)).position(0)
+        // Kept by OpenGL itself. Given a buffer of ours it would hold only its address, and read whatever
+        // is there once the garbage collector had taken the buffer: the film then lost its picture.
+        val kept = IntArray(1)
+        GLES20.glGenBuffers(1, kept, 0)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, kept[0])
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, 24, corners, GLES20.GL_STATIC_DRAW)
         val at = GLES20.glGetAttribLocation(program, "at")
         GLES20.glEnableVertexAttribArray(at)
-        GLES20.glVertexAttribPointer(at, 2, GLES20.GL_FLOAT, false, 0, corners)
+        GLES20.glVertexAttribPointer(at, 2, GLES20.GL_FLOAT, false, 0, 0)
         val texture = IntArray(1)
         GLES20.glGenTextures(1, texture, 0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture[0])

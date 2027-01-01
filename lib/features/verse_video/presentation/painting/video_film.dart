@@ -152,7 +152,7 @@ class VideoFilm {
     return ease(most) * 0.85;
   }
 
-  static const _fadeIn = 0.45;
+  /// Only at the end: chats and galleries show a film by its first frame, which must not be black.
   static const _fadeOut = 0.6;
 
   /// Draws the moment [t] on a canvas [size] large.
@@ -166,10 +166,7 @@ class VideoFilm {
     _scene.paintWords(canvas, now, _layer);
     _scene.paintFront(canvas, now);
     _paintFoot(canvas, ease((t - 0.2) / 0.9));
-    final dark = [
-      1 - t / _fadeIn,
-      (t - duration + _fadeOut) / _fadeOut,
-    ].reduce((a, b) => a > b ? a : b);
+    final dark = (t - duration + _fadeOut) / _fadeOut;
     if (dark > 0) {
       canvas.drawRect(
         filmRect,
