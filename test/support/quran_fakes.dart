@@ -448,8 +448,10 @@ class FakeRecitationLibrary implements RecitationLibrary {
     };
   }
 
-  static Uri file(int reciterId, VerseRef verse) =>
-      Uri.file('/kept/$reciterId/$verse.mp3', windows: false);
+  static Uri file(int reciterId, VerseRef verse) => Uri.file(
+    '/kept/$reciterId/${verse.sura}_${verse.verse}.mp3',
+    windows: false,
+  );
 
   @override
   Uri? find(int reciterId, VerseRef verse) =>
@@ -474,7 +476,10 @@ class FakeRecitationLibrary implements RecitationLibrary {
   Future<Uri> borrow(int reciterId, VerseRef verse, Uri source) async {
     if (failure case final failure?) throw failure;
     borrowed.add(source);
-    return Uri.file('/borrowed/$reciterId/$verse.mp3', windows: false);
+    return Uri.file(
+      '/borrowed/$reciterId/${verse.sura}_${verse.verse}.mp3',
+      windows: false,
+    );
   }
 
   @override

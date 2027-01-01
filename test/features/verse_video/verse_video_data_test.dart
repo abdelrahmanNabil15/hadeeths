@@ -82,7 +82,11 @@ void main() {
         folder: () async => folder,
       );
       final voice = await source.prepare(reciterId: 7, verses: [kept, other]);
-      expect(encoder.decoded.first.$1, contains('/kept/7/'));
+      // With the separator of the computer the test runs on.
+      expect(
+        encoder.decoded.first.$1.replaceAll(r'\', '/'),
+        contains('/kept/7/'),
+      );
       expect(library.borrowed, hasLength(1));
       expect(voice.lengths, [1, 1]);
       expect(voice.times, [
