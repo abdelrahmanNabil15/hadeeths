@@ -35,13 +35,15 @@ The button at the top opens every style as small pictures of the user's own vers
 ## How a film is made
 
 1. `VerseVoiceSourceImpl` takes each recording from the phone or borrows it, the device decodes it to WAV,
-   and `Wav.join` joins them and measures the loudness.
+   three at a time, and `Wav.join` joins them and measures the loudness. Android encodes the sound while the
+   frames are drawn.
 2. `VerseTimeline` decides which words are on the screen when. Word times come from the reciter's source
    (`fetchVerseWordTimes`); without them the words share the recording by their length. No word is ever left
    out: a long verse goes over more pages.
 3. `VideoFilm` draws any moment `t`. The preview, the cards beside it and the film all use the same code.
-4. `VerseVideoCubit.make` sends the frames one by one over the `hadeeths/video` channel to MediaCodec
-   (`FilmWriter.kt`) or AVFoundation (`VideoChannel.swift`).
+4. `VerseVideoCubit.make` sends the frames in order to MediaCodec (`FilmWriter.kt`), over
+   `hadeeths/video/frames`, which passes them on as they are, or to AVFoundation (`VideoChannel.swift`),
+   over the method channel `hadeeths/video`.
 5. The film is then saved to the photos (`FilmGallery`, no permission on Android; not offered before
    Android 10) or shared, as often as the user likes.
 
@@ -53,7 +55,7 @@ Words are the mushaf's own (`mushaf-madinah-lines.txt`) or Tanzil's, exactly as 
   "reduce motion" it stands still.
 - One photograph is in memory in full; the others are 300 pixels wide, and at most eighteen of them are
   kept. The photographs are 4 MB in all.
-- One frame is drawn while the one before is written: never more than two in memory.
+- Three frames are drawn at once while another is written: never more than four in memory (8 MB each).
 - A phone that needs more than 130 ms for a frame makes 720×1280.
 - A film has at most about 90 words, unless one verse has more. Its files are temporary, and are removed
   when the studio is closed.

@@ -38,6 +38,7 @@ class FakeVideoEncoder implements VideoEncoder {
   /// Throws at this frame.
   int? failAt;
   void Function(int frame)? onFrame;
+  void Function(Uint8List frame)? onSent;
 
   @override
   Future<void> decode({required String from, required String to}) async {
@@ -61,6 +62,7 @@ class FakeVideoEncoder implements VideoEncoder {
   Future<void> add(Uint8List frame) async {
     if (frames == failAt) throw const FileSystemException('disk full');
     frames++;
+    onSent?.call(frame);
     onFrame?.call(frames - 1);
   }
 

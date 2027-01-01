@@ -29,6 +29,10 @@ class VerseVoiceSourceImpl implements VerseVoiceSource {
   /// A temporary folder of its own.
   final Future<Directory> Function() folder;
 
+  /// How many verses are made ready at once. Fewer than [RecitationLibrary.borrow] keeps, so that none
+  /// is taken away before it is decoded.
+  static const _together = 3;
+
   /// Each preparation writes to its own files, so one given up on cannot spoil the next.
   int _made = 0;
 
@@ -40,20 +44,15 @@ class VerseVoiceSourceImpl implements VerseVoiceSource {
     final root = await folder();
     await root.create(recursive: true);
     final name = '${root.path}${Platform.pathSeparator}voice_${_made++}';
-    final parts = <String>[];
+    final parts = [for (var i = 0; i < verses.length; i++) '${name}_$i.wav'];
     final times = <List<(double, double)>?>[];
     try {
-      for (final verse in verses) {
-        final recording = await _recording(reciterId, verse);
-        final part = '${name}_${parts.length}.wav';
-        // At once: what is borrowed is kept only for a few verses.
-        parts.add(part);
-        await encoder.decode(from: recording.toFilePath(), to: part);
-        final words = await timings.of(reciterId: reciterId, verse: verse);
-        times.add(
-          words == null
-              ? null
-              : [for (final (from, to) in words) (from / 1000, to / 1000)],
+      for (var from = 0; from < verses.length; from += _together) {
+        times.addAll(
+          await Future.wait([
+            for (var i = from; i < verses.length && i < from + _together; i++)
+              _part(reciterId, verses[i], parts[i]),
+          ]),
         );
       }
       final path = '$name.wav';
@@ -70,6 +69,21 @@ class VerseVoiceSourceImpl implements VerseVoiceSource {
         if (file.existsSync()) await file.delete();
       }
     }
+  }
+
+  /// Decodes [verse] into [to], and answers when each of its words is said, in seconds.
+  Future<List<(double, double)>?> _part(
+    int reciterId,
+    VerseRef verse,
+    String to,
+  ) async {
+    final asked = timings.of(reciterId: reciterId, verse: verse);
+    final recording = await _recording(reciterId, verse);
+    await encoder.decode(from: recording.toFilePath(), to: to);
+    final words = await asked;
+    return words == null
+        ? null
+        : [for (final (from, to) in words) (from / 1000, to / 1000)];
   }
 
   /// Made here so that nothing but the paths goes over to the other isolate.

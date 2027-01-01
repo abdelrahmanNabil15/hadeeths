@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The device's own video and audio codecs. Everything happens on the phone: nothing is uploaded.
@@ -33,6 +36,13 @@ class ChannelVideoEncoder implements VideoEncoder {
 
   final MethodChannel _channel;
 
+  /// Android takes the frames here, as they are: packing them for the method channel took longer than
+  /// writing them.
+  static const _frames = BasicMessageChannel<ByteData?>(
+    'hadeeths/video/frames',
+    BinaryCodec(),
+  );
+
   @override
   Future<void> decode({required String from, required String to}) =>
       _channel.invokeMethod<void>('decode', {'from': from, 'to': to});
@@ -53,8 +63,18 @@ class ChannelVideoEncoder implements VideoEncoder {
   });
 
   @override
-  Future<void> add(Uint8List frame) =>
-      _channel.invokeMethod<void>('add', frame);
+  Future<void> add(Uint8List frame) async {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return _channel.invokeMethod<void>('add', frame);
+    }
+    final reply = await _frames.send(ByteData.sublistView(frame));
+    final bytes = reply == null ? null : Uint8List.sublistView(reply);
+    if (bytes case [0]) return;
+    throw PlatformException(
+      code: 'video',
+      message: bytes == null ? 'no answer' : utf8.decode(bytes),
+    );
+  }
 
   @override
   Future<void> finish() => _channel.invokeMethod<void>('finish');

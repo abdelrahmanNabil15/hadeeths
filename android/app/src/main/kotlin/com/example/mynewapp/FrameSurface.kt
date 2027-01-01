@@ -17,7 +17,6 @@ class FrameSurface(private val surface: Surface, private val width: Int, private
     private val display: EGLDisplay = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
     private var context: EGLContext = EGL14.EGL_NO_CONTEXT
     private var window: EGLSurface = EGL14.EGL_NO_SURFACE
-    private val pixels: ByteBuffer = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.nativeOrder())
 
     init {
         try {
@@ -90,14 +89,12 @@ class FrameSurface(private val surface: Surface, private val width: Int, private
         GLES20.glViewport(0, 0, width, height)
     }
 
-    fun draw(rgba: ByteArray, timeNs: Long) {
-        if (rgba.size != pixels.capacity()) throw IOException("a frame of the wrong size")
-        pixels.clear()
-        pixels.put(rgba)
-        pixels.position(0)
+    /** [rgba] is a direct buffer, read before this returns. */
+    fun draw(rgba: ByteBuffer, timeNs: Long) {
+        if (rgba.remaining() != width * height * 4) throw IOException("a frame of the wrong size")
         GLES20.glTexSubImage2D(
             GLES20.GL_TEXTURE_2D, 0, 0, 0, width, height,
-            GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels,
+            GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, rgba,
         )
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3)
         EGLExt.eglPresentationTimeANDROID(display, window, timeNs)

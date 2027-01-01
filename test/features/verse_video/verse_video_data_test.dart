@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/core/platform/video_encoder.dart';
@@ -106,6 +108,26 @@ void main() {
       expect(folder.existsSync(), isFalse);
       await source.clear();
     });
+
+    test('makes three verses ready at once, and keeps their order', () async {
+      final folder = Directory.systemTemp.createTempSync('voice_test');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final encoder = _UnevenEncoder();
+      final voice =
+          await VerseVoiceSourceImpl(
+            repository: FakeQuranContentRepository(),
+            library: FakeRecitationLibrary(),
+            timings: _Timings(),
+            encoder: encoder,
+            folder: () async => folder,
+          ).prepare(
+            reciterId: 7,
+            verses: [for (var n = 1; n <= 7; n++) VerseRef(93, n)],
+          );
+      expect(encoder.most, 3);
+      expect(voice.lengths, [1, 2, 3, 4, 5, 6, 7]);
+      expect(folder.listSync(), hasLength(1));
+    });
   });
 
   group('word times', () {
@@ -163,7 +185,40 @@ void main() {
     },
   );
 
+  test(
+    'Android takes the frames as they are, and says what went wrong',
+    () async {
+      const name = 'hadeeths/video/frames';
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final sent = <Uint8List>[];
+      ByteData? reply = ByteData(1);
+      messenger.setMockMessageHandler(name, (message) async {
+        sent.add(Uint8List.sublistView(message!));
+        return reply;
+      });
+      addTearDown(() => messenger.setMockMessageHandler(name, null));
+      const encoder = ChannelVideoEncoder();
+      await encoder.add(Uint8List.fromList([1, 2, 3, 4]));
+      expect(sent.single, [1, 2, 3, 4]);
+      reply = ByteData.sublistView(utf8.encode('disk full'));
+      await expectLater(
+        encoder.add(Uint8List(4)),
+        throwsA(
+          isA<PlatformException>().having((e) => e.message, 'why', 'disk full'),
+        ),
+      );
+      reply = null;
+      await expectLater(
+        encoder.add(Uint8List(4)),
+        throwsA(isA<PlatformException>()),
+      );
+    },
+  );
+
   test('the encoder speaks to the phone over its channel', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     const channel = MethodChannel('hadeeths/video');
     final calls = <MethodCall>[];
     final messenger =
@@ -192,4 +247,20 @@ void main() {
     });
     expect(calls[2].arguments, isA<Uint8List>());
   });
+}
+
+/// Gives each part as many seconds as its place says, the earlier ones last.
+class _UnevenEncoder extends FakeVideoEncoder {
+  int under = 0, most = 0;
+
+  @override
+  Future<void> decode({required String from, required String to}) async {
+    if (++under > most) most = under;
+    final place = int.parse(RegExp(r'_(\d+)\.wav$').firstMatch(to)![1]!);
+    await Future<void>.delayed(Duration(milliseconds: 20 - place * 2));
+    File(
+      to,
+    ).writeAsBytesSync(Wav(8000, Int16List(8000 * (place + 1))).encode());
+    under--;
+  }
 }

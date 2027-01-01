@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -307,6 +308,10 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
   static const _light = (720, 1280);
   static const _slow = Duration(milliseconds: 130);
 
+  /// How many frames are drawn at once. Reading one back from the graphics chip is mostly waiting, so
+  /// three together are twice as fast as one by one; a fourth gains nothing and holds 8 MB more.
+  static const _ahead = 3;
+
   /// Makes the film on the phone, frame by frame, and answers its file; null when it was given up
   /// or failed.
   Future<String?> make(FrameSource frames) async {
@@ -315,6 +320,7 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
     _step(VideoStep.making);
     final encoder = services.encoder;
     final timeline = state.timeline;
+    final drawn = Queue<Future<Uint8List>>();
     try {
       final folder = await services.folder();
       await folder.create(recursive: true);
@@ -332,10 +338,14 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
         audio: state.recited ? state.voice?.path : null,
       );
       final count = (timeline.duration * fps).ceil();
-      // While the device writes one frame the next is drawn; never more than that is held.
+      // While the device writes one frame the next ones are drawn.
       Future<void> written = Future.value();
+      var next = 0;
       for (var i = 0; i < count && !_cancelled; i++) {
-        final frame = await frames(i / fps, width, height);
+        while (drawn.length < _ahead && next < count) {
+          drawn.add(frames(next++ / fps, width, height)..ignore());
+        }
+        final frame = await drawn.removeFirst();
         await written;
         if (_cancelled) break;
         written = encoder.add(frame)..ignore();
@@ -358,6 +368,15 @@ class VerseVideoCubit extends Cubit<VerseVideoState> {
       }
       _step(VideoStep.idle, problem: _cancelled ? null : VideoProblem.film);
       return null;
+    } finally {
+      // The film they are drawn from is let go of after this.
+      for (final frame in drawn) {
+        try {
+          await frame;
+        } on Object {
+          // It is not needed any more.
+        }
+      }
     }
   }
 

@@ -8,6 +8,9 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.concurrent.thread
 
 /**
  * Writes one MP4: H.264 from RGBA frames, which the graphics chip turns into the encoder's own colours,
@@ -27,8 +30,9 @@ class FilmWriter(
     private var track = -1
     private var frames = 0L
 
-    /** The sound, encoded before the first frame: it is small, and the file needs its format at once. */
+    /** The sound, encoded while the frames come: for a long film that takes many seconds of its own. */
     private val sound: EncodedVoice?
+    private var voiceTrack = -1
 
     private var written = 0
 
@@ -41,9 +45,14 @@ class FilmWriter(
             setInteger(MediaFormat.KEY_FRAME_RATE, fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
         }
-        sound = voice?.let { VoiceEncoder.encode(it) }
-        muxer = MediaMuxer(path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-        video = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+        sound = voice?.let { EncodedVoice(it) }
+        try {
+            muxer = MediaMuxer(path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            video = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+        } catch (e: Exception) {
+            sound?.drop()
+            throw e
+        }
         try {
             video.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             surface = FrameSurface(video.createInputSurface(), width, height)
@@ -54,10 +63,11 @@ class FilmWriter(
         }
     }
 
-    fun add(rgba: ByteArray) {
+    fun add(rgba: ByteBuffer) {
         surface!!.draw(rgba, frames * 1_000_000_000L / fps)
         frames++
         drain(false)
+        if (voiceTrack >= 0) sound!!.writeReady(muxer, voiceTrack)
     }
 
     private fun drain(end: Boolean) {
@@ -72,9 +82,8 @@ class FilmWriter(
             idle = 0
             if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                 track = muxer.addTrack(video.outputFormat)
-                val voiceTrack = sound?.let { muxer.addTrack(it.format) }
+                sound?.let { voiceTrack = muxer.addTrack(it.format()) }
                 muxer.start()
-                if (voiceTrack != null) sound!!.writeTo(muxer, voiceTrack)
                 continue
             }
             if (index < 0) continue
@@ -95,6 +104,7 @@ class FilmWriter(
         video.signalEndOfInputStream()
         drain(true)
         if (written == 0) throw IOException("the film is empty")
+        if (voiceTrack >= 0) sound!!.writeRest(muxer, voiceTrack)
         muxer.stop()
         release()
     }
@@ -105,6 +115,7 @@ class FilmWriter(
     }
 
     private fun release() {
+        sound?.drop()
         runCatching { video.stop() }
         runCatching { video.release() }
         surface?.release()
@@ -113,24 +124,60 @@ class FilmWriter(
     }
 }
 
-/** A recording as AAC, whole. */
-class EncodedVoice(val format: MediaFormat, private val parts: List<Pair<ByteArray, Long>>) {
-    fun writeTo(muxer: MediaMuxer, track: Int) {
-        val info = MediaCodec.BufferInfo()
-        for ((bytes, time) in parts) {
+/** The WAV file at [path] as AAC, encoded on a thread of its own; written by the thread that asks. */
+class EncodedVoice(path: String) {
+    private val format = CompletableFuture<MediaFormat>()
+    private val whole = CompletableFuture<Unit>()
+    private val parts = ConcurrentLinkedQueue<Pair<ByteArray, Long>>()
+    private val info = MediaCodec.BufferInfo()
+
+    @Volatile
+    private var dropped = false
+
+    init {
+        thread(name = "hadeeths.voice") {
+            try {
+                VoiceEncoder.encode(path, { format.complete(it) }, { bytes, time -> parts.add(bytes to time) }) { dropped }
+                if (!format.isDone) throw IOException("the sound was not encoded")
+                whole.complete(Unit)
+            } catch (e: Throwable) {
+                format.completeExceptionally(e)
+                whole.completeExceptionally(e)
+            }
+        }
+    }
+
+    /** Known as soon as the first piece is encoded. */
+    fun format(): MediaFormat = format.get()
+
+    fun writeReady(muxer: MediaMuxer, track: Int) {
+        while (true) {
+            val (bytes, time) = parts.poll() ?: return
             info.set(0, bytes.size, time, MediaCodec.BUFFER_FLAG_KEY_FRAME)
             muxer.writeSampleData(track, ByteBuffer.wrap(bytes), info)
         }
+    }
+
+    fun writeRest(muxer: MediaMuxer, track: Int) {
+        whole.get()
+        writeReady(muxer, track)
+    }
+
+    fun drop() {
+        dropped = true
     }
 }
 
 object VoiceEncoder {
     private const val WAIT_US = 10_000L
 
-    /** Encodes the WAV file at [path], of one channel. */
-    fun encode(path: String): EncodedVoice {
-        val parts = ArrayList<Pair<ByteArray, Long>>()
-        var format: MediaFormat? = null
+    /** Encodes the WAV file at [path], of one channel, until it ends or is [dropped]. */
+    fun encode(
+        path: String,
+        onFormat: (MediaFormat) -> Unit,
+        onPart: (ByteArray, Long) -> Unit,
+        dropped: () -> Boolean,
+    ) {
         FileInputStream(path).use { file ->
             val header = ByteArray(Pcm.HEADER)
             if (file.read(header) != Pcm.HEADER) throw IOException("no sound in the file")
@@ -151,7 +198,7 @@ object VoiceEncoder {
                 var sent = 0L
                 var fed = false
                 var idle = 0
-                while (true) {
+                while (!dropped()) {
                     if (!fed) {
                         val index = codec.dequeueInputBuffer(WAIT_US)
                         if (index >= 0) {
@@ -171,7 +218,7 @@ object VoiceEncoder {
                         }
                     }
                     val index = codec.dequeueOutputBuffer(info, WAIT_US)
-                    if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) format = codec.outputFormat
+                    if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) onFormat(codec.outputFormat)
                     if (index < 0) {
                         if (++idle > 2_000) throw IOException("the encoder does not answer")
                         continue
@@ -181,7 +228,7 @@ object VoiceEncoder {
                         val out = codec.getOutputBuffer(index)!!
                         out.position(info.offset)
                         out.limit(info.offset + info.size)
-                        parts.add(ByteArray(info.size).also { out.get(it) } to info.presentationTimeUs)
+                        onPart(ByteArray(info.size).also { out.get(it) }, info.presentationTimeUs)
                     }
                     codec.releaseOutputBuffer(index, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
@@ -191,6 +238,5 @@ object VoiceEncoder {
                 codec.release()
             }
         }
-        return EncodedVoice(format ?: throw IOException("the sound was not encoded"), parts)
     }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -174,6 +175,31 @@ void main() {
     );
     expect(encoder.finished, 1);
     expect(cubit.state.step, VideoStep.idle);
+  });
+
+  test('draws three frames at once, and writes them in order', () async {
+    final cubit = make(voice: false);
+    var under = 0, most = 0, asked = 0;
+    final written = <int>[];
+    encoder.onSent = (bytes) => written.add(bytes[0] | bytes[1] << 8);
+    Future<Uint8List> slow(double t, int width, int height) async {
+      asked++;
+      most = math.max(most, ++under);
+      final n = (t * VerseVideoCubit.fps).round();
+      // Later ones are often ready first.
+      await Future<void>.delayed(Duration(milliseconds: 2 - n % 3));
+      under--;
+      return Uint8List.fromList([n & 255, n >> 8]);
+    }
+
+    await cubit.make(slow);
+    expect(most, 3);
+    expect(written, List.generate(asked - 2, (i) => i));
+
+    // Given up, it leaves none being drawn: the film they come from is let go of next.
+    encoder.onFrame = (_) => cubit.cancel();
+    expect(await cubit.make(slow), isNull);
+    expect(under, 0);
   });
 
   test('a slow phone makes a smaller film, silent when asked', () async {
