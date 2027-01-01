@@ -344,9 +344,14 @@ class _VerseVideoPageState extends State<VerseVideoPage>
     unawaited(_load());
   }
 
+  /// Whether the gallery lies over the film, which then gives way to a picture of itself: even
+  /// standing still it would be drawn again for every frame of the gallery's scrolling.
+  bool _covered = false;
+
   /// Every style at a glance, to go to one at once.
   Future<void> _gallery() async {
     _silence();
+    setState(() => _covered = true);
     final look = _cubit.state.look;
     final style = await showStyleGallery(
       context,
@@ -355,6 +360,7 @@ class _VerseVideoPageState extends State<VerseVideoPage>
       load: _assets.loadSmall,
       posterOf: (style) => _poster(look.copyWith(style: style)),
     );
+    if (mounted) setState(() => _covered = false);
     if (style == null || !mounted || style == _cubit.state.look.style) return;
     widget.haptics.selection();
     _turned++;
@@ -503,7 +509,7 @@ class _VerseVideoPageState extends State<VerseVideoPage>
                   widget.haptics.selection();
                   _look(look.copyWith(style: shelf[i]));
                 },
-                itemBuilder: (context, i) => shelf[i] == look.style
+                itemBuilder: (context, i) => shelf[i] == look.style && !_covered
                     ? _live(state)
                     : _waiting(look.copyWith(style: shelf[i])),
               ),
@@ -603,12 +609,16 @@ class _VerseVideoPageState extends State<VerseVideoPage>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [a, gap, b],
           )
-        : Row(
-            children: [
-              Expanded(child: a),
-              gap,
-              Expanded(child: b),
-            ],
+        : IntrinsicHeight(
+            // A long value is drawn smaller; its field stays as tall as the one beside it.
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: a),
+                gap,
+                Expanded(child: b),
+              ],
+            ),
           );
     // Without the mushaf's words there is one font to set them in.
     final fonts = widget.lines != null && widget.riwaya == QuranRiwaya.hafs;

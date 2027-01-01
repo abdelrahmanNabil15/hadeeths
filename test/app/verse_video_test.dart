@@ -1,12 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mynewapp/app/feature_flags.dart';
 import 'package:mynewapp/core/design_system/app_theme.dart';
+import 'package:mynewapp/core/widgets/card_studio.dart';
+import 'package:mynewapp/core/widgets/glass_panel.dart';
 import 'package:mynewapp/features/quran/domain/quran_text.dart';
 import 'package:mynewapp/features/quran/domain/quran_user_data.dart';
+import 'package:mynewapp/features/quran/presentation/widgets/verse_picker.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/features/verse_video/domain/occasions.dart';
@@ -255,6 +259,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the film gives way to a picture under the gallery', (
+    tester,
+  ) async {
+    await _open(tester);
+    final film = find.byType(FilmStage, skipOffstage: false);
+    expect(film, findsOneWidget);
+    await _tap(tester, find.byIcon(Icons.grid_view_rounded));
+    expect(film, findsNothing);
+    await tester.tapAt(const Offset(195, 20));
+    await _settle(tester);
+    expect(film, findsOneWidget);
+  });
+
   testWidgets('the gallery fits a small phone with large text', (tester) async {
     await _open(tester, locale: 'ar', textScale: 2, size: const Size(320, 568));
     await _tap(tester, find.byTooltip('كل الأشكال'));
@@ -306,6 +323,41 @@ void main() {
     expect(studio.encoder.audio, isNull);
     await _settle(tester);
     expect(find.text('Make the video'), findsOneWidget);
+  });
+
+  testWidgets('a little larger text breaks no word and hides no choice', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      locale: 'ar',
+      textScale: 1.3,
+      size: const Size(384, 832),
+    );
+    final heights = <double>{};
+    for (final name in ['طبيعة', 'مساجد', 'حركة', 'خط']) {
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byType(GlassSegments<VideoFamily>),
+          matching: find.text(name),
+        ),
+      );
+      expect(text.size.width, lessThanOrEqualTo(384 / 4));
+      heights.add(text.size.height);
+      // One line: twice as tall would be a word broken in two.
+      expect(text.size.height, lessThan(2 * 14 * 1.3 * 1.35), reason: name);
+    }
+    expect(heights, hasLength(1), reason: 'all in one size');
+    // The last row of choices is above the button without scrolling.
+    final button = tester.getTopLeft(find.byType(GlassShareButton)).dy;
+    for (final field in find.byType(GlassField).evaluate()) {
+      final box = field.renderObject! as RenderBox;
+      expect(
+        box.localToGlobal(Offset(0, box.size.height)).dy,
+        lessThanOrEqualTo(button),
+      );
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('fits a small phone with large text, in Arabic', (tester) async {

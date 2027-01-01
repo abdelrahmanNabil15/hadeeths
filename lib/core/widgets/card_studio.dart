@@ -50,6 +50,9 @@ class CardStudio extends StatelessWidget {
     final (top, bottom) = mood;
     final action = this.action;
     const foot = EdgeInsets.only(bottom: AppSpacing.lg);
+    // Larger text makes the controls taller: the card gives way so that they stay on the screen.
+    final text = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final share = (0.63 - (text - 1) * 0.43).clamp(0.5, 0.63);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -84,7 +87,7 @@ class CardStudio extends StatelessWidget {
                           : foot,
                       children: [
                         SizedBox(
-                          height: math.max(260, constraints.maxHeight * 0.63),
+                          height: math.max(260, constraints.maxHeight * share),
                           child: carousel,
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -93,7 +96,8 @@ class CardStudio extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.lg,
                             ),
-                            child: GlassPanel(child: controls),
+                            // Only the page's own colours are behind it.
+                            child: GlassPanel(blur: false, child: controls),
                           ),
                         ),
                       ],
@@ -278,6 +282,7 @@ class GlassIconButton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: AppSizes.minTouchTarget,
     child: GlassPanel(
+      blur: false,
       radius: AppSizes.minTouchTarget / 2,
       padding: EdgeInsets.zero,
       child: IconButton(

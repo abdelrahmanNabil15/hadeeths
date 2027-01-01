@@ -70,6 +70,10 @@ class _GalleryState extends State<_Gallery> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       child: GlassPanel(
         padding: EdgeInsets.zero,
+        // Solid instead: a blur this large, worked out for every frame, halved the speed of
+        // scrolling on a mid-range phone.
+        blur: false,
+        color: SkyGlass.solid,
         child: CustomScrollView(
           controller: widget.scroll,
           slivers: [
