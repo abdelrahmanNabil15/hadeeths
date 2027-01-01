@@ -8,6 +8,7 @@ import 'package:mynewapp/features/qada/domain/qada_reminders.dart';
 import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 import 'package:mynewapp/features/tips/domain/tip.dart';
+import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 
 /// "Delete all my data": everything the app keeps on the phone about the user.
 ///
@@ -25,6 +26,7 @@ class UserDataEraser {
     this.review,
     this.qadaReminder,
     this.greeting,
+    this.videoLook,
     this.tips,
   });
 
@@ -44,6 +46,9 @@ class UserDataEraser {
 
   /// The name greeting cards are signed with, and their last look.
   final GreetingStore? greeting;
+
+  /// The last look of a verse film.
+  final VideoLookStore? videoLook;
 
   /// Which tips were shown.
   final TipStore? tips;
@@ -76,6 +81,8 @@ class UserDataEraser {
     if (tips != null) await step(tips.clear);
     final greeting = this.greeting;
     if (greeting != null) await step(greeting.clear);
+    final videoLook = this.videoLook;
+    if (videoLook != null) await step(videoLook.clear);
     await step(cache.clear);
     await step(() => settings.save(AppSettings.firstLaunch));
     return ok;

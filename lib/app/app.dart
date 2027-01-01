@@ -48,6 +48,7 @@ import 'package:mynewapp/features/settings/domain/app_settings.dart';
 import 'package:mynewapp/features/settings/presentation/state/settings_cubit.dart';
 import 'package:mynewapp/features/tips/presentation/tip_host.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
+import 'package:mynewapp/features/verse_video/domain/verse_video_services.dart';
 import 'package:mynewapp/l10n/l10n.dart';
 
 class MyApp extends StatefulWidget {
@@ -379,6 +380,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // Nullable on purpose: without it a hadith is shared as text only, as in the released app.
         RepositoryProvider<ImageSharer?>.value(
           value: deps.imageSharerIfEnabled,
+        ),
+        // Nullable on purpose: only where verse films can be made.
+        RepositoryProvider<VerseVideoServices?>.value(
+          value: deps.verseVideosIfEnabled,
         ),
         // Nullable on purpose: only where recitations can be downloaded.
         RepositoryProvider<RecitationDownloadsCubit?>.value(value: _downloads),

@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:mynewapp/core/design_system/motion.dart';
 import 'package:mynewapp/core/design_system/tokens.dart';
@@ -27,11 +29,20 @@ class GlassPanel extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.md),
     this.radius = 28,
+    this.blur = true,
+    this.color = SkyGlass.tint,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
+
+  /// Off where there is nothing behind the glass to soften, such as a plain run of colour: on Android
+  /// the blur is worked out again for every frame, whatever moved.
+  final bool blur;
+
+  /// What the glass is tinted with.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -57,18 +68,20 @@ class GlassPanel extends StatelessWidget {
                       cornerRadius: radius,
                     ),
                     specular: const LiquidGlassLight.specular(),
-                    color: SkyGlass.tint,
+                    color: color,
                     saturation: 1.2,
                     blur: 8,
                     refractionIndex: 1.1,
                     refractionWidth: 16,
                   ),
                 )
+              : !blur
+              ? CustomPaint(painter: _RimPainter(radius, color))
               : ClipRRect(
                   borderRadius: BorderRadius.circular(radius),
                   child: BackdropFilter(
                     filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: CustomPaint(painter: _RimPainter(radius)),
+                    child: CustomPaint(painter: _RimPainter(radius, color)),
                   ),
                 ),
         ),
@@ -80,16 +93,17 @@ class GlassPanel extends StatelessWidget {
 
 /// The tint, a sheen falling from the top, and a rim bright at two opposite corners.
 class _RimPainter extends CustomPainter {
-  const _RimPainter(this.radius);
+  const _RimPainter(this.radius, this.color);
 
   final double radius;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
     final shape = RRect.fromRectAndRadius(box, Radius.circular(radius));
     canvas
-      ..drawRRect(shape, Paint()..color = SkyGlass.tint)
+      ..drawRRect(shape, Paint()..color = color)
       ..drawRRect(
         shape,
         Paint()
@@ -119,11 +133,13 @@ class _RimPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RimPainter old) => old.radius != radius;
+  bool shouldRepaint(_RimPainter old) =>
+      old.radius != radius || old.color != color;
 }
 
 /// iOS's segmented control, for use on a [GlassPanel]: a light thumb glides to the segment tapped,
-/// or follows a finger dragged along it. With large text the segments stack instead of shrinking.
+/// or follows a finger dragged along it. With large text the segments stack. Short of that, they all shrink together
+/// where the longest word would not fit its segment: a word is never broken.
 class GlassSegments<T> extends StatelessWidget {
   const GlassSegments({
     super.key,
@@ -150,6 +166,58 @@ class GlassSegments<T> extends StatelessWidget {
     onSelected(value);
   }
 
+  static TextStyle _style(double shrink) => TextStyle(
+    fontFamily: AppFonts.ui,
+    fontSize: AppTextSize.meta * shrink,
+    height: 1.35,
+    fontWeight: FontWeight.w800,
+  );
+
+  /// How much smaller the text must be for its longest word to fit a segment [wide] across.
+  double _shrink(BuildContext context, double wide) {
+    final room = wide - 2 * AppSpacing.xs;
+    var longest = 0.0;
+    for (final (_, name, detail) in options) {
+      final text = TextPainter(
+        text: TextSpan(text: '$name\n$detail', style: _style(1)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      // A pixel more than measured, against rounding.
+      longest = math.max(longest, text.minIntrinsicWidth + 1);
+      text.dispose();
+    }
+    return longest > room && room > 0 ? room / longest : 1;
+  }
+
+  /// How tall the segments are side by side, [wide] in all: what a parent may ask before it lays them
+  /// out, and a [LayoutBuilder] cannot say.
+  double _tall(BuildContext context, double wide) {
+    final each = wide / options.length;
+    final style = _style(_shrink(context, each));
+    var tallest = 0.0;
+    for (final (_, name, detail) in options) {
+      var tall = 2 * AppSpacing.sm;
+      for (final (line, weight) in [
+        (name, FontWeight.w800),
+        if (detail.isNotEmpty) (detail, FontWeight.w600),
+      ]) {
+        final text = TextPainter(
+          text: TextSpan(
+            text: line,
+            style: style.copyWith(fontWeight: weight),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: math.max(0, each - 2 * AppSpacing.xs));
+        tall += text.height;
+        text.dispose();
+      }
+      tallest = math.max(tallest, tall);
+    }
+    return math.max(tallest, AppSizes.minTouchTarget);
+  }
+
   @override
   Widget build(BuildContext context) {
     final stacked = MediaQuery.textScalerOf(context).scale(10) > 13;
@@ -170,7 +238,7 @@ class GlassSegments<T> extends StatelessWidget {
       _choose(options[(fraction * count).floor().clamp(0, count - 1)].$1);
     }
 
-    final segments = [
+    List<Widget> segments(double shrink) => [
       for (final (value, name, detail) in options)
         Semantics(
           button: true,
@@ -195,10 +263,7 @@ class GlassSegments<T> extends StatelessWidget {
                   duration: context.motion(AppMotion.medium),
                   curve: AppMotion.standard,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: AppFonts.ui,
-                    fontSize: AppTextSize.meta,
-                    height: 1.35,
+                  style: _style(shrink).copyWith(
                     fontWeight: FontWeight.w600,
                     color: value == selected ? SkyGlass.onInk : SkyGlass.ink,
                   ),
@@ -259,14 +324,63 @@ class GlassSegments<T> extends StatelessWidget {
               if (stacked)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: segments,
+                  children: segments(1),
                 )
               else
-                Row(children: [for (final s in segments) Expanded(child: s)]),
+                _KnownHeight(
+                  heightAt: (wide) => _tall(context, wide),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Row(
+                      children: [
+                        for (final segment in segments(
+                          _shrink(context, constraints.maxWidth / count),
+                        ))
+                          Expanded(child: segment),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Answers for its child how tall it is at a width, for a child that cannot be asked.
+class _KnownHeight extends SingleChildRenderObjectWidget {
+  const _KnownHeight({required this.heightAt, required super.child});
+
+  final double Function(double width) heightAt;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderKnownHeight(heightAt);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderKnownHeight renderObject,
+  ) => renderObject
+    ..heightAt = heightAt
+    ..markNeedsLayout();
+}
+
+class _RenderKnownHeight extends RenderProxyBox {
+  _RenderKnownHeight(this.heightAt);
+
+  double Function(double width) heightAt;
+
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => heightAt(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => heightAt(width);
 }

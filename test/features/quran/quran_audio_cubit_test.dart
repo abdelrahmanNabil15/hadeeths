@@ -64,7 +64,7 @@ void main() {
 
       test('only the part of the verse is fetched, then played', () async {
         final cubit = await play(keep: false);
-        expect(player.playedUrls.single.path, '/borrowed/1/1:1.mp3');
+        expect(player.playedUrls.single.path, '/borrowed/1/1_1.mp3');
         expect(library.borrowed, hasLength(2));
         expect(library.files, isEmpty);
         expect(cubit.state.status, AudioPlaybackStatus.playing);

@@ -1814,6 +1814,350 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseDesignLight => 'Light';
 
   @override
+  String get verseVideo => 'Verse video';
+
+  @override
+  String get verseVideoMake => 'Make the video';
+
+  @override
+  String get verseVideoNature => 'Nature';
+
+  @override
+  String get verseVideoMotion => 'Motion';
+
+  @override
+  String get verseVideoScript => 'Script';
+
+  @override
+  String get verseVideoOccasions => 'Occasions';
+
+  @override
+  String get verseVideoVerse => 'Verse';
+
+  @override
+  String get verseVideoStyleRamadan => 'Ramadan';
+
+  @override
+  String get verseVideoStyleFriday => 'Friday';
+
+  @override
+  String get verseVideoStyleLastTen => 'Last ten nights';
+
+  @override
+  String get verseVideoStyleEidFitr => 'Eid al-Fitr';
+
+  @override
+  String get verseVideoRamadanIn => 'About';
+
+  @override
+  String verseVideoRamadanDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'days to Ramadan',
+      one: 'day to Ramadan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get verseVideoRamadanTitle => 'Ramadan';
+
+  @override
+  String get verseVideoFridayOver => 'Friday';
+
+  @override
+  String get verseVideoFridayTitle => 'Send blessings\nupon the Prophet';
+
+  @override
+  String get verseVideoLastTenTitle => 'The last\nten nights';
+
+  @override
+  String get verseVideoLastTenUnder => 'of Ramadan';
+
+  @override
+  String get verseVideoEidFitrTitle => 'Eid\nal-Fitr';
+
+  @override
+  String get verseVideoMoodCinema => 'Cinema';
+
+  @override
+  String get verseVideoMoodOldFilm => 'Old film';
+
+  @override
+  String get verseVideoMoodNatural => 'Natural';
+
+  @override
+  String get verseVideoMoodWarm => 'Warm';
+
+  @override
+  String get verseVideoMoodMoonlight => 'Moonlight';
+
+  @override
+  String get verseVideoReciter => 'Reciter';
+
+  @override
+  String get verseVideoSilent => 'No sound';
+
+  @override
+  String get verseVideoReciterChange => 'Choose a reciter';
+
+  @override
+  String get verseVideoLook => 'Look';
+
+  @override
+  String get verseVideoFrame => 'Size';
+
+  @override
+  String get verseVideoFrameFull => 'Full screen';
+
+  @override
+  String get verseVideoFrameBand => 'Wide band';
+
+  @override
+  String get verseVideoInk => 'Text colour';
+
+  @override
+  String get verseVideoInkWhite => 'White';
+
+  @override
+  String get verseVideoInkGold => 'Gold';
+
+  @override
+  String get verseVideoFont => 'Font';
+
+  @override
+  String get verseVideoFontMushaf => 'Mushaf';
+
+  @override
+  String get verseVideoFontAmiri => 'Amiri';
+
+  @override
+  String get verseVideoSurprise => 'Surprise me';
+
+  @override
+  String get verseVideoPreparing => 'Getting the recitation…';
+
+  @override
+  String verseVideoMaking(String percent) {
+    return 'Making the video… $percent%';
+  }
+
+  @override
+  String get verseVideoKeepOpen => 'Keep the app open until it is done.';
+
+  @override
+  String get verseVideoCancel => 'Cancel';
+
+  @override
+  String get verseVideoVoiceFailed =>
+      'The recitation could not be loaded. Check your connection, or choose “No sound”.';
+
+  @override
+  String get verseVideoReady => 'The video is ready';
+
+  @override
+  String get verseVideoSave => 'Save to photos';
+
+  @override
+  String get verseVideoSaved => 'The video is in your photos';
+
+  @override
+  String get verseVideoSaveFailed =>
+      'The video could not be saved to your photos';
+
+  @override
+  String get verseVideoShare => 'Share';
+
+  @override
+  String get verseVideoFailed => 'The video could not be made. Try again.';
+
+  @override
+  String verseVideoDesignLabel(String name, String reference) {
+    return 'Video style: $name, $reference';
+  }
+
+  @override
+  String get verseVideoStyleField => 'Wheat field';
+
+  @override
+  String get verseVideoStyleMilkyWay => 'Night lake';
+
+  @override
+  String get verseVideoStyleLoneTree => 'Tree in fog';
+
+  @override
+  String get verseVideoStyleValley => 'Green valley';
+
+  @override
+  String get verseVideoStyleSunset => 'Sunset';
+
+  @override
+  String get verseVideoStyleDunes => 'Dunes';
+
+  @override
+  String get verseVideoStyleWaves => 'Waves';
+
+  @override
+  String get verseVideoStyleForest => 'Forest';
+
+  @override
+  String get verseVideoStylePeaks => 'Snow peaks';
+
+  @override
+  String get verseVideoStyleMeadow => 'Evening flowers';
+
+  @override
+  String get verseVideoStyleWaterfall => 'Waterfall';
+
+  @override
+  String get verseVideoStylePalms => 'Palms';
+
+  @override
+  String get verseVideoStyleStars => 'Stars';
+
+  @override
+  String get verseVideoStyleSea => 'Sea';
+
+  @override
+  String get verseVideoStyleWindow => 'Lattice window';
+
+  @override
+  String get verseVideoStyleRosette => 'Tilework';
+
+  @override
+  String get verseVideoStyleDay => 'A whole day';
+
+  @override
+  String get verseVideoStyleAurora => 'Aurora';
+
+  @override
+  String get verseVideoStyleLanterns => 'Lanterns';
+
+  @override
+  String get verseVideoStyleRain => 'Rain';
+
+  @override
+  String get verseVideoStyleMoon => 'Moon';
+
+  @override
+  String get verseVideoStyleSilk => 'Silk';
+
+  @override
+  String get verseVideoStyleGoldDust => 'Gold dust';
+
+  @override
+  String get verseVideoStyleRipples => 'Ripples';
+
+  @override
+  String get verseVideoStyleJourney => 'Word journey';
+
+  @override
+  String get verseVideoStyleManuscript => 'Manuscript';
+
+  @override
+  String get verseVideoStyleGoldLeaf => 'Gold leaf';
+
+  @override
+  String get verseVideoStyleOneWord => 'Word by word';
+
+  @override
+  String get verseVideoStyleCarved => 'Carved stone';
+
+  @override
+  String get verseVideoStyleNightInk => 'Night ink';
+
+  @override
+  String get verseVideoStyleBlossom => 'Blossom';
+
+  @override
+  String get verseVideoStyleAutumn => 'Autumn';
+
+  @override
+  String get verseVideoStyleLavender => 'Lavender';
+
+  @override
+  String get verseVideoStyleSnowfield => 'Snowfield';
+
+  @override
+  String get verseVideoStyleOasis => 'Oasis';
+
+  @override
+  String get verseVideoStyleCloudSea => 'Sea of clouds';
+
+  @override
+  String get verseVideoStyleMoonSea => 'Moonlit sea';
+
+  @override
+  String get verseVideoStyleOlives => 'Olive grove';
+
+  @override
+  String get verseVideoStyleDuskDome => 'Dome at dusk';
+
+  @override
+  String get verseVideoStyleCourtyard => 'Courtyard';
+
+  @override
+  String get verseVideoStyleSunbeams => 'Sunbeams';
+
+  @override
+  String get verseVideoStyleWhiteMosque => 'White mosque';
+
+  @override
+  String get verseVideoStyleArches => 'Arches';
+
+  @override
+  String get verseVideoStyleDoorway => 'Dawn doorway';
+
+  @override
+  String get verseVideoStyleLamps => 'Lamps';
+
+  @override
+  String get verseVideoStyleDesertMosque => 'Desert mosque';
+
+  @override
+  String get verseVideoStyleClouds => 'Clouds';
+
+  @override
+  String get verseVideoStyleFireflies => 'Fireflies';
+
+  @override
+  String get verseVideoStyleSnow => 'Snow';
+
+  @override
+  String get verseVideoStylePetals => 'Petals';
+
+  @override
+  String get verseVideoStyleSkyLanterns => 'Sky lanterns';
+
+  @override
+  String get verseVideoStyleGalaxy => 'Galaxy';
+
+  @override
+  String get verseVideoStyleGlass => 'Stained glass';
+
+  @override
+  String get verseVideoStyleGradient => 'Flowing colours';
+
+  @override
+  String get verseVideoStyleMinimal => 'Quiet white';
+
+  @override
+  String get verseVideoStyleNeon => 'Neon';
+
+  @override
+  String get verseVideoStyleEmerald => 'Green cover';
+
+  @override
+  String get verseVideoStyleSand => 'Written in sand';
+
+  @override
+  String get verseVideoMosques => 'Mosques';
+
+  @override
+  String get verseVideoAll => 'All styles';
+
+  @override
   String get shareCardFailed =>
       'The image could not be made or shared. Try again.';
 

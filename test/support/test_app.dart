@@ -7,6 +7,7 @@ import 'package:mynewapp/app/review_coordinator.dart';
 import 'package:mynewapp/core/cache/response_cache.dart';
 import 'package:mynewapp/core/database/user_database.dart';
 import 'package:mynewapp/core/platform/home_widget_bridge.dart';
+import 'package:mynewapp/core/platform/video_encoder.dart';
 import 'package:mynewapp/core/share/image_sharer.dart';
 import 'package:mynewapp/features/adhkar/domain/adhkar.dart';
 import 'package:mynewapp/features/bag/domain/bag_repository.dart';
@@ -27,6 +28,7 @@ import 'package:mynewapp/features/settings/domain/settings_repository.dart';
 import 'package:mynewapp/features/tasbeeh/domain/tasbeeh_repository.dart';
 import 'package:mynewapp/features/tips/domain/tip.dart';
 import 'package:mynewapp/features/tracker/domain/prayer_log_repository.dart';
+import 'package:mynewapp/features/verse_video/domain/video_look.dart';
 
 import 'fake_backend.dart';
 
@@ -71,6 +73,8 @@ AppDependencies testDependencies(
   RecitationDownloadsStore? recitationDownloads,
   ImageSharer? imageSharer,
   GreetingStore? greetingStore,
+  VideoLookStore? videoLookStore,
+  VideoEncoder? videoEncoder,
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
@@ -101,6 +105,8 @@ AppDependencies testDependencies(
   recitationDownloads: recitationDownloads,
   imageSharer: imageSharer ?? const SystemImageSharer(),
   greetingStore: greetingStore,
+  videoLookStore: videoLookStore,
+  videoEncoder: videoEncoder,
   dailyHadith: dailyHadith,
   homeWidget: homeWidget,
   review: review,
@@ -139,6 +145,8 @@ Future<void> pumpApp(
   RecitationDownloadsStore? recitationDownloads,
   ImageSharer? imageSharer,
   GreetingStore? greetingStore,
+  VideoLookStore? videoLookStore,
+  VideoEncoder? videoEncoder,
   DailyHadithStore? dailyHadith,
   HomeWidgetBridge? homeWidget,
   ReviewCoordinator? review,
@@ -172,6 +180,8 @@ Future<void> pumpApp(
         recitationDownloads: recitationDownloads,
         imageSharer: imageSharer,
         greetingStore: greetingStore,
+        videoLookStore: videoLookStore,
+        videoEncoder: videoEncoder,
         dailyHadith: dailyHadith,
         homeWidget: homeWidget,
         review: review,

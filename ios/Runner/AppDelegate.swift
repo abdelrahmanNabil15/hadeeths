@@ -10,6 +10,7 @@ import UserNotifications
   /// `docs/ADHAN_SOUNDS.md`).
   private var fullAdhanChannel: FlutterMethodChannel?
   private var homeWidget: HomeWidgetChannel?
+  private var video: VideoChannel?
 
   /// Whether the connection in use is paid for by the megabyte, or in Low Data Mode.
   private static func isMetered(_ answer: @escaping (Bool) -> Void) {
@@ -79,6 +80,7 @@ import UserNotifications
         .setStreamHandler(CompassStreamHandler())
       AdhanNotificationSounds.register(with: controller.binaryMessenger)
       homeWidget = HomeWidgetChannel(messenger: controller.binaryMessenger)
+      video = VideoChannel(messenger: controller.binaryMessenger)
       fullAdhanChannel = FlutterMethodChannel(
         name: "hadeeths/full_adhan", binaryMessenger: controller.binaryMessenger)
     }

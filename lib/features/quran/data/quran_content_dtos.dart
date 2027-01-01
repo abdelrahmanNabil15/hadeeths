@@ -231,6 +231,29 @@ Uri recitationAudioUrlFromJson(Object? data) {
   return _audioUrl(asString(asMap(list.first, 'audio file')['url']));
 }
 
+/// Parses the `segments` of `{"audio_files": [{"segments": [[0, 1, 0, 480], ...]}]}`: for each word
+/// of the verse, by its number (the second value, from 1), from when to when it is heard. Of a word
+/// said again, the longest time. Empty when the recording has none.
+Map<int, (int, int)> recitationWordTimesFromJson(Object? data) {
+  final list = asList(asMap(data, 'recitation')['audio_files'], 'audio_files');
+  final segments = list.isEmpty
+      ? null
+      : asMap(list.first, 'audio file')['segments'];
+  final words = <int, (int, int)>{};
+  if (segments is! List) return words;
+  for (final entry in segments) {
+    final numbers = [for (final n in asList(entry, 'word')) asInt(n, -1)];
+    if (numbers.length < 4) continue;
+    final [_, word, from, to, ...] = numbers;
+    if (word < 1 || from < 0 || to <= from) continue;
+    final other = words[word];
+    if (other == null || other.$2 - other.$1 < to - from) {
+      words[word] = (from, to);
+    }
+  }
+  return words;
+}
+
 /// One page of `/recitations/:id/by_chapter/:sura`: each verse's recording by its key, and the
 /// number of the page after it.
 (Map<String, Uri>, int?) recitationChapterFromJson(Object? data) {

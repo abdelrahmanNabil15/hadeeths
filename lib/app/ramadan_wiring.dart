@@ -7,6 +7,7 @@ import 'package:mynewapp/features/qada/presentation/state/qada_cubit.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_calendar.dart';
 import 'package:mynewapp/features/ramadan/domain/ramadan_hub.dart';
 import 'package:mynewapp/features/tracker/domain/day_key.dart';
+import 'package:mynewapp/features/verse_video/domain/occasions.dart';
 
 /// The Ramadan calendar for the user's Hijri choices (reference and manual correction); the
 /// defaults when the prayer section is not available.
@@ -66,6 +67,23 @@ RamadanFacts ramadanFactsFor(PrayerServices? prayer) => (today) async {
     inRamadan: calendar.seasonFor(today)?.isRamadan(today) ?? false,
   );
 };
+
+/// Where today stands among the occasions a verse can be filmed for.
+Future<OccasionDay> Function() occasionDayFor(PrayerServices? prayer) =>
+    () async {
+      final now = (prayer?.clock ?? const SystemClock()).now().toLocal();
+      final today = DateTime.utc(now.year, now.month, now.day);
+      final calendar = await ramadanCalendar(prayer);
+      final season = calendar.seasonFor(today);
+      return OccasionDay(
+        daysToRamadan: _daysToComing(calendar, today),
+        inRamadan: season?.isRamadan(today) ?? false,
+        // From the day before the night of the 21st.
+        inLastTen: (season?.dayOfRamadan(today) ?? 0) >= 20,
+        eid: season?.isEidNear(today) ?? false,
+        friday: today.weekday == DateTime.friday,
+      );
+    };
 
 /// Whether Eid greetings are the ones to offer first now.
 Future<bool> Function() eidNearFor(PrayerServices? prayer) => () async {

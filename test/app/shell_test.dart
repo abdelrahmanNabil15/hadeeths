@@ -46,12 +46,11 @@ void main() {
       },
     );
 
-    test('flags default to off', () {
+    test('flags left out are off', () {
       const flags = FeatureFlags();
       expect(flags.quran, isFalse);
       expect(flags.prayer, isFalse);
       expect(flags.usesShell, isFalse);
-      expect(FeatureFlags.fromEnvironment().usesShell, isFalse);
     });
   });
 

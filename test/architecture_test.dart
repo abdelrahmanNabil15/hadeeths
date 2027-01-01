@@ -104,7 +104,18 @@ void main() {
           .map((f) => f.path.replaceAll(r'\', '/'))
           .toList();
       const images = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
-      expect(files.where((f) => images.any(f.endsWith)), isEmpty);
+      // The one exception: the verse films' photographs, made for this app. Their source is written in
+      // assets/licenses/VerseVideoPhotos.txt, by name.
+      final known = File(
+        'assets/licenses/VerseVideoPhotos.txt',
+      ).readAsStringSync();
+      bool isKnown(String f) =>
+          f.startsWith('assets/verse_video/') &&
+          known.contains(f.split('/').last);
+      expect(
+        files.where((f) => images.any(f.endsWith) && !isKnown(f)),
+        isEmpty,
+      );
       expect(
         File('pubspec.yaml').readAsStringSync(),
         isNot(contains('backgruond')),

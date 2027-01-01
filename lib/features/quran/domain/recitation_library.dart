@@ -19,7 +19,8 @@ class KeptRecitation extends Equatable {
 
 /// Recordings kept in the app's own private storage, a file for each verse. They are kept because
 /// the user asked, by downloading them or by choosing to keep what they listen to, and until they
-/// remove them; they are never shared out of the app (Quran Foundation's terms).
+/// remove them; the files themselves are never
+/// shared out of the app: a verse film carries the recitation as part of it (docs/VERSE_VIDEO.md).
 abstract interface class RecitationLibrary {
   /// Reads what is kept; the rest answers "nothing" until it is done. Safe to call again.
   Future<void> open();

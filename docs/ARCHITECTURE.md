@@ -11,8 +11,8 @@ lib/
   app/
     app.dart                     MyApp: providers, theme, home
     app_dependencies.dart        builds the repositories once (live) or takes fakes (tests)
-    feature_flags.dart           which Phase 3 sections are on (all off in a normal build; preview with
-                                 --dart-define=HADEETHS_PREVIEW_SECTIONS=true)
+    feature_flags.dart           which Phase 3 sections are on (all in debug and profile builds, the
+                                 store set in release builds)
     shell/                       AppShell (bottom navigation with Home first, one Navigator per section, back handling), MorePage,
                                  ComingSoonPage. Used only when a section flag is on; otherwise the app opens on HomePage as before
   core/                          shared infrastructure; knows nothing about features
@@ -455,6 +455,12 @@ listened to when the user turned that on.
   collapsed (tested); a word longer than a card gets a card of its own, uncut.
 - `ImageSharer` (core) writes the PNGs to the app's temporary folder and opens the system share sheet; nothing is uploaded by the app. Every card is
   built (not only those on screen) so each one can be captured; the share button stays at the bottom of the screen.
+
+## Verse videos
+
+`features/verse_video` films verses with their recitation, on the phone, behind `verseVideos` (off in
+`store()` until the owner has tried it on a real phone). The studio, the styles, the encoder and how to
+add a style: [VERSE_VIDEO.md](VERSE_VIDEO.md).
 
 ## Salawat reminders and quiet hours (Phase 3 step 2)
 
