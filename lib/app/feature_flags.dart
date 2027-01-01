@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 
 /// Which Phase 3 sections are switched on in this build.
 ///
-/// The iOS and Android release builds ship [FeatureFlags.store]. Debug builds keep sections off until
-/// they are reviewed; with every flag off the app opens straight on the hadith home screen
-/// with no bottom navigation.
+/// Debug and profile builds have everything on ([FeatureFlags.all]); the iOS and Android release
+/// builds ship [FeatureFlags.store]. With every flag off the app opens straight on the hadith home
+/// screen with no bottom navigation.
 ///
-/// To preview the navigation on a device or emulator:
-/// `flutter run --dart-define=HADEETHS_PREVIEW_SECTIONS=true`.
+/// To have everything on in a release build too:
+/// `flutter run --release --dart-define=HADEETHS_PREVIEW_SECTIONS=true`.
 class FeatureFlags {
   const FeatureFlags({
     this.quran = false,
@@ -71,15 +71,15 @@ class FeatureFlags {
       verseVideos = false;
 
   /// Every iOS and Android release build gets [FeatureFlags.store], however it was started (Flutter,
-  /// an Xcode archive or the release workflow). Debug and profile builds have everything off unless
-  /// `HADEETHS_PREVIEW_SECTIONS` is given.
+  /// an Xcode archive or the release workflow), unless `HADEETHS_PREVIEW_SECTIONS` is given. Debug and
+  /// profile builds have everything on.
   factory FeatureFlags.fromEnvironment() {
-    if (const bool.fromEnvironment('HADEETHS_PREVIEW_SECTIONS')) {
+    if (!kReleaseMode ||
+        const bool.fromEnvironment('HADEETHS_PREVIEW_SECTIONS')) {
       return const FeatureFlags.all();
     }
-    if (kReleaseMode &&
-        (defaultTargetPlatform == TargetPlatform.iOS ||
-            defaultTargetPlatform == TargetPlatform.android)) {
+    if (defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android) {
       return const FeatureFlags.store();
     }
     return const FeatureFlags();

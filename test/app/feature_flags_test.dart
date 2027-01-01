@@ -16,6 +16,11 @@ void main() {
     expect(flags.ramadanPrep, isTrue);
   });
 
+  test('a debug build has every feature on without a dart-define', () {
+    // Tests run in debug mode; the constants are canonical, so this is the same object.
+    expect(FeatureFlags.fromEnvironment(), same(const FeatureFlags.all()));
+  });
+
   test('store() has the Ramadan features, and not what waits', () {
     const flags = FeatureFlags.store();
     expect(flags.khatma, isTrue);

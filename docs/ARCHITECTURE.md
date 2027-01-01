@@ -11,8 +11,8 @@ lib/
   app/
     app.dart                     MyApp: providers, theme, home
     app_dependencies.dart        builds the repositories once (live) or takes fakes (tests)
-    feature_flags.dart           which Phase 3 sections are on (all off in a normal build; preview with
-                                 --dart-define=HADEETHS_PREVIEW_SECTIONS=true)
+    feature_flags.dart           which Phase 3 sections are on (all in debug and profile builds, the
+                                 store set in release builds)
     shell/                       AppShell (bottom navigation with Home first, one Navigator per section, back handling), MorePage,
                                  ComingSoonPage. Used only when a section flag is on; otherwise the app opens on HomePage as before
   core/                          shared infrastructure; knows nothing about features

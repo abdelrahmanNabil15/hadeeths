@@ -47,8 +47,8 @@ flutter build ipa --release
 ```
 
 iOS and Android release builds turn every section on by themselves (`FeatureFlags.store()`), except the qira'at comparison:
-its proxy route answered 502 in production on 2026-12-09. Debug builds keep sections off unless
-`--dart-define=HADEETHS_PREVIEW_SECTIONS=true` is given. (Android release builds were changed to match iOS on 2026-12-14
+its proxy route answered 502 in production on 2026-12-09. Debug and profile builds have everything on;
+a release build does too with `--dart-define=HADEETHS_PREVIEW_SECTIONS=true`. (Android release builds were changed to match iOS on 2026-12-14
 at the owner's request.)
 
 ### iOS home-screen widgets (once, before the first signed build that has them)
